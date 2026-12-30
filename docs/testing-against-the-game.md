@@ -1,8 +1,7 @@
 # Testing a layout compiler against the real game
 
-Factorio Blueprint Studio turns "30 iron plates per second" into a factory you can paste into Factorio. Most of its code, and the
-draft of this page, were written by AI coding agents under the author's direction. The blueprints are not: they come from a
-deterministic program of solvers, templates and path search, and the same request always gives the same bytes.
+Factorio Blueprint Studio turns "30 iron plates per second" into a factory you can paste into Factorio. The blueprints come from a
+deterministic program of solvers, templates and path search: the same request always gives the same bytes.
 
 That raises an obvious question: how do you know that any of it works? This page is about the answer, which is mostly one idea: do
 not let the generator mark its own homework.
