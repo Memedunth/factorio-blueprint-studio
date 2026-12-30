@@ -12,9 +12,9 @@
   },
   "dependencies": {
     "@fbs/ir": "*",
-    "pako": "^2.1.0"
+    "pako": "^3.0.3"
   },
   "devDependencies": {
-    "@types/pako": "^2.0.3"
+    "@types/pako": "^3.0.0"
   }
 }
