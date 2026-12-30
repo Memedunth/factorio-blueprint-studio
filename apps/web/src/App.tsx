@@ -68,6 +68,8 @@ import { useKindGeneration } from './kinds/useKindGeneration';
 import { loadKindModule, useKindModule } from './kinds/useKindModule';
 import { kindText } from './kinds/useKindText';
 import type { RailRequest } from './kinds/rail/request';
+import { applyPageMeta, readPageEntry } from './seo/pageEntry';
+import type { SeoTopicId } from './seo/pageEntry';
 
 const initialForm = formFromIntent(initialIntent);
 
@@ -445,17 +447,47 @@ export function App({ generator, checker = generator, analyzer, improver, store,
     });
   }, [fillForm, markForm, withGameOf, resetImprovement]);
 
+  /** Another data set: machines are its defaults, targets it does not know are removed. */
+  const changeGame = useCallback((next: GameDataId) => {
+    setGameId(next);
+    ensureGame(next).then((game) => {
+      if (gameIdRef.current !== next) return;
+      setOptions((previous) => ({ ...previous, machines: defaultMachinesOf(game) }));
+      setSupplied((previous) => previous.filter((itemId) => game.isKnownId(itemId)));
+      setRows((previous) => {
+        const known = previous.filter(({ itemId }) => game.isKnownId(itemId));
+        return known.length ? known : [newRow('iron-plate', '30')];
+      });
+    }, () => undefined);
+  }, [ensureGame]);
+
+  useEffect(() => {
+    const topic: SeoTopicId = siteKind !== 'belts' ? siteKind : gameId === 'space-age' ? 'space-age' : 'belts';
+    applyPageMeta(topic, i18n.locale);
+  }, [siteKind, gameId, i18n.locale]);
+
   useEffect(() => {
     let active = true;
+    const openDefault = () => {
+      const entry = readPageEntry();
+      if (entry.kind && kindGenerator && isRegisteredKind(entry.kind)) {
+        if (entry.kind === 'rail') production.current = 'rail';
+        setSiteKind(entry.kind);
+      } else if (entry.game === 'space-age') {
+        changeGame('space-age');
+      } else {
+        runExample();
+      }
+    };
     const id = resultIdFromSearch(window.location.search);
     if (id && store) {
       void store.load(id).catch(() => undefined).then((record) => {
         if (!active) return;
         if (record) openStored(id, record);
-        else if (!openFromHash([{ key: 'stored.missing', params: { id }, error: true }])) runExample();
+        else if (!openFromHash([{ key: 'stored.missing', params: { id }, error: true }])) openDefault();
       });
     } else if (!openFromHash()) {
-      runExample();
+      openDefault();
     }
     const onHashChange = () => void openFromHash();
     window.addEventListener('hashchange', onHashChange);
@@ -463,7 +495,7 @@ export function App({ generator, checker = generator, analyzer, improver, store,
       active = false;
       window.removeEventListener('hashchange', onHashChange);
     };
-  }, [openFromHash, openStored, runExample, store]);
+  }, [changeGame, kindGenerator, openFromHash, openStored, runExample, store]);
 
   function generate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -486,20 +518,6 @@ export function App({ generator, checker = generator, analyzer, improver, store,
     // Simple mode does not pass a layout, so the style is added to the finished request.
     const layoutMode = beltStyleOf(formOptions.layoutMode) === 'compact-factory' ? 'compact-factory' : 'modular';
     return normalizeIntent({ ...buildIntent(formRows, formOptions, mode, gameChoice), layoutMode });
-  }
-
-  /** Another data set: machines are its defaults, targets it does not know are removed. */
-  function changeGame(next: GameDataId) {
-    setGameId(next);
-    ensureGame(next).then((game) => {
-      if (gameIdRef.current !== next) return;
-      setOptions((previous) => ({ ...previous, machines: defaultMachinesOf(game) }));
-      setSupplied((previous) => previous.filter((itemId) => game.isKnownId(itemId)));
-      setRows((previous) => {
-        const known = previous.filter(({ itemId }) => game.isKnownId(itemId));
-        return known.length ? known : [newRow('iron-plate', '30')];
-      });
-    }, () => undefined);
   }
 
   /** The form from a FactorioLab link; like our own link, advanced-mode options open advanced mode. */

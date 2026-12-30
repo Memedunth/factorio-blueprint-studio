@@ -4,6 +4,7 @@ import { isLocaleLoaded, loadLocaleTexts } from './locale';
 import type { Locale } from './locale';
 import { createTranslator, saveLocale, savedLocale } from './translate';
 import type { Translator } from './translate';
+import { readPageEntry } from '../seo/pageEntry';
 
 interface I18nContextValue extends Translator {
   setLocale(locale: Locale): void;
@@ -24,8 +25,8 @@ function browserLanguage(): string | undefined {
   return typeof navigator === 'undefined' ? undefined : navigator.languages?.[0] ?? navigator.language;
 }
 
-/** The language of this visitor: the saved choice or the browser's. `main.tsx` loads its texts before the first render. */
-export const startLocale = () => savedLocale(browserStorage(), browserLanguage());
+/** The language of this visitor: explicit entry page language, saved choice, or the browser's. */
+export const startLocale = () => readPageEntry().locale ?? savedLocale(browserStorage(), browserLanguage());
 
 export function I18nProvider({ children, initialLocale }: { children: ReactNode; initialLocale?: Locale }) {
   const [locale, setLocaleState] = useState<Locale>(() => initialLocale ?? startLocale());

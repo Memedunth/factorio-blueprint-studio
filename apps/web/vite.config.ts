@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import type { Plugin } from 'vite';
+import { seoFiles } from './build/seo.mjs';
 import { thirdPartyNotices } from './build/third-party-notices.mjs';
 
 const kernelModules = ['fbs_kernel.js', 'fbs_validators.js', 'fbs_rows.js'].map((file) => fileURLToPath(new URL(`wasm/${file}`, import.meta.url)));
@@ -28,7 +29,7 @@ const isEngine = (id: string) => id.replaceAll('\\', '/').includes('/packages/en
 const isPako = (id: string) => id.includes('/node_modules/pako/');
 
 export default defineConfig({
-  plugins: [react(), kernelCheck(), thirdPartyNotices()],
+  plugins: [react(), kernelCheck(), thirdPartyNotices(), seoFiles()],
   // Workers are created as `type: 'module'`; the ES format lets them split into chunks, so the HiGHS planner
   // and its WASM load by dynamic import only on the first request that uses it. The Rust kernels load the same way.
   worker: {
