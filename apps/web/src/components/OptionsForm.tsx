@@ -10,7 +10,7 @@ import { machineGroupsFor } from '../catalog/surfaceMachines';
 import { humanizeId } from '../i18n/translate';
 import { simpleOptions } from '../form/factoryForm';
 import type { FactoryOptions, SiteMode } from '../form/factoryForm';
-import type { MessageKey } from '../i18n/en';
+import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/I18nProvider';
 import { Fold } from './Fold';
 import { MoreSettings } from './MoreSettings';

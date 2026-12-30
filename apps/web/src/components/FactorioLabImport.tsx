@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import type { GameData, GameDataId } from '../catalog/gameData';
 import { useI18n } from '../i18n/I18nProvider';
-import type { MessageKey } from '../i18n/en';
+import type { MessageKey } from '../i18n/messages';
 import { importFactorioLabLink } from '../share/factorioLabLink';
 import type { FactorioLabDropped, FactorioLabImport as ImportResult } from '../share/factorioLabLink';
 

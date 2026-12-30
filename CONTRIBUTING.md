@@ -59,15 +59,26 @@ Rules that reviews look at first:
 
 ## Adding a language
 
-1. Copy `apps/web/src/i18n/en.ts` to `<code>.ts` and translate the values. Keep the keys and the `{placeholders}`.
-2. Register the language in `apps/web/src/i18n/translate.ts`: `locales`, the names, the dictionary, the number format and the
-   two special recipe names. `npm run typecheck` lists every other place that needs a translation, mostly `messages` in
-   `apps/web/src/kinds`.
-3. Item and recipe names come from the game, not from you. If you own Factorio, add the language code to
-   `tools/sprite-gen/site-names.ts` and run `npm run names:gen -- --game "<Factorio folder>"`; if not, ask in the issue.
-4. Run `npx vitest run tests/web/i18n.test.ts` and look at the site on a phone-sized window: long words break buttons.
+A language is one folder in `apps/web/src/i18n/locales`. Nothing else has to change: the site finds the folder by itself.
 
-Use the words players know from the game in your language.
+1. Create `locales/<code>/`, for example `de`, `pt-BR` or `zh-CN`, with a `language.json`:
+
+   ```json
+   { "name": "Deutsch", "short": "DE", "complete": false }
+   ```
+
+2. Copy `en/site.ts` into it and translate the texts on the right. Keep the keys and the `{placeholders}`. Change the first and
+   last lines as in `uk/site.ts`.
+3. Run `npm run dev` and choose the language in the header.
+
+You can stop here: a part is welcome. Texts and files that are missing are shown in English. The other files are `rail.ts` (city
+blocks), `robots.ts`, `ship.ts`, `mining.ts` and `power.ts`. When all are translated, set `complete` to `true`.
+
+- **Names of items and recipes** come from the game, in `names.json`. Do not translate them by hand. If you own Factorio, run
+  `npm run names:gen -- --game "<Factorio folder>"`; if not, leave the file out and a maintainer will add it.
+- **Check:** `npx vitest run tests/web/i18n.test.ts` finds unknown keys and lost placeholders. Look at the site in a phone-sized
+  window too: long words can break buttons.
+- Use the words players know from the game in your language.
 
 ## Documents
 

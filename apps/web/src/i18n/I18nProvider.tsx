@@ -1,7 +1,9 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import { createTranslator, loadLocale, saveLocale } from './translate';
-import type { Locale, Translator } from './translate';
+import { isLocaleLoaded, loadLocaleTexts } from './locale';
+import type { Locale } from './locale';
+import { createTranslator, saveLocale, savedLocale } from './translate';
+import type { Translator } from './translate';
 
 interface I18nContextValue extends Translator {
   setLocale(locale: Locale): void;
@@ -22,13 +24,18 @@ function browserLanguage(): string | undefined {
   return typeof navigator === 'undefined' ? undefined : navigator.languages?.[0] ?? navigator.language;
 }
 
+/** The language of this visitor: the saved choice or the browser's. `main.tsx` loads its texts before the first render. */
+export const startLocale = () => savedLocale(browserStorage(), browserLanguage());
+
 export function I18nProvider({ children, initialLocale }: { children: ReactNode; initialLocale?: Locale }) {
-  const [locale, setLocaleState] = useState<Locale>(() => initialLocale ?? loadLocale(browserStorage(), browserLanguage()));
+  const [locale, setLocaleState] = useState<Locale>(() => initialLocale ?? startLocale());
   const value = useMemo<I18nContextValue>(() => ({
     ...createTranslator(locale),
     setLocale(next) {
       saveLocale(browserStorage(), next);
-      setLocaleState(next);
+      if (isLocaleLoaded(next)) setLocaleState(next);
+      // Without a connection the page stays in its language; the choice is saved for the next visit.
+      else loadLocaleTexts(next).then(() => setLocaleState(next), () => undefined);
     }
   }), [locale]);
 

@@ -16,12 +16,13 @@ import { runKind } from '../../apps/web/src/kinds/generation';
 import { InProcessKindGenerator } from '../../apps/web/src/kinds/inProcessKindGenerator';
 import { miningEngine } from '../../apps/web/src/kinds/mining/engine';
 import type { MiningRequest } from '../../apps/web/src/kinds/mining/engine';
-import { miningEn, miningUk } from '../../apps/web/src/kinds/mining/messages';
+import { kindMessages } from '../../apps/web/src/i18n/locale';
 import { powerChoices } from '../../apps/web/src/kinds/power/choices';
 import { powerEngine } from '../../apps/web/src/kinds/power/engine';
 import type { PowerRequest } from '../../apps/web/src/kinds/power/engine';
-import { powerEn, powerUk } from '../../apps/web/src/kinds/power/messages';
 import { decodeKindHash, encodeKindHash } from '../../apps/web/src/share/factoryLink';
+const { en: miningEn, uk: miningUk } = kindMessages('mining') as Record<'en' | 'uk', Record<string, string>>;
+const { en: powerEn, uk: powerUk } = kindMessages('power') as Record<'en' | 'uk', Record<string, string>>;
 
 /**
  * Site forms for the big mining drill and the fusion plant. The proof is byte equality with the stand scenarios

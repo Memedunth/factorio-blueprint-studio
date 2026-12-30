@@ -4,7 +4,7 @@ import { useGameAssets } from '../graphics/GameAssets';
 import type { GraphicsMode } from '../graphics/GameAssets';
 import type { SpriteImportErrorCode } from '../graphics/userGameSprites';
 import { useI18n } from '../i18n/I18nProvider';
-import type { MessageKey } from '../i18n/en';
+import type { MessageKey } from '../i18n/messages';
 import { Icon } from './Icon';
 import { Menu } from './Menu';
 

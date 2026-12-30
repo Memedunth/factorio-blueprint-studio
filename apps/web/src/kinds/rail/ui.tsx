@@ -7,12 +7,12 @@ import { ItemPicker } from '../../components/ItemPicker';
 import { TargetsForm } from '../../components/TargetsForm';
 import type { TargetRow } from '../../form/factoryForm';
 import { useI18n } from '../../i18n/I18nProvider';
-import { interpolate } from '../../i18n/translate';
 import type { FactoryKindUi, KindFormProps } from '../contract';
 import { KindMoreSettings } from '../fields';
 import { BlockPicture, ChoiceCards, CrossingPicture, FinishPicture } from './ChoiceCards';
 import { finishes } from './finishes';
-import { railMessagesEn, railMessagesUk } from './messages';
+import { railMessages as messages } from './messages';
+import { kindText } from '../useKindText';
 import { controlRequest, railPresets } from './presets';
 import {
   controlRailRequest, isBlockSide, maxBlockSide, maxInputs, maxNameLength, maxTargets, maxWorkshops, minBlockSide, railBeltTiers, railFinishes, targetsRailRequest,
@@ -21,7 +21,6 @@ import {
 } from './request';
 import { rowsOf, targetsOf } from './targetRows';
 
-const messages = { en: railMessagesEn, uk: railMessagesUk };
 const beltTiers = railBeltTiers(catalog);
 
 /** The first free name `W1`, `W2`… */
@@ -53,7 +52,7 @@ function RailTargets({ targets, onChange }: { targets: readonly RailTarget[]; on
 
 function RailForm({ value, onChange, advanced }: KindFormProps<RailRequest>) {
   const { locale, t } = useI18n();
-  const text: Text = (key, params) => interpolate(messages[locale][key] ?? key, params);
+  const text: Text = (key, params) => kindText(messages, locale, key, params);
   const { targets, workshops, beltTier, preset, crossing, shape, blockSize, finish } = value;
   /** Roads and blocks do not depend on the workshop mode. */
   const roads = { ...(crossing && { crossing }), ...(shape && { shape }), ...(blockSize && { blockSize }), ...(finish && { finish }) };

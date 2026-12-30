@@ -1,19 +1,17 @@
 import { useCallback } from 'react';
 import { useI18n } from '../i18n/I18nProvider';
 import { interpolate } from '../i18n/translate';
-import type { MessageParams } from '../i18n/translate';
-import type { FactoryKindUi } from './contract';
-
-type KindMessages = FactoryKindUi<unknown>['messages'];
+import type { Locale, MessageParams } from '../i18n/translate';
+import type { KindMessages } from '../i18n/locale';
 
 /** Text from the kind's own dictionary in the site language; a key without text is returned as is so the gap is visible. */
-export function kindText(messages: KindMessages, locale: keyof KindMessages, key: string, params?: MessageParams): string {
-  const template = messages[locale][key] ?? messages.en[key];
+export function kindText(messages: KindMessages, locale: Locale, key: string, params?: MessageParams): string {
+  const template = messages[locale]?.[key];
   return template === undefined ? key : interpolate(template, params);
 }
 
-export function hasKindText(messages: KindMessages, locale: keyof KindMessages, key: string): boolean {
-  return messages[locale][key] !== undefined || messages.en[key] !== undefined;
+export function hasKindText(messages: KindMessages, locale: Locale, key: string): boolean {
+  return messages[locale]?.[key] !== undefined;
 }
 
 /** The kind dictionary translator for forms: `kt('form.rate')`. */

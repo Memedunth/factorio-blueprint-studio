@@ -1,5 +1,5 @@
 import type { ValidationIssue } from '@fbs/ir';
-import type { MessageKey } from '../i18n/en';
+import type { MessageKey } from '../i18n/messages';
 import type { MessageParams, Translator } from '../i18n/translate';
 
 /**

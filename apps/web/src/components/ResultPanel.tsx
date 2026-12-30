@@ -10,7 +10,7 @@ import { useGameAssets } from '../graphics/GameAssets';
 import { spoilageBlocksOf } from '../catalog/spoilage';
 import type { SpoilageBlock } from '../catalog/spoilage';
 import type { GenerationPreliminary, GenerationResult } from '../generation/types';
-import type { MessageKey } from '../i18n/en';
+import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/I18nProvider';
 import { localizedConstraintCodes } from '../reports/constraints';
 import { drawingMetrics } from '../reports/drawingMetrics';

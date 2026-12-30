@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import type { MessageKey } from '../i18n/en';
+import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/I18nProvider';
 
 const terrainKeys: Readonly<Record<string, MessageKey>> = {
@@ -16,7 +16,7 @@ const planetPrefix = /^(vulcanus|gleba|aquilo)_/;
 export function useMapNames() {
   const { t, item, locale } = useI18n();
   return useMemo(() => {
-    const compact = new Intl.NumberFormat(locale === 'uk' ? 'uk-UA' : 'en-US', { notation: 'compact', maximumSignificantDigits: 3 });
+    const compact = new Intl.NumberFormat(locale, { notation: 'compact', maximumSignificantDigits: 3 });
     const controlName = (name: string) => terrainKeys[name] ? t(terrainKeys[name]!) : item(name.replace(planetPrefix, '').replaceAll('_', '-'));
     return { controlName, resourceName: controlName, compact: (value: number) => compact.format(value) };
   }, [t, item, locale]);

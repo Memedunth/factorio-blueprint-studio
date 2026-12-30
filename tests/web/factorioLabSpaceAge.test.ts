@@ -5,7 +5,7 @@ import { baseGameData, loadGameData } from '../../apps/web/src/catalog/gameData'
 import type { GameData } from '../../apps/web/src/catalog/gameData';
 import { buildIntent, sciencePresetData, scienceRows } from '../../apps/web/src/form/factoryForm';
 import { InProcessGenerator } from '../../apps/web/src/generation/inProcessGenerator';
-import { dictionaries } from '../../apps/web/src/i18n/translate';
+import { localeTexts } from '../../apps/web/src/i18n/locale';
 import { normalizeIntent } from '../../apps/web/src/share/factoryLink';
 import { factorioLabMods } from '../../apps/web/src/share/factorioLab/factorioLabData';
 import { splitQuality, unpackHashList } from '../../apps/web/src/share/factorioLab/hashList';
@@ -162,10 +162,10 @@ describe('science preset data', () => {
   it('every new text exists in both languages', () => {
     for (const locale of ['en', 'uk'] as const) {
       for (const key of ['flab.error.game-data', 'flab.drop.locations', 'science.labsHintSpaceAge'] as const) {
-        expect(dictionaries[locale][key], `${locale} ${key}`).toBeTruthy();
+        expect(localeTexts(locale).site[key], `${locale} ${key}`).toBeTruthy();
       }
-      expect(Object.keys(dictionaries[locale])).not.toContain('flab.drop.dataset');
+      expect(Object.keys(localeTexts(locale).site)).not.toContain('flab.drop.dataset');
     }
-    expect(Object.keys(dictionaries.uk).sort()).toEqual(Object.keys(dictionaries.en).sort());
+    expect(Object.keys(localeTexts('uk').site).sort()).toEqual(Object.keys(localeTexts('en').site).sort());
   });
 });
