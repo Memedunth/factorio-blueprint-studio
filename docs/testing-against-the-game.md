@@ -77,14 +77,10 @@ The stand needs a copy of the game, so it does not run in CI. It is run by hand 
 The engine works without the site:
 
 ```bash
-git clone https://github.com/Memedunth/factorio-blueprint-studio.git
-cd factorio-blueprint-studio
-npm ci
-npm run build -w packages/cli
-node packages/cli/dist/cli.js "30 iron-plate/s" --layout workshops --ascii
+npx factorio-blueprint-studio "30 iron-plate/s" --layout workshops --ascii
 ```
 
-With Factorio installed, `npm run verify:ingame -- --scenario iron-plate-30` builds the same request in the game and measures it.
+With the repository and Factorio installed, `npm run verify:ingame -- --scenario iron-plate-30` builds the same request in the game and measures it.
 [The stand's own page](../tools/ingame-verify/README.md) describes every mode.
 
 The most useful thing you can send is a request that breaks it:

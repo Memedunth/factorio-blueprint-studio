@@ -4,10 +4,11 @@ Turns a production goal, such as "30 iron plates per second", into a Factorio bl
 Node.js 22 or newer. It is the engine of the [Factorio Blueprint Studio site](https://memedunth.github.io/factorio-blueprint-studio/),
 for Factorio 2.1 and *Space Age*.
 
-**Beta.** The interface can change before 1.0. Until the package is on npm, build it from the repository with `npm ci` and
-`npm run build -w packages/cli`, and run `node packages/cli/dist/cli.js` where this page says `factorio-blueprint-studio`.
+**Beta.** The interface can change before 1.0.
 
 ## Command
+
+Run it with `npx factorio-blueprint-studio`, or install it with `npm install --global factorio-blueprint-studio`:
 
 ```bash
 factorio-blueprint-studio "30 iron-plate/s" --ascii
@@ -22,6 +23,10 @@ The exit code is 0 when it worked, 1 when the request cannot be built or `check`
 the options.
 
 ## Library
+
+```bash
+npm install factorio-blueprint-studio
+```
 
 ```js
 import { generateBlueprint } from 'factorio-blueprint-studio';
@@ -48,7 +53,7 @@ const { blueprint, parts, machines, inputs, warnings } = await generateBlueprint
 | `machines` | Machines to prefer, for example `['electric-furnace']` |
 | `spaceAge`, `surface` | *Space Age* data and the planet, `nauvis` by default |
 
-[`examples/`](examples) has three short programs.
+[`examples/`](https://github.com/Memedunth/factorio-blueprint-studio/tree/main/packages/cli/examples) has three short programs.
 
 ## What to expect
 
