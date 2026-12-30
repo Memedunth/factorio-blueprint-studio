@@ -64,12 +64,10 @@ exports PNG images, and searches for a smaller layout for up to two minutes on r
 
 ## Command line and library
 
-The same engine without the site, for scripts, mods and other tools. It is not on npm yet, so build it from the repository:
+The same engine without the site, for scripts, mods and other tools. With Node.js 22 or newer:
 
 ```bash
-npm ci
-npm run build -w packages/cli
-node packages/cli/dist/cli.js "30 iron-plate/s" --ascii
+npx factorio-blueprint-studio "30 iron-plate/s" --ascii
 ```
 
 It prints the blueprint string. As a library it is one call, `generateBlueprint({ targets: [{ item: 'iron-plate', ratePerSecond: 30 }] })`.
