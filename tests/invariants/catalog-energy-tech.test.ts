@@ -103,6 +103,6 @@ describe('technologies', () => {
   });
 
   it('carries the bumped catalog version', () => {
-    expect(catalog.version).toBe('vanilla-2.1.25-r3');
+    expect(catalog.version).toBe('vanilla-2.1.28-r3');
   });
 });

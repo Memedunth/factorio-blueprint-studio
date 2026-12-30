@@ -169,7 +169,7 @@ describe('Space Age belt factories', () => {
     const intent = normalizeIntent(buildIntent([newRow('wooden-chest', '1')], defaultOptions, 'advanced',
       { game: spaceAge, surfaceId: 'vulcanus', suppliedItems: ['wood'] }));
     const hash = encodeFactoryHash(intent, versions, 'highs');
-    expect(JSON.parse(Buffer.from(hash.slice(2), 'base64url').toString())).toMatchObject({ s: 6, c: 'space-age-2.1.25-r1' });
+    expect(JSON.parse(Buffer.from(hash.slice(2), 'base64url').toString())).toMatchObject({ s: 6, c: 'space-age-2.1.28-r1' });
     expect(decodeFactoryHash(`#${hash}`, versions)).toEqual({ kind: 'ok', intent, planner: 'highs' });
     expect(formFromIntent(intent, spaceAge).mode).toBe('advanced');
 

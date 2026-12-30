@@ -19,7 +19,7 @@ import { buildDataset } from '../../tools/catalog-gen/src/transform.js';
  */
 const dataset = await loadSpaceAgeDataset();
 /** The dump is git-ignored: it lies only in the main folder (three levels up from an agent's working folder). */
-const dumpPath = ['.', '../../..'].map((root) => `${root}/tools/catalog-gen/dumps/space-age-2.1.25/data-raw-dump.json`).find(existsSync);
+const dumpPath = ['.', '../../..'].map((root) => `${root}/tools/catalog-gen/dumps/space-age-2.1.28/data-raw-dump.json`).find(existsSync);
 
 describe('Space Age energy data', () => {
   it('describes the fusion pair from the dump', () => {
@@ -73,7 +73,7 @@ describe('Space Age energy data', () => {
   });
 
   it.runIf(dumpPath !== undefined)('matches a fresh run of the generator on the raw dump', () => {
-    const fresh = buildDataset(JSON.parse(readFileSync(dumpPath!, 'utf8')), 'space-age-2.1.25');
+    const fresh = buildDataset(JSON.parse(readFileSync(dumpPath!, 'utf8')), 'space-age-2.1.28');
     expect(fusionPlantData(fresh)).toEqual(fusionPlantData(dataset));
     expect(surfaceLightning(fresh, 'fulgora')).toEqual(surfaceLightning(dataset, 'fulgora'));
   });

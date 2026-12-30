@@ -15,7 +15,7 @@ Large factories fill their belts for a long time. Wait until the warm-up time sh
 
 ## Changing the code
 
-You need Node.js 20 or newer and npm. Rust is needed only for the production build and the WebAssembly cores, a copy of
+You need Node.js 22 or newer and npm. Rust is needed only for the production build and the WebAssembly cores, a copy of
 Factorio only for the in-game test stand. Setup and commands are in the [README](README.md#running-it).
 
 ```bash

@@ -1,6 +1,6 @@
 {
 "schema": 3,
-"label": "space-age-2.1.25",
+"label": "space-age-2.1.28",
 "fluidSegmentLimit": 320,
 "pumpableFluids": ["water","heavy-oil","ammoniacal-solution","lava"],
 "recipes": [

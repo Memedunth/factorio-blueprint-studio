@@ -72,7 +72,7 @@ function ok(result: FactorioLabImport): Extract<FactorioLabImport, { kind: 'ok' 
 }
 
 const codes = (result: FactorioLabImport) => result.dropped.map(({ code }) => code);
-const versions = { engine: '1.2.3', catalog: 'vanilla-2.1.25' };
+const versions = { engine: '1.2.3', catalog: 'vanilla-2.1.28' };
 
 describe('FactorioLab compression', () => {
   it('reads the base64 indices and mends a cut tail like FactorioLab', async () => {

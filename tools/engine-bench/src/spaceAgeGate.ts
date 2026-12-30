@@ -19,7 +19,7 @@ import { graphDifference } from './solverParity.js';
  * says how to get it and finishes successfully. The profile is vanilla over the Space Age set, as in the generator smoke
  * test: all planets together, without surface rules.
  *
- *   npm run bench:solver:space-age -- [--dataset tools/catalog-gen/dumps/space-age-2.1.25/space-age.json]
+ *   npm run bench:solver:space-age -- [--dataset tools/catalog-gen/dumps/space-age-2.1.28/space-age.json]
  *
  * Surface mode: on the committed set `packages/data/src/generated/space-age.json` with the Space Age profile: for each of
  * the six surfaces (or a comma separated list) how many targets are reachable, how many of them
@@ -31,7 +31,7 @@ import { graphDifference } from './solverParity.js';
  *   npm run bench:solver:space-age -- --surfaces [nauvis,vulcanus,...]
  */
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
-const defaultDataset = 'tools/catalog-gen/dumps/space-age-2.1.25/space-age.json';
+const defaultDataset = 'tools/catalog-gen/dumps/space-age-2.1.28/space-age.json';
 const flag = process.argv.indexOf('--dataset');
 const datasetPath = path.resolve(root, flag >= 0 ? process.argv[flag + 1]! : defaultDataset);
 const print = (line = '') => process.stdout.write(`${line}\n`);
@@ -42,8 +42,8 @@ if (surfaceFlag >= 0) {
   await runSurfaceGate(only && !only.startsWith('--') ? only.split(',') : undefined);
 } else if (!existsSync(datasetPath)) {
   print(`Space Age dataset not found: ${path.relative(root, datasetPath)}. Generate it from a local dump first:`);
-  print('  npm run catalog:gen -- --dump tools/catalog-gen/dumps/space-age-2.1.25/data-raw-dump.json '
-    + `--label space-age-2.1.25 --out ${defaultDataset}`);
+  print('  npm run catalog:gen -- --dump tools/catalog-gen/dumps/space-age-2.1.28/data-raw-dump.json '
+    + `--label space-age-2.1.28 --out ${defaultDataset}`);
 } else {
   await runGate();
 }

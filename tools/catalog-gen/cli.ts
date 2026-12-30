@@ -3,7 +3,7 @@ import { buildDataset, excerptDump, formatDataset } from './src/transform.js';
 
 /**
  * Generates the data catalog from a Factorio prototype dump. Usage is described in `tools/catalog-gen/README.md`:
- *   npm run catalog:gen -- --dump <data-raw-dump.json> --label base-2.1.25 --out packages/data/src/generated/vanilla-base.json
+ *   npm run catalog:gen -- --dump <data-raw-dump.json> --label base-2.1.28 --out packages/data/src/generated/vanilla-base.json
  *   npm run catalog:gen -- --dump <data-raw-dump.json> --excerpt tests/fixtures/data-raw-excerpt.json
  */
 const args = new Map<string, string>();

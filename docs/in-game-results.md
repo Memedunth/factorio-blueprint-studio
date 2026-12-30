@@ -6,10 +6,14 @@ and measured after the flows had settled. This page lists what was measured, inc
 
 - **Pass** means that every output reaches its planned rate within 2.5 %. Recipes with random results are judged by a
   statistical test instead.
-- Most runs used Factorio 2.1.28, the older ones 2.1.25. All were made in December 2026.
+- Most runs used Factorio 2.1.28, the current stable version, the older ones 2.1.25; recipes and machines are the same in both.
+  All were made in December 2026.
 - A pass proves that blueprint at that rate. It does not prove every other rate.
 
 ## Belt factories, base game
+
+The 15 standard scenarios of the stand (plates, circuits, processing units, the six science packs, research and 60 science packs
+per minute on a main bus) were repeated on 2.1.28 with this version of the code: all pass.
 
 | What | Measured | Result |
 |---|---|---|
