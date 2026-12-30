@@ -13,6 +13,6 @@
   "dependencies": {
     "@fbs/engine": "*",
     "@fbs/ir": "*",
-    "highs": "1.16.0"
+    "highs": "1.16.1"
   }
 }
