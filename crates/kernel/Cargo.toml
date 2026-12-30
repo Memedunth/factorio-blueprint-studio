@@ -1,0 +1,20 @@
+[package]
+name = "fbs-kernel"
+version = "0.1.0"
+description = "Search kernel of Factorio Blueprint Studio: route search of the compact factory composer"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+# Bindings for the wasm32 build; the native build and the tests do not need them.
+wasm = ["dep:wasm-bindgen"]
+
+[dependencies]
+wasm-bindgen = { version = "=0.2.100", optional = true }
+
+[dev-dependencies]
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }

@@ -1,0 +1,3263 @@
+{
+ "set": "signals",
+ "factorioVersion": "2.1.25",
+ "blueprintOffset": {
+  "x": 0,
+  "y": 0
+ },
+ "entities": [
+  {
+   "entityNumber": 1,
+   "name": "rail-signal",
+   "type": "rail-signal",
+   "position": {
+    "x": -1.5,
+    "y": 80.5
+   },
+   "direction": 14,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     -1.69921875,
+     80.30078125
+    ],
+    [
+     -1.30078125,
+     80.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 1,
+    "y": 81
+   },
+   "blueprintPosition": {
+    "x": -1.5,
+    "y": 80.5
+   }
+  },
+  {
+   "entityNumber": 2,
+   "name": "rail-signal",
+   "type": "rail-signal",
+   "position": {
+    "x": -0.5,
+    "y": 20.5
+   },
+   "direction": 0,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     -0.69921875,
+     20.30078125
+    ],
+    [
+     -0.30078125,
+     20.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 1,
+    "y": 21
+   },
+   "blueprintPosition": {
+    "x": -0.5,
+    "y": 20.5
+   }
+  },
+  {
+   "entityNumber": 3,
+   "name": "rail-signal",
+   "type": "rail-signal",
+   "position": {
+    "x": -0.5,
+    "y": 58.5
+   },
+   "direction": 15,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     -0.69921875,
+     58.30078125
+    ],
+    [
+     -0.30078125,
+     58.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 1,
+    "y": 60
+   },
+   "blueprintPosition": {
+    "x": -0.5,
+    "y": 58.5
+   }
+  },
+  {
+   "entityNumber": 4,
+   "name": "rail-chain-signal",
+   "type": "rail-chain-signal",
+   "position": {
+    "x": -0.5,
+    "y": 61.5
+   },
+   "direction": 0,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     -0.69921875,
+     61.30078125
+    ],
+    [
+     -0.30078125,
+     61.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 1,
+    "y": 60
+   },
+   "blueprintPosition": {
+    "x": -0.5,
+    "y": 61.5
+   }
+  },
+  {
+   "entityNumber": 5,
+   "name": "rail-chain-signal",
+   "type": "rail-chain-signal",
+   "position": {
+    "x": 0.5,
+    "y": 42.5
+   },
+   "direction": 15,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     0.30078125,
+     42.30078125
+    ],
+    [
+     0.69921875,
+     42.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 1,
+    "y": 41
+   },
+   "blueprintPosition": {
+    "x": 0.5,
+    "y": 42.5
+   }
+  },
+  {
+   "entityNumber": 6,
+   "name": "rail-chain-signal",
+   "type": "rail-chain-signal",
+   "position": {
+    "x": 0.5,
+    "y": 78.5
+   },
+   "direction": 6,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     0.30078125,
+     78.30078125
+    ],
+    [
+     0.69921875,
+     78.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 1,
+    "y": 81
+   },
+   "blueprintPosition": {
+    "x": 0.5,
+    "y": 78.5
+   }
+  },
+  {
+   "entityNumber": 7,
+   "name": "rail-chain-signal",
+   "type": "rail-chain-signal",
+   "position": {
+    "x": 0.5,
+    "y": 82.5
+   },
+   "direction": 15,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     0.30078125,
+     82.30078125
+    ],
+    [
+     0.69921875,
+     82.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 1,
+    "y": 81
+   },
+   "blueprintPosition": {
+    "x": 0.5,
+    "y": 82.5
+   }
+  },
+  {
+   "entityNumber": 8,
+   "name": "straight-rail",
+   "type": "straight-rail",
+   "position": {
+    "x": 1,
+    "y": 21
+   },
+   "direction": 0,
+   "tileWidth": 2,
+   "tileHeight": 2,
+   "prototypeTileWidth": 2,
+   "prototypeTileHeight": 2,
+   "boundingBox": [
+    [
+     0.30078125,
+     20.01171875
+    ],
+    [
+     1.69921875,
+     21.98828125
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 1,
+    "y": 21
+   }
+  },
+  {
+   "entityNumber": 9,
+   "name": "half-diagonal-rail",
+   "type": "half-diagonal-rail",
+   "position": {
+    "x": 1,
+    "y": 41
+   },
+   "direction": 0,
+   "tileWidth": 2,
+   "tileHeight": 2,
+   "prototypeTileWidth": 2,
+   "prototypeTileHeight": 2,
+   "boundingBox": [
+    [
+     0.25,
+     39.1015625
+    ],
+    [
+     1.75,
+     42.8984375
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 1,
+    "y": 41
+   }
+  },
+  {
+   "entityNumber": 10,
+   "name": "curved-rail-a",
+   "type": "curved-rail-a",
+   "position": {
+    "x": 1,
+    "y": 60
+   },
+   "direction": 0,
+   "tileWidth": 2,
+   "tileHeight": 4,
+   "prototypeTileWidth": 2,
+   "prototypeTileHeight": 4,
+   "boundingBox": [
+    [
+     -0.046875,
+     56.95703125
+    ],
+    [
+     1.3515625,
+     61.98828125
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 1,
+    "y": 60
+   }
+  },
+  {
+   "entityNumber": 11,
+   "name": "curved-rail-b",
+   "type": "curved-rail-b",
+   "position": {
+    "x": 1,
+    "y": 81
+   },
+   "direction": 0,
+   "tileWidth": 2,
+   "tileHeight": 2,
+   "prototypeTileWidth": 2,
+   "prototypeTileHeight": 2,
+   "boundingBox": [
+    [
+     -0.14453125,
+     78.49609375
+    ],
+    [
+     1.25390625,
+     83.37109375
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 1,
+    "y": 81
+   }
+  },
+  {
+   "entityNumber": 12,
+   "name": "rail-chain-signal",
+   "type": "rail-chain-signal",
+   "position": {
+    "x": 1.5,
+    "y": 57.5
+   },
+   "direction": 7,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     1.30078125,
+     57.30078125
+    ],
+    [
+     1.69921875,
+     57.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 1,
+    "y": 60
+   },
+   "blueprintPosition": {
+    "x": 1.5,
+    "y": 57.5
+   }
+  },
+  {
+   "entityNumber": 13,
+   "name": "rail-chain-signal",
+   "type": "rail-chain-signal",
+   "position": {
+    "x": 2.5,
+    "y": 20.5
+   },
+   "direction": 8,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     2.30078125,
+     20.30078125
+    ],
+    [
+     2.69921875,
+     20.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 1,
+    "y": 21
+   },
+   "blueprintPosition": {
+    "x": 2.5,
+    "y": 20.5
+   }
+  },
+  {
+   "entityNumber": 14,
+   "name": "rail-signal",
+   "type": "rail-signal",
+   "position": {
+    "x": 2.5,
+    "y": 41.5
+   },
+   "direction": 7,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     2.30078125,
+     41.30078125
+    ],
+    [
+     2.69921875,
+     41.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 1,
+    "y": 41
+   },
+   "blueprintPosition": {
+    "x": 2.5,
+    "y": 41.5
+   }
+  },
+  {
+   "entityNumber": 15,
+   "name": "rail-signal",
+   "type": "rail-signal",
+   "position": {
+    "x": 2.5,
+    "y": 61.5
+   },
+   "direction": 8,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     2.30078125,
+     61.30078125
+    ],
+    [
+     2.69921875,
+     61.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 1,
+    "y": 60
+   },
+   "blueprintPosition": {
+    "x": 2.5,
+    "y": 61.5
+   }
+  },
+  {
+   "entityNumber": 16,
+   "name": "rail-signal",
+   "type": "rail-signal",
+   "position": {
+    "x": 2.5,
+    "y": 81.5
+   },
+   "direction": 7,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     2.30078125,
+     81.30078125
+    ],
+    [
+     2.69921875,
+     81.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 1,
+    "y": 81
+   },
+   "blueprintPosition": {
+    "x": 2.5,
+    "y": 81.5
+   }
+  },
+  {
+   "entityNumber": 17,
+   "name": "rail-chain-signal",
+   "type": "rail-chain-signal",
+   "position": {
+    "x": 18.5,
+    "y": 19.5
+   },
+   "direction": 2,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     18.30078125,
+     19.30078125
+    ],
+    [
+     18.69921875,
+     19.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 20,
+    "y": 20
+   },
+   "blueprintPosition": {
+    "x": 18.5,
+    "y": 19.5
+   }
+  },
+  {
+   "entityNumber": 18,
+   "name": "rail-chain-signal",
+   "type": "rail-chain-signal",
+   "position": {
+    "x": 19.5,
+    "y": 41.5
+   },
+   "direction": 1,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     19.30078125,
+     41.30078125
+    ],
+    [
+     19.69921875,
+     41.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 21,
+    "y": 41
+   },
+   "blueprintPosition": {
+    "x": 19.5,
+    "y": 41.5
+   }
+  },
+  {
+   "entityNumber": 19,
+   "name": "rail-chain-signal",
+   "type": "rail-chain-signal",
+   "position": {
+    "x": 19.5,
+    "y": 61.5
+   },
+   "direction": 0,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     19.30078125,
+     61.30078125
+    ],
+    [
+     19.69921875,
+     61.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 21,
+    "y": 60
+   },
+   "blueprintPosition": {
+    "x": 19.5,
+    "y": 61.5
+   }
+  },
+  {
+   "entityNumber": 20,
+   "name": "rail-chain-signal",
+   "type": "rail-chain-signal",
+   "position": {
+    "x": 19.5,
+    "y": 81.5
+   },
+   "direction": 1,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     19.30078125,
+     81.30078125
+    ],
+    [
+     19.69921875,
+     81.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 21,
+    "y": 81
+   },
+   "blueprintPosition": {
+    "x": 19.5,
+    "y": 81.5
+   }
+  },
+  {
+   "entityNumber": 21,
+   "name": "straight-rail",
+   "type": "straight-rail",
+   "position": {
+    "x": 20,
+    "y": 20
+   },
+   "direction": 2,
+   "tileWidth": 4,
+   "tileHeight": 4,
+   "prototypeTileWidth": 2,
+   "prototypeTileHeight": 2,
+   "boundingBox": [
+    [
+     19.30078125,
+     18.65234375
+    ],
+    [
+     20.69921875,
+     21.34765625
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 20,
+    "y": 20
+   }
+  },
+  {
+   "entityNumber": 22,
+   "name": "rail-signal",
+   "type": "rail-signal",
+   "position": {
+    "x": 20.5,
+    "y": 21.5
+   },
+   "direction": 10,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     20.30078125,
+     21.30078125
+    ],
+    [
+     20.69921875,
+     21.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 20,
+    "y": 20
+   },
+   "blueprintPosition": {
+    "x": 20.5,
+    "y": 21.5
+   }
+  },
+  {
+   "entityNumber": 23,
+   "name": "rail-signal",
+   "type": "rail-signal",
+   "position": {
+    "x": 20.5,
+    "y": 57.5
+   },
+   "direction": 1,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     20.30078125,
+     57.30078125
+    ],
+    [
+     20.69921875,
+     57.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 21,
+    "y": 60
+   },
+   "blueprintPosition": {
+    "x": 20.5,
+    "y": 57.5
+   }
+  },
+  {
+   "entityNumber": 24,
+   "name": "half-diagonal-rail",
+   "type": "half-diagonal-rail",
+   "position": {
+    "x": 21,
+    "y": 41
+   },
+   "direction": 2,
+   "tileWidth": 2,
+   "tileHeight": 2,
+   "prototypeTileWidth": 2,
+   "prototypeTileHeight": 2,
+   "boundingBox": [
+    [
+     20.25,
+     39.1015625
+    ],
+    [
+     21.75,
+     42.8984375
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 21,
+    "y": 41
+   }
+  },
+  {
+   "entityNumber": 25,
+   "name": "curved-rail-a",
+   "type": "curved-rail-a",
+   "position": {
+    "x": 21,
+    "y": 60
+   },
+   "direction": 2,
+   "tileWidth": 2,
+   "tileHeight": 4,
+   "prototypeTileWidth": 2,
+   "prototypeTileHeight": 4,
+   "boundingBox": [
+    [
+     20.6484375,
+     56.95703125
+    ],
+    [
+     22.046875,
+     61.98828125
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 21,
+    "y": 60
+   }
+  },
+  {
+   "entityNumber": 26,
+   "name": "curved-rail-b",
+   "type": "curved-rail-b",
+   "position": {
+    "x": 21,
+    "y": 81
+   },
+   "direction": 2,
+   "tileWidth": 2,
+   "tileHeight": 2,
+   "prototypeTileWidth": 2,
+   "prototypeTileHeight": 2,
+   "boundingBox": [
+    [
+     20.74609375,
+     78.49609375
+    ],
+    [
+     22.14453125,
+     83.37109375
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 21,
+    "y": 81
+   }
+  },
+  {
+   "entityNumber": 27,
+   "name": "rail-signal",
+   "type": "rail-signal",
+   "position": {
+    "x": 21.5,
+    "y": 42.5
+   },
+   "direction": 9,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     21.30078125,
+     42.30078125
+    ],
+    [
+     21.69921875,
+     42.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 21,
+    "y": 41
+   },
+   "blueprintPosition": {
+    "x": 21.5,
+    "y": 42.5
+   }
+  },
+  {
+   "entityNumber": 28,
+   "name": "rail-signal",
+   "type": "rail-signal",
+   "position": {
+    "x": 21.5,
+    "y": 78.5
+   },
+   "direction": 2,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     21.30078125,
+     78.30078125
+    ],
+    [
+     21.69921875,
+     78.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 21,
+    "y": 81
+   },
+   "blueprintPosition": {
+    "x": 21.5,
+    "y": 78.5
+   }
+  },
+  {
+   "entityNumber": 29,
+   "name": "rail-signal",
+   "type": "rail-signal",
+   "position": {
+    "x": 21.5,
+    "y": 82.5
+   },
+   "direction": 9,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     21.30078125,
+     82.30078125
+    ],
+    [
+     21.69921875,
+     82.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 21,
+    "y": 81
+   },
+   "blueprintPosition": {
+    "x": 21.5,
+    "y": 82.5
+   }
+  },
+  {
+   "entityNumber": 30,
+   "name": "rail-chain-signal",
+   "type": "rail-chain-signal",
+   "position": {
+    "x": 22.5,
+    "y": 58.5
+   },
+   "direction": 9,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     22.30078125,
+     58.30078125
+    ],
+    [
+     22.69921875,
+     58.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 21,
+    "y": 60
+   },
+   "blueprintPosition": {
+    "x": 22.5,
+    "y": 58.5
+   }
+  },
+  {
+   "entityNumber": 31,
+   "name": "rail-signal",
+   "type": "rail-signal",
+   "position": {
+    "x": 22.5,
+    "y": 61.5
+   },
+   "direction": 8,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     22.30078125,
+     61.30078125
+    ],
+    [
+     22.69921875,
+     61.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 21,
+    "y": 60
+   },
+   "blueprintPosition": {
+    "x": 22.5,
+    "y": 61.5
+   }
+  },
+  {
+   "entityNumber": 32,
+   "name": "rail-chain-signal",
+   "type": "rail-chain-signal",
+   "position": {
+    "x": 23.5,
+    "y": 80.5
+   },
+   "direction": 10,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     23.30078125,
+     80.30078125
+    ],
+    [
+     23.69921875,
+     80.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 21,
+    "y": 81
+   },
+   "blueprintPosition": {
+    "x": 23.5,
+    "y": 80.5
+   }
+  },
+  {
+   "entityNumber": 33,
+   "name": "rail-chain-signal",
+   "type": "rail-chain-signal",
+   "position": {
+    "x": 38.5,
+    "y": 59.5
+   },
+   "direction": 4,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     38.30078125,
+     59.30078125
+    ],
+    [
+     38.69921875,
+     59.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 40,
+    "y": 61
+   },
+   "blueprintPosition": {
+    "x": 38.5,
+    "y": 59.5
+   }
+  },
+  {
+   "entityNumber": 34,
+   "name": "rail-signal",
+   "type": "rail-signal",
+   "position": {
+    "x": 38.5,
+    "y": 62.5
+   },
+   "direction": 12,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     38.30078125,
+     62.30078125
+    ],
+    [
+     38.69921875,
+     62.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 40,
+    "y": 61
+   },
+   "blueprintPosition": {
+    "x": 38.5,
+    "y": 62.5
+   }
+  },
+  {
+   "entityNumber": 35,
+   "name": "rail-chain-signal",
+   "type": "rail-chain-signal",
+   "position": {
+    "x": 39.5,
+    "y": 40.5
+   },
+   "direction": 3,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     39.30078125,
+     40.30078125
+    ],
+    [
+     39.69921875,
+     40.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 41,
+    "y": 41
+   },
+   "blueprintPosition": {
+    "x": 39.5,
+    "y": 40.5
+   }
+  },
+  {
+   "entityNumber": 36,
+   "name": "rail-chain-signal",
+   "type": "rail-chain-signal",
+   "position": {
+    "x": 39.5,
+    "y": 80.5
+   },
+   "direction": 3,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     39.30078125,
+     80.30078125
+    ],
+    [
+     39.69921875,
+     80.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 41,
+    "y": 81
+   },
+   "blueprintPosition": {
+    "x": 39.5,
+    "y": 80.5
+   }
+  },
+  {
+   "entityNumber": 37,
+   "name": "curved-rail-a",
+   "type": "curved-rail-a",
+   "position": {
+    "x": 40,
+    "y": 61
+   },
+   "direction": 4,
+   "tileWidth": 4,
+   "tileHeight": 2,
+   "prototypeTileWidth": 2,
+   "prototypeTileHeight": 4,
+   "boundingBox": [
+    [
+     39.828125,
+     58.13671875
+    ],
+    [
+     41.2265625,
+     63.16796875
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 40,
+    "y": 61
+   }
+  },
+  {
+   "entityNumber": 38,
+   "name": "rail-signal",
+   "type": "rail-signal",
+   "position": {
+    "x": 40.5,
+    "y": 42.5
+   },
+   "direction": 11,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     40.30078125,
+     42.30078125
+    ],
+    [
+     40.69921875,
+     42.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 41,
+    "y": 41
+   },
+   "blueprintPosition": {
+    "x": 40.5,
+    "y": 42.5
+   }
+  },
+  {
+   "entityNumber": 39,
+   "name": "rail-signal",
+   "type": "rail-signal",
+   "position": {
+    "x": 40.5,
+    "y": 82.5
+   },
+   "direction": 11,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     40.30078125,
+     82.30078125
+    ],
+    [
+     40.69921875,
+     82.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 41,
+    "y": 81
+   },
+   "blueprintPosition": {
+    "x": 40.5,
+    "y": 82.5
+   }
+  },
+  {
+   "entityNumber": 40,
+   "name": "straight-rail",
+   "type": "straight-rail",
+   "position": {
+    "x": 41,
+    "y": 21
+   },
+   "direction": 4,
+   "tileWidth": 2,
+   "tileHeight": 2,
+   "prototypeTileWidth": 2,
+   "prototypeTileHeight": 2,
+   "boundingBox": [
+    [
+     40.30078125,
+     20.01171875
+    ],
+    [
+     41.69921875,
+     21.98828125
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 41,
+    "y": 21
+   }
+  },
+  {
+   "entityNumber": 41,
+   "name": "half-diagonal-rail",
+   "type": "half-diagonal-rail",
+   "position": {
+    "x": 41,
+    "y": 41
+   },
+   "direction": 4,
+   "tileWidth": 2,
+   "tileHeight": 2,
+   "prototypeTileWidth": 2,
+   "prototypeTileHeight": 2,
+   "boundingBox": [
+    [
+     40.25,
+     39.1015625
+    ],
+    [
+     41.75,
+     42.8984375
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 41,
+    "y": 41
+   }
+  },
+  {
+   "entityNumber": 42,
+   "name": "curved-rail-b",
+   "type": "curved-rail-b",
+   "position": {
+    "x": 41,
+    "y": 81
+   },
+   "direction": 4,
+   "tileWidth": 2,
+   "tileHeight": 2,
+   "prototypeTileWidth": 2,
+   "prototypeTileHeight": 2,
+   "boundingBox": [
+    [
+     40.3671875,
+     78.1171875
+    ],
+    [
+     41.765625,
+     82.9921875
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 41,
+    "y": 81
+   }
+  },
+  {
+   "entityNumber": 43,
+   "name": "rail-signal",
+   "type": "rail-signal",
+   "position": {
+    "x": 41.5,
+    "y": 19.5
+   },
+   "direction": 4,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     41.30078125,
+     19.30078125
+    ],
+    [
+     41.69921875,
+     19.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 41,
+    "y": 21
+   },
+   "blueprintPosition": {
+    "x": 41.5,
+    "y": 19.5
+   }
+  },
+  {
+   "entityNumber": 44,
+   "name": "rail-chain-signal",
+   "type": "rail-chain-signal",
+   "position": {
+    "x": 41.5,
+    "y": 22.5
+   },
+   "direction": 12,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     41.30078125,
+     22.30078125
+    ],
+    [
+     41.69921875,
+     22.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 41,
+    "y": 21
+   },
+   "blueprintPosition": {
+    "x": 41.5,
+    "y": 22.5
+   }
+  },
+  {
+   "entityNumber": 45,
+   "name": "rail-signal",
+   "type": "rail-signal",
+   "position": {
+    "x": 41.5,
+    "y": 59.5
+   },
+   "direction": 3,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     41.30078125,
+     59.30078125
+    ],
+    [
+     41.69921875,
+     59.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 40,
+    "y": 61
+   },
+   "blueprintPosition": {
+    "x": 41.5,
+    "y": 59.5
+   }
+  },
+  {
+   "entityNumber": 46,
+   "name": "rail-signal",
+   "type": "rail-signal",
+   "position": {
+    "x": 41.5,
+    "y": 78.5
+   },
+   "direction": 2,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     41.30078125,
+     78.30078125
+    ],
+    [
+     41.69921875,
+     78.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 41,
+    "y": 81
+   },
+   "blueprintPosition": {
+    "x": 41.5,
+    "y": 78.5
+   }
+  },
+  {
+   "entityNumber": 47,
+   "name": "rail-chain-signal",
+   "type": "rail-chain-signal",
+   "position": {
+    "x": 42.5,
+    "y": 61.5
+   },
+   "direction": 11,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     42.30078125,
+     61.30078125
+    ],
+    [
+     42.69921875,
+     61.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 40,
+    "y": 61
+   },
+   "blueprintPosition": {
+    "x": 42.5,
+    "y": 61.5
+   }
+  },
+  {
+   "entityNumber": 48,
+   "name": "rail-chain-signal",
+   "type": "rail-chain-signal",
+   "position": {
+    "x": 43.5,
+    "y": 80.5
+   },
+   "direction": 10,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     43.30078125,
+     80.30078125
+    ],
+    [
+     43.69921875,
+     80.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 41,
+    "y": 81
+   },
+   "blueprintPosition": {
+    "x": 43.5,
+    "y": 80.5
+   }
+  },
+  {
+   "entityNumber": 49,
+   "name": "rail-signal",
+   "type": "rail-signal",
+   "position": {
+    "x": 58.5,
+    "y": 20.5
+   },
+   "direction": 14,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     58.30078125,
+     20.30078125
+    ],
+    [
+     58.69921875,
+     20.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 60,
+    "y": 20
+   },
+   "blueprintPosition": {
+    "x": 58.5,
+    "y": 20.5
+   }
+  },
+  {
+   "entityNumber": 50,
+   "name": "rail-chain-signal",
+   "type": "rail-chain-signal",
+   "position": {
+    "x": 58.5,
+    "y": 59.5
+   },
+   "direction": 4,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     58.30078125,
+     59.30078125
+    ],
+    [
+     58.69921875,
+     59.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 60,
+    "y": 61
+   },
+   "blueprintPosition": {
+    "x": 58.5,
+    "y": 59.5
+   }
+  },
+  {
+   "entityNumber": 51,
+   "name": "rail-signal",
+   "type": "rail-signal",
+   "position": {
+    "x": 58.5,
+    "y": 62.5
+   },
+   "direction": 12,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     58.30078125,
+     62.30078125
+    ],
+    [
+     58.69921875,
+     62.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 60,
+    "y": 61
+   },
+   "blueprintPosition": {
+    "x": 58.5,
+    "y": 62.5
+   }
+  },
+  {
+   "entityNumber": 52,
+   "name": "rail-signal",
+   "type": "rail-signal",
+   "position": {
+    "x": 59.5,
+    "y": 41.5
+   },
+   "direction": 13,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     59.30078125,
+     41.30078125
+    ],
+    [
+     59.69921875,
+     41.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 61,
+    "y": 41
+   },
+   "blueprintPosition": {
+    "x": 59.5,
+    "y": 41.5
+   }
+  },
+  {
+   "entityNumber": 53,
+   "name": "rail-signal",
+   "type": "rail-signal",
+   "position": {
+    "x": 59.5,
+    "y": 81.5
+   },
+   "direction": 13,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     59.30078125,
+     81.30078125
+    ],
+    [
+     59.69921875,
+     81.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 61,
+    "y": 81
+   },
+   "blueprintPosition": {
+    "x": 59.5,
+    "y": 81.5
+   }
+  },
+  {
+   "entityNumber": 54,
+   "name": "straight-rail",
+   "type": "straight-rail",
+   "position": {
+    "x": 60,
+    "y": 20
+   },
+   "direction": 6,
+   "tileWidth": 4,
+   "tileHeight": 4,
+   "prototypeTileWidth": 2,
+   "prototypeTileHeight": 2,
+   "boundingBox": [
+    [
+     59.30078125,
+     18.65234375
+    ],
+    [
+     60.69921875,
+     21.34765625
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 60,
+    "y": 20
+   }
+  },
+  {
+   "entityNumber": 55,
+   "name": "curved-rail-a",
+   "type": "curved-rail-a",
+   "position": {
+    "x": 60,
+    "y": 61
+   },
+   "direction": 6,
+   "tileWidth": 4,
+   "tileHeight": 2,
+   "prototypeTileWidth": 2,
+   "prototypeTileHeight": 4,
+   "boundingBox": [
+    [
+     59.828125,
+     58.83203125
+    ],
+    [
+     61.2265625,
+     63.86328125
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 60,
+    "y": 61
+   }
+  },
+  {
+   "entityNumber": 56,
+   "name": "rail-chain-signal",
+   "type": "rail-chain-signal",
+   "position": {
+    "x": 60.5,
+    "y": 18.5
+   },
+   "direction": 6,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     60.30078125,
+     18.30078125
+    ],
+    [
+     60.69921875,
+     18.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 60,
+    "y": 20
+   },
+   "blueprintPosition": {
+    "x": 60.5,
+    "y": 18.5
+   }
+  },
+  {
+   "entityNumber": 57,
+   "name": "rail-chain-signal",
+   "type": "rail-chain-signal",
+   "position": {
+    "x": 60.5,
+    "y": 39.5
+   },
+   "direction": 5,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     60.30078125,
+     39.30078125
+    ],
+    [
+     60.69921875,
+     39.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 61,
+    "y": 41
+   },
+   "blueprintPosition": {
+    "x": 60.5,
+    "y": 39.5
+   }
+  },
+  {
+   "entityNumber": 58,
+   "name": "rail-chain-signal",
+   "type": "rail-chain-signal",
+   "position": {
+    "x": 60.5,
+    "y": 79.5
+   },
+   "direction": 5,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     60.30078125,
+     79.30078125
+    ],
+    [
+     60.69921875,
+     79.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 61,
+    "y": 81
+   },
+   "blueprintPosition": {
+    "x": 60.5,
+    "y": 79.5
+   }
+  },
+  {
+   "entityNumber": 59,
+   "name": "half-diagonal-rail",
+   "type": "half-diagonal-rail",
+   "position": {
+    "x": 61,
+    "y": 41
+   },
+   "direction": 6,
+   "tileWidth": 2,
+   "tileHeight": 2,
+   "prototypeTileWidth": 2,
+   "prototypeTileHeight": 2,
+   "boundingBox": [
+    [
+     60.25,
+     39.1015625
+    ],
+    [
+     61.75,
+     42.8984375
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 61,
+    "y": 41
+   }
+  },
+  {
+   "entityNumber": 60,
+   "name": "curved-rail-b",
+   "type": "curved-rail-b",
+   "position": {
+    "x": 61,
+    "y": 81
+   },
+   "direction": 6,
+   "tileWidth": 2,
+   "tileHeight": 2,
+   "prototypeTileWidth": 2,
+   "prototypeTileHeight": 2,
+   "boundingBox": [
+    [
+     60.3671875,
+     79.0078125
+    ],
+    [
+     61.765625,
+     83.8828125
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 61,
+    "y": 81
+   }
+  },
+  {
+   "entityNumber": 61,
+   "name": "rail-chain-signal",
+   "type": "rail-chain-signal",
+   "position": {
+    "x": 61.5,
+    "y": 62.5
+   },
+   "direction": 13,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     61.30078125,
+     62.30078125
+    ],
+    [
+     61.69921875,
+     62.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 60,
+    "y": 61
+   },
+   "blueprintPosition": {
+    "x": 61.5,
+    "y": 62.5
+   }
+  },
+  {
+   "entityNumber": 62,
+   "name": "rail-chain-signal",
+   "type": "rail-chain-signal",
+   "position": {
+    "x": 61.5,
+    "y": 83.5
+   },
+   "direction": 14,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     61.30078125,
+     83.30078125
+    ],
+    [
+     61.69921875,
+     83.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 61,
+    "y": 81
+   },
+   "blueprintPosition": {
+    "x": 61.5,
+    "y": 83.5
+   }
+  },
+  {
+   "entityNumber": 63,
+   "name": "rail-signal",
+   "type": "rail-signal",
+   "position": {
+    "x": 62.5,
+    "y": 60.5
+   },
+   "direction": 5,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     62.30078125,
+     60.30078125
+    ],
+    [
+     62.69921875,
+     60.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 60,
+    "y": 61
+   },
+   "blueprintPosition": {
+    "x": 62.5,
+    "y": 60.5
+   }
+  },
+  {
+   "entityNumber": 64,
+   "name": "rail-signal",
+   "type": "rail-signal",
+   "position": {
+    "x": 63.5,
+    "y": 81.5
+   },
+   "direction": 6,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     63.30078125,
+     81.30078125
+    ],
+    [
+     63.69921875,
+     81.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 61,
+    "y": 81
+   },
+   "blueprintPosition": {
+    "x": 63.5,
+    "y": 81.5
+   }
+  },
+  {
+   "entityNumber": 65,
+   "name": "rail-signal",
+   "type": "rail-signal",
+   "position": {
+    "x": 79.5,
+    "y": 58.5
+   },
+   "direction": 0,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     79.30078125,
+     58.30078125
+    ],
+    [
+     79.69921875,
+     58.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 81,
+    "y": 60
+   },
+   "blueprintPosition": {
+    "x": 79.5,
+    "y": 58.5
+   }
+  },
+  {
+   "entityNumber": 66,
+   "name": "rail-signal",
+   "type": "rail-signal",
+   "position": {
+    "x": 79.5,
+    "y": 80.5
+   },
+   "direction": 15,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     79.30078125,
+     80.30078125
+    ],
+    [
+     79.69921875,
+     80.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 81,
+    "y": 81
+   },
+   "blueprintPosition": {
+    "x": 79.5,
+    "y": 80.5
+   }
+  },
+  {
+   "entityNumber": 67,
+   "name": "rail-chain-signal",
+   "type": "rail-chain-signal",
+   "position": {
+    "x": 80.5,
+    "y": 62.5
+   },
+   "direction": 15,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     80.30078125,
+     62.30078125
+    ],
+    [
+     80.69921875,
+     62.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 81,
+    "y": 60
+   },
+   "blueprintPosition": {
+    "x": 80.5,
+    "y": 62.5
+   }
+  },
+  {
+   "entityNumber": 68,
+   "name": "curved-rail-a",
+   "type": "curved-rail-a",
+   "position": {
+    "x": 81,
+    "y": 60
+   },
+   "direction": 8,
+   "tileWidth": 2,
+   "tileHeight": 4,
+   "prototypeTileWidth": 2,
+   "prototypeTileHeight": 4,
+   "boundingBox": [
+    [
+     80.6484375,
+     58.01171875
+    ],
+    [
+     82.046875,
+     63.04296875
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 81,
+    "y": 60
+   }
+  },
+  {
+   "entityNumber": 69,
+   "name": "curved-rail-b",
+   "type": "curved-rail-b",
+   "position": {
+    "x": 81,
+    "y": 81
+   },
+   "direction": 8,
+   "tileWidth": 2,
+   "tileHeight": 2,
+   "prototypeTileWidth": 2,
+   "prototypeTileHeight": 2,
+   "boundingBox": [
+    [
+     80.74609375,
+     78.62890625
+    ],
+    [
+     82.14453125,
+     83.50390625
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 81,
+    "y": 81
+   }
+  },
+  {
+   "entityNumber": 70,
+   "name": "rail-chain-signal",
+   "type": "rail-chain-signal",
+   "position": {
+    "x": 81.5,
+    "y": 79.5
+   },
+   "direction": 7,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     81.30078125,
+     79.30078125
+    ],
+    [
+     81.69921875,
+     79.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 81,
+    "y": 81
+   },
+   "blueprintPosition": {
+    "x": 81.5,
+    "y": 79.5
+   }
+  },
+  {
+   "entityNumber": 71,
+   "name": "rail-chain-signal",
+   "type": "rail-chain-signal",
+   "position": {
+    "x": 81.5,
+    "y": 83.5
+   },
+   "direction": 14,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     81.30078125,
+     83.30078125
+    ],
+    [
+     81.69921875,
+     83.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 81,
+    "y": 81
+   },
+   "blueprintPosition": {
+    "x": 81.5,
+    "y": 83.5
+   }
+  },
+  {
+   "entityNumber": 72,
+   "name": "rail-chain-signal",
+   "type": "rail-chain-signal",
+   "position": {
+    "x": 82.5,
+    "y": 58.5
+   },
+   "direction": 8,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     82.30078125,
+     58.30078125
+    ],
+    [
+     82.69921875,
+     58.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 81,
+    "y": 60
+   },
+   "blueprintPosition": {
+    "x": 82.5,
+    "y": 58.5
+   }
+  },
+  {
+   "entityNumber": 73,
+   "name": "rail-signal",
+   "type": "rail-signal",
+   "position": {
+    "x": 82.5,
+    "y": 61.5
+   },
+   "direction": 7,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     82.30078125,
+     61.30078125
+    ],
+    [
+     82.69921875,
+     61.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 81,
+    "y": 60
+   },
+   "blueprintPosition": {
+    "x": 82.5,
+    "y": 61.5
+   }
+  },
+  {
+   "entityNumber": 74,
+   "name": "rail-signal",
+   "type": "rail-signal",
+   "position": {
+    "x": 83.5,
+    "y": 81.5
+   },
+   "direction": 6,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     83.30078125,
+     81.30078125
+    ],
+    [
+     83.69921875,
+     81.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 81,
+    "y": 81
+   },
+   "blueprintPosition": {
+    "x": 83.5,
+    "y": 81.5
+   }
+  },
+  {
+   "entityNumber": 75,
+   "name": "rail-chain-signal",
+   "type": "rail-chain-signal",
+   "position": {
+    "x": 98.5,
+    "y": 81.5
+   },
+   "direction": 2,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     98.30078125,
+     81.30078125
+    ],
+    [
+     98.69921875,
+     81.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 101,
+    "y": 81
+   },
+   "blueprintPosition": {
+    "x": 98.5,
+    "y": 81.5
+   }
+  },
+  {
+   "entityNumber": 76,
+   "name": "rail-signal",
+   "type": "rail-signal",
+   "position": {
+    "x": 99.5,
+    "y": 58.5
+   },
+   "direction": 0,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     99.30078125,
+     58.30078125
+    ],
+    [
+     99.69921875,
+     58.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 101,
+    "y": 60
+   },
+   "blueprintPosition": {
+    "x": 99.5,
+    "y": 58.5
+   }
+  },
+  {
+   "entityNumber": 77,
+   "name": "rail-chain-signal",
+   "type": "rail-chain-signal",
+   "position": {
+    "x": 99.5,
+    "y": 61.5
+   },
+   "direction": 1,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     99.30078125,
+     61.30078125
+    ],
+    [
+     99.69921875,
+     61.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 101,
+    "y": 60
+   },
+   "blueprintPosition": {
+    "x": 99.5,
+    "y": 61.5
+   }
+  },
+  {
+   "entityNumber": 78,
+   "name": "rail-signal",
+   "type": "rail-signal",
+   "position": {
+    "x": 100.5,
+    "y": 79.5
+   },
+   "direction": 1,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     100.30078125,
+     79.30078125
+    ],
+    [
+     100.69921875,
+     79.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 101,
+    "y": 81
+   },
+   "blueprintPosition": {
+    "x": 100.5,
+    "y": 79.5
+   }
+  },
+  {
+   "entityNumber": 79,
+   "name": "rail-signal",
+   "type": "rail-signal",
+   "position": {
+    "x": 100.5,
+    "y": 83.5
+   },
+   "direction": 10,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     100.30078125,
+     83.30078125
+    ],
+    [
+     100.69921875,
+     83.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 101,
+    "y": 81
+   },
+   "blueprintPosition": {
+    "x": 100.5,
+    "y": 83.5
+   }
+  },
+  {
+   "entityNumber": 80,
+   "name": "curved-rail-a",
+   "type": "curved-rail-a",
+   "position": {
+    "x": 101,
+    "y": 60
+   },
+   "direction": 10,
+   "tileWidth": 2,
+   "tileHeight": 4,
+   "prototypeTileWidth": 2,
+   "prototypeTileHeight": 4,
+   "boundingBox": [
+    [
+     99.953125,
+     58.01171875
+    ],
+    [
+     101.3515625,
+     63.04296875
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 101,
+    "y": 60
+   }
+  },
+  {
+   "entityNumber": 81,
+   "name": "curved-rail-b",
+   "type": "curved-rail-b",
+   "position": {
+    "x": 101,
+    "y": 81
+   },
+   "direction": 10,
+   "tileWidth": 2,
+   "tileHeight": 2,
+   "prototypeTileWidth": 2,
+   "prototypeTileHeight": 2,
+   "boundingBox": [
+    [
+     99.85546875,
+     78.62890625
+    ],
+    [
+     101.25390625,
+     83.50390625
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 101,
+    "y": 81
+   }
+  },
+  {
+   "entityNumber": 82,
+   "name": "rail-signal",
+   "type": "rail-signal",
+   "position": {
+    "x": 101.5,
+    "y": 62.5
+   },
+   "direction": 9,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     101.30078125,
+     62.30078125
+    ],
+    [
+     101.69921875,
+     62.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 101,
+    "y": 60
+   },
+   "blueprintPosition": {
+    "x": 101.5,
+    "y": 62.5
+   }
+  },
+  {
+   "entityNumber": 83,
+   "name": "rail-chain-signal",
+   "type": "rail-chain-signal",
+   "position": {
+    "x": 102.5,
+    "y": 58.5
+   },
+   "direction": 8,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     102.30078125,
+     58.30078125
+    ],
+    [
+     102.69921875,
+     58.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 101,
+    "y": 60
+   },
+   "blueprintPosition": {
+    "x": 102.5,
+    "y": 58.5
+   }
+  },
+  {
+   "entityNumber": 84,
+   "name": "rail-chain-signal",
+   "type": "rail-chain-signal",
+   "position": {
+    "x": 102.5,
+    "y": 80.5
+   },
+   "direction": 9,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     102.30078125,
+     80.30078125
+    ],
+    [
+     102.69921875,
+     80.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 101,
+    "y": 81
+   },
+   "blueprintPosition": {
+    "x": 102.5,
+    "y": 80.5
+   }
+  },
+  {
+   "entityNumber": 85,
+   "name": "rail-chain-signal",
+   "type": "rail-chain-signal",
+   "position": {
+    "x": 117.5,
+    "y": 60.5
+   },
+   "direction": 3,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     117.30078125,
+     60.30078125
+    ],
+    [
+     117.69921875,
+     60.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 120,
+    "y": 61
+   },
+   "blueprintPosition": {
+    "x": 117.5,
+    "y": 60.5
+   }
+  },
+  {
+   "entityNumber": 86,
+   "name": "rail-signal",
+   "type": "rail-signal",
+   "position": {
+    "x": 118.5,
+    "y": 62.5
+   },
+   "direction": 11,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     118.30078125,
+     62.30078125
+    ],
+    [
+     118.69921875,
+     62.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 120,
+    "y": 61
+   },
+   "blueprintPosition": {
+    "x": 118.5,
+    "y": 62.5
+   }
+  },
+  {
+   "entityNumber": 87,
+   "name": "rail-chain-signal",
+   "type": "rail-chain-signal",
+   "position": {
+    "x": 118.5,
+    "y": 81.5
+   },
+   "direction": 2,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     118.30078125,
+     81.30078125
+    ],
+    [
+     118.69921875,
+     81.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 121,
+    "y": 81
+   },
+   "blueprintPosition": {
+    "x": 118.5,
+    "y": 81.5
+   }
+  },
+  {
+   "entityNumber": 88,
+   "name": "curved-rail-a",
+   "type": "curved-rail-a",
+   "position": {
+    "x": 120,
+    "y": 61
+   },
+   "direction": 12,
+   "tileWidth": 4,
+   "tileHeight": 2,
+   "prototypeTileWidth": 2,
+   "prototypeTileHeight": 4,
+   "boundingBox": [
+    [
+     118.7734375,
+     58.83203125
+    ],
+    [
+     120.171875,
+     63.86328125
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 120,
+    "y": 61
+   }
+  },
+  {
+   "entityNumber": 89,
+   "name": "rail-signal",
+   "type": "rail-signal",
+   "position": {
+    "x": 120.5,
+    "y": 83.5
+   },
+   "direction": 10,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     120.30078125,
+     83.30078125
+    ],
+    [
+     120.69921875,
+     83.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 121,
+    "y": 81
+   },
+   "blueprintPosition": {
+    "x": 120.5,
+    "y": 83.5
+   }
+  },
+  {
+   "entityNumber": 90,
+   "name": "curved-rail-b",
+   "type": "curved-rail-b",
+   "position": {
+    "x": 121,
+    "y": 81
+   },
+   "direction": 12,
+   "tileWidth": 2,
+   "tileHeight": 2,
+   "prototypeTileWidth": 2,
+   "prototypeTileHeight": 2,
+   "boundingBox": [
+    [
+     120.234375,
+     79.0078125
+    ],
+    [
+     121.6328125,
+     83.8828125
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 121,
+    "y": 81
+   }
+  },
+  {
+   "entityNumber": 91,
+   "name": "rail-signal",
+   "type": "rail-signal",
+   "position": {
+    "x": 121.5,
+    "y": 59.5
+   },
+   "direction": 4,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     121.30078125,
+     59.30078125
+    ],
+    [
+     121.69921875,
+     59.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 120,
+    "y": 61
+   },
+   "blueprintPosition": {
+    "x": 121.5,
+    "y": 59.5
+   }
+  },
+  {
+   "entityNumber": 92,
+   "name": "rail-chain-signal",
+   "type": "rail-chain-signal",
+   "position": {
+    "x": 121.5,
+    "y": 62.5
+   },
+   "direction": 12,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     121.30078125,
+     62.30078125
+    ],
+    [
+     121.69921875,
+     62.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 120,
+    "y": 61
+   },
+   "blueprintPosition": {
+    "x": 121.5,
+    "y": 62.5
+   }
+  },
+  {
+   "entityNumber": 93,
+   "name": "rail-signal",
+   "type": "rail-signal",
+   "position": {
+    "x": 121.5,
+    "y": 79.5
+   },
+   "direction": 3,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     121.30078125,
+     79.30078125
+    ],
+    [
+     121.69921875,
+     79.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 121,
+    "y": 81
+   },
+   "blueprintPosition": {
+    "x": 121.5,
+    "y": 79.5
+   }
+  },
+  {
+   "entityNumber": 94,
+   "name": "rail-chain-signal",
+   "type": "rail-chain-signal",
+   "position": {
+    "x": 122.5,
+    "y": 81.5
+   },
+   "direction": 11,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     122.30078125,
+     81.30078125
+    ],
+    [
+     122.69921875,
+     81.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 121,
+    "y": 81
+   },
+   "blueprintPosition": {
+    "x": 122.5,
+    "y": 81.5
+   }
+  },
+  {
+   "entityNumber": 95,
+   "name": "rail-signal",
+   "type": "rail-signal",
+   "position": {
+    "x": 137.5,
+    "y": 61.5
+   },
+   "direction": 13,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     137.30078125,
+     61.30078125
+    ],
+    [
+     137.69921875,
+     61.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 140,
+    "y": 61
+   },
+   "blueprintPosition": {
+    "x": 137.5,
+    "y": 61.5
+   }
+  },
+  {
+   "entityNumber": 96,
+   "name": "rail-chain-signal",
+   "type": "rail-chain-signal",
+   "position": {
+    "x": 138.5,
+    "y": 59.5
+   },
+   "direction": 5,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     138.30078125,
+     59.30078125
+    ],
+    [
+     138.69921875,
+     59.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 140,
+    "y": 61
+   },
+   "blueprintPosition": {
+    "x": 138.5,
+    "y": 59.5
+   }
+  },
+  {
+   "entityNumber": 97,
+   "name": "rail-signal",
+   "type": "rail-signal",
+   "position": {
+    "x": 138.5,
+    "y": 80.5
+   },
+   "direction": 14,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     138.30078125,
+     80.30078125
+    ],
+    [
+     138.69921875,
+     80.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 141,
+    "y": 81
+   },
+   "blueprintPosition": {
+    "x": 138.5,
+    "y": 80.5
+   }
+  },
+  {
+   "entityNumber": 98,
+   "name": "curved-rail-a",
+   "type": "curved-rail-a",
+   "position": {
+    "x": 140,
+    "y": 61
+   },
+   "direction": 14,
+   "tileWidth": 4,
+   "tileHeight": 2,
+   "prototypeTileWidth": 2,
+   "prototypeTileHeight": 4,
+   "boundingBox": [
+    [
+     138.7734375,
+     58.13671875
+    ],
+    [
+     140.171875,
+     63.16796875
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 140,
+    "y": 61
+   }
+  },
+  {
+   "entityNumber": 99,
+   "name": "rail-chain-signal",
+   "type": "rail-chain-signal",
+   "position": {
+    "x": 140.5,
+    "y": 78.5
+   },
+   "direction": 6,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     140.30078125,
+     78.30078125
+    ],
+    [
+     140.69921875,
+     78.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 141,
+    "y": 81
+   },
+   "blueprintPosition": {
+    "x": 140.5,
+    "y": 78.5
+   }
+  },
+  {
+   "entityNumber": 100,
+   "name": "curved-rail-b",
+   "type": "curved-rail-b",
+   "position": {
+    "x": 141,
+    "y": 81
+   },
+   "direction": 14,
+   "tileWidth": 2,
+   "tileHeight": 2,
+   "prototypeTileWidth": 2,
+   "prototypeTileHeight": 2,
+   "boundingBox": [
+    [
+     140.234375,
+     78.1171875
+    ],
+    [
+     141.6328125,
+     82.9921875
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 141,
+    "y": 81
+   }
+  },
+  {
+   "entityNumber": 101,
+   "name": "rail-signal",
+   "type": "rail-signal",
+   "position": {
+    "x": 141.5,
+    "y": 59.5
+   },
+   "direction": 4,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     141.30078125,
+     59.30078125
+    ],
+    [
+     141.69921875,
+     59.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 140,
+    "y": 61
+   },
+   "blueprintPosition": {
+    "x": 141.5,
+    "y": 59.5
+   }
+  },
+  {
+   "entityNumber": 102,
+   "name": "rail-chain-signal",
+   "type": "rail-chain-signal",
+   "position": {
+    "x": 141.5,
+    "y": 62.5
+   },
+   "direction": 12,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     141.30078125,
+     62.30078125
+    ],
+    [
+     141.69921875,
+     62.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 140,
+    "y": 61
+   },
+   "blueprintPosition": {
+    "x": 141.5,
+    "y": 62.5
+   }
+  },
+  {
+   "entityNumber": 103,
+   "name": "rail-chain-signal",
+   "type": "rail-chain-signal",
+   "position": {
+    "x": 141.5,
+    "y": 82.5
+   },
+   "direction": 13,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     141.30078125,
+     82.30078125
+    ],
+    [
+     141.69921875,
+     82.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 141,
+    "y": 81
+   },
+   "blueprintPosition": {
+    "x": 141.5,
+    "y": 82.5
+   }
+  },
+  {
+   "entityNumber": 104,
+   "name": "rail-signal",
+   "type": "rail-signal",
+   "position": {
+    "x": 142.5,
+    "y": 80.5
+   },
+   "direction": 5,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     142.30078125,
+     80.30078125
+    ],
+    [
+     142.69921875,
+     80.69921875
+    ]
+   ],
+   "connectedRail": {
+    "x": 141,
+    "y": 81
+   },
+   "blueprintPosition": {
+    "x": 142.5,
+    "y": 80.5
+   }
+  }
+ ],
+ "stoppedTrain": {
+  "stop": {
+   "x": 15,
+   "y": -19
+  },
+  "locomotive": {
+   "x": 12,
+   "y": -21
+  },
+  "cargoWagon": {
+   "x": 5,
+   "y": -21
+  },
+  "entrySignal": {
+   "position": {
+    "x": -0.5,
+    "y": -19.5
+   },
+   "direction": 12
+  }
+ }
+}

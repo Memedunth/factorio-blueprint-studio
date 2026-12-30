@@ -1,0 +1,31 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "lib": [
+      "ES2022",
+      "DOM"
+    ]
+  },
+  "references": [
+    {
+      "path": "../engine-bench"
+    },
+    {
+      "path": "../ingame-verify"
+    },
+    {
+      "path": "../../packages/ir"
+    },
+    {
+      "path": "../../packages/data"
+    },
+    {
+      "path": "../../packages/engine"
+    }
+  ],
+  "include": [
+    "src"
+  ]
+}

@@ -1,0 +1,53 @@
+{
+ "scenario": "utility0.25-yellow-branches--low-density-structure.low-density-structure",
+ "share": true,
+ "orePorts": 1,
+ "search": {
+  "seed": 1,
+  "rows": 2,
+  "steps": 9000,
+  "group": 4,
+  "dropped": 10,
+  "seconds": 0
+ },
+ "placement": {
+  "rows": [
+   [ 7, 8, 4, 5, 6 ],
+   [ 2, 0, 3, 1 ]
+  ],
+  "flipped": [ 2, 7, 8 ],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 1,
+  "gaps": [ 0, 0, 1, 0, 0, 0, 0, 0, 0 ]
+ },
+ "joint": {
+  "belts": {
+   "5": [
+    [ 1, 1, 4, 0 ]
+   ],
+   "6": [
+    [ 1, 1, 0, 0 ],
+    [ 1, -1, 4, 1, 2, 3, 4, 5 ]
+   ],
+   "7": [
+    [ 0, 1, 0, 0, 1, 2, 3, 4 ]
+   ],
+   "8": [
+    [ 0, 1, 0, 0, 1, 2, 3, 4 ]
+   ],
+   "9": [
+    [ 1, -1, 0, 0, 1, 2, 3, 4 ]
+   ]
+  },
+  "pipes": {
+   "0": [ 2, 3, 0 ],
+   "1": [ 2, 0, 2 ],
+   "2": [ 0, 0, 3 ],
+   "3": [ 0, 2, 0 ],
+   "4": [ 0, 0, 1 ]
+  }
+ },
+ "refine": 0,
+ "area": 368
+}

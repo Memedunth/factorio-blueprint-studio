@@ -1,0 +1,81 @@
+/* Map by seed (`?map=…`): the same grid as the generator; on the right the map and the bottom bar with copying */
+.is-map .parameters { padding-bottom: 16px; }
+.is-map .parameters form { flex: none; gap: 8px; }
+.is-map .fields > h2 { margin-top: 8px; }
+.is-map .fields > *, .is-map .fold-body > * { min-width: 0; }
+.is-map .fields { overflow-wrap: anywhere; }
+
+/* Right half */
+.map-stage { position: relative; flex: 1; min-width: 0; min-height: 360px; overflow: hidden; background: #4a4a2f; }
+.map-canvas { position: absolute; inset: 0; }
+.map-canvas canvas:focus-visible { outline-offset: -3px; }
+/* Selected block panel and planet warning in one column: on a narrow screen the panel wraps. */
+.map-top { position: absolute; top: 12px; left: 12px; display: grid; justify-items: start; gap: 8px; max-width: calc(100% - 24px); pointer-events: none; }
+.map-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 2px; border-radius: var(--radius); background: var(--raised); box-shadow: var(--float); pointer-events: auto; }
+.map-tools .quiet { color: var(--text); }
+.map-tools select { width: auto; border: 0; background: var(--raised); }
+.map-warning, .map-status { padding: 4px 8px; border-radius: var(--radius-small); background: var(--raised); font-size: 12px; line-height: 16px; }
+.map-warning { max-width: 620px; color: var(--warning); }
+.map-status { position: absolute; bottom: 12px; left: 12px; max-width: min(620px, calc(100% - 220px)); pointer-events: none; }
+
+/* My base */
+.map-paste, .map-paste-field, .map-active, .map-place, .map-place dl { display: grid; gap: 8px; min-width: 0; }
+.map-paste-field { gap: 4px; }
+.map-paste textarea { resize: none; }
+.map-book { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.map-place { padding: 12px; border-radius: var(--radius); background: var(--raised); }
+.map-place dt { color: var(--muted); font-size: 12px; line-height: 16px; }
+.map-place dd { display: grid; }
+.map-actions { display: flex; flex-wrap: wrap; gap: 4px; }
+.map-actions .secondary { flex: 1 1 auto; }
+.map-inputs { display: grid; gap: 4px; }
+.map-input-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.map-input-form { margin-block: 8px 4px; }
+.map-controls table, .map-totals table, .map-needs table { width: 100%; border-spacing: 0 4px; font-size: 12px; line-height: 16px; }
+.map-controls th, .map-totals th, .map-needs th { font-weight: 400; text-align: left; }
+.map-controls th, .map-totals thead th { padding-right: 6px; color: var(--muted); }
+.map-controls select { padding: 0 2px; font-size: 12px; }
+.map-totals td, .map-totals thead th + th, .map-needs td { text-align: right; }
+
+/* Blocks and workshops */
+.map-pieces { display: grid; gap: 2px; }
+.map-pieces .block { width: 100%; padding-left: 10px; }
+.map-pieces .block span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.map-pieces .block small { flex: none; margin-left: auto; }
+
+/* What is missing */
+.map-need-list { display: grid; gap: 12px; }
+.map-need { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 0 8px; }
+.map-need > span:first-child { min-height: 24px; }
+.map-need > b { max-width: 160px; text-align: right; }
+.map-need > .small, .map-need > a { grid-column: 2 / -1; }
+.map-need > .small .link-button { min-height: 0; }
+.map-need a, .map-link { justify-self: start; color: var(--muted); line-height: 28px; }
+.map-need a:hover, .map-link:hover { color: var(--accent-hover); }
+.map-need-covered, .map-need-power { display: grid; gap: 4px; }
+.map-need-power div { display: flex; justify-content: space-between; gap: 8px; }
+.map-need-power dt { color: var(--muted); }
+.map-need-power dd { text-align: right; }
+.map-patches { display: grid; gap: 4px; }
+.map-patches li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.map-swatch { width: 12px; height: 12px; border-radius: 3px; }
+.map-patch-links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 12px; }
+
+@media (min-width: 861px) and (min-height: 540px) { .map-stage { min-height: 0; } }
+/* The row holds only the state and one button: nothing to wrap. */
+@media (min-width: 861px) and (max-width: 1179px) {
+  .is-map .result-bar { flex-wrap: nowrap; }
+  .is-map .status { flex: 1; margin: 0 8px 0 0; }
+}
+@media (max-width: 860px) {
+  /* The map first, then the panel. */
+  .is-map .workspace { display: flex; flex-direction: column; }
+  .is-map .workspace > * { min-width: 0; width: 100%; }
+  .is-map .result { order: -1; margin-bottom: 16px; }
+  .is-map .copy-main { width: 100%; padding-left: 12px; }
+  .is-map .map-stage { flex: none; height: 60dvh; min-height: 300px; width: auto; margin: 0 16px; }
+  .map-status { bottom: 72px; max-width: calc(100% - 24px); }
+  .map-need a, .map-link { line-height: 44px; }
+  .map-need > .small .link-button { min-height: 44px; }
+  .map-controls select { font-size: 16px; }
+}

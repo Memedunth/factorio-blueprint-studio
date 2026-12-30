@@ -1,0 +1,46 @@
+{
+ "scenario": "dense-rocket-part0.1-yellow--g1-processing-unit",
+ "refine": 0,
+ "share": true,
+ "area": 216,
+ "joint": {
+  "belts": {
+   "0": [
+    [ 1, 1, 0, 0 ]
+   ],
+   "1": [
+    [ 1, 1, 1, 0 ]
+   ],
+   "4": [
+    [ 1, 1, 4, 0, 1, 2, 3 ]
+   ],
+   "5": [
+    [ 0, 1, 4, 0, 1, 2, 3 ]
+   ],
+   "6": [
+    [ 0, -1, 0, 0, 1, 2, 3 ]
+   ]
+  },
+  "pipes": {
+   "2": [ 0, 2, 2 ],
+   "3": [ 0, 1, 0 ]
+  }
+ },
+ "search": {
+  "seed": 1,
+  "rows": 2,
+  "steps": 8000,
+  "group": 4,
+  "seconds": 0
+ },
+ "placement": {
+  "rows": [
+   [ 1, 2, 3, 4 ],
+   [ 0 ]
+  ],
+  "flipped": [ 1, 2, 3, 4 ],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0
+ }
+}

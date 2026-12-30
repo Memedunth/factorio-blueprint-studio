@@ -1,0 +1,31 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "lib": [
+      "ES2022",
+      "DOM"
+    ]
+  },
+  "references": [
+    {
+      "path": "../kernel-wasm"
+    },
+    {
+      "path": "../../packages/ir"
+    },
+    {
+      "path": "../../packages/data"
+    },
+    {
+      "path": "../../packages/engine"
+    },
+    {
+      "path": "../engine-bench"
+    }
+  ],
+  "include": [
+    "src"
+  ]
+}

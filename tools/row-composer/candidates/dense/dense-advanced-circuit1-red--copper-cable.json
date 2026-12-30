@@ -1,0 +1,43 @@
+{
+ "scenario": "dense-advanced-circuit1-red--copper-cable",
+ "refine": 0,
+ "share": true,
+ "area": 70,
+ "joint": {
+  "belts": {
+   "0": [
+    [ 1, -1, 1, 0 ]
+   ],
+   "1": [
+    [ 2, -1, 1, 0, 1 ]
+   ],
+   "2": [
+    [ 1, -1, 4, 0 ]
+   ]
+  },
+  "pipes": {}
+ },
+ "beacons": {
+  "needs": 3,
+  "least": true
+ },
+ "search": {
+  "seed": 1,
+  "rows": 1,
+  "steps": 8000,
+  "group": 4,
+  "seconds": 0
+ },
+ "placement": {
+  "rows": [
+   [],
+   [ 1, 0 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0,
+  "gaps": [ 1, 0 ],
+  "beaconRows": [ 0 ]
+ }
+}

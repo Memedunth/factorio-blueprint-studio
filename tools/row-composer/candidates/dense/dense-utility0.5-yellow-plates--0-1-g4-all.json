@@ -1,0 +1,41 @@
+{
+ "scenario": "dense-utility0.5-yellow-plates--0-1-g4-all",
+ "refine": 0,
+ "share": true,
+ "area": 190,
+ "joint": {
+  "belts": {
+   "5": [
+    [ 0, -1, 2, 0 ]
+   ],
+   "6": [
+    [ 1, -1, 3, 0 ]
+   ]
+  },
+  "pipes": {
+   "0": [ 3, 3, 0 ],
+   "1": [ 2, 4, 4 ],
+   "2": [ 0, 3, 1 ],
+   "3": [ 0, 0, 2 ],
+   "4": [ 0, 2, 4 ]
+  }
+ },
+ "search": {
+  "seed": 1,
+  "rows": 2,
+  "steps": 24000,
+  "group": 4,
+  "seconds": 0
+ },
+ "placement": {
+  "rows": [
+   [ 1, 3 ],
+   [ 0, 2 ]
+  ],
+  "flipped": [ 1, 2, 3 ],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 2,
+  "gaps": [ 0, 0, 0, 2 ]
+ }
+}

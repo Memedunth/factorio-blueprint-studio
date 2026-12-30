@@ -1,0 +1,120 @@
+{
+ "scenario": "dense-iron-gear-wheel1-yellow",
+ "request": {
+  "itemId": "iron-gear-wheel",
+  "ratePerSecond": 1,
+  "options": "yellow"
+ },
+ "order": [
+  "whole#0"
+ ],
+ "area": 96,
+ "tracks": 0,
+ "mouth": 1,
+ "columns": {
+  "towers": [
+   [
+    {
+     "left": [],
+     "right": [
+      "whole#0"
+     ],
+     "seam": 0
+    }
+   ]
+  ]
+ },
+ "partition": {
+  "workshops": [
+   {
+    "id": "whole",
+    "copies": 1,
+    "shares": {},
+    "graph": {
+     "nodes": [
+      {
+       "id": "iron-plate",
+       "recipeId": "iron-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 3.2,
+       "ceilMachineCount": 4,
+       "inputs": [
+        {
+         "itemId": "iron-ore",
+         "isFluid": false,
+         "ratePerSec": 2
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.072
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 2
+        }
+       ]
+      },
+      {
+       "id": "iron-gear-wheel",
+       "recipeId": "iron-gear-wheel",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 0.66666666666667,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 2
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "iron-gear-wheel",
+         "isFluid": false,
+         "ratePerSec": 1
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "iron-ore",
+       "ratePerSec": 2,
+       "isFluid": false
+      },
+      {
+       "itemId": "coal",
+       "ratePerSec": 0.072,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "iron-gear-wheel",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "iron-gear-wheel",
+       "ratePerSec": 1,
+       "isFluid": false
+      }
+     ]
+    }
+   }
+  ],
+  "links": []
+ },
+ "sha256": "053babe42f4cb79ac23eae5b6d269ac607081c8a424d00ae9666349cfde9c0ce",
+ "stand": {
+  "itemId": "iron-gear-wheel",
+  "planned": 1,
+  "measured": 1.1233,
+  "tolerance": 0.025,
+  "game": "2.1.28",
+  "warmupTicks": 432000,
+  "date": "2026-12-29",
+  "blueprintSha256": "053babe42f4cb79ac23eae5b6d269ac607081c8a424d00ae9666349cfde9c0ce"
+ }
+}

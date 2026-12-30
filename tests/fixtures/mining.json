@@ -1,0 +1,290 @@
+{
+ "set": "mining",
+ "factorioVersion": "2.1.25",
+ "blueprintOffset": {
+  "x": 0,
+  "y": 0
+ },
+ "entities": [
+  {
+   "entityNumber": 1,
+   "name": "burner-mining-drill",
+   "type": "mining-drill",
+   "position": {
+    "x": 1,
+    "y": 11
+   },
+   "direction": 0,
+   "tileWidth": 2,
+   "tileHeight": 2,
+   "prototypeTileWidth": 2,
+   "prototypeTileHeight": 2,
+   "boundingBox": [
+    [
+     0.30078125,
+     10.30078125
+    ],
+    [
+     1.69921875,
+     11.69921875
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 1,
+    "y": 11
+   }
+  },
+  {
+   "entityNumber": 2,
+   "name": "electric-mining-drill",
+   "type": "mining-drill",
+   "position": {
+    "x": 1.5,
+    "y": 1.5
+   },
+   "direction": 0,
+   "tileWidth": 3,
+   "tileHeight": 3,
+   "prototypeTileWidth": 3,
+   "prototypeTileHeight": 3,
+   "boundingBox": [
+    [
+     0.15234375,
+     0.15234375
+    ],
+    [
+     2.84765625,
+     2.84765625
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 1.5,
+    "y": 1.5
+   }
+  },
+  {
+   "entityNumber": 3,
+   "name": "pumpjack",
+   "type": "mining-drill",
+   "position": {
+    "x": 1.5,
+    "y": 21.5
+   },
+   "direction": 0,
+   "tileWidth": 3,
+   "tileHeight": 3,
+   "prototypeTileWidth": 3,
+   "prototypeTileHeight": 3,
+   "boundingBox": [
+    [
+     0.30078125,
+     20.30078125
+    ],
+    [
+     2.69921875,
+     22.69921875
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 1.5,
+    "y": 21.5
+   }
+  },
+  {
+   "entityNumber": 4,
+   "name": "burner-mining-drill",
+   "type": "mining-drill",
+   "position": {
+    "x": 5,
+    "y": 11
+   },
+   "direction": 4,
+   "tileWidth": 2,
+   "tileHeight": 2,
+   "prototypeTileWidth": 2,
+   "prototypeTileHeight": 2,
+   "boundingBox": [
+    [
+     4.30078125,
+     10.30078125
+    ],
+    [
+     5.69921875,
+     11.69921875
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 5,
+    "y": 11
+   }
+  },
+  {
+   "entityNumber": 5,
+   "name": "pumpjack",
+   "type": "mining-drill",
+   "position": {
+    "x": 7.5,
+    "y": 21.5
+   },
+   "direction": 4,
+   "tileWidth": 3,
+   "tileHeight": 3,
+   "prototypeTileWidth": 3,
+   "prototypeTileHeight": 3,
+   "boundingBox": [
+    [
+     6.30078125,
+     20.30078125
+    ],
+    [
+     8.69921875,
+     22.69921875
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 7.5,
+    "y": 21.5
+   }
+  },
+  {
+   "entityNumber": 6,
+   "name": "electric-mining-drill",
+   "type": "mining-drill",
+   "position": {
+    "x": 9.5,
+    "y": 1.5
+   },
+   "direction": 4,
+   "tileWidth": 3,
+   "tileHeight": 3,
+   "prototypeTileWidth": 3,
+   "prototypeTileHeight": 3,
+   "boundingBox": [
+    [
+     8.15234375,
+     0.15234375
+    ],
+    [
+     10.84765625,
+     2.84765625
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 9.5,
+    "y": 1.5
+   }
+  },
+  {
+   "entityNumber": 7,
+   "name": "pumpjack",
+   "type": "mining-drill",
+   "position": {
+    "x": 13.5,
+    "y": 21.5
+   },
+   "direction": 8,
+   "tileWidth": 3,
+   "tileHeight": 3,
+   "prototypeTileWidth": 3,
+   "prototypeTileHeight": 3,
+   "boundingBox": [
+    [
+     12.30078125,
+     20.30078125
+    ],
+    [
+     14.69921875,
+     22.69921875
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 13.5,
+    "y": 21.5
+   }
+  },
+  {
+   "entityNumber": 8,
+   "name": "electric-mining-drill",
+   "type": "mining-drill",
+   "position": {
+    "x": 17.5,
+    "y": 1.5
+   },
+   "direction": 8,
+   "tileWidth": 3,
+   "tileHeight": 3,
+   "prototypeTileWidth": 3,
+   "prototypeTileHeight": 3,
+   "boundingBox": [
+    [
+     16.15234375,
+     0.15234375
+    ],
+    [
+     18.84765625,
+     2.84765625
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 17.5,
+    "y": 1.5
+   }
+  },
+  {
+   "entityNumber": 9,
+   "name": "pumpjack",
+   "type": "mining-drill",
+   "position": {
+    "x": 19.5,
+    "y": 21.5
+   },
+   "direction": 12,
+   "tileWidth": 3,
+   "tileHeight": 3,
+   "prototypeTileWidth": 3,
+   "prototypeTileHeight": 3,
+   "boundingBox": [
+    [
+     18.30078125,
+     20.30078125
+    ],
+    [
+     20.69921875,
+     22.69921875
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 19.5,
+    "y": 21.5
+   }
+  },
+  {
+   "entityNumber": 10,
+   "name": "electric-mining-drill",
+   "type": "mining-drill",
+   "position": {
+    "x": 25.5,
+    "y": 1.5
+   },
+   "direction": 12,
+   "tileWidth": 3,
+   "tileHeight": 3,
+   "prototypeTileWidth": 3,
+   "prototypeTileHeight": 3,
+   "boundingBox": [
+    [
+     24.15234375,
+     0.15234375
+    ],
+    [
+     26.84765625,
+     2.84765625
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 25.5,
+    "y": 1.5
+   }
+  }
+ ]
+}

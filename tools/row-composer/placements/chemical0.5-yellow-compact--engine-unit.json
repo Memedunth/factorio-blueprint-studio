@@ -1,0 +1,32 @@
+{
+ "scenario": "chemical0.5-yellow-compact--engine-unit",
+ "share": true,
+ "orePorts": 1,
+ "search": {
+  "seed": 1,
+  "rows": 3,
+  "steps": 30000,
+  "group": 4,
+  "seconds": 6
+ },
+ "placement": {
+  "rows": [
+   [ 6, 7, 8, 9 ],
+   [ 4, 10, 11, 12, 5 ],
+   [ 0, 1, 2, 3 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 1
+ },
+ "choices": {
+  "0": "2Etb",
+  "1": "3Et",
+  "2": "2Etb|1E|0Wb",
+  "4": "1Wtb",
+  "5": "1Wtb"
+ },
+ "refine": 0,
+ "area": 320
+}

@@ -1,0 +1,11 @@
+{
+ "scenario": "military-pack-yellow-compact",
+ "order": [
+  "piercing-rounds-magazine#0",
+  "military-science-pack#0",
+  "grenade#0"
+ ],
+ "area": 1200,
+ "tracks": 1,
+ "mouth": 1
+}

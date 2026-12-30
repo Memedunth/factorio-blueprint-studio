@@ -1,0 +1,40 @@
+{
+ "scenario": "utility-pack-red-compact--steel-plate--utility-science-pack",
+ "share": true,
+ "orePorts": 1,
+ "search": {
+  "seed": 11,
+  "rows": 2,
+  "steps": 60000,
+  "group": 4,
+  "seconds": 0.39,
+  "dropped": 25
+ },
+ "placement": {
+  "rows": [
+   [ 6, 4, 0, 1 ],
+   [ 5, 3, 2 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0,
+  "gaps": [ 1, 0, 2, 0, 0, 0, 0 ]
+ },
+ "joint": {
+  "belts": {
+   "0": [
+    [ 1, -1, 1, 0, 1, 2 ]
+   ],
+   "1": [
+    [ 1, -1, 2, 0, 1, 2, 3, 5, 4, 6 ]
+   ],
+   "2": [
+    [ 1, -1, 1, 0, 3, 1, 2 ]
+   ]
+  },
+  "pipes": {}
+ },
+ "refine": 0,
+ "area": 190
+}

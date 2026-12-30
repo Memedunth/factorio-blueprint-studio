@@ -1,0 +1,46 @@
+{
+ "scenario": "dense-utility0.75-plain-plates--0-1-g2-advanced-circuit",
+ "refine": 0,
+ "share": true,
+ "area": 144,
+ "joint": {
+  "belts": {
+   "0": [
+    [ 1, -1, 1, 0 ]
+   ],
+   "1": [
+    [ 0, -1, 4, 0, 1, 2, 3, 4 ]
+   ],
+   "2": [
+    [ 1, -1, 0, 0 ]
+   ],
+   "3": [
+    [ 0, -1, 0, 0, 1, 2, 3 ]
+   ],
+   "4": [
+    [ 1, 1, 4, 0, 1, 2 ]
+   ],
+   "5": [
+    [ 1, -1, 0, 0, 1, 2 ]
+   ]
+  },
+  "pipes": {}
+ },
+ "search": {
+  "seed": 1,
+  "rows": 1,
+  "steps": 8000,
+  "group": 4,
+  "seconds": 0
+ },
+ "placement": {
+  "rows": [
+   [ 2, 3, 4, 1, 0 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0,
+  "gaps": [ 0, 1, 0, 0, 0 ]
+ }
+}

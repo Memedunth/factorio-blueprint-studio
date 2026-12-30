@@ -1,0 +1,57 @@
+{
+ "scenario": "dense-rocket-part0.1-yellow--0-1-g2-all",
+ "refine": 0,
+ "share": true,
+ "area": 440,
+ "joint": {
+  "belts": {
+   "5": [
+    [ 1, -1, 0, 0 ]
+   ],
+   "6": [
+    [ 1, -1, 3, 0 ]
+   ],
+   "7": [
+    [ 1, 1, 0, 0, 1, 2, 3, 4 ]
+   ],
+   "8": [
+    [ 1, -1, 1, 2, 0, 3, 1, 4 ]
+   ],
+   "9": [
+    [ 2, -1, 0, 0 ]
+   ]
+  },
+  "pipes": {
+   "0": [ 0, 0, 4 ],
+   "1": [ 0, 2, 1 ],
+   "2": [ 0, 0, 0 ],
+   "3": [ 0, 2, 0 ],
+   "4": [ 0, 4, 2 ]
+  }
+ },
+ "reserves": [
+  {
+   "fluid": "light-oil",
+   "recipe": "light-oil-cracking",
+   "above": 20
+  }
+ ],
+ "search": {
+  "seed": 1,
+  "rows": 2,
+  "steps": 8000,
+  "group": 4,
+  "seconds": 0
+ },
+ "placement": {
+  "rows": [
+   [ 3, 0, 2, 1 ],
+   [ 9, 6, 4, 8, 5, 7 ]
+  ],
+  "flipped": [ 0, 1, 2, 3, 4, 5, 7, 8 ],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 1,
+  "gaps": [ 2, 1, 1, 0, 0, 1, 0, 0, 0, 0 ]
+ }
+}

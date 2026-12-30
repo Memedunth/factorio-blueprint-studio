@@ -1,0 +1,45 @@
+{
+ "scenario": "military-pack-yellow-compact--grenade",
+ "share": true,
+ "orePorts": 1,
+ "search": {
+  "seed": 1,
+  "rows": 3,
+  "steps": 60000,
+  "group": 4,
+  "seconds": 1.36,
+  "dropped": 25
+ },
+ "placement": {
+  "rows": [
+   [ 0, 1, 2, 3 ],
+   [ 4, 5, 6 ],
+   [ 7, 8, 9 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 2
+ },
+ "joint": {
+  "belts": {
+   "0": [
+    [ 0, 1, 4, 0, 1, 2, 3 ]
+   ],
+   "1": [
+    [ 1, 1, 2, 4, 5, 6, 0, 1, 2, 3 ],
+    [ 3, -1, 1, 7, 8, 9 ]
+   ],
+   "2": [
+    [ 1, 1, 0, 0, 1, 2, 3 ],
+    [ 2, -1, 0, 4, 5, 6, 7, 8, 9 ]
+   ],
+   "3": [
+    [ 2, -1, 1, 0, 1, 2, 3, 4, 5 ]
+   ]
+  },
+  "pipes": {}
+ },
+ "refine": 0,
+ "area": 220
+}

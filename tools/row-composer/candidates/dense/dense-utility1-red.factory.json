@@ -1,0 +1,181 @@
+{
+ "scenario": "dense-utility1-red",
+ "request": {
+  "itemId": "utility-science-pack",
+  "ratePerSecond": 1,
+  "options": "red"
+ },
+ "order": [
+  "utility-science-pack#0",
+  "electronic-circuit#0",
+  "small#0",
+  "plates#0",
+  "flying-robot-frame#0"
+ ],
+ "area": 2701,
+ "tracks": 4,
+ "mouth": 1,
+ "columns": {
+  "towers": [
+   [
+    {
+     "left": [
+      "utility-science-pack#0",
+      "electronic-circuit#0",
+      "small#0"
+     ],
+     "right": [
+      "plates#0",
+      "flying-robot-frame#0"
+     ],
+     "seam": 3
+    }
+   ]
+  ]
+ },
+ "partition": {
+  "workshops": [
+   {
+    "id": "flying-robot-frame",
+    "copies": 1,
+    "shares": {
+     "advanced-circuit": 1,
+     "advanced-oil-processing": 1,
+     "battery": 1,
+     "copper-cable": 0.09613733905579422,
+     "electric-engine-unit": 1,
+     "flying-robot-frame": 1,
+     "heavy-oil-cracking": 1,
+     "light-oil-cracking": 1,
+     "lubricant": 1,
+     "plastic-bar": 1,
+     "processing-unit": 1,
+     "sulfur": 1,
+     "sulfuric-acid": 1
+    }
+   },
+   {
+    "id": "electronic-circuit",
+    "copies": 1,
+    "shares": {
+     "copper-cable": 0.9038626609442058,
+     "copper-plate": 0.3690055799660358,
+     "electronic-circuit": 1,
+     "iron-plate": 0.5042862952630407
+    }
+   },
+   {
+    "id": "utility-science-pack",
+    "copies": 1,
+    "shares": {
+     "low-density-structure": 1,
+     "utility-science-pack": 1
+    }
+   },
+   {
+    "id": "small",
+    "copies": 1,
+    "shares": {
+     "copper-plate": 0.054042105830660644,
+     "engine-unit": 1,
+     "iron-gear-wheel": 1,
+     "iron-plate": 0.14371899721717227,
+     "pipe": 1,
+     "steel-plate": 0.2010869565217372
+    }
+   },
+   {
+    "id": "plates",
+    "copies": 1,
+    "shares": {
+     "copper-plate": 0.5769523142033037,
+     "iron-plate": 0.351994707519787,
+     "steel-plate": 0.7989130434782628
+    }
+   }
+  ],
+  "links": [
+   {
+    "itemId": "electronic-circuit",
+    "from": "electronic-circuit",
+    "to": "flying-robot-frame",
+    "belts": 1,
+    "rate": 8.52769679300294
+   },
+   {
+    "itemId": "engine-unit",
+    "from": "small",
+    "to": "flying-robot-frame",
+    "belts": 1,
+    "rate": 0.12147716229349
+   },
+   {
+    "itemId": "flying-robot-frame",
+    "from": "flying-robot-frame",
+    "to": "utility-science-pack",
+    "belts": 1,
+    "rate": 0.23809523809524
+   },
+   {
+    "itemId": "plastic-bar",
+    "from": "flying-robot-frame",
+    "to": "utility-science-pack",
+    "belts": 1,
+    "rate": 2.5510204081633
+   },
+   {
+    "itemId": "processing-unit",
+    "from": "flying-robot-frame",
+    "to": "utility-science-pack",
+    "belts": 1,
+    "rate": 0.47619047619048
+   },
+   {
+    "itemId": "copper-plate",
+    "from": "small",
+    "to": "flying-robot-frame",
+    "belts": 1,
+    "rate": 0.9557983318916311
+   },
+   {
+    "itemId": "copper-plate",
+    "from": "plates",
+    "to": "utility-science-pack",
+    "belts": 1,
+    "rate": 10.204081632653
+   },
+   {
+    "itemId": "steel-plate",
+    "from": "small",
+    "to": "flying-robot-frame",
+    "belts": 1,
+    "rate": 0.17006802721088
+   },
+   {
+    "itemId": "steel-plate",
+    "from": "plates",
+    "to": "utility-science-pack",
+    "belts": 1,
+    "rate": 1.0204081632653
+   },
+   {
+    "itemId": "iron-plate",
+    "from": "small",
+    "to": "flying-robot-frame",
+    "belts": 1,
+    "rate": 0.36831300567565
+   }
+  ]
+ },
+ "sha256": "9bc5c90606ce118b1b5ffd2524445a187ee97b0cb307b0cd13df6cf2de975fab",
+ "stand": {
+  "itemId": "utility-science-pack",
+  "planned": 1,
+  "measured": 1.005,
+  "tolerance": 0.025,
+  "game": "2.1.28",
+  "warmupTicks": 1440000,
+  "date": "2026-12-29",
+  "blueprintSha256": "9bc5c90606ce118b1b5ffd2524445a187ee97b0cb307b0cd13df6cf2de975fab"
+ }
+}

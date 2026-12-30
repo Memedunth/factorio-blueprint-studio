@@ -1,0 +1,41 @@
+{
+ "scenario": "dense-rocket0.1-red--low-density-structure.copper-plate",
+ "share": true,
+ "orePorts": 1,
+ "beacons": {
+  "needs": 3,
+  "least": true
+ },
+ "refine": 0,
+ "area": 150,
+ "joint": {
+  "belts": {
+   "0": [
+    [ 1, -1, 0, 0, 1, 2, 3, 4 ]
+   ],
+   "1": [
+    [ 0, -1, 0, 0, 1, 2, 3, 4 ]
+   ]
+  },
+  "pipes": {}
+ },
+ "placement": {
+  "rows": [
+   [ 0, 1, 2, 3, 4 ],
+   []
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0,
+  "beaconRows": [ 1 ]
+ },
+ "search": {
+  "seed": 1,
+  "rows": 2,
+  "steps": 40000,
+  "group": 4,
+  "seconds": 10.4,
+  "start": "MB:3"
+ }
+}

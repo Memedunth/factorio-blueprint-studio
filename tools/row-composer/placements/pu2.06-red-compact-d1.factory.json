@@ -1,0 +1,12 @@
+{
+ "scenario": "pu2.06-red-compact-d1",
+ "order": [
+  "electronic-circuit#0",
+  "processing-unit#0",
+  "electronic-circuit#1",
+  "electronic-circuit#2"
+ ],
+ "area": 3510,
+ "tracks": 2,
+ "mouth": 1
+}

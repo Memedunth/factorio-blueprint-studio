@@ -1,0 +1,31 @@
+{
+ "scenario": "iron15-yellow-compact",
+ "share": true,
+ "orePorts": 2,
+ "search": {
+  "seed": 1,
+  "rows": 2,
+  "steps": 15000,
+  "group": 4,
+  "seconds": 0
+ },
+ "placement": {
+  "rows": [
+   [ 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23 ],
+   [ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0
+ },
+ "area": 312,
+ "choices": {
+  "0": "1Wb",
+  "1": "2Wt",
+  "2": "1Etb",
+  "3": "0Wb",
+  "4": "0Wb"
+ },
+ "refine": 0
+}

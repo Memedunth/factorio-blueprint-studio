@@ -1,0 +1,121 @@
+{
+ "scenario": "dense-automation0.75-plain-plates",
+ "request": {
+  "itemId": "automation-science-pack",
+  "ratePerSecond": 0.75,
+  "options": "plain",
+  "supplied": "plates"
+ },
+ "order": [
+  "whole#0"
+ ],
+ "area": 104,
+ "tracks": 0,
+ "mouth": 1,
+ "columns": {
+  "towers": [
+   [
+    {
+     "left": [],
+     "right": [
+      "whole#0"
+     ],
+     "seam": 0
+    }
+   ]
+  ]
+ },
+ "partition": {
+  "workshops": [
+   {
+    "id": "whole",
+    "copies": 1,
+    "shares": {},
+    "graph": {
+     "nodes": [
+      {
+       "id": "iron-gear-wheel",
+       "recipeId": "iron-gear-wheel",
+       "machineId": "assembling-machine-3",
+       "exactMachineCount": 0.3,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 1.5
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "iron-gear-wheel",
+         "isFluid": false,
+         "ratePerSec": 0.75
+        }
+       ]
+      },
+      {
+       "id": "automation-science-pack",
+       "recipeId": "automation-science-pack",
+       "machineId": "assembling-machine-3",
+       "exactMachineCount": 3,
+       "ceilMachineCount": 3,
+       "inputs": [
+        {
+         "itemId": "copper-plate",
+         "isFluid": false,
+         "ratePerSec": 0.75
+        },
+        {
+         "itemId": "iron-gear-wheel",
+         "isFluid": false,
+         "ratePerSec": 0.75
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "automation-science-pack",
+         "isFluid": false,
+         "ratePerSec": 0.75
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "iron-plate",
+       "ratePerSec": 1.5,
+       "isFluid": false
+      },
+      {
+       "itemId": "copper-plate",
+       "ratePerSec": 0.75,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "automation-science-pack",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "automation-science-pack",
+       "ratePerSec": 0.75,
+       "isFluid": false
+      }
+     ]
+    }
+   }
+  ],
+  "links": []
+ },
+ "sha256": "026e7ee83b092c77c50dac72a626d4d8766cb8d244fb81c929e174cda828fdaa",
+ "stand": {
+  "itemId": "automation-science-pack",
+  "planned": 0.75,
+  "measured": 0.75,
+  "tolerance": 0.025,
+  "game": "2.1.28",
+  "warmupTicks": 432000,
+  "date": "2026-12-30",
+  "blueprintSha256": "026e7ee83b092c77c50dac72a626d4d8766cb8d244fb81c929e174cda828fdaa"
+ }
+}

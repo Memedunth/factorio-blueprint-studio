@@ -1,0 +1,40 @@
+{
+ "scenario": "dense-plastic-bar1-red--whole",
+ "refine": 0,
+ "share": true,
+ "area": 198,
+ "joint": {
+  "belts": {
+   "5": [
+    [ 2, 1, 0, 0 ]
+   ],
+   "6": [
+    [ 1, -1, 1, 0 ]
+   ]
+  },
+  "pipes": {
+   "0": [ 0, 0, 2 ],
+   "1": [ 0, 4, 0 ],
+   "2": [ 0, 3, 4 ],
+   "3": [ 0, 4, 2 ],
+   "4": [ 0, 0, 2 ]
+  }
+ },
+ "search": {
+  "seed": 1,
+  "rows": 2,
+  "steps": 8000,
+  "group": 4,
+  "seconds": 0
+ },
+ "placement": {
+  "rows": [
+   [ 0, 2 ],
+   [ 3, 1 ]
+  ],
+  "flipped": [ 0, 2 ],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0
+ }
+}

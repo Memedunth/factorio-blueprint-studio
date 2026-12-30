@@ -1,0 +1,133 @@
+{
+ "scenario": "dense-pu0.25-yellow",
+ "request": {
+  "itemId": "processing-unit",
+  "ratePerSecond": 0.25,
+  "options": "yellow"
+ },
+ "order": [
+  "processing-unit#0",
+  "iron-plate--electronic-circuit#0",
+  "copper-plate-iron-plate--processing-unit#0",
+  "copper-plate--electronic-circuit#0",
+  "electronic-circuit#0"
+ ],
+ "area": 1763,
+ "tracks": 3,
+ "mouth": 1,
+ "columns": {
+  "towers": [
+   [
+    {
+     "left": [
+      "processing-unit#0"
+     ],
+     "right": [
+      "iron-plate--electronic-circuit#0",
+      "copper-plate-iron-plate--processing-unit#0",
+      "copper-plate--electronic-circuit#0",
+      "electronic-circuit#0"
+     ],
+     "seam": 3
+    }
+   ]
+  ]
+ },
+ "partition": {
+  "workshops": [
+   {
+    "id": "electronic-circuit",
+    "copies": 1,
+    "shares": {
+     "copper-cable": 0.9,
+     "electronic-circuit": 1
+    }
+   },
+   {
+    "id": "processing-unit",
+    "copies": 1,
+    "shares": {
+     "advanced-circuit": 1,
+     "advanced-oil-processing": 1,
+     "copper-cable": 0.1,
+     "heavy-oil-cracking": 1,
+     "light-oil-cracking": 1,
+     "plastic-bar": 1,
+     "processing-unit": 1,
+     "sulfur": 1,
+     "sulfuric-acid": 1
+    }
+   },
+   {
+    "id": "copper-plate--electronic-circuit",
+    "copies": 1,
+    "shares": {
+     "copper-plate": 0.9
+    }
+   },
+   {
+    "id": "iron-plate--electronic-circuit",
+    "copies": 1,
+    "shares": {
+     "iron-plate": 0.9958506224066389
+    }
+   },
+   {
+    "id": "copper-plate-iron-plate--processing-unit",
+    "copies": 1,
+    "shares": {
+     "copper-plate": 0.1,
+     "iron-plate": 0.004149377593360996
+    }
+   }
+  ],
+  "links": [
+   {
+    "itemId": "electronic-circuit",
+    "from": "electronic-circuit",
+    "to": "processing-unit",
+    "belts": 1,
+    "rate": 6
+   },
+   {
+    "itemId": "copper-plate",
+    "from": "copper-plate--electronic-circuit",
+    "to": "electronic-circuit",
+    "belts": 2,
+    "rate": 4.5
+   },
+   {
+    "itemId": "copper-plate",
+    "from": "copper-plate-iron-plate--processing-unit",
+    "to": "processing-unit",
+    "belts": 1,
+    "rate": 1
+   },
+   {
+    "itemId": "iron-plate",
+    "from": "iron-plate--electronic-circuit",
+    "to": "electronic-circuit",
+    "belts": 1,
+    "rate": 6
+   },
+   {
+    "itemId": "iron-plate",
+    "from": "copper-plate-iron-plate--processing-unit",
+    "to": "processing-unit",
+    "belts": 1,
+    "rate": 0.025
+   }
+  ]
+ },
+ "sha256": "918b54613d189d40a337739ba1ed38736944b48ac53a2854b385977ed67947d0",
+ "stand": {
+  "itemId": "processing-unit",
+  "planned": 0.25,
+  "measured": 0.25,
+  "tolerance": 0.025,
+  "game": "2.1.28",
+  "warmupTicks": 1440000,
+  "date": "2026-12-29",
+  "blueprintSha256": "918b54613d189d40a337739ba1ed38736944b48ac53a2854b385977ed67947d0"
+ }
+}

@@ -1,0 +1,414 @@
+{
+ "chem-pack-yellow-am2": {
+  "classId": "chem-pack-yellow-am2",
+  "machineId": "assembling-machine-2",
+  "recipeId": "chemical-science-pack",
+  "recipeCategory": "crafting",
+  "burner": false,
+  "solidInputs": 3,
+  "fluidInputs": 0,
+  "beaconsPerMachine": 0,
+  "exactMachineCount": 16,
+  "ceilMachineCount": 16,
+  "extraMachines": 0,
+  "extraOutputArms": 0,
+  "rates": [
+   {
+    "machines": 16,
+    "inputs": [
+     0.09375,
+     0.0625,
+     0.03125
+    ],
+    "output": 0.0625
+   }
+  ],
+  "blockRates": {
+   "inputs": [
+    1.5,
+    1,
+    0.5
+   ],
+   "output": 1
+  },
+  "facts": {
+   "machine": {
+    "id": "assembling-machine-2",
+    "width": 3,
+    "height": 3
+   },
+   "belt": {
+    "tier": "yellow",
+    "id": "transport-belt",
+    "throughput": 15,
+    "splitterId": "splitter"
+   },
+   "arms": [
+    {
+     "id": "inserter",
+     "reach": 1,
+     "beltItemsPerSecond": 0.83,
+     "directItemsPerSecond": 0.83
+    },
+    {
+     "id": "long-handed-inserter",
+     "reach": 2,
+     "beltItemsPerSecond": 1.18,
+     "directItemsPerSecond": 1.2
+    },
+    {
+     "id": "fast-inserter",
+     "reach": 1,
+     "beltItemsPerSecond": 2.3,
+     "directItemsPerSecond": 2.5
+    }
+   ],
+   "pole": {
+    "id": "medium-electric-pole",
+    "width": 1,
+    "height": 1,
+    "supplyRadius": 3.5,
+    "wireReach": 9
+   },
+   "model": {
+    "mixedInserterEfficiency": 0.9,
+    "busyLaneShare": 0.63,
+    "busyLaneSwingRate": 1,
+    "busyLaneArmShare": 0.44
+   }
+  },
+  "space": {
+   "gaps": [
+    0,
+    1
+   ],
+   "periods": [
+    1,
+    2
+   ],
+   "machineRows": [
+    1,
+    2
+   ],
+   "arms": [
+    "inserter",
+    "long-handed-inserter",
+    "fast-inserter"
+   ]
+  },
+  "currentArea": 558,
+  "library": {
+   "objective": {
+    "probeMachines": 16,
+    "area": 364,
+    "width": 26,
+    "height": 14,
+    "tilesPerMachine": 22.75,
+    "bodyTilesPerMachine": 21,
+    "marginTiles": 28,
+    "entitiesPerMachine": 10.75,
+    "polesPerMachine": 0.75,
+    "canonical": "BIMIBBIMIB|g0k2|Wo,Ein0,Win1/in2,Wo|dNN|ainserter@0,1S;pmedium-electric-pole@1,1N;ainserter@3,1S;m@0,2N;m@3,2N;ainserter@0,5S;along-handed-inserter@1,5S;pmedium-electric-pole@2,5N;ainserter@3,5S;along-handed-inserter@4,5S;ainserter@0,8N;along-handed-inserter@1,8N;ainserter@3,8N;along-handed-inserter@4,8N;m@0,9N;m@3,9N;ainserter@0,12N;pmedium-electric-pole@1,12N;ainserter@3,12N",
+    "ports": 5
+   },
+   "search": {
+    "complete": true,
+    "nodes": 27757924,
+    "nodeLimit": 60000000,
+    "bestBoundTilesPerMachine": 22.75,
+    "candidates": 3072,
+    "rejectedByValidation": 0,
+    "poleSubproblems": {
+     "calls": 324,
+     "nodes": 3262,
+     "truncated": 0
+    }
+   }
+  },
+  "catalogVersion": "vanilla-2.1.25-r3"
+ },
+ "plastic-yellow-chem": {
+  "classId": "plastic-yellow-chem",
+  "machineId": "chemical-plant",
+  "recipeId": "plastic-bar",
+  "recipeCategory": "chemistry",
+  "burner": false,
+  "solidInputs": 1,
+  "fluidInputs": 1,
+  "beaconsPerMachine": 0,
+  "exactMachineCount": 15,
+  "ceilMachineCount": 15,
+  "extraMachines": 1,
+  "extraOutputArms": 1,
+  "rates": [
+   {
+    "machines": 15,
+    "inputs": [
+     1
+    ],
+    "output": 2
+   },
+   {
+    "machines": 16,
+    "inputs": [
+     0.9375
+    ],
+    "output": 1.875
+   }
+  ],
+  "blockRates": {
+   "inputs": [
+    15
+   ],
+   "output": 30
+  },
+  "facts": {
+   "machine": {
+    "id": "chemical-plant",
+    "width": 3,
+    "height": 3
+   },
+   "belt": {
+    "tier": "yellow",
+    "id": "transport-belt",
+    "throughput": 15,
+    "splitterId": "splitter"
+   },
+   "arms": [
+    {
+     "id": "inserter",
+     "reach": 1,
+     "beltItemsPerSecond": 0.83,
+     "directItemsPerSecond": 0.83
+    },
+    {
+     "id": "long-handed-inserter",
+     "reach": 2,
+     "beltItemsPerSecond": 1.18,
+     "directItemsPerSecond": 1.2
+    },
+    {
+     "id": "fast-inserter",
+     "reach": 1,
+     "beltItemsPerSecond": 2.3,
+     "directItemsPerSecond": 2.5
+    }
+   ],
+   "pole": {
+    "id": "medium-electric-pole",
+    "width": 1,
+    "height": 1,
+    "supplyRadius": 3.5,
+    "wireReach": 9
+   },
+   "model": {
+    "mixedInserterEfficiency": 0.9,
+    "busyLaneShare": 0.63,
+    "busyLaneSwingRate": 1,
+    "busyLaneArmShare": 0.44
+   },
+   "fluid": {
+    "pipeId": "pipe",
+    "pipeCapacity": 0,
+    "ports": {
+     "N": [
+      {
+       "dx": 0,
+       "dy": 0,
+       "side": "N"
+      }
+     ],
+     "S": [
+      {
+       "dx": 2,
+       "dy": 2,
+       "side": "S"
+      }
+     ]
+    }
+   }
+  },
+  "space": {
+   "gaps": [
+    0,
+    1
+   ],
+   "periods": [
+    1,
+    2
+   ],
+   "machineRows": [
+    1,
+    2
+   ],
+   "arms": [
+    "inserter",
+    "long-handed-inserter",
+    "fast-inserter"
+   ]
+  },
+  "currentArea": 493,
+  "library": {
+   "objective": {
+    "probeMachines": 16,
+    "area": 494,
+    "width": 19,
+    "height": 26,
+    "tilesPerMachine": 30.875,
+    "bodyTilesPerMachine": 26,
+    "marginTiles": 0,
+    "entitiesPerMachine": 16.5625,
+    "polesPerMachine": 0.5,
+    "canonical": "FMIBBBIMF|g1k2|Win0,Wo,Win0|dNS|m@0,1N;pmedium-electric-pole@3,1N;m@4,1N;afast-inserter@0,4S;along-handed-inserter@1,4N;along-handed-inserter@2,4N;afast-inserter@4,4S;along-handed-inserter@5,4N;along-handed-inserter@6,4N;afast-inserter@0,8N;along-handed-inserter@1,8S;along-handed-inserter@2,8S;pmedium-electric-pole@3,8N;afast-inserter@4,8N;along-handed-inserter@5,8S;along-handed-inserter@6,8S;m@0,9S;m@4,9S",
+    "ports": 4
+   },
+   "search": {
+    "complete": true,
+    "nodes": 25686,
+    "nodeLimit": 20000000,
+    "bestBoundTilesPerMachine": 30.875,
+    "candidates": 60,
+    "rejectedByValidation": 0,
+    "poleSubproblems": {
+     "calls": 1746,
+     "nodes": 24712,
+     "truncated": 0
+    }
+   }
+  },
+  "catalogVersion": "vanilla-2.1.25-r3"
+ },
+ "ac-red-am3-b4": {
+  "classId": "ac-red-am3-b4",
+  "machineId": "assembling-machine-3",
+  "recipeId": "advanced-circuit",
+  "recipeCategory": "crafting",
+  "burner": false,
+  "solidInputs": 3,
+  "fluidInputs": 0,
+  "beaconsPerMachine": 4,
+  "exactMachineCount": 10.084033613445,
+  "ceilMachineCount": 11,
+  "extraMachines": 0,
+  "extraOutputArms": 0,
+  "rates": [
+   {
+    "machines": 11,
+    "inputs": [
+     2.8333333333334823,
+     1.4166666666666916,
+     1.4166666666666916
+    ],
+    "output": 0.9916666666667039
+   }
+  ],
+  "blockRates": {
+   "inputs": [
+    28.571428571429,
+    14.285714285714,
+    14.285714285714
+   ],
+   "output": 10
+  },
+  "facts": {
+   "machine": {
+    "id": "assembling-machine-3",
+    "width": 3,
+    "height": 3
+   },
+   "belt": {
+    "tier": "red",
+    "id": "fast-transport-belt",
+    "throughput": 30,
+    "splitterId": "fast-splitter"
+   },
+   "arms": [
+    {
+     "id": "fast-inserter",
+     "reach": 1,
+     "beltItemsPerSecond": 2.3,
+     "directItemsPerSecond": 2.5
+    },
+    {
+     "id": "long-handed-inserter",
+     "reach": 2,
+     "beltItemsPerSecond": 1.18,
+     "directItemsPerSecond": 1.2
+    },
+    {
+     "id": "bulk-inserter",
+     "reach": 1,
+     "beltItemsPerSecond": 5.3,
+     "directItemsPerSecond": 9.2
+    }
+   ],
+   "pole": {
+    "id": "medium-electric-pole",
+    "width": 1,
+    "height": 1,
+    "supplyRadius": 3.5,
+    "wireReach": 9
+   },
+   "model": {
+    "mixedInserterEfficiency": 0.9,
+    "busyLaneShare": 0.63,
+    "busyLaneSwingRate": 1,
+    "busyLaneArmShare": 0.44
+   },
+   "beacon": {
+    "id": "beacon",
+    "width": 3,
+    "height": 3,
+    "supplyRadius": 3
+   }
+  },
+  "space": {
+   "gaps": [
+    0,
+    1
+   ],
+   "periods": [
+    1,
+    2
+   ],
+   "machineRows": [
+    1
+   ],
+   "arms": [
+    "fast-inserter",
+    "long-handed-inserter",
+    "bulk-inserter"
+   ]
+  },
+  "currentArea": 750,
+  "library": {
+   "objective": {
+    "probeMachines": 11,
+    "area": 792,
+    "width": 36,
+    "height": 22,
+    "tilesPerMachine": 72,
+    "bodyTilesPerMachine": 33,
+    "marginTiles": 44,
+    "entitiesPerMachine": 26.727272727272727,
+    "polesPerMachine": 1.6363636363636365,
+    "canonical": "BBIMIBK|g0k2|Eo,Ein1/in2,Ein0|dN|abulk-inserter@0,2N;along-handed-inserter@1,2S;pmedium-electric-pole@2,2N;abulk-inserter@3,2N;along-handed-inserter@4,2S;m@0,3N;m@3,3N;abulk-inserter@0,6S;pmedium-electric-pole@1,6N;abulk-inserter@3,6S;bbeacon@1,8N;bbeacon@4,8N",
+    "ports": 4
+   },
+   "search": {
+    "complete": true,
+    "nodes": 66796,
+    "nodeLimit": 3000000,
+    "bestBoundTilesPerMachine": 72,
+    "candidates": 248,
+    "rejectedByValidation": 2,
+    "poleSubproblems": {
+     "calls": 6132,
+     "nodes": 60530,
+     "truncated": 0
+    }
+   }
+  },
+  "catalogVersion": "vanilla-2.1.25-r3"
+ }
+}

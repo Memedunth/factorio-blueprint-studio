@@ -1,0 +1,20 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "lib": [
+      "ES2022",
+      "DOM"
+    ]
+  },
+  "references": [
+    {
+      "path": "../ingame-verify"
+    }
+  ],
+  "include": [
+    "src",
+    "../ingame-verify/src/node-shim.d.ts"
+  ]
+}

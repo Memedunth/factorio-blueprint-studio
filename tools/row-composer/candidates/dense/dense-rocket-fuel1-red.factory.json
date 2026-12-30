@@ -1,0 +1,54 @@
+{
+ "scenario": "dense-rocket-fuel1-red",
+ "request": {
+  "itemId": "rocket-fuel",
+  "ratePerSecond": 1,
+  "options": "red"
+ },
+ "order": [
+  "factory#0"
+ ],
+ "area": 434,
+ "tracks": 0,
+ "mouth": 1,
+ "columns": {
+  "towers": [
+   [
+    {
+     "left": [],
+     "right": [
+      "factory#0"
+     ],
+     "seam": 0
+    }
+   ]
+  ]
+ },
+ "partition": {
+  "workshops": [
+   {
+    "id": "factory",
+    "copies": 1,
+    "shares": {
+     "advanced-oil-processing": 1,
+     "heavy-oil-cracking": 1,
+     "solid-fuel-from-light-oil": 1,
+     "solid-fuel-from-petroleum-gas": 1,
+     "rocket-fuel": 1
+    }
+   }
+  ],
+  "links": []
+ },
+ "sha256": "b5bee5362120307dde65c5962e534f3a5494079f328ee6102174b6cc138a238c",
+ "stand": {
+  "itemId": "rocket-fuel",
+  "planned": 1,
+  "measured": 1.0817,
+  "tolerance": 0.025,
+  "game": "2.1.28",
+  "warmupTicks": 73800,
+  "date": "2026-12-29",
+  "blueprintSha256": "b5bee5362120307dde65c5962e534f3a5494079f328ee6102174b6cc138a238c"
+ }
+}

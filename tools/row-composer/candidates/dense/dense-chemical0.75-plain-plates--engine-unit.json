@@ -1,0 +1,41 @@
+{
+ "scenario": "dense-chemical0.75-plain-plates--engine-unit",
+ "refine": 0,
+ "share": true,
+ "area": 225,
+ "joint": {
+  "belts": {
+   "0": [
+    [ 1, -1, 3, 0, 1 ]
+   ],
+   "1": [
+    [ 1, -1, 1, 0 ],
+    [ 0, -1, 4, 1, 2, 3, 4, 5, 6, 7 ]
+   ],
+   "3": [
+    [ 0, -1, 0, 0, 1, 2, 3, 4, 5 ]
+   ],
+   "4": [
+    [ 1, -1, 2, 0, 1, 2, 3, 4, 5 ]
+   ]
+  },
+  "pipes": {}
+ },
+ "search": {
+  "seed": 1,
+  "rows": 1,
+  "steps": 8000,
+  "group": 4,
+  "seconds": 0
+ },
+ "placement": {
+  "rows": [
+   [ 2, 3, 4, 5, 6, 7, 1, 0 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0,
+  "gaps": [ 1, 0, 0, 0, 0, 0, 0, 0 ]
+ }
+}

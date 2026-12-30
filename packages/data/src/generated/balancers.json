@@ -1,0 +1,4 @@
+[
+{"id":"1-2-tu","inputs":1,"outputs":2,"throughputUnlimited":true,"laneBalancer":false,"minTier":"yellow","width":2,"height":3,"in":[[0,2,2]],"out":[[0,0,0],[1,0,0]],"entities":[[0,0,0,0],[0,1,0,0],[2,0,1,0],[0,0,2,0]]},
+{"id":"2-1-tu","inputs":2,"outputs":1,"throughputUnlimited":true,"laneBalancer":false,"minTier":"yellow","width":2,"height":3,"in":[[0,2,2],[1,2,2]],"out":[[0,0,0]],"entities":[[0,0,0,0],[2,0,1,0],[0,0,2,0],[0,1,2,0]]}
+]

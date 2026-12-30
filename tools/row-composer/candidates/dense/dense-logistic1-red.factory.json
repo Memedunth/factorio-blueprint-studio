@@ -1,0 +1,57 @@
+{
+ "scenario": "dense-logistic1-red",
+ "request": {
+  "itemId": "logistic-science-pack",
+  "ratePerSecond": 1,
+  "options": "red"
+ },
+ "order": [
+  "factory#0"
+ ],
+ "area": 342,
+ "tracks": 0,
+ "mouth": 1,
+ "columns": {
+  "towers": [
+   [
+    {
+     "left": [],
+     "right": [
+      "factory#0"
+     ],
+     "seam": 0
+    }
+   ]
+  ]
+ },
+ "partition": {
+  "workshops": [
+   {
+    "id": "factory",
+    "copies": 1,
+    "shares": {
+     "iron-plate": 1,
+     "copper-plate": 1,
+     "copper-cable": 1,
+     "electronic-circuit": 1,
+     "iron-gear-wheel": 1,
+     "inserter": 1,
+     "transport-belt": 1,
+     "logistic-science-pack": 1
+    }
+   }
+  ],
+  "links": []
+ },
+ "sha256": "f62346940f6ae4795528b53a1b409088d594594f5bb84542430d3bb209b9b9f0",
+ "stand": {
+  "itemId": "logistic-science-pack",
+  "planned": 1,
+  "measured": 1.2067,
+  "tolerance": 0.025,
+  "game": "2.1.28",
+  "warmupTicks": 1440000,
+  "date": "2026-12-29",
+  "blueprintSha256": "f62346940f6ae4795528b53a1b409088d594594f5bb84542430d3bb209b9b9f0"
+ }
+}

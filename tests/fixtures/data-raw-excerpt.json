@@ -1,0 +1,8487 @@
+{
+ "recipe": {
+  "iron-gear-wheel": {
+   "type": "recipe",
+   "name": "iron-gear-wheel",
+   "ingredients": [
+    {
+     "type": "item",
+     "name": "iron-plate",
+     "amount": 2
+    }
+   ],
+   "results": [
+    {
+     "type": "item",
+     "name": "iron-gear-wheel",
+     "amount": 1
+    }
+   ],
+   "allow_productivity": true
+  },
+  "electronic-circuit": {
+   "type": "recipe",
+   "name": "electronic-circuit",
+   "ingredients": [
+    {
+     "type": "item",
+     "name": "iron-plate",
+     "amount": 1
+    },
+    {
+     "type": "item",
+     "name": "copper-cable",
+     "amount": 3
+    }
+   ],
+   "results": [
+    {
+     "type": "item",
+     "name": "electronic-circuit",
+     "amount": 1
+    }
+   ],
+   "enabled": false,
+   "allow_productivity": true
+  },
+  "engine-unit": {
+   "type": "recipe",
+   "name": "engine-unit",
+   "energy_required": 10,
+   "categories": [
+    "advanced-crafting"
+   ],
+   "ingredients": [
+    {
+     "type": "item",
+     "name": "steel-plate",
+     "amount": 1
+    },
+    {
+     "type": "item",
+     "name": "iron-gear-wheel",
+     "amount": 1
+    },
+    {
+     "type": "item",
+     "name": "pipe",
+     "amount": 2
+    }
+   ],
+   "results": [
+    {
+     "type": "item",
+     "name": "engine-unit",
+     "amount": 1
+    }
+   ],
+   "enabled": false,
+   "allow_productivity": true
+  },
+  "processing-unit": {
+   "type": "recipe",
+   "name": "processing-unit",
+   "categories": [
+    "crafting-with-fluid"
+   ],
+   "enabled": false,
+   "energy_required": 10,
+   "ingredients": [
+    {
+     "type": "item",
+     "name": "electronic-circuit",
+     "amount": 20
+    },
+    {
+     "type": "item",
+     "name": "advanced-circuit",
+     "amount": 2
+    },
+    {
+     "type": "fluid",
+     "name": "sulfuric-acid",
+     "amount": 5
+    }
+   ],
+   "results": [
+    {
+     "type": "item",
+     "name": "processing-unit",
+     "amount": 1
+    }
+   ],
+   "allow_productivity": true
+  },
+  "advanced-oil-processing": {
+   "type": "recipe",
+   "name": "advanced-oil-processing",
+   "categories": [
+    "oil-processing"
+   ],
+   "enabled": false,
+   "energy_required": 5,
+   "ingredients": [
+    {
+     "type": "fluid",
+     "name": "water",
+     "amount": 50
+    },
+    {
+     "type": "fluid",
+     "name": "crude-oil",
+     "amount": 100
+    }
+   ],
+   "results": [
+    {
+     "type": "fluid",
+     "name": "heavy-oil",
+     "amount": 25
+    },
+    {
+     "type": "fluid",
+     "name": "light-oil",
+     "amount": 45
+    },
+    {
+     "type": "fluid",
+     "name": "petroleum-gas",
+     "amount": 55
+    }
+   ],
+   "allow_productivity": true,
+   "icon": "__base__/graphics/icons/fluid/advanced-oil-processing.png",
+   "subgroup": "fluid-recipes",
+   "order": "a[oil-processing]-b[advanced-oil-processing]"
+  },
+  "uranium-processing": {
+   "type": "recipe",
+   "name": "uranium-processing",
+   "energy_required": 12,
+   "enabled": false,
+   "auto_recycle": false,
+   "categories": [
+    "centrifuging"
+   ],
+   "ingredients": [
+    {
+     "type": "item",
+     "name": "uranium-ore",
+     "amount": 10
+    }
+   ],
+   "icon": "__base__/graphics/icons/uranium-processing.png",
+   "subgroup": "uranium-processing",
+   "order": "a[uranium-processing]-a[uranium-processing]",
+   "results": [
+    {
+     "type": "item",
+     "name": "uranium-235",
+     "shared_probability": {
+      "min": 0,
+      "max": 0.007000000000000001
+     },
+     "amount": 1
+    },
+    {
+     "type": "item",
+     "name": "uranium-238",
+     "shared_probability": {
+      "min": 0.007000000000000001,
+      "max": 1
+     },
+     "amount": 1
+    }
+   ],
+   "allow_productivity": true
+  },
+  "kovarex-enrichment-process": {
+   "type": "recipe",
+   "name": "kovarex-enrichment-process",
+   "energy_required": 60,
+   "enabled": false,
+   "auto_recycle": false,
+   "categories": [
+    "centrifuging"
+   ],
+   "icon": "__base__/graphics/icons/kovarex-enrichment-process.png",
+   "subgroup": "uranium-processing",
+   "order": "b[uranium-products]-c[kovarex-enrichment-process]",
+   "ingredients": [
+    {
+     "type": "item",
+     "name": "uranium-235",
+     "amount": 40,
+     "ignored_by_stats": 40
+    },
+    {
+     "type": "item",
+     "name": "uranium-238",
+     "amount": 5,
+     "ignored_by_stats": 2
+    }
+   ],
+   "results": [
+    {
+     "type": "item",
+     "name": "uranium-235",
+     "amount": 41,
+     "ignored_by_stats": 40,
+     "ignored_by_productivity": 40
+    },
+    {
+     "type": "item",
+     "name": "uranium-238",
+     "amount": 2,
+     "ignored_by_stats": 2,
+     "ignored_by_productivity": 2
+    }
+   ],
+   "main_product": "",
+   "allow_decomposition": false,
+   "allow_productivity": true,
+   "allow_quality": false
+  },
+  "rocket-part": {
+   "type": "recipe",
+   "name": "rocket-part",
+   "energy_required": 3,
+   "enabled": false,
+   "hide_from_player_crafting": true,
+   "auto_recycle": false,
+   "categories": [
+    "rocket-building"
+   ],
+   "ingredients": [
+    {
+     "type": "item",
+     "name": "processing-unit",
+     "amount": 10
+    },
+    {
+     "type": "item",
+     "name": "low-density-structure",
+     "amount": 10
+    },
+    {
+     "type": "item",
+     "name": "rocket-fuel",
+     "amount": 10
+    }
+   ],
+   "results": [
+    {
+     "type": "item",
+     "name": "rocket-part",
+     "amount": 1
+    }
+   ],
+   "allow_productivity": true
+  },
+  "water-barrel": {
+   "type": "recipe",
+   "name": "water-barrel",
+   "categories": [
+    "crafting-with-fluid"
+   ],
+   "energy_required": 0.2,
+   "subgroup": "fill-barrel",
+   "order": "a[fluid]-a[water]-a[water]",
+   "enabled": false,
+   "ingredients": [
+    {
+     "type": "fluid",
+     "name": "water",
+     "amount": 50,
+     "ignored_by_stats": 50
+    },
+    {
+     "type": "item",
+     "name": "barrel",
+     "amount": 1,
+     "ignored_by_stats": 1
+    }
+   ],
+   "results": [
+    {
+     "type": "item",
+     "name": "water-barrel",
+     "amount": 1,
+     "ignored_by_stats": 1
+    }
+   ],
+   "allow_quality": false,
+   "allow_decomposition": false,
+   "hide_from_player_crafting": true,
+   "factoriopedia_alternative": "barrel",
+   "hide_from_signal_gui": false
+  },
+  "parameter-0": {
+   "type": "recipe",
+   "name": "parameter-0",
+   "icon": "__base__/graphics/icons/parameter/parameter-0.png",
+   "subgroup": "parameters",
+   "categories": [
+    "parameters"
+   ],
+   "order": "a",
+   "parameter": true,
+   "allow_productivity": true
+  },
+  "recipe-unknown": {
+   "type": "recipe",
+   "name": "recipe-unknown",
+   "icon": "__core__/graphics/icons/unknown.png",
+   "icon_size": 64,
+   "hidden": true,
+   "ingredients": {},
+   "results": {}
+  }
+ },
+ "assembling-machine": {
+  "assembling-machine-1": {
+   "type": "assembling-machine",
+   "name": "assembling-machine-1",
+   "icon": "__base__/graphics/icons/assembling-machine-1.png",
+   "flags": [
+    "placeable-neutral",
+    "placeable-player",
+    "player-creation"
+   ],
+   "minable": {
+    "mining_time": 0.2,
+    "result": "assembling-machine-1"
+   },
+   "max_health": 300,
+   "corpse": "assembling-machine-1-remnants",
+   "dying_explosion": "assembling-machine-1-explosion",
+   "resistances": [
+    {
+     "type": "fire",
+     "percent": 70
+    }
+   ],
+   "collision_box": [
+    [
+     -1.2,
+     -1.2
+    ],
+    [
+     1.2,
+     1.2
+    ]
+   ],
+   "selection_box": [
+    [
+     -1.5,
+     -1.5
+    ],
+    [
+     1.5,
+     1.5
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "spark-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "fast_replaceable_group": "assembling-machine",
+   "next_upgrade": "assembling-machine-2",
+   "circuit_wire_max_distance": 9,
+   "animation_random_start_frame": true,
+   "perceived_performance": {
+    "minimum": 0.125,
+    "maximum": 2.5
+   },
+   "crafting_categories": [
+    "crafting",
+    "advanced-crafting"
+   ],
+   "crafting_speed": 0.5,
+   "energy_source": {
+    "type": "electric",
+    "usage_priority": "secondary-input",
+    "emissions_per_minute": {
+     "pollution": 4
+    }
+   },
+   "energy_usage": "75kW",
+   "allowed_effects": [
+    "speed",
+    "consumption",
+    "pollution"
+   ],
+   "effect_receiver": {
+    "uses_module_effects": false,
+    "uses_beacon_effects": false,
+    "uses_surface_effects": true
+   },
+   "impact_category": "metal"
+  },
+  "assembling-machine-2": {
+   "type": "assembling-machine",
+   "name": "assembling-machine-2",
+   "icon": "__base__/graphics/icons/assembling-machine-2.png",
+   "flags": [
+    "placeable-neutral",
+    "placeable-player",
+    "player-creation"
+   ],
+   "minable": {
+    "mining_time": 0.2,
+    "result": "assembling-machine-2"
+   },
+   "max_health": 350,
+   "corpse": "assembling-machine-2-remnants",
+   "dying_explosion": "assembling-machine-2-explosion",
+   "circuit_wire_max_distance": 9,
+   "resistances": [
+    {
+     "type": "fire",
+     "percent": 70
+    }
+   ],
+   "fluid_boxes": [
+    {
+     "production_type": "input",
+     "volume": 1000,
+     "pipe_connections": [
+      {
+       "flow_direction": "input",
+       "direction": 0,
+       "position": [
+        0,
+        -1
+       ]
+      }
+     ],
+     "secondary_draw_orders": {
+      "north": -1
+     }
+    },
+    {
+     "production_type": "output",
+     "volume": 1000,
+     "pipe_connections": [
+      {
+       "flow_direction": "output",
+       "direction": 8,
+       "position": [
+        0,
+        1
+       ]
+      }
+     ],
+     "secondary_draw_orders": {
+      "north": -1
+     }
+    }
+   ],
+   "fluid_boxes_off_when_no_fluid_recipe": true,
+   "collision_box": [
+    [
+     -1.2,
+     -1.2
+    ],
+    [
+     1.2,
+     1.2
+    ]
+   ],
+   "selection_box": [
+    [
+     -1.5,
+     -1.5
+    ],
+    [
+     1.5,
+     1.5
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "spark-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "fast_replaceable_group": "assembling-machine",
+   "next_upgrade": "assembling-machine-3",
+   "animation_random_start_frame": true,
+   "perceived_performance": {
+    "minimum": 0.1875,
+    "maximum": 3.75
+   },
+   "impact_category": "metal",
+   "crafting_categories": [
+    "crafting",
+    "advanced-crafting",
+    "crafting-with-fluid"
+   ],
+   "crafting_speed": 0.75,
+   "energy_source": {
+    "type": "electric",
+    "usage_priority": "secondary-input",
+    "emissions_per_minute": {
+     "pollution": 3
+    }
+   },
+   "energy_usage": "150kW",
+   "module_slots": 2,
+   "allowed_effects": [
+    "consumption",
+    "speed",
+    "productivity",
+    "pollution",
+    "quality"
+   ]
+  },
+  "chemical-plant": {
+   "type": "assembling-machine",
+   "name": "chemical-plant",
+   "icon": "__base__/graphics/icons/chemical-plant.png",
+   "flags": [
+    "placeable-neutral",
+    "placeable-player",
+    "player-creation"
+   ],
+   "minable": {
+    "mining_time": 0.1,
+    "result": "chemical-plant"
+   },
+   "fast_replaceable_group": "chemical-plant",
+   "max_health": 300,
+   "corpse": "chemical-plant-remnants",
+   "dying_explosion": "chemical-plant-explosion",
+   "circuit_wire_max_distance": 9,
+   "collision_box": [
+    [
+     -1.2,
+     -1.2
+    ],
+    [
+     1.2,
+     1.2
+    ]
+   ],
+   "selection_box": [
+    [
+     -1.5,
+     -1.5
+    ],
+    [
+     1.5,
+     1.5
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "spark-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "drawing_box_vertical_extension": 0.4,
+   "module_slots": 3,
+   "allowed_effects": [
+    "consumption",
+    "speed",
+    "productivity",
+    "pollution",
+    "quality"
+   ],
+   "use_mirroring": true,
+   "impact_category": "metal-large",
+   "crafting_speed": 1,
+   "energy_source": {
+    "type": "electric",
+    "usage_priority": "secondary-input",
+    "emissions_per_minute": {
+     "pollution": 4
+    }
+   },
+   "energy_usage": "210kW",
+   "crafting_categories": [
+    "chemistry"
+   ],
+   "fluid_boxes": [
+    {
+     "production_type": "input",
+     "volume": 1000,
+     "pipe_connections": [
+      {
+       "flow_direction": "input",
+       "direction": 0,
+       "position": [
+        -1,
+        -1
+       ]
+      }
+     ]
+    },
+    {
+     "production_type": "input",
+     "volume": 1000,
+     "pipe_connections": [
+      {
+       "flow_direction": "input",
+       "direction": 0,
+       "position": [
+        1,
+        -1
+       ]
+      }
+     ]
+    },
+    {
+     "production_type": "output",
+     "volume": 100,
+     "pipe_connections": [
+      {
+       "flow_direction": "output",
+       "direction": 8,
+       "position": [
+        -1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "production_type": "output",
+     "volume": 100,
+     "pipe_connections": [
+      {
+       "flow_direction": "output",
+       "direction": 8,
+       "position": [
+        1,
+        1
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "oil-refinery": {
+   "type": "assembling-machine",
+   "name": "oil-refinery",
+   "icon": "__base__/graphics/icons/oil-refinery.png",
+   "flags": [
+    "placeable-neutral",
+    "player-creation"
+   ],
+   "minable": {
+    "mining_time": 0.2,
+    "result": "oil-refinery"
+   },
+   "fast_replaceable_group": "oil-refinery",
+   "max_health": 350,
+   "corpse": "oil-refinery-remnants",
+   "dying_explosion": "oil-refinery-explosion",
+   "circuit_wire_max_distance": 9,
+   "collision_box": [
+    [
+     -2.2,
+     -2.2
+    ],
+    [
+     2.2,
+     2.2
+    ]
+   ],
+   "collision_mask": {
+    "layers": {
+     "item": true,
+     "object": true,
+     "player": true,
+     "water_tile": true,
+     "elevated_rail": true,
+     "is_object": true,
+     "is_lower_object": true,
+     "meltable": true
+    }
+   },
+   "selection_box": [
+    [
+     -2.5,
+     -2.5
+    ],
+    [
+     2.5,
+     2.5
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "spark-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "drawing_box_vertical_extension": 0.3,
+   "module_slots": 3,
+   "allowed_effects": [
+    "consumption",
+    "speed",
+    "productivity",
+    "pollution"
+   ],
+   "crafting_categories": [
+    "oil-processing"
+   ],
+   "crafting_speed": 1,
+   "energy_source": {
+    "type": "electric",
+    "usage_priority": "secondary-input",
+    "emissions_per_minute": {
+     "pollution": 6
+    }
+   },
+   "energy_usage": "420kW",
+   "perceived_performance": {
+    "minimum": 0.25,
+    "maximum": 5
+   },
+   "use_mirroring": true,
+   "impact_category": "metal-large",
+   "fluid_boxes": [
+    {
+     "production_type": "input",
+     "volume": 1000,
+     "pipe_connections": [
+      {
+       "flow_direction": "input",
+       "direction": 8,
+       "position": [
+        -1,
+        2
+       ]
+      }
+     ]
+    },
+    {
+     "production_type": "input",
+     "volume": 1000,
+     "pipe_connections": [
+      {
+       "flow_direction": "input",
+       "direction": 8,
+       "position": [
+        1,
+        2
+       ]
+      }
+     ]
+    },
+    {
+     "production_type": "output",
+     "volume": 100,
+     "pipe_connections": [
+      {
+       "flow_direction": "output",
+       "direction": 0,
+       "position": [
+        -2,
+        -2
+       ]
+      }
+     ]
+    },
+    {
+     "production_type": "output",
+     "volume": 100,
+     "pipe_connections": [
+      {
+       "flow_direction": "output",
+       "direction": 0,
+       "position": [
+        0,
+        -2
+       ]
+      }
+     ]
+    },
+    {
+     "production_type": "output",
+     "volume": 100,
+     "pipe_connections": [
+      {
+       "flow_direction": "output",
+       "direction": 0,
+       "position": [
+        2,
+        -2
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "furnace": {
+  "stone-furnace": {
+   "type": "furnace",
+   "name": "stone-furnace",
+   "icon": "__base__/graphics/icons/stone-furnace.png",
+   "flags": [
+    "placeable-neutral",
+    "placeable-player",
+    "player-creation"
+   ],
+   "minable": {
+    "mining_time": 0.2,
+    "result": "stone-furnace"
+   },
+   "fast_replaceable_group": "furnace",
+   "next_upgrade": "steel-furnace",
+   "circuit_wire_max_distance": 9,
+   "max_health": 200,
+   "corpse": "stone-furnace-remnants",
+   "dying_explosion": "stone-furnace-explosion",
+   "allowed_effects": [
+    "speed",
+    "consumption",
+    "pollution"
+   ],
+   "effect_receiver": {
+    "uses_module_effects": false,
+    "uses_beacon_effects": false,
+    "uses_surface_effects": true
+   },
+   "impact_category": "stone",
+   "resistances": [
+    {
+     "type": "fire",
+     "percent": 90
+    },
+    {
+     "type": "explosion",
+     "percent": 30
+    },
+    {
+     "type": "impact",
+     "percent": 30
+    }
+   ],
+   "collision_box": [
+    [
+     -0.7,
+     -0.7
+    ],
+    [
+     0.7,
+     0.7
+    ]
+   ],
+   "selection_box": [
+    [
+     -0.8,
+     -1
+    ],
+    [
+     0.8,
+     1
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "rock-damaged-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "crafting_categories": [
+    "smelting"
+   ],
+   "result_inventory_size": 1,
+   "energy_usage": "90kW",
+   "crafting_speed": 1,
+   "source_inventory_size": 1,
+   "energy_source": {
+    "type": "burner",
+    "fuel_categories": [
+     "chemical"
+    ],
+    "effectivity": 1,
+    "fuel_inventory_size": 1,
+    "emissions_per_minute": {
+     "pollution": 2
+    }
+   }
+  },
+  "electric-furnace": {
+   "type": "furnace",
+   "name": "electric-furnace",
+   "icon": "__base__/graphics/icons/electric-furnace.png",
+   "flags": [
+    "placeable-neutral",
+    "placeable-player",
+    "player-creation"
+   ],
+   "minable": {
+    "mining_time": 0.2,
+    "result": "electric-furnace"
+   },
+   "fast_replaceable_group": "furnace",
+   "circuit_wire_max_distance": 9,
+   "max_health": 350,
+   "corpse": "electric-furnace-remnants",
+   "dying_explosion": "electric-furnace-explosion",
+   "resistances": [
+    {
+     "type": "fire",
+     "percent": 80
+    }
+   ],
+   "collision_box": [
+    [
+     -1.2,
+     -1.2
+    ],
+    [
+     1.2,
+     1.2
+    ]
+   ],
+   "selection_box": [
+    [
+     -1.5,
+     -1.5
+    ],
+    [
+     1.5,
+     1.5
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "spark-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "module_slots": 2,
+   "allowed_effects": [
+    "consumption",
+    "speed",
+    "productivity",
+    "pollution",
+    "quality"
+   ],
+   "crafting_categories": [
+    "smelting"
+   ],
+   "result_inventory_size": 1,
+   "crafting_speed": 2,
+   "energy_usage": "180kW",
+   "source_inventory_size": 1,
+   "energy_source": {
+    "type": "electric",
+    "usage_priority": "secondary-input",
+    "emissions_per_minute": {
+     "pollution": 1
+    }
+   },
+   "impact_category": "metal"
+  }
+ },
+ "rocket-silo": {
+  "rocket-silo": {
+   "type": "rocket-silo",
+   "name": "rocket-silo",
+   "icon": "__base__/graphics/icons/rocket-silo.png",
+   "flags": [
+    "placeable-player",
+    "player-creation"
+   ],
+   "fast_transfer_modules_into_module_slots_only": true,
+   "crafting_categories": [
+    "rocket-building"
+   ],
+   "fast_replaceable_group": "rocket-silo",
+   "rocket_parts_required": 100,
+   "rocket_quick_relaunch_start_offset": -0.625,
+   "rocket_rising_speed_modifier_per_quality_level": 0.15,
+   "rocket_engine_starting_speed_modifier_per_quality_level": 0.45,
+   "arms_speed_modifier_per_quality_level": 0.2,
+   "cargo_station_parameters": {
+    "is_input_station": false,
+    "is_output_station": true,
+    "hatch_definitions": [
+     {
+      "offset": [
+       0,
+       0
+      ],
+      "receiving_cargo_units": {}
+     }
+    ]
+   },
+   "crafting_speed": 1,
+   "to_be_inserted_to_rocket_inventory_size": 1,
+   "logistic_trash_inventory_size": 0,
+   "module_slots": 4,
+   "fixed_recipe": "rocket-part",
+   "show_recipe_icon": false,
+   "allowed_effects": [
+    "consumption",
+    "speed",
+    "productivity",
+    "pollution"
+   ],
+   "minable": {
+    "mining_time": 1,
+    "result": "rocket-silo"
+   },
+   "max_health": 5000,
+   "corpse": "rocket-silo-remnants",
+   "dying_explosion": "rocket-silo-explosion",
+   "collision_box": [
+    [
+     -4.2,
+     -4.2
+    ],
+    [
+     4.2,
+     4.2
+    ]
+   ],
+   "selection_box": [
+    [
+     -4.5,
+     -4.5
+    ],
+    [
+     4.5,
+     4.5
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "spark-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "hole_clipping_box": [
+    [
+     -2.75,
+     -1.15
+    ],
+    [
+     2.75,
+     2.25
+    ]
+   ],
+   "perceived_performance": {
+    "minimum": 1,
+    "maximum": 2.2
+   },
+   "resistances": [
+    {
+     "type": "fire",
+     "percent": 60
+    },
+    {
+     "type": "impact",
+     "percent": 60
+    }
+   ],
+   "impact_category": "metal-large",
+   "energy_source": {
+    "type": "electric",
+    "usage_priority": "primary-input"
+   },
+   "energy_usage": "250kW",
+   "lamp_energy_usage": "0kW",
+   "active_energy_usage": "3990kW",
+   "rocket_entity": "rocket-silo-rocket",
+   "times_to_blink": 3,
+   "light_blinking_speed": 0.005555555555555556,
+   "door_opening_speed": 0.00392156862745098,
+   "door_back_open_offset": [
+    1.8,
+    -0.77938605
+   ],
+   "door_front_open_offset": [
+    -1.8,
+    0.77938605
+   ],
+   "robot_door": {
+    "location_offset": [
+     3.8,
+     -3.6
+    ],
+    "opened_duration": 7
+   },
+   "silo_fade_out_start_distance": 8,
+   "silo_fade_out_end_distance": 15,
+   "alarm_sound": "__base__/sound/silo-alarm.ogg",
+   "circuit_wire_max_distance": 9,
+   "default_launched_signal": {
+    "type": "virtual",
+    "name": "signal-R"
+   }
+  }
+ },
+ "lab": {
+  "lab": {
+   "type": "lab",
+   "name": "lab",
+   "icon": "__base__/graphics/icons/lab.png",
+   "flags": [
+    "placeable-player",
+    "player-creation"
+   ],
+   "minable": {
+    "mining_time": 0.2,
+    "result": "lab"
+   },
+   "fast_replaceable_group": "lab",
+   "max_health": 150,
+   "corpse": "lab-remnants",
+   "dying_explosion": "lab-explosion",
+   "collision_box": [
+    [
+     -1.2,
+     -1.2
+    ],
+    [
+     1.2,
+     1.2
+    ]
+   ],
+   "selection_box": [
+    [
+     -1.5,
+     -1.5
+    ],
+    [
+     1.5,
+     1.5
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "spark-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "impact_category": "glass",
+   "energy_source": {
+    "type": "electric",
+    "usage_priority": "secondary-input"
+   },
+   "energy_usage": "60kW",
+   "researching_speed": 1,
+   "inputs": [
+    "automation-science-pack",
+    "logistic-science-pack",
+    "military-science-pack",
+    "chemical-science-pack",
+    "production-science-pack",
+    "utility-science-pack",
+    "space-science-pack"
+   ],
+   "module_slots": 2,
+   "circuit_wire_max_distance": 9,
+   "default_technology_level_signal": {
+    "type": "virtual",
+    "name": "signal-L"
+   }
+  }
+ },
+ "beacon": {
+  "beacon": {
+   "type": "beacon",
+   "name": "beacon",
+   "icon": "__base__/graphics/icons/beacon.png",
+   "flags": [
+    "placeable-player",
+    "player-creation"
+   ],
+   "minable": {
+    "mining_time": 0.2,
+    "result": "beacon"
+   },
+   "fast_replaceable_group": "beacon",
+   "max_health": 200,
+   "corpse": "beacon-remnants",
+   "dying_explosion": "beacon-explosion",
+   "collision_box": [
+    [
+     -1.2,
+     -1.2
+    ],
+    [
+     1.2,
+     1.2
+    ]
+   ],
+   "selection_box": [
+    [
+     -1.5,
+     -1.5
+    ],
+    [
+     1.5,
+     1.5
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "spark-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "drawing_box_vertical_extension": 0.7,
+   "allowed_effects": [
+    "consumption",
+    "speed",
+    "pollution"
+   ],
+   "supply_area_distance": 3,
+   "energy_source": {
+    "type": "electric",
+    "usage_priority": "secondary-input"
+   },
+   "impact_category": "metal",
+   "energy_usage": "480kW",
+   "distribution_effectivity": 1.5,
+   "distribution_effectivity_bonus_per_quality_level": 0.2,
+   "profile": [
+    1,
+    0.7071,
+    0.5773,
+    0.5,
+    0.44719999999999993,
+    0.4082,
+    0.3779,
+    0.3535,
+    0.3333,
+    0.3162,
+    0.3015,
+    0.2886,
+    0.2773,
+    0.2672,
+    0.2581,
+    0.25,
+    0.2425,
+    0.23569999999999997,
+    0.2294,
+    0.22359999999999997,
+    0.2182,
+    0.2132,
+    0.2085,
+    0.2041,
+    0.2,
+    0.1961,
+    0.1924,
+    0.1889,
+    0.1856,
+    0.1825,
+    0.1796,
+    0.1767,
+    0.174,
+    0.1714,
+    0.169,
+    0.1666,
+    0.1643,
+    0.1622,
+    0.1601,
+    0.1581,
+    0.1561,
+    0.1543,
+    0.1524,
+    0.1507,
+    0.149,
+    0.1474,
+    0.1458,
+    0.1443,
+    0.1428,
+    0.1414,
+    0.14,
+    0.1386,
+    0.1373,
+    0.136,
+    0.1348,
+    0.1336,
+    0.1324,
+    0.1313,
+    0.1301,
+    0.129,
+    0.128,
+    0.127,
+    0.1259,
+    0.125,
+    0.124,
+    0.123,
+    0.12210000000000001,
+    0.1212,
+    0.1203,
+    0.11949999999999998,
+    0.1186,
+    0.11779999999999999,
+    0.11700000000000002,
+    0.1162,
+    0.11539999999999999,
+    0.1147,
+    0.1139,
+    0.1132,
+    0.1125,
+    0.11179999999999998,
+    0.1111,
+    0.11040000000000001,
+    0.10969999999999999,
+    0.1091,
+    0.10840000000000001,
+    0.1078,
+    0.1072,
+    0.1066,
+    0.1059,
+    0.10539999999999998,
+    0.1048,
+    0.1042,
+    0.1036,
+    0.1031,
+    0.1025,
+    0.10200000000000001,
+    0.1015,
+    0.101,
+    0.1005,
+    0.1
+   ],
+   "beacon_counter": "same_type",
+   "module_slots": 2
+  }
+ },
+ "transport-belt": {
+  "transport-belt": {
+   "type": "transport-belt",
+   "name": "transport-belt",
+   "icon": "__base__/graphics/icons/transport-belt.png",
+   "flags": [
+    "placeable-neutral",
+    "player-creation"
+   ],
+   "minable": {
+    "mining_time": 0.1,
+    "result": "transport-belt"
+   },
+   "max_health": 150,
+   "corpse": "transport-belt-remnants",
+   "dying_explosion": "transport-belt-explosion",
+   "resistances": [
+    {
+     "type": "fire",
+     "percent": 90
+    }
+   ],
+   "collision_box": [
+    [
+     -0.4,
+     -0.4
+    ],
+    [
+     0.4,
+     0.4
+    ]
+   ],
+   "selection_box": [
+    [
+     -0.5,
+     -0.5
+    ],
+    [
+     0.5,
+     0.5
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "spark-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "animation_speed_coefficient": 32,
+   "fast_replaceable_group": "transport-belt",
+   "related_underground_belt": "underground-belt",
+   "next_upgrade": "fast-transport-belt",
+   "speed": 0.03125,
+   "circuit_wire_max_distance": 9
+  }
+ },
+ "underground-belt": {
+  "underground-belt": {
+   "type": "underground-belt",
+   "name": "underground-belt",
+   "icon": "__base__/graphics/icons/underground-belt.png",
+   "flags": [
+    "placeable-neutral",
+    "player-creation"
+   ],
+   "minable": {
+    "mining_time": 0.1,
+    "result": "underground-belt"
+   },
+   "max_health": 150,
+   "corpse": "underground-belt-remnants",
+   "dying_explosion": "underground-belt-explosion",
+   "max_distance": 5,
+   "resistances": [
+    {
+     "type": "fire",
+     "percent": 60
+    },
+    {
+     "type": "impact",
+     "percent": 30
+    }
+   ],
+   "collision_box": [
+    [
+     -0.4,
+     -0.4
+    ],
+    [
+     0.4,
+     0.4
+    ]
+   ],
+   "selection_box": [
+    [
+     -0.5,
+     -0.5
+    ],
+    [
+     0.5,
+     0.5
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "spark-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "animation_speed_coefficient": 32,
+   "fast_replaceable_group": "transport-belt",
+   "next_upgrade": "fast-underground-belt",
+   "speed": 0.03125,
+   "structure": {
+    "direction_in": {
+     "sheet": {
+      "filename": "__base__/graphics/entity/underground-belt/underground-belt-structure.png",
+      "priority": "extra-high",
+      "width": 192,
+      "height": 192,
+      "y": 192,
+      "scale": 0.5
+     }
+    },
+    "direction_out": {
+     "sheet": {
+      "filename": "__base__/graphics/entity/underground-belt/underground-belt-structure.png",
+      "priority": "extra-high",
+      "width": 192,
+      "height": 192,
+      "scale": 0.5
+     }
+    },
+    "direction_in_side_loading": {
+     "sheet": {
+      "filename": "__base__/graphics/entity/underground-belt/underground-belt-structure.png",
+      "priority": "extra-high",
+      "width": 192,
+      "height": 192,
+      "y": 576,
+      "scale": 0.5
+     }
+    },
+    "direction_out_side_loading": {
+     "sheet": {
+      "filename": "__base__/graphics/entity/underground-belt/underground-belt-structure.png",
+      "priority": "extra-high",
+      "width": 192,
+      "height": 192,
+      "y": 384,
+      "scale": 0.5
+     }
+    },
+    "back_patch": {
+     "sheet": {
+      "filename": "__base__/graphics/entity/underground-belt/underground-belt-structure-back-patch.png",
+      "priority": "extra-high",
+      "width": 192,
+      "height": 192,
+      "scale": 0.5
+     }
+    },
+    "front_patch": {
+     "sheet": {
+      "filename": "__base__/graphics/entity/underground-belt/underground-belt-structure-front-patch.png",
+      "priority": "extra-high",
+      "width": 192,
+      "height": 192,
+      "scale": 0.5
+     }
+    }
+   }
+  }
+ },
+ "splitter": {
+  "splitter": {
+   "type": "splitter",
+   "name": "splitter",
+   "icon": "__base__/graphics/icons/splitter.png",
+   "flags": [
+    "placeable-neutral",
+    "player-creation"
+   ],
+   "minable": {
+    "mining_time": 0.1,
+    "result": "splitter"
+   },
+   "max_health": 170,
+   "corpse": "splitter-remnants",
+   "dying_explosion": "splitter-explosion",
+   "resistances": [
+    {
+     "type": "fire",
+     "percent": 60
+    }
+   ],
+   "collision_box": [
+    [
+     -0.9,
+     -0.4
+    ],
+    [
+     0.9,
+     0.4
+    ]
+   ],
+   "selection_box": [
+    [
+     -0.9,
+     -0.5
+    ],
+    [
+     0.9,
+     0.5
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "spark-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "animation_speed_coefficient": 32,
+   "structure_animation_speed_coefficient": 0.7,
+   "structure_animation_movement_cooldown": 10,
+   "fast_replaceable_group": "transport-belt",
+   "next_upgrade": "fast-splitter",
+   "speed": 0.03125,
+   "related_transport_belt": "transport-belt",
+   "structure": {
+    "north": {
+     "filename": "__base__/graphics/entity/splitter/splitter-north.png",
+     "frame_count": 32,
+     "line_length": 8,
+     "priority": "extra-high",
+     "width": 160,
+     "height": 70,
+     "shift": [
+      0.21875,
+      0
+     ],
+     "scale": 0.5
+    },
+    "east": {
+     "filename": "__base__/graphics/entity/splitter/splitter-east.png",
+     "frame_count": 32,
+     "line_length": 8,
+     "priority": "extra-high",
+     "width": 90,
+     "height": 84,
+     "shift": [
+      0.125,
+      0.40625
+     ],
+     "scale": 0.5
+    },
+    "south": {
+     "filename": "__base__/graphics/entity/splitter/splitter-south.png",
+     "frame_count": 32,
+     "line_length": 8,
+     "priority": "extra-high",
+     "width": 164,
+     "height": 64,
+     "shift": [
+      0.125,
+      0
+     ],
+     "scale": 0.5
+    },
+    "west": {
+     "filename": "__base__/graphics/entity/splitter/splitter-west.png",
+     "frame_count": 32,
+     "line_length": 8,
+     "priority": "extra-high",
+     "width": 90,
+     "height": 86,
+     "shift": [
+      0.1875,
+      0.375
+     ],
+     "scale": 0.5
+    }
+   },
+   "structure_patch": {
+    "north": {
+     "filename": "__core__/graphics/empty.png",
+     "priority": "extra-high",
+     "width": 1,
+     "height": 1
+    },
+    "east": {
+     "filename": "__base__/graphics/entity/splitter/splitter-east-top_patch.png",
+     "frame_count": 32,
+     "line_length": 8,
+     "priority": "extra-high",
+     "width": 90,
+     "height": 104,
+     "shift": [
+      0.125,
+      -0.625
+     ],
+     "scale": 0.5
+    },
+    "south": {
+     "filename": "__core__/graphics/empty.png",
+     "priority": "extra-high",
+     "width": 1,
+     "height": 1
+    },
+    "west": {
+     "filename": "__base__/graphics/entity/splitter/splitter-west-top_patch.png",
+     "frame_count": 32,
+     "line_length": 8,
+     "priority": "extra-high",
+     "width": 90,
+     "height": 96,
+     "shift": [
+      0.1875,
+      -0.5625
+     ],
+     "scale": 0.5
+    }
+   },
+   "circuit_wire_max_distance": 9,
+   "default_input_left_condition": {
+    "first": {
+     "type": "virtual",
+     "name": "signal-I"
+    },
+    "comparator": "<",
+    "second": 0
+   },
+   "default_input_right_condition": {
+    "first": {
+     "type": "virtual",
+     "name": "signal-I"
+    },
+    "comparator": ">",
+    "second": 0
+   },
+   "default_output_left_condition": {
+    "first": {
+     "type": "virtual",
+     "name": "signal-O"
+    },
+    "comparator": "<",
+    "second": 0
+   },
+   "default_output_right_condition": {
+    "first": {
+     "type": "virtual",
+     "name": "signal-O"
+    },
+    "comparator": ">",
+    "second": 0
+   }
+  }
+ },
+ "inserter": {
+  "inserter": {
+   "type": "inserter",
+   "name": "inserter",
+   "icon": "__base__/graphics/icons/inserter.png",
+   "flags": [
+    "placeable-neutral",
+    "placeable-player",
+    "player-creation"
+   ],
+   "minable": {
+    "mining_time": 0.1,
+    "result": "inserter"
+   },
+   "max_health": 150,
+   "corpse": "inserter-remnants",
+   "dying_explosion": "inserter-explosion",
+   "resistances": [
+    {
+     "type": "fire",
+     "percent": 90
+    }
+   ],
+   "collision_box": [
+    [
+     -0.15,
+     -0.15
+    ],
+    [
+     0.15,
+     0.15
+    ]
+   ],
+   "selection_box": [
+    [
+     -0.4,
+     -0.35
+    ],
+    [
+     0.4,
+     0.45
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "spark-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "energy_per_movement": "5kJ",
+   "energy_per_rotation": "5kJ",
+   "energy_source": {
+    "type": "electric",
+    "usage_priority": "secondary-input",
+    "drain": "0.4kW"
+   },
+   "extension_speed": 0.035,
+   "rotation_speed": 0.014000000000000002,
+   "filter_count": 5,
+   "fast_replaceable_group": "inserter",
+   "next_upgrade": "fast-inserter",
+   "impact_category": "metal",
+   "pickup_position": [
+    0,
+    -1
+   ],
+   "insert_position": [
+    0,
+    1.2
+   ],
+   "circuit_wire_max_distance": 9,
+   "default_stack_control_input_signal": {
+    "type": "virtual",
+    "name": "signal-S"
+   }
+  },
+  "bulk-inserter": {
+   "type": "inserter",
+   "name": "bulk-inserter",
+   "icon": "__base__/graphics/icons/bulk-inserter.png",
+   "flags": [
+    "placeable-neutral",
+    "placeable-player",
+    "player-creation"
+   ],
+   "bulk": true,
+   "minable": {
+    "mining_time": 0.1,
+    "result": "bulk-inserter"
+   },
+   "max_health": 160,
+   "corpse": "bulk-inserter-remnants",
+   "dying_explosion": "bulk-inserter-explosion",
+   "resistances": [
+    {
+     "type": "fire",
+     "percent": 90
+    }
+   ],
+   "collision_box": [
+    [
+     -0.15,
+     -0.15
+    ],
+    [
+     0.15,
+     0.15
+    ]
+   ],
+   "selection_box": [
+    [
+     -0.4,
+     -0.35
+    ],
+    [
+     0.4,
+     0.45
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "spark-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "starting_distance": 0.85,
+   "pickup_position": [
+    0,
+    -1
+   ],
+   "insert_position": [
+    0,
+    1.2
+   ],
+   "energy_per_movement": "20kJ",
+   "energy_per_rotation": "20kJ",
+   "energy_source": {
+    "type": "electric",
+    "usage_priority": "secondary-input",
+    "drain": "1kW"
+   },
+   "extension_speed": 0.1,
+   "rotation_speed": 0.04,
+   "filter_count": 5,
+   "fast_replaceable_group": "inserter",
+   "circuit_wire_max_distance": 9,
+   "default_stack_control_input_signal": {
+    "type": "virtual",
+    "name": "signal-S"
+   }
+  }
+ },
+ "electric-pole": {
+  "medium-electric-pole": {
+   "type": "electric-pole",
+   "name": "medium-electric-pole",
+   "icon": "__base__/graphics/icons/medium-electric-pole.png",
+   "quality_indicator_scale": 0.75,
+   "flags": [
+    "placeable-neutral",
+    "player-creation"
+   ],
+   "minable": {
+    "mining_time": 0.1,
+    "result": "medium-electric-pole"
+   },
+   "max_health": 100,
+   "corpse": "medium-electric-pole-remnants",
+   "dying_explosion": "medium-electric-pole-explosion",
+   "fast_replaceable_group": "electric-pole",
+   "resistances": [
+    {
+     "type": "fire",
+     "percent": 100
+    }
+   ],
+   "collision_box": [
+    [
+     -0.15,
+     -0.15
+    ],
+    [
+     0.15,
+     0.15
+    ]
+   ],
+   "selection_box": [
+    [
+     -0.5,
+     -0.5
+    ],
+    [
+     0.5,
+     0.5
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "spark-explosion",
+    "offset_deviation": [
+     [
+      -0.2,
+      -2.2
+     ],
+     [
+      0.2,
+      0.2
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "drawing_box_vertical_extension": 2.3,
+   "maximum_wire_distance": 9,
+   "supply_area_distance": 3.5,
+   "impact_category": "metal",
+   "connection_points": [
+    {
+     "wire": {
+      "copper": [
+       0.234375,
+       -3.109375
+      ],
+      "red": [
+       0.671875,
+       -2.796875
+      ],
+      "green": [
+       -0.234375,
+       -2.890625
+      ]
+     }
+    },
+    {
+     "wire": {
+      "copper": [
+       0.234375,
+       -3.109375
+      ],
+      "red": [
+       0.421875,
+       -2.609375
+      ],
+      "green": [
+       -0.140625,
+       -3.125
+      ]
+     }
+    },
+    {
+     "wire": {
+      "copper": [
+       0.234375,
+       -3.109375
+      ],
+      "red": [
+       0.078125,
+       -2.59375
+      ],
+      "green": [
+       0.203125,
+       -3.21875
+      ]
+     }
+    },
+    {
+     "wire": {
+      "copper": [
+       0.234375,
+       -3.109375
+      ],
+      "red": [
+       -0.1875,
+       -2.734375
+      ],
+      "green": [
+       0.5625,
+       -3.109375
+      ]
+     }
+    }
+   ]
+  },
+  "substation": {
+   "type": "electric-pole",
+   "name": "substation",
+   "icon": "__base__/graphics/icons/substation.png",
+   "flags": [
+    "placeable-neutral",
+    "player-creation"
+   ],
+   "minable": {
+    "mining_time": 0.1,
+    "result": "substation"
+   },
+   "fast_replaceable_group": "substation",
+   "max_health": 200,
+   "corpse": "substation-remnants",
+   "dying_explosion": "substation-explosion",
+   "resistances": [
+    {
+     "type": "fire",
+     "percent": 90
+    }
+   ],
+   "collision_box": [
+    [
+     -0.7,
+     -0.7
+    ],
+    [
+     0.7,
+     0.7
+    ]
+   ],
+   "selection_box": [
+    [
+     -1,
+     -1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "spark-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -2.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "drawing_box_vertical_extension": 2,
+   "maximum_wire_distance": 18,
+   "supply_area_distance": 9,
+   "impact_category": "metal",
+   "connection_points": [
+    {
+     "wire": {
+      "copper": [
+       0,
+       -2.6875
+      ],
+      "green": [
+       -0.65625,
+       -2.5625
+      ],
+      "red": [
+       0.6875,
+       -2.53125
+      ]
+     }
+    },
+    {
+     "wire": {
+      "copper": [
+       0,
+       -2.65625
+      ],
+      "red": [
+       0.46875,
+       -2.1875
+      ],
+      "green": [
+       -0.46875,
+       -2.875
+      ]
+     }
+    },
+    {
+     "wire": {
+      "copper": [
+       0,
+       -2.65625
+      ],
+      "red": [
+       0,
+       -2.0625
+      ],
+      "green": [
+       0,
+       -3.03125
+      ]
+     }
+    },
+    {
+     "wire": {
+      "copper": [
+       0,
+       -2.6875
+      ],
+      "red": [
+       -0.46875,
+       -2.21875
+      ],
+      "green": [
+       0.46875,
+       -2.875
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "pipe": {
+  "pipe": {
+   "type": "pipe",
+   "name": "pipe",
+   "icon": "__base__/graphics/icons/pipe.png",
+   "flags": [
+    "placeable-neutral",
+    "player-creation"
+   ],
+   "minable": {
+    "mining_time": 0.1,
+    "result": "pipe"
+   },
+   "max_health": 100,
+   "corpse": "pipe-remnants",
+   "dying_explosion": "pipe-explosion",
+   "resistances": [
+    {
+     "type": "fire",
+     "percent": 80
+    },
+    {
+     "type": "impact",
+     "percent": 30
+    }
+   ],
+   "fast_replaceable_group": "pipe",
+   "collision_box": [
+    [
+     -0.29,
+     -0.29
+    ],
+    [
+     0.29,
+     0.29
+    ]
+   ],
+   "selection_box": [
+    [
+     -0.5,
+     -0.5
+    ],
+    [
+     0.5,
+     0.5
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "spark-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "fluid_box": {
+    "volume": 100,
+    "pipe_connections": [
+     {
+      "direction": 0,
+      "position": [
+       0,
+       0
+      ],
+      "hide_connection_info": true
+     },
+     {
+      "direction": 4,
+      "position": [
+       0,
+       0
+      ],
+      "hide_connection_info": true
+     },
+     {
+      "direction": 8,
+      "position": [
+       0,
+       0
+      ],
+      "hide_connection_info": true
+     },
+     {
+      "direction": 12,
+      "position": [
+       0,
+       0
+      ],
+      "hide_connection_info": true
+     }
+    ]
+   },
+   "circuit_wire_max_distance": 9,
+   "default_fluid_temperature_signal": {
+    "type": "virtual",
+    "name": "signal-T"
+   },
+   "impact_category": "metal",
+   "horizontal_window_bounding_box": [
+    [
+     -0.25,
+     -0.28125
+    ],
+    [
+     0.25,
+     0.15625
+    ]
+   ],
+   "vertical_window_bounding_box": [
+    [
+     -0.28125,
+     -0.5
+    ],
+    [
+     0.03125,
+     0.125
+    ]
+   ]
+  }
+ },
+ "pipe-to-ground": {
+  "pipe-to-ground": {
+   "type": "pipe-to-ground",
+   "name": "pipe-to-ground",
+   "icon": "__base__/graphics/icons/pipe-to-ground.png",
+   "flags": [
+    "placeable-neutral",
+    "player-creation"
+   ],
+   "minable": {
+    "mining_time": 0.1,
+    "result": "pipe-to-ground"
+   },
+   "max_health": 150,
+   "corpse": "pipe-to-ground-remnants",
+   "dying_explosion": "pipe-to-ground-explosion",
+   "resistances": [
+    {
+     "type": "fire",
+     "percent": 80
+    },
+    {
+     "type": "impact",
+     "percent": 40
+    }
+   ],
+   "fast_replaceable_group": "pipe",
+   "collision_box": [
+    [
+     -0.29,
+     -0.29
+    ],
+    [
+     0.29,
+     0.2
+    ]
+   ],
+   "selection_box": [
+    [
+     -0.5,
+     -0.5
+    ],
+    [
+     0.5,
+     0.5
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "spark-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "fluid_box": {
+    "volume": 100,
+    "pipe_connections": [
+     {
+      "direction": 0,
+      "position": [
+       0,
+       0
+      ],
+      "hide_connection_info": true
+     },
+     {
+      "connection_type": "underground",
+      "direction": 8,
+      "position": [
+       0,
+       0
+      ],
+      "max_underground_distance": 10,
+      "hide_connection_info": true
+     }
+    ]
+   },
+   "impact_category": "metal",
+   "circuit_wire_max_distance": 9,
+   "default_fluid_temperature_signal": {
+    "type": "virtual",
+    "name": "signal-T"
+   },
+   "visualization": {
+    "north": {
+     "filename": "__base__/graphics/entity/pipe-to-ground/visualization.png",
+     "priority": "extra-high",
+     "x": 64,
+     "size": 64,
+     "scale": 0.5,
+     "flags": [
+      "icon"
+     ]
+    },
+    "south": {
+     "filename": "__base__/graphics/entity/pipe-to-ground/visualization.png",
+     "priority": "extra-high",
+     "x": 192,
+     "size": 64,
+     "scale": 0.5,
+     "flags": [
+      "icon"
+     ]
+    },
+    "west": {
+     "filename": "__base__/graphics/entity/pipe-to-ground/visualization.png",
+     "priority": "extra-high",
+     "x": 256,
+     "size": 64,
+     "scale": 0.5,
+     "flags": [
+      "icon"
+     ]
+    },
+    "east": {
+     "filename": "__base__/graphics/entity/pipe-to-ground/visualization.png",
+     "priority": "extra-high",
+     "x": 128,
+     "size": 64,
+     "scale": 0.5,
+     "flags": [
+      "icon"
+     ]
+    }
+   },
+   "disabled_visualization": {
+    "north": {
+     "filename": "__base__/graphics/entity/pipe-to-ground/disabled-visualization.png",
+     "priority": "extra-high",
+     "x": 64,
+     "size": 64,
+     "scale": 0.5,
+     "flags": [
+      "icon"
+     ]
+    },
+    "south": {
+     "filename": "__base__/graphics/entity/pipe-to-ground/disabled-visualization.png",
+     "priority": "extra-high",
+     "x": 192,
+     "size": 64,
+     "scale": 0.5,
+     "flags": [
+      "icon"
+     ]
+    },
+    "west": {
+     "filename": "__base__/graphics/entity/pipe-to-ground/disabled-visualization.png",
+     "priority": "extra-high",
+     "x": 256,
+     "size": 64,
+     "scale": 0.5,
+     "flags": [
+      "icon"
+     ]
+    },
+    "east": {
+     "filename": "__base__/graphics/entity/pipe-to-ground/disabled-visualization.png",
+     "priority": "extra-high",
+     "x": 128,
+     "size": 64,
+     "scale": 0.5,
+     "flags": [
+      "icon"
+     ]
+    }
+   }
+  }
+ },
+ "storage-tank": {
+  "storage-tank": {
+   "type": "storage-tank",
+   "name": "storage-tank",
+   "icon": "__base__/graphics/icons/storage-tank.png",
+   "flags": [
+    "placeable-player",
+    "player-creation"
+   ],
+   "minable": {
+    "mining_time": 0.5,
+    "result": "storage-tank"
+   },
+   "max_health": 500,
+   "corpse": "storage-tank-remnants",
+   "dying_explosion": "storage-tank-explosion",
+   "collision_box": [
+    [
+     -1.3,
+     -1.3
+    ],
+    [
+     1.3,
+     1.3
+    ]
+   ],
+   "selection_box": [
+    [
+     -1.5,
+     -1.5
+    ],
+    [
+     1.5,
+     1.5
+    ]
+   ],
+   "fast_replaceable_group": "storage-tank",
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "spark-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "fluid_box": {
+    "volume": 25000,
+    "pipe_connections": [
+     {
+      "direction": 0,
+      "position": [
+       -1,
+       -1
+      ],
+      "hide_connection_info": true
+     },
+     {
+      "direction": 4,
+      "position": [
+       1,
+       1
+      ],
+      "hide_connection_info": true
+     },
+     {
+      "direction": 8,
+      "position": [
+       1,
+       1
+      ],
+      "hide_connection_info": true
+     },
+     {
+      "direction": 12,
+      "position": [
+       -1,
+       -1
+      ],
+      "hide_connection_info": true
+     }
+    ]
+   },
+   "two_direction_only": true,
+   "window_bounding_box": [
+    [
+     -0.125,
+     0.6875
+    ],
+    [
+     0.1875,
+     1.1875
+    ]
+   ],
+   "flow_length_in_ticks": 360,
+   "impact_category": "metal-large",
+   "circuit_wire_max_distance": 9,
+   "default_fluid_temperature_signal": {
+    "type": "virtual",
+    "name": "signal-T"
+   }
+  }
+ },
+ "pump": {
+  "pump": {
+   "type": "pump",
+   "name": "pump",
+   "icon": "__base__/graphics/icons/pump.png",
+   "flags": [
+    "placeable-neutral",
+    "player-creation"
+   ],
+   "minable": {
+    "mining_time": 0.2,
+    "result": "pump"
+   },
+   "max_health": 180,
+   "fast_replaceable_group": "pipe",
+   "corpse": "pump-remnants",
+   "dying_explosion": "pump-explosion",
+   "collision_box": [
+    [
+     -0.29,
+     -0.9
+    ],
+    [
+     0.29,
+     0.9
+    ]
+   ],
+   "selection_box": [
+    [
+     -0.5,
+     -1
+    ],
+    [
+     0.5,
+     1
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "spark-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "resistances": [
+    {
+     "type": "fire",
+     "percent": 80
+    },
+    {
+     "type": "impact",
+     "percent": 30
+    }
+   ],
+   "fluid_box": {
+    "volume": 400,
+    "pipe_connections": [
+     {
+      "direction": 0,
+      "position": [
+       0,
+       -0.5
+      ],
+      "flow_direction": "output"
+     },
+     {
+      "direction": 8,
+      "position": [
+       0,
+       0.5
+      ],
+      "flow_direction": "input",
+      "hide_connection_info": true
+     }
+    ]
+   },
+   "energy_source": {
+    "type": "electric",
+    "usage_priority": "secondary-input",
+    "drain": "1kW"
+   },
+   "energy_usage": "29kW",
+   "pumping_speed": 20,
+   "impact_category": "metal",
+   "fluid_wagon_tank_valve_max_distance": 2.22,
+   "circuit_wire_max_distance": 9
+  }
+ },
+ "generator": {
+  "steam-engine": {
+   "type": "generator",
+   "name": "steam-engine",
+   "icon": "__base__/graphics/icons/steam-engine.png",
+   "flags": [
+    "placeable-neutral",
+    "player-creation"
+   ],
+   "minable": {
+    "mining_time": 0.3,
+    "result": "steam-engine"
+   },
+   "max_health": 400,
+   "corpse": "steam-engine-remnants",
+   "dying_explosion": "steam-engine-explosion",
+   "effectivity": 1,
+   "fluid_usage_per_tick": 0.5,
+   "maximum_temperature": 165,
+   "resistances": [
+    {
+     "type": "fire",
+     "percent": 70
+    },
+    {
+     "type": "impact",
+     "percent": 30
+    }
+   ],
+   "fast_replaceable_group": "steam-engine",
+   "collision_box": [
+    [
+     -1.25,
+     -2.35
+    ],
+    [
+     1.25,
+     2.35
+    ]
+   ],
+   "selection_box": [
+    [
+     -1.5,
+     -2.5
+    ],
+    [
+     1.5,
+     2.5
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "spark-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "fluid_box": {
+    "volume": 200,
+    "pipe_connections": [
+     {
+      "flow_direction": "input-output",
+      "direction": 8,
+      "position": [
+       0,
+       2
+      ]
+     },
+     {
+      "flow_direction": "input-output",
+      "direction": 0,
+      "position": [
+       0,
+       -2
+      ]
+     }
+    ],
+    "production_type": "input",
+    "filter": "steam"
+   },
+   "minimum_input_temperature": 100,
+   "energy_source": {
+    "type": "electric",
+    "usage_priority": "secondary-output"
+   },
+   "two_direction_only": true,
+   "impact_category": "metal-large",
+   "perceived_performance": {
+    "minimum": 0.25,
+    "performance_to_activity_rate": 2
+   }
+  },
+  "steam-turbine": {
+   "type": "generator",
+   "name": "steam-turbine",
+   "icon": "__base__/graphics/icons/steam-turbine.png",
+   "flags": [
+    "placeable-neutral",
+    "player-creation"
+   ],
+   "minable": {
+    "mining_time": 0.3,
+    "result": "steam-turbine"
+   },
+   "max_health": 300,
+   "corpse": "steam-turbine-remnants",
+   "dying_explosion": "steam-turbine-explosion",
+   "effectivity": 1,
+   "fluid_usage_per_tick": 1,
+   "maximum_temperature": 500,
+   "burns_fluid": false,
+   "resistances": [
+    {
+     "type": "fire",
+     "percent": 70
+    }
+   ],
+   "fast_replaceable_group": "steam-engine",
+   "collision_box": [
+    [
+     -1.25,
+     -2.35
+    ],
+    [
+     1.25,
+     2.35
+    ]
+   ],
+   "selection_box": [
+    [
+     -1.5,
+     -2.5
+    ],
+    [
+     1.5,
+     2.5
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "spark-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "fluid_box": {
+    "volume": 200,
+    "pipe_connections": [
+     {
+      "flow_direction": "input-output",
+      "direction": 8,
+      "position": [
+       0,
+       2
+      ]
+     },
+     {
+      "flow_direction": "input-output",
+      "direction": 0,
+      "position": [
+       0,
+       -2
+      ]
+     }
+    ],
+    "production_type": "input",
+    "filter": "steam"
+   },
+   "minimum_input_temperature": 100,
+   "energy_source": {
+    "type": "electric",
+    "usage_priority": "secondary-output"
+   },
+   "two_direction_only": true,
+   "impact_category": "metal-large",
+   "perceived_performance": {
+    "minimum": 0.25,
+    "performance_to_activity_rate": 2
+   }
+  }
+ },
+ "boiler": {
+  "boiler": {
+   "type": "boiler",
+   "name": "boiler",
+   "icon": "__base__/graphics/icons/boiler.png",
+   "flags": [
+    "placeable-neutral",
+    "player-creation"
+   ],
+   "minable": {
+    "mining_time": 0.2,
+    "result": "boiler"
+   },
+   "fast_replaceable_group": "boiler",
+   "max_health": 200,
+   "corpse": "boiler-remnants",
+   "dying_explosion": "boiler-explosion",
+   "impact_category": "metal-large",
+   "mode": "output-to-separate-pipe",
+   "resistances": [
+    {
+     "type": "fire",
+     "percent": 90
+    },
+    {
+     "type": "explosion",
+     "percent": 30
+    },
+    {
+     "type": "impact",
+     "percent": 30
+    }
+   ],
+   "collision_box": [
+    [
+     -1.29,
+     -0.79
+    ],
+    [
+     1.29,
+     0.79
+    ]
+   ],
+   "selection_box": [
+    [
+     -1.5,
+     -1
+    ],
+    [
+     1.5,
+     1
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "spark-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "target_temperature": 165,
+   "fluid_box": {
+    "volume": 200,
+    "pipe_connections": [
+     {
+      "flow_direction": "input-output",
+      "direction": 12,
+      "position": [
+       -1,
+       0.5
+      ]
+     },
+     {
+      "flow_direction": "input-output",
+      "direction": 4,
+      "position": [
+       1,
+       0.5
+      ]
+     }
+    ],
+    "production_type": "input",
+    "filter": "water"
+   },
+   "output_fluid_box": {
+    "volume": 200,
+    "pipe_connections": [
+     {
+      "flow_direction": "output",
+      "direction": 0,
+      "position": [
+       0,
+       -0.5
+      ]
+     }
+    ],
+    "production_type": "output",
+    "filter": "steam"
+   },
+   "energy_consumption": "1.8MW",
+   "energy_source": {
+    "type": "burner",
+    "fuel_categories": [
+     "chemical"
+    ],
+    "effectivity": 1,
+    "fuel_inventory_size": 1,
+    "emissions_per_minute": {
+     "pollution": 30
+    }
+   },
+   "circuit_wire_max_distance": 9,
+   "fire_flicker_enabled": true,
+   "fire_glow_flicker_enabled": true,
+   "burning_cooldown": 20
+  },
+  "heat-exchanger": {
+   "type": "boiler",
+   "name": "heat-exchanger",
+   "icon": "__base__/graphics/icons/heat-boiler.png",
+   "flags": [
+    "placeable-neutral",
+    "player-creation"
+   ],
+   "minable": {
+    "mining_time": 0.1,
+    "result": "heat-exchanger"
+   },
+   "fast_replaceable_group": "heat-exchanger",
+   "max_health": 200,
+   "corpse": "heat-exchanger-remnants",
+   "dying_explosion": "heat-exchanger-explosion",
+   "impact_category": "metal",
+   "mode": "output-to-separate-pipe",
+   "resistances": [
+    {
+     "type": "fire",
+     "percent": 90
+    },
+    {
+     "type": "explosion",
+     "percent": 30
+    },
+    {
+     "type": "impact",
+     "percent": 30
+    }
+   ],
+   "collision_box": [
+    [
+     -1.29,
+     -0.79
+    ],
+    [
+     1.29,
+     0.79
+    ]
+   ],
+   "selection_box": [
+    [
+     -1.5,
+     -1
+    ],
+    [
+     1.5,
+     1
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "spark-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "target_temperature": 500,
+   "fluid_box": {
+    "volume": 200,
+    "pipe_connections": [
+     {
+      "flow_direction": "input-output",
+      "direction": 12,
+      "position": [
+       -1,
+       0.5
+      ]
+     },
+     {
+      "flow_direction": "input-output",
+      "direction": 4,
+      "position": [
+       1,
+       0.5
+      ]
+     }
+    ],
+    "production_type": "input",
+    "filter": "water"
+   },
+   "output_fluid_box": {
+    "volume": 200,
+    "pipe_connections": [
+     {
+      "flow_direction": "output",
+      "direction": 0,
+      "position": [
+       0,
+       -0.5
+      ]
+     }
+    ],
+    "production_type": "output",
+    "filter": "steam"
+   },
+   "energy_consumption": "10MW",
+   "energy_source": {
+    "type": "heat",
+    "max_temperature": 1000,
+    "specific_heat": "1MJ",
+    "max_transfer": "2GW",
+    "min_working_temperature": 500,
+    "minimum_glow_temperature": 350,
+    "connections": [
+     {
+      "position": [
+       0,
+       0.5
+      ],
+      "direction": 8
+     }
+    ]
+   },
+   "circuit_wire_max_distance": 9,
+   "fire_flicker_enabled": true,
+   "fire_glow_flicker_enabled": true,
+   "burning_cooldown": 20
+  }
+ },
+ "solar-panel": {
+  "solar-panel": {
+   "type": "solar-panel",
+   "name": "solar-panel",
+   "icon": "__base__/graphics/icons/solar-panel.png",
+   "flags": [
+    "placeable-neutral",
+    "player-creation"
+   ],
+   "minable": {
+    "mining_time": 0.1,
+    "result": "solar-panel"
+   },
+   "fast_replaceable_group": "solar-panel",
+   "max_health": 200,
+   "corpse": "solar-panel-remnants",
+   "dying_explosion": "solar-panel-explosion",
+   "collision_box": [
+    [
+     -1.35,
+     -1.35
+    ],
+    [
+     1.35,
+     1.35
+    ]
+   ],
+   "selection_box": [
+    [
+     -1.5,
+     -1.5
+    ],
+    [
+     1.5,
+     1.5
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "spark-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "energy_source": {
+    "type": "electric",
+    "usage_priority": "solar"
+   },
+   "overlay": {},
+   "impact_category": "glass",
+   "production": "60kW"
+  }
+ },
+ "accumulator": {
+  "accumulator": {
+   "type": "accumulator",
+   "name": "accumulator",
+   "icon": "__base__/graphics/icons/accumulator.png",
+   "flags": [
+    "placeable-neutral",
+    "player-creation"
+   ],
+   "minable": {
+    "mining_time": 0.1,
+    "result": "accumulator"
+   },
+   "fast_replaceable_group": "accumulator",
+   "max_health": 150,
+   "corpse": "accumulator-remnants",
+   "dying_explosion": "accumulator-explosion",
+   "collision_box": [
+    [
+     -0.9,
+     -0.9
+    ],
+    [
+     0.9,
+     0.9
+    ]
+   ],
+   "selection_box": [
+    [
+     -1,
+     -1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "spark-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "drawing_box_vertical_extension": 0.5,
+   "energy_source": {
+    "type": "electric",
+    "buffer_capacity": "5MJ",
+    "usage_priority": "tertiary",
+    "input_flow_limit": "300kW",
+    "output_flow_limit": "300kW"
+   },
+   "impact_category": "metal",
+   "circuit_wire_max_distance": 9,
+   "default_output_signal": {
+    "type": "virtual",
+    "name": "signal-A"
+   }
+  }
+ },
+ "reactor": {
+  "nuclear-reactor": {
+   "type": "reactor",
+   "name": "nuclear-reactor",
+   "icon": "__base__/graphics/icons/nuclear-reactor.png",
+   "flags": [
+    "placeable-neutral",
+    "player-creation"
+   ],
+   "minable": {
+    "mining_time": 0.5,
+    "result": "nuclear-reactor"
+   },
+   "fast_replaceable_group": "reactor",
+   "max_health": 500,
+   "corpse": "nuclear-reactor-remnants",
+   "dying_explosion": "nuclear-reactor-explosion",
+   "consumption": "40MW",
+   "neighbour_bonus": 1,
+   "neighbour_connectable": {
+    "connections": [
+     {
+      "location": {
+       "position": [
+        0,
+        -2.5
+       ],
+       "direction": 0
+      },
+      "category": "nuclear-reactor",
+      "neighbour_category": [
+       "nuclear-reactor"
+      ]
+     },
+     {
+      "location": {
+       "position": [
+        2.5,
+        0
+       ],
+       "direction": 4
+      },
+      "category": "nuclear-reactor",
+      "neighbour_category": [
+       "nuclear-reactor"
+      ]
+     },
+     {
+      "location": {
+       "position": [
+        0,
+        2.5
+       ],
+       "direction": 8
+      },
+      "category": "nuclear-reactor",
+      "neighbour_category": [
+       "nuclear-reactor"
+      ]
+     },
+     {
+      "location": {
+       "position": [
+        -2.5,
+        0
+       ],
+       "direction": 12
+      },
+      "category": "nuclear-reactor",
+      "neighbour_category": [
+       "nuclear-reactor"
+      ]
+     }
+    ]
+   },
+   "energy_source": {
+    "type": "burner",
+    "fuel_categories": [
+     "nuclear"
+    ],
+    "effectivity": 1,
+    "fuel_inventory_size": 1,
+    "burnt_inventory_size": 1
+   },
+   "collision_box": [
+    [
+     -2.2,
+     -2.2
+    ],
+    [
+     2.2,
+     2.2
+    ]
+   ],
+   "selection_box": [
+    [
+     -2.5,
+     -2.5
+    ],
+    [
+     2.5,
+     2.5
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "spark-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "temperature_to_suppress_energy_icons": 800,
+   "heat_buffer": {
+    "max_temperature": 1000,
+    "specific_heat": "10MJ",
+    "max_transfer": "10GW",
+    "minimum_glow_temperature": 350,
+    "connections": [
+     {
+      "position": [
+       -2,
+       -2
+      ],
+      "direction": 0
+     },
+     {
+      "position": [
+       0,
+       -2
+      ],
+      "direction": 0
+     },
+     {
+      "position": [
+       2,
+       -2
+      ],
+      "direction": 0
+     },
+     {
+      "position": [
+       2,
+       -2
+      ],
+      "direction": 4
+     },
+     {
+      "position": [
+       2,
+       0
+      ],
+      "direction": 4
+     },
+     {
+      "position": [
+       2,
+       2
+      ],
+      "direction": 4
+     },
+     {
+      "position": [
+       2,
+       2
+      ],
+      "direction": 8
+     },
+     {
+      "position": [
+       0,
+       2
+      ],
+      "direction": 8
+     },
+     {
+      "position": [
+       -2,
+       2
+      ],
+      "direction": 8
+     },
+     {
+      "position": [
+       -2,
+       2
+      ],
+      "direction": 12
+     },
+     {
+      "position": [
+       -2,
+       0
+      ],
+      "direction": 12
+     },
+     {
+      "position": [
+       -2,
+       -2
+      ],
+      "direction": 12
+     }
+    ]
+   },
+   "connection_patches_connected": {
+    "sheet": {
+     "filename": "__base__/graphics/entity/nuclear-reactor/reactor-connect-patches.png",
+     "width": 64,
+     "height": 64,
+     "variation_count": 12,
+     "scale": 0.5
+    }
+   },
+   "connection_patches_disconnected": {
+    "sheet": {
+     "filename": "__base__/graphics/entity/nuclear-reactor/reactor-connect-patches.png",
+     "width": 64,
+     "height": 64,
+     "variation_count": 12,
+     "y": 64,
+     "scale": 0.5
+    }
+   },
+   "heat_connection_patches_connected": {
+    "sheet": {}
+   },
+   "heat_connection_patches_disconnected": {
+    "sheet": {}
+   },
+   "impact_category": "metal-large",
+   "meltdown_action": {
+    "type": "direct",
+    "action_delivery": {
+     "type": "instant",
+     "target_effects": [
+      {
+       "type": "create-entity",
+       "entity_name": "atomic-rocket"
+      }
+     ]
+    }
+   },
+   "default_temperature_signal": {
+    "type": "virtual",
+    "name": "signal-T"
+   },
+   "circuit_wire_max_distance": 9
+  }
+ },
+ "container": {
+  "factorio-logo-11tiles": {
+   "type": "container",
+   "name": "factorio-logo-11tiles",
+   "icon": "__base__/graphics/icons/factorio-logo-11tiles.png",
+   "flags": [
+    "placeable-neutral",
+    "player-creation"
+   ],
+   "hidden": true,
+   "minable": {
+    "mining_time": 0.1
+   },
+   "max_health": 666,
+   "collision_box": [
+    [
+     -5.35,
+     -0.85
+    ],
+    [
+     5.35,
+     0.85
+    ]
+   ],
+   "selection_box": [
+    [
+     -5.5,
+     -1
+    ],
+    [
+     5.5,
+     1
+    ]
+   ],
+   "inventory_size": 1,
+   "resistances": [
+    {
+     "type": "fire",
+     "decrease": 0,
+     "percent": 100
+    },
+    {
+     "type": "physical",
+     "decrease": 0,
+     "percent": 100
+    },
+    {
+     "type": "impact",
+     "decrease": 0,
+     "percent": 0
+    },
+    {
+     "type": "explosion",
+     "decrease": 0,
+     "percent": 100
+    },
+    {
+     "type": "acid",
+     "decrease": 0,
+     "percent": 100
+    },
+    {
+     "type": "laser",
+     "decrease": 0,
+     "percent": 100
+    },
+    {
+     "type": "electric",
+     "decrease": 0,
+     "percent": 100
+    }
+   ]
+  },
+  "steel-chest": {
+   "type": "container",
+   "name": "steel-chest",
+   "icon": "__base__/graphics/icons/steel-chest.png",
+   "flags": [
+    "placeable-neutral",
+    "player-creation"
+   ],
+   "minable": {
+    "mining_time": 0.2,
+    "result": "steel-chest"
+   },
+   "max_health": 350,
+   "corpse": "steel-chest-remnants",
+   "dying_explosion": "steel-chest-explosion",
+   "resistances": [
+    {
+     "type": "fire",
+     "percent": 90
+    },
+    {
+     "type": "impact",
+     "percent": 60
+    }
+   ],
+   "collision_box": [
+    [
+     -0.35,
+     -0.35
+    ],
+    [
+     0.35,
+     0.35
+    ]
+   ],
+   "selection_box": [
+    [
+     -0.5,
+     -0.5
+    ],
+    [
+     0.5,
+     0.5
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "spark-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "fast_replaceable_group": "container",
+   "inventory_size": 48,
+   "impact_category": "metal",
+   "circuit_wire_max_distance": 9,
+   "default_empty_slots_signal": {
+    "type": "virtual",
+    "name": "signal-E"
+   }
+  }
+ },
+ "mining-drill": {
+  "electric-mining-drill": {
+   "type": "mining-drill",
+   "name": "electric-mining-drill",
+   "icon": "__base__/graphics/icons/electric-mining-drill.png",
+   "flags": [
+    "placeable-neutral",
+    "player-creation"
+   ],
+   "minable": {
+    "mining_time": 0.3,
+    "result": "electric-mining-drill"
+   },
+   "max_health": 300,
+   "resource_categories": [
+    "basic-solid"
+   ],
+   "corpse": "electric-mining-drill-remnants",
+   "dying_explosion": "electric-mining-drill-explosion",
+   "collision_box": [
+    [
+     -1.35,
+     -1.35
+    ],
+    [
+     1.35,
+     1.35
+    ]
+   ],
+   "selection_box": [
+    [
+     -1.5,
+     -1.5
+    ],
+    [
+     1.5,
+     1.5
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "spark-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "input_fluid_box": {
+    "volume": 200,
+    "pipe_connections": [
+     {
+      "direction": 12,
+      "position": [
+       -1,
+       0
+      ]
+     },
+     {
+      "direction": 4,
+      "position": [
+       1,
+       0
+      ]
+     },
+     {
+      "direction": 8,
+      "position": [
+       0,
+       1
+      ]
+     }
+    ]
+   },
+   "use_mirroring": true,
+   "perceived_performance": {
+    "maximum": 30
+   },
+   "integration_patch": {
+    "north": {
+     "priority": "high",
+     "filename": "__base__/graphics/entity/electric-mining-drill/electric-mining-drill-N-integration.png",
+     "width": 216,
+     "height": 218,
+     "shift": [
+      -0.03125,
+      0.03125
+     ],
+     "scale": 0.5
+    },
+    "east": {
+     "priority": "high",
+     "filename": "__base__/graphics/entity/electric-mining-drill/electric-mining-drill-E-integration.png",
+     "width": 236,
+     "height": 214,
+     "shift": [
+      0.09375,
+      0.0625
+     ],
+     "scale": 0.5
+    },
+    "south": {
+     "priority": "high",
+     "filename": "__base__/graphics/entity/electric-mining-drill/electric-mining-drill-S-integration.png",
+     "width": 214,
+     "height": 230,
+     "shift": [
+      0,
+      0.09375
+     ],
+     "scale": 0.5
+    },
+    "west": {
+     "priority": "high",
+     "filename": "__base__/graphics/entity/electric-mining-drill/electric-mining-drill-W-integration.png",
+     "width": 234,
+     "height": 214,
+     "shift": [
+      -0.125,
+      0.03125
+     ],
+     "scale": 0.5
+    }
+   },
+   "mining_speed": 0.5,
+   "energy_source": {
+    "type": "electric",
+    "emissions_per_minute": {
+     "pollution": 10
+    },
+    "usage_priority": "secondary-input"
+   },
+   "energy_usage": "90kW",
+   "resource_searching_radius": 2.49,
+   "vector_to_place_result": [
+    0,
+    -1.85
+   ],
+   "module_slots": 3,
+   "fast_replaceable_group": "mining-drill",
+   "circuit_wire_max_distance": 9
+  },
+  "burner-mining-drill": {
+   "type": "mining-drill",
+   "name": "burner-mining-drill",
+   "icon": "__base__/graphics/icons/burner-mining-drill.png",
+   "flags": [
+    "placeable-neutral",
+    "player-creation"
+   ],
+   "resource_categories": [
+    "basic-solid"
+   ],
+   "minable": {
+    "mining_time": 0.3,
+    "result": "burner-mining-drill"
+   },
+   "max_health": 150,
+   "corpse": "burner-mining-drill-remnants",
+   "dying_explosion": "burner-mining-drill-explosion",
+   "collision_box": [
+    [
+     -0.7,
+     -0.7
+    ],
+    [
+     0.7,
+     0.7
+    ]
+   ],
+   "selection_box": [
+    [
+     -1,
+     -1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "spark-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "mining_speed": 0.25,
+   "allowed_effects": {},
+   "energy_source": {
+    "type": "burner",
+    "fuel_categories": [
+     "chemical"
+    ],
+    "effectivity": 1,
+    "fuel_inventory_size": 1,
+    "emissions_per_minute": {
+     "pollution": 12
+    }
+   },
+   "energy_usage": "150kW",
+   "use_mirroring": true,
+   "resource_searching_radius": 0.99,
+   "vector_to_place_result": [
+    -0.35,
+    -1.3
+   ],
+   "fast_replaceable_group": "mining-drill",
+   "circuit_wire_max_distance": 9
+  },
+  "pumpjack": {
+   "type": "mining-drill",
+   "name": "pumpjack",
+   "icon": "__base__/graphics/icons/pumpjack.png",
+   "flags": [
+    "placeable-neutral",
+    "player-creation"
+   ],
+   "minable": {
+    "mining_time": 0.5,
+    "result": "pumpjack"
+   },
+   "resource_categories": [
+    "basic-fluid"
+   ],
+   "max_health": 200,
+   "corpse": "pumpjack-remnants",
+   "dying_explosion": "pumpjack-explosion",
+   "collision_box": [
+    [
+     -1.2,
+     -1.2
+    ],
+    [
+     1.2,
+     1.2
+    ]
+   ],
+   "selection_box": [
+    [
+     -1.5,
+     -1.5
+    ],
+    [
+     1.5,
+     1.5
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "spark-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "drawing_box_vertical_extension": 1,
+   "energy_source": {
+    "type": "electric",
+    "emissions_per_minute": {
+     "pollution": 10
+    },
+    "usage_priority": "secondary-input"
+   },
+   "output_fluid_box": {
+    "volume": 1000,
+    "pipe_connections": [
+     {
+      "direction": 0,
+      "positions": [
+       [
+        1,
+        -1
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        -1,
+        1
+       ],
+       [
+        -1,
+        -1
+       ]
+      ],
+      "flow_direction": "output"
+     }
+    ]
+   },
+   "energy_usage": "90kW",
+   "mining_speed": 1,
+   "resource_searching_radius": 0.49000000000000005,
+   "vector_to_place_result": [
+    0,
+    0
+   ],
+   "module_slots": 2,
+   "migrate_horizontal_mirroring": true,
+   "use_mirroring": true,
+   "fast_replaceable_group": "pumpjack",
+   "circuit_wire_max_distance": 9
+  }
+ },
+ "offshore-pump": {
+  "offshore-pump": {
+   "type": "offshore-pump",
+   "name": "offshore-pump",
+   "icon": "__base__/graphics/icons/offshore-pump.png",
+   "flags": [
+    "placeable-neutral",
+    "player-creation",
+    "filter-directions"
+   ],
+   "collision_mask": {
+    "layers": {
+     "object": true,
+     "train": true,
+     "is_object": true,
+     "is_lower_object": true
+    }
+   },
+   "tile_buildability_rules": [
+    {
+     "area": [
+      [
+       -0.4,
+       -0.4
+      ],
+      [
+       0.4,
+       0.4
+      ]
+     ],
+     "required_tiles": {
+      "layers": {
+       "ground_tile": true
+      }
+     },
+     "colliding_tiles": {
+      "layers": {
+       "water_tile": true
+      }
+     },
+     "remove_on_collision": true
+    },
+    {
+     "area": [
+      [
+       -1,
+       -2
+      ],
+      [
+       1,
+       -1
+      ]
+     ],
+     "required_tiles": {
+      "layers": {
+       "water_tile": true
+      }
+     },
+     "colliding_tiles": {
+      "layers": {}
+     }
+    }
+   ],
+   "minable": {
+    "mining_time": 0.1,
+    "result": "offshore-pump"
+   },
+   "fast_replaceable_group": "offshore-pump",
+   "max_health": 150,
+   "corpse": "offshore-pump-remnants",
+   "dying_explosion": "offshore-pump-explosion",
+   "fluid_source_offset": [
+    0,
+    -1
+   ],
+   "resistances": [
+    {
+     "type": "fire",
+     "percent": 70
+    },
+    {
+     "type": "impact",
+     "percent": 30
+    }
+   ],
+   "collision_box": [
+    [
+     -0.6,
+     -1.05
+    ],
+    [
+     0.6,
+     0.3
+    ]
+   ],
+   "selection_box": [
+    [
+     -0.6,
+     -1.49
+    ],
+    [
+     0.6,
+     0.49000000000000005
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "spark-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "fluid_box": {
+    "volume": 100,
+    "production_type": "output",
+    "pipe_connections": [
+     {
+      "position": [
+       0,
+       0
+      ],
+      "direction": 8,
+      "flow_direction": "output"
+     }
+    ]
+   },
+   "energy_source": {
+    "type": "void"
+   },
+   "energy_usage": "60kW",
+   "pumping_speed": 20,
+   "tile_width": 1,
+   "tile_height": 1,
+   "impact_category": "metal",
+   "perceived_performance": {
+    "minimum": 0.5
+   },
+   "always_draw_fluid": true,
+   "placeable_position_visualization": {
+    "filename": "__core__/graphics/cursor-boxes-32x32.png",
+    "priority": "extra-high-no-scale",
+    "width": 64,
+    "height": 64,
+    "scale": 0.5,
+    "x": 192
+   },
+   "circuit_wire_max_distance": 9
+  }
+ },
+ "heat-pipe": {
+  "heat-pipe": {
+   "type": "heat-pipe",
+   "name": "heat-pipe",
+   "icon": "__base__/graphics/icons/heat-pipe.png",
+   "flags": [
+    "placeable-neutral",
+    "player-creation"
+   ],
+   "minable": {
+    "mining_time": 0.1,
+    "result": "heat-pipe"
+   },
+   "fast_replaceable_group": "heat-pipe",
+   "max_health": 200,
+   "corpse": "heat-pipe-remnants",
+   "dying_explosion": "heat-pipe-explosion",
+   "random_corpse_variation": true,
+   "impact_category": "metal",
+   "resistances": [
+    {
+     "type": "fire",
+     "percent": 90
+    },
+    {
+     "type": "explosion",
+     "percent": 30
+    },
+    {
+     "type": "impact",
+     "percent": 30
+    }
+   ],
+   "collision_box": [
+    [
+     -0.3,
+     -0.3
+    ],
+    [
+     0.3,
+     0.3
+    ]
+   ],
+   "selection_box": [
+    [
+     -0.5,
+     -0.5
+    ],
+    [
+     0.5,
+     0.5
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "spark-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "heat_buffer": {
+    "max_temperature": 1000,
+    "specific_heat": "1MJ",
+    "max_transfer": "1GW",
+    "minimum_glow_temperature": 350,
+    "connections": [
+     {
+      "position": [
+       0,
+       0
+      ],
+      "direction": 0
+     },
+     {
+      "position": [
+       0,
+       0
+      ],
+      "direction": 4
+     },
+     {
+      "position": [
+       0,
+       0
+      ],
+      "direction": 8
+     },
+     {
+      "position": [
+       0,
+       0
+      ],
+      "direction": 12
+     }
+    ]
+   },
+   "default_temperature_signal": {
+    "type": "virtual",
+    "name": "signal-T"
+   },
+   "circuit_wire_max_distance": 9
+  }
+ },
+ "roboport": {
+  "roboport": {
+   "type": "roboport",
+   "name": "roboport",
+   "icon": "__base__/graphics/icons/roboport.png",
+   "flags": [
+    "placeable-player",
+    "player-creation"
+   ],
+   "fast_replaceable_group": "roboport",
+   "minable": {
+    "mining_time": 0.1,
+    "result": "roboport"
+   },
+   "max_health": 500,
+   "corpse": "roboport-remnants",
+   "dying_explosion": "roboport-explosion",
+   "collision_box": [
+    [
+     -1.7,
+     -1.7
+    ],
+    [
+     1.7,
+     1.7
+    ]
+   ],
+   "selection_box": [
+    [
+     -2,
+     -2
+    ],
+    [
+     2,
+     2
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "spark-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "resistances": [
+    {
+     "type": "fire",
+     "percent": 60
+    },
+    {
+     "type": "impact",
+     "percent": 30
+    }
+   ],
+   "energy_source": {
+    "type": "electric",
+    "usage_priority": "secondary-input",
+    "input_flow_limit": "5MW",
+    "buffer_capacity": "100MJ"
+   },
+   "recharge_minimum": "40MJ",
+   "energy_usage": "50kW",
+   "charging_energy": "500kW",
+   "logistics_radius": 25,
+   "construction_radius": 55,
+   "charge_approach_distance": 5,
+   "robot_slots_count": 7,
+   "material_slots_count": 7,
+   "stationing_offset": [
+    0,
+    0
+   ],
+   "charging_offsets": [
+    [
+     -1.5,
+     -1
+    ],
+    [
+     1.5,
+     -1
+    ],
+    [
+     1.5,
+     1
+    ],
+    [
+     -1.5,
+     1
+    ]
+   ],
+   "base": {},
+   "base_patch": {
+    "filename": "__base__/graphics/entity/roboport/roboport-base-patch.png",
+    "priority": "medium",
+    "width": 138,
+    "height": 100,
+    "shift": [
+     0.046875,
+     -0.15625
+    ],
+    "scale": 0.5
+   },
+   "impact_category": "metal",
+   "request_to_open_door_timeout": 15,
+   "spawn_and_station_height": 0.3,
+   "stationing_render_layer_swap_height": 0.8699999999999999,
+   "draw_logistic_radius_visualization": true,
+   "draw_construction_radius_visualization": true,
+   "open_door_trigger_effect": [
+    {
+     "type": "play-sound"
+    }
+   ],
+   "close_door_trigger_effect": [
+    {
+     "type": "play-sound"
+    }
+   ],
+   "circuit_wire_max_distance": 9,
+   "default_available_logistic_output_signal": {
+    "type": "virtual",
+    "name": "signal-X"
+   },
+   "default_total_logistic_output_signal": {
+    "type": "virtual",
+    "name": "signal-Y"
+   },
+   "default_available_construction_output_signal": {
+    "type": "virtual",
+    "name": "signal-Z"
+   },
+   "default_total_construction_output_signal": {
+    "type": "virtual",
+    "name": "signal-T"
+   },
+   "default_roboport_count_output_signal": {
+    "type": "virtual",
+    "name": "signal-R"
+   }
+  }
+ },
+ "logistic-container": {
+  "requester-chest": {
+   "type": "logistic-container",
+   "name": "requester-chest",
+   "icon": "__base__/graphics/icons/requester-chest.png",
+   "flags": [
+    "placeable-player",
+    "player-creation"
+   ],
+   "minable": {
+    "mining_time": 0.1,
+    "result": "requester-chest"
+   },
+   "max_health": 350,
+   "corpse": "requester-chest-remnants",
+   "dying_explosion": "requester-chest-explosion",
+   "collision_box": [
+    [
+     -0.35,
+     -0.35
+    ],
+    [
+     0.35,
+     0.35
+    ]
+   ],
+   "selection_box": [
+    [
+     -0.5,
+     -0.5
+    ],
+    [
+     0.5,
+     0.5
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "spark-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "resistances": [
+    {
+     "type": "fire",
+     "percent": 90
+    },
+    {
+     "type": "impact",
+     "percent": 60
+    }
+   ],
+   "fast_replaceable_group": "container",
+   "inventory_size": 48,
+   "trash_inventory_size": 20,
+   "logistic_mode": "requester",
+   "impact_category": "metal",
+   "robot_door": {
+    "opened_duration": 7
+   },
+   "circuit_wire_max_distance": 9,
+   "default_empty_slots_signal": {
+    "type": "virtual",
+    "name": "signal-E"
+   }
+  },
+  "storage-chest": {
+   "type": "logistic-container",
+   "name": "storage-chest",
+   "icon": "__base__/graphics/icons/storage-chest.png",
+   "flags": [
+    "placeable-player",
+    "player-creation"
+   ],
+   "minable": {
+    "mining_time": 0.1,
+    "result": "storage-chest"
+   },
+   "max_health": 350,
+   "max_logistic_slots": 1,
+   "corpse": "storage-chest-remnants",
+   "dying_explosion": "storage-chest-explosion",
+   "collision_box": [
+    [
+     -0.35,
+     -0.35
+    ],
+    [
+     0.35,
+     0.35
+    ]
+   ],
+   "selection_box": [
+    [
+     -0.5,
+     -0.5
+    ],
+    [
+     0.5,
+     0.5
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "spark-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "resistances": [
+    {
+     "type": "fire",
+     "percent": 90
+    },
+    {
+     "type": "impact",
+     "percent": 60
+    }
+   ],
+   "fast_replaceable_group": "container",
+   "inventory_size": 48,
+   "logistic_mode": "storage",
+   "impact_category": "metal",
+   "robot_door": {
+    "opened_duration": 7
+   },
+   "circuit_wire_max_distance": 9,
+   "default_empty_slots_signal": {
+    "type": "virtual",
+    "name": "signal-E"
+   }
+  }
+ },
+ "logistic-robot": {
+  "logistic-robot": {
+   "type": "logistic-robot",
+   "name": "logistic-robot",
+   "icon": "__base__/graphics/icons/logistic-robot.png",
+   "flags": [
+    "placeable-player",
+    "player-creation",
+    "placeable-off-grid",
+    "not-on-map"
+   ],
+   "minable": {
+    "mining_time": 0.1,
+    "result": "logistic-robot"
+   },
+   "tall": true,
+   "is_military_target": false,
+   "resistances": [
+    {
+     "type": "fire",
+     "percent": 85
+    }
+   ],
+   "max_health": 100,
+   "collision_box": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "selection_box": [
+    [
+     -0.5,
+     -1.5
+    ],
+    [
+     0.5,
+     -0.5
+    ]
+   ],
+   "hit_visualization_box": [
+    [
+     -0.1,
+     -1.1
+    ],
+    [
+     0.1,
+     -1
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "flying-robot-damaged-explosion",
+    "offset_deviation": [
+     [
+      -0.25,
+      -0.25
+     ],
+     [
+      0.25,
+      0.25
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      0
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "dying_explosion": "logistic-robot-explosion",
+   "max_payload_size": 1,
+   "speed": 0.05,
+   "max_energy": "1.5MJ",
+   "energy_per_tick": "0.05kJ",
+   "speed_multiplier_when_out_of_energy": 0.2,
+   "energy_per_move": "5kJ",
+   "min_to_charge": 0.2,
+   "max_to_charge": 0.95,
+   "idle": {
+    "filename": "__base__/graphics/entity/logistic-robot/logistic-robot.png",
+    "priority": "high",
+    "line_length": 16,
+    "width": 80,
+    "height": 84,
+    "shift": [
+     0,
+     -0.09375
+    ],
+    "direction_count": 16,
+    "y": 84,
+    "scale": 0.5
+   },
+   "idle_with_cargo": {
+    "filename": "__base__/graphics/entity/logistic-robot/logistic-robot.png",
+    "priority": "high",
+    "line_length": 16,
+    "width": 80,
+    "height": 84,
+    "shift": [
+     0,
+     -0.09375
+    ],
+    "direction_count": 16,
+    "scale": 0.5
+   },
+   "in_motion": {
+    "filename": "__base__/graphics/entity/logistic-robot/logistic-robot.png",
+    "priority": "high",
+    "line_length": 16,
+    "width": 80,
+    "height": 84,
+    "shift": [
+     0,
+     -0.09375
+    ],
+    "direction_count": 16,
+    "y": 252,
+    "scale": 0.5
+   },
+   "in_motion_with_cargo": {
+    "filename": "__base__/graphics/entity/logistic-robot/logistic-robot.png",
+    "priority": "high",
+    "line_length": 16,
+    "width": 80,
+    "height": 84,
+    "shift": [
+     0,
+     -0.09375
+    ],
+    "direction_count": 16,
+    "y": 168,
+    "scale": 0.5
+   },
+   "dying_trigger_effect": [
+    {
+     "type": "create-particle",
+     "particle_name": "logistic-robot-dying-particle",
+     "initial_height": 1.8,
+     "initial_vertical_speed": 0,
+     "frame_speed": 1,
+     "frame_speed_deviation": 0.5,
+     "speed_from_center": 0,
+     "speed_from_center_deviation": 0.2,
+     "offset_deviation": [
+      [
+       -0.01,
+       -0.01
+      ],
+      [
+       0.01,
+       0.01
+      ]
+     ],
+     "offsets": [
+      [
+       0,
+       0.5
+      ]
+     ]
+    },
+    {
+     "type": "play-sound"
+    },
+    {
+     "type": "play-sound"
+    }
+   ]
+  }
+ },
+ "construction-robot": {
+  "construction-robot": {
+   "type": "construction-robot",
+   "name": "construction-robot",
+   "icon": "__base__/graphics/icons/construction-robot.png",
+   "flags": [
+    "placeable-player",
+    "player-creation",
+    "placeable-off-grid",
+    "not-on-map"
+   ],
+   "minable": {
+    "mining_time": 0.1,
+    "result": "construction-robot"
+   },
+   "tall": true,
+   "resistances": [
+    {
+     "type": "fire",
+     "percent": 85
+    },
+    {
+     "type": "electric",
+     "percent": 50
+    }
+   ],
+   "max_health": 100,
+   "collision_box": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "selection_box": [
+    [
+     -0.5,
+     -1.5
+    ],
+    [
+     0.5,
+     -0.5
+    ]
+   ],
+   "hit_visualization_box": [
+    [
+     -0.1,
+     -1.1
+    ],
+    [
+     0.1,
+     -1
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "flying-robot-damaged-explosion",
+    "offset_deviation": [
+     [
+      -0.25,
+      -0.25
+     ],
+     [
+      0.25,
+      0.25
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      0
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "dying_explosion": "construction-robot-explosion",
+   "max_payload_size": 1,
+   "speed": 0.06,
+   "max_energy": "3MJ",
+   "energy_per_tick": "0.05kJ",
+   "speed_multiplier_when_out_of_energy": 0.2,
+   "energy_per_move": "5kJ",
+   "min_to_charge": 0.2,
+   "max_to_charge": 0.95,
+   "sparks": [
+    {
+     "filename": "__base__/graphics/entity/sparks/sparks-01.png",
+     "draw_as_glow": true,
+     "width": 39,
+     "height": 34,
+     "frame_count": 19,
+     "line_length": 19,
+     "shift": [
+      -0.109375,
+      0.3125
+     ],
+     "animation_speed": 0.3
+    },
+    {
+     "filename": "__base__/graphics/entity/sparks/sparks-02.png",
+     "draw_as_glow": true,
+     "width": 36,
+     "height": 32,
+     "frame_count": 19,
+     "line_length": 19,
+     "shift": [
+      0.03125,
+      0.125
+     ],
+     "animation_speed": 0.3
+    },
+    {
+     "filename": "__base__/graphics/entity/sparks/sparks-03.png",
+     "draw_as_glow": true,
+     "width": 42,
+     "height": 29,
+     "frame_count": 19,
+     "line_length": 19,
+     "shift": [
+      -0.0625,
+      0.203125
+     ],
+     "animation_speed": 0.3
+    },
+    {
+     "filename": "__base__/graphics/entity/sparks/sparks-04.png",
+     "draw_as_glow": true,
+     "width": 40,
+     "height": 35,
+     "frame_count": 19,
+     "line_length": 19,
+     "shift": [
+      -0.0625,
+      0.234375
+     ],
+     "animation_speed": 0.3
+    },
+    {
+     "filename": "__base__/graphics/entity/sparks/sparks-05.png",
+     "draw_as_glow": true,
+     "width": 39,
+     "height": 29,
+     "frame_count": 19,
+     "line_length": 19,
+     "shift": [
+      -0.109375,
+      0.171875
+     ],
+     "animation_speed": 0.3
+    },
+    {
+     "filename": "__base__/graphics/entity/sparks/sparks-06.png",
+     "draw_as_glow": true,
+     "width": 44,
+     "height": 36,
+     "frame_count": 19,
+     "line_length": 19,
+     "shift": [
+      0.03125,
+      0.3125
+     ],
+     "animation_speed": 0.3
+    }
+   ],
+   "mined_sound_volume_modifier": 0.6,
+   "construction_vector": [
+    0.3,
+    0.22000000000000003
+   ],
+   "idle": {
+    "filename": "__base__/graphics/entity/construction-robot/construction-robot.png",
+    "priority": "high",
+    "line_length": 16,
+    "width": 66,
+    "height": 76,
+    "shift": [
+     0,
+     -0.140625
+    ],
+    "direction_count": 16,
+    "scale": 0.5
+   },
+   "in_motion": {
+    "filename": "__base__/graphics/entity/construction-robot/construction-robot.png",
+    "priority": "high",
+    "line_length": 16,
+    "width": 66,
+    "height": 76,
+    "shift": [
+     0,
+     -0.140625
+    ],
+    "direction_count": 16,
+    "y": 76,
+    "scale": 0.5
+   },
+   "working": {
+    "filename": "__base__/graphics/entity/construction-robot/construction-robot-working.png",
+    "priority": "high",
+    "line_length": 2,
+    "width": 57,
+    "height": 74,
+    "frame_count": 2,
+    "shift": [
+     -0.0078125,
+     -0.15625
+    ],
+    "direction_count": 16,
+    "animation_speed": 0.3,
+    "scale": 0.5
+   },
+   "dying_trigger_effect": [
+    {
+     "type": "create-particle",
+     "particle_name": "construction-robot-dying-particle",
+     "initial_height": 1.8,
+     "initial_vertical_speed": 0,
+     "frame_speed": 1,
+     "frame_speed_deviation": 0.5,
+     "speed_from_center": 0,
+     "speed_from_center_deviation": 0.2,
+     "offset_deviation": [
+      [
+       -0.01,
+       -0.01
+      ],
+      [
+       0.01,
+       0.01
+      ]
+     ],
+     "offsets": [
+      [
+       0,
+       0.5
+      ]
+     ]
+    },
+    {
+     "type": "play-sound"
+    },
+    {
+     "type": "play-sound"
+    }
+   ]
+  }
+ },
+ "resource": {
+  "iron-ore": {
+   "type": "resource",
+   "name": "iron-ore",
+   "icon": "__base__/graphics/icons/iron-ore.png",
+   "flags": [
+    "placeable-neutral"
+   ],
+   "order": "a-b-b",
+   "tree_removal_probability": 0.8,
+   "tree_removal_max_distance": 1024,
+   "minable": {
+    "mining_particle": "iron-ore-particle",
+    "mining_time": 1,
+    "result": "iron-ore"
+   },
+   "collision_box": [
+    [
+     -0.1,
+     -0.1
+    ],
+    [
+     0.1,
+     0.1
+    ]
+   ],
+   "selection_box": [
+    [
+     -0.5,
+     -0.5
+    ],
+    [
+     0.5,
+     0.5
+    ]
+   ],
+   "autoplace": {
+    "order": "b",
+    "probability_expression": "(var('control:iron-ore:size') > 0) * (clamp(var('default-iron-ore-patches'), 0, 1))",
+    "richness_expression": "(var('control:iron-ore:size') > 0) * (1*var('control:iron-ore:richness')*(var('default-iron-ore-patches'))*max((1000+distance)/2600,1))"
+   },
+   "stage_counts": [
+    15000,
+    9500,
+    5500,
+    2900,
+    1300,
+    400,
+    150,
+    80
+   ],
+   "stages": {
+    "sheet": {
+     "filename": "__base__/graphics/entity/iron-ore/iron-ore.png",
+     "priority": "extra-high",
+     "size": 128,
+     "frame_count": 8,
+     "variation_count": 8,
+     "scale": 0.5
+    }
+   },
+   "map_color": [
+    0.4149999999999999,
+    0.525,
+    0.58
+   ]
+  },
+  "uranium-ore": {
+   "type": "resource",
+   "name": "uranium-ore",
+   "icon": "__base__/graphics/icons/uranium-ore.png",
+   "flags": [
+    "placeable-neutral"
+   ],
+   "order": "a-b-e",
+   "tree_removal_probability": 0.7,
+   "tree_removal_max_distance": 1024,
+   "minable": {
+    "mining_particle": "stone-particle",
+    "mining_time": 2,
+    "result": "uranium-ore",
+    "fluid_amount": 10,
+    "required_fluid": "sulfuric-acid"
+   },
+   "collision_box": [
+    [
+     -0.1,
+     -0.1
+    ],
+    [
+     0.1,
+     0.1
+    ]
+   ],
+   "selection_box": [
+    [
+     -0.5,
+     -0.5
+    ],
+    [
+     0.5,
+     0.5
+    ]
+   ],
+   "autoplace": {
+    "order": "c",
+    "probability_expression": "(var('control:uranium-ore:size') > 0) * (clamp(var('default-uranium-ore-patches'), 0, 1))",
+    "richness_expression": "(var('control:uranium-ore:size') > 0) * (1*var('control:uranium-ore:richness')*(var('default-uranium-ore-patches'))*max((1000+distance)/2600,1))"
+   },
+   "stage_counts": [
+    10000,
+    6330,
+    3670,
+    1930,
+    870,
+    270,
+    100,
+    50
+   ],
+   "stages": {
+    "sheet": {
+     "filename": "__base__/graphics/entity/uranium-ore/uranium-ore.png",
+     "priority": "extra-high",
+     "width": 128,
+     "height": 128,
+     "frame_count": 8,
+     "variation_count": 8,
+     "scale": 0.5
+    }
+   },
+   "stages_effect": {
+    "sheet": {
+     "filename": "__base__/graphics/entity/uranium-ore/uranium-ore-glow.png",
+     "priority": "extra-high",
+     "width": 128,
+     "height": 128,
+     "frame_count": 8,
+     "variation_count": 8,
+     "scale": 0.5,
+     "blend_mode": "additive",
+     "flags": [
+      "light"
+     ]
+    }
+   },
+   "effect_animation_period": 5,
+   "effect_animation_period_deviation": 1,
+   "effect_darkness_multiplier": 3.6,
+   "min_effect_alpha": 0.2,
+   "max_effect_alpha": 0.3,
+   "map_color": [
+    0,
+    0.7,
+    0
+   ]
+  },
+  "crude-oil": {
+   "type": "resource",
+   "name": "crude-oil",
+   "icon": "__base__/graphics/icons/crude-oil-resource.png",
+   "flags": [
+    "placeable-neutral"
+   ],
+   "category": "basic-fluid",
+   "subgroup": "mineable-fluids",
+   "order": "a",
+   "infinite": true,
+   "highlight": true,
+   "minimum": 60000,
+   "normal": 300000,
+   "infinite_depletion_amount": 10,
+   "resource_patch_search_radius": 12,
+   "tree_removal_probability": 0.7,
+   "tree_removal_max_distance": 1024,
+   "minable": {
+    "mining_time": 1,
+    "results": [
+     {
+      "type": "fluid",
+      "name": "crude-oil",
+      "amount": 10
+     }
+    ]
+   },
+   "collision_box": [
+    [
+     -1.4,
+     -1.4
+    ],
+    [
+     1.4,
+     1.4
+    ]
+   ],
+   "selection_box": [
+    [
+     -0.5,
+     -0.5
+    ],
+    [
+     0.5,
+     0.5
+    ]
+   ],
+   "autoplace": {
+    "order": "c",
+    "probability_expression": "(var('control:crude-oil:size') > 0) * (clamp(var('default-crude-oil-patches'), 0, 1)* random_penalty{x = x, y = y, source = 1, amplitude = 1 /0.020833333333333})",
+    "richness_expression": "(var('control:crude-oil:size') > 0) * (1*var('control:crude-oil:richness')*(var('default-crude-oil-patches')/0.020833333333333+220000)*max((1000+distance)/2600,1))"
+   },
+   "stage_counts": [
+    0
+   ],
+   "stages": {
+    "sheet": {
+     "priority": "extra-high",
+     "scale": 0.5,
+     "variation_count": 1,
+     "frame_count": 4,
+     "width": 168,
+     "height": 124,
+     "shift": [
+      0.015625,
+      -0.0625
+     ],
+     "line_length": 4,
+     "filename": "__base__/graphics/entity/crude-oil/crude-oil.png"
+    }
+   },
+   "draw_stateless_visualisation_under_building": false,
+   "map_color": [
+    0.78,
+    0.2,
+    0.77
+   ],
+   "map_grid": false
+  }
+ },
+ "rail-planner": {
+  "rail": {
+   "type": "rail-planner",
+   "name": "rail",
+   "icon": "__base__/graphics/icons/rail.png",
+   "subgroup": "train-transport",
+   "order": "a[rail]-a[rail]",
+   "place_result": "straight-rail",
+   "stack_size": 100,
+   "rails": [
+    "straight-rail",
+    "curved-rail-a",
+    "curved-rail-b",
+    "half-diagonal-rail"
+   ],
+   "manual_length_limit": 22.5
+  }
+ },
+ "straight-rail": {
+  "straight-rail": {
+   "type": "straight-rail",
+   "name": "straight-rail",
+   "order": "a[ground-rail]-a[straight-rail]",
+   "icon": "__base__/graphics/icons/rail.png",
+   "collision_box": [
+    [
+     -1,
+     -1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "flags": [
+    "placeable-neutral",
+    "player-creation",
+    "building-direction-8-way"
+   ],
+   "minable": {
+    "mining_time": 0.2,
+    "result": "rail",
+    "count": 1
+   },
+   "max_health": 200,
+   "corpse": "straight-rail-remnants",
+   "dying_explosion": {
+    "name": "rail-explosion"
+   },
+   "resistances": [
+    {
+     "type": "fire",
+     "percent": 100
+    },
+    {
+     "type": "acid",
+     "percent": 80
+    }
+   ],
+   "selection_box": [
+    [
+     -1.7,
+     -0.8
+    ],
+    [
+     1.7,
+     0.8
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "wall-damaged-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "placeable_by": {
+    "item": "rail",
+    "count": 1
+   },
+   "extra_planner_goal_penalty": -4,
+   "factoriopedia_alternative": "straight-rail"
+  }
+ },
+ "half-diagonal-rail": {
+  "half-diagonal-rail": {
+   "type": "half-diagonal-rail",
+   "name": "half-diagonal-rail",
+   "order": "a[ground-rail]-b[half-diagonal-rail]",
+   "deconstruction_alternative": "straight-rail",
+   "icon": "__base__/graphics/icons/half-diagonal-rail.png",
+   "collision_box": [
+    [
+     -0.75,
+     -2.236
+    ],
+    [
+     0.75,
+     2.236
+    ]
+   ],
+   "tile_height": 2,
+   "extra_planner_goal_penalty": -4,
+   "flags": [
+    "placeable-neutral",
+    "player-creation",
+    "building-direction-8-way"
+   ],
+   "minable": {
+    "mining_time": 0.2,
+    "result": "rail",
+    "count": 2
+   },
+   "max_health": 200,
+   "corpse": "half-diagonal-rail-remnants",
+   "dying_explosion": [
+    {
+     "name": "rail-explosion",
+     "offset": [
+      0.9,
+      2.2
+     ]
+    },
+    {
+     "name": "rail-explosion"
+    },
+    {
+     "name": "rail-explosion",
+     "offset": [
+      -1.2,
+      -2
+     ]
+    }
+   ],
+   "resistances": [
+    {
+     "type": "fire",
+     "percent": 100
+    },
+    {
+     "type": "acid",
+     "percent": 80
+    }
+   ],
+   "selection_box": [
+    [
+     -1.7,
+     -0.8
+    ],
+    [
+     1.7,
+     0.8
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "wall-damaged-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "placeable_by": {
+    "item": "rail",
+    "count": 2
+   },
+   "extra_planner_penalty": 0,
+   "factoriopedia_alternative": "straight-rail"
+  }
+ },
+ "curved-rail-a": {
+  "curved-rail-a": {
+   "type": "curved-rail-a",
+   "name": "curved-rail-a",
+   "order": "a[ground-rail]-c[curved-rail-a]",
+   "deconstruction_alternative": "straight-rail",
+   "icon": "__base__/graphics/icons/curved-rail.png",
+   "collision_box": [
+    [
+     -0.75,
+     -2.516
+    ],
+    [
+     0.75,
+     2.516
+    ]
+   ],
+   "flags": [
+    "placeable-neutral",
+    "player-creation",
+    "building-direction-8-way"
+   ],
+   "minable": {
+    "mining_time": 0.2,
+    "result": "rail",
+    "count": 3
+   },
+   "max_health": 200,
+   "corpse": "curved-rail-a-remnants",
+   "dying_explosion": [
+    {
+     "name": "rail-explosion",
+     "offset": [
+      0.9,
+      2.2
+     ]
+    },
+    {
+     "name": "rail-explosion"
+    },
+    {
+     "name": "rail-explosion",
+     "offset": [
+      -1.2,
+      -2
+     ]
+    }
+   ],
+   "resistances": [
+    {
+     "type": "fire",
+     "percent": 100
+    },
+    {
+     "type": "acid",
+     "percent": 80
+    }
+   ],
+   "selection_box": [
+    [
+     -1.7,
+     -0.8
+    ],
+    [
+     1.7,
+     0.8
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "wall-damaged-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "placeable_by": {
+    "item": "rail",
+    "count": 3
+   },
+   "extra_planner_penalty": 0.5,
+   "deconstruction_marker_positions": [
+    [
+     -0.248,
+     -0.533
+    ],
+    [
+     0.248,
+     -0.533
+    ],
+    [
+     0.533,
+     -0.248
+    ],
+    [
+     0.533,
+     0.248
+    ],
+    [
+     0.248,
+     0.533
+    ],
+    [
+     -0.248,
+     0.533
+    ],
+    [
+     -0.533,
+     0.248
+    ],
+    [
+     -0.533,
+     -0.248
+    ]
+   ],
+   "factoriopedia_alternative": "straight-rail"
+  }
+ },
+ "curved-rail-b": {
+  "curved-rail-b": {
+   "type": "curved-rail-b",
+   "name": "curved-rail-b",
+   "order": "a[ground-rail]-d[curved-rail-b]",
+   "deconstruction_alternative": "straight-rail",
+   "icon": "__base__/graphics/icons/curved-rail-b.png",
+   "collision_box": [
+    [
+     -0.75,
+     -2.441
+    ],
+    [
+     0.75,
+     2.441
+    ]
+   ],
+   "flags": [
+    "placeable-neutral",
+    "player-creation",
+    "building-direction-8-way"
+   ],
+   "minable": {
+    "mining_time": 0.2,
+    "result": "rail",
+    "count": 3
+   },
+   "max_health": 200,
+   "corpse": "curved-rail-b-remnants",
+   "dying_explosion": [
+    {
+     "name": "rail-explosion",
+     "offset": [
+      0.9,
+      2.2
+     ]
+    },
+    {
+     "name": "rail-explosion"
+    },
+    {
+     "name": "rail-explosion",
+     "offset": [
+      -1.2,
+      -2
+     ]
+    }
+   ],
+   "resistances": [
+    {
+     "type": "fire",
+     "percent": 100
+    },
+    {
+     "type": "acid",
+     "percent": 80
+    }
+   ],
+   "selection_box": [
+    [
+     -1.7,
+     -0.8
+    ],
+    [
+     1.7,
+     0.8
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "wall-damaged-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "placeable_by": {
+    "item": "rail",
+    "count": 3
+   },
+   "extra_planner_penalty": 0.5,
+   "deconstruction_marker_positions": [
+    [
+     -0.309,
+     -0.155
+    ],
+    [
+     0.309,
+     -0.155
+    ],
+    [
+     0.155,
+     -0.309
+    ],
+    [
+     0.155,
+     0.309
+    ],
+    [
+     0.309,
+     0.155
+    ],
+    [
+     -0.309,
+     0.155
+    ],
+    [
+     -0.155,
+     0.309
+    ],
+    [
+     -0.155,
+     -0.309
+    ]
+   ],
+   "factoriopedia_alternative": "straight-rail"
+  }
+ },
+ "legacy-straight-rail": {
+  "legacy-straight-rail": {
+   "type": "legacy-straight-rail",
+   "name": "legacy-straight-rail",
+   "order": "c[legacy-rail]-a[legacy-straight-rail]",
+   "deconstruction_alternative": "straight-rail",
+   "icon": "__base__/graphics/icons/legacy-rail.png",
+   "collision_box": [
+    [
+     -1,
+     -1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "hidden": true,
+   "flags": [
+    "placeable-neutral",
+    "player-creation",
+    "building-direction-8-way"
+   ],
+   "fast_replaceable_group": "",
+   "minable": {
+    "mining_time": 0.2,
+    "result": "rail"
+   },
+   "max_health": 100,
+   "corpse": "legacy-straight-rail-remnants",
+   "dying_explosion": "rail-explosion",
+   "resistances": [
+    {
+     "type": "fire",
+     "percent": 100
+    },
+    {
+     "type": "acid",
+     "percent": 80
+    }
+   ],
+   "selection_box": [
+    [
+     -0.7,
+     -0.8
+    ],
+    [
+     0.7,
+     0.8
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "wall-damaged-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "placeable_by": {
+    "item": "rail",
+    "count": 1
+   },
+   "deconstruction_marker_positions": [
+    [
+     0,
+     0
+    ],
+    [
+     0.5,
+     -0.5
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0.5,
+     0.5
+    ],
+    [
+     -0.5,
+     0.5
+    ],
+    [
+     -0.5,
+     -0.5
+    ]
+   ]
+  }
+ },
+ "train-stop": {
+  "train-stop": {
+   "type": "train-stop",
+   "name": "train-stop",
+   "icon": "__base__/graphics/icons/train-stop.png",
+   "flags": [
+    "placeable-neutral",
+    "player-creation",
+    "filter-directions"
+   ],
+   "fast_replaceable_group": "train-stop",
+   "minable": {
+    "mining_time": 0.2,
+    "result": "train-stop"
+   },
+   "max_health": 250,
+   "corpse": "train-stop-remnants",
+   "dying_explosion": "train-stop-explosion",
+   "collision_box": [
+    [
+     -0.5,
+     -0.5
+    ],
+    [
+     0.5,
+     0.5
+    ]
+   ],
+   "selection_box": [
+    [
+     -0.9,
+     -0.9
+    ],
+    [
+     0.9,
+     0.9
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "spark-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "drawing_boxes": {
+    "north": [
+     [
+      -3,
+      -2.5
+     ],
+     [
+      0.8,
+      1.25
+     ]
+    ],
+    "east": [
+     [
+      -1.75,
+      -4.25
+     ],
+     [
+      1.625,
+      0.5
+     ]
+    ],
+    "south": [
+     [
+      -0.8125,
+      -3.625
+     ],
+     [
+      2.75,
+      0.4375
+     ]
+    ],
+    "west": [
+     [
+      -1.75,
+      -1.6875
+     ],
+     [
+      2.0625,
+      2.75
+     ]
+    ]
+   },
+   "tile_width": 2,
+   "tile_height": 2,
+   "animation_ticks_per_frame": 20,
+   "impact_category": "metal",
+   "color": [
+    0.95,
+    0,
+    0,
+    1
+   ],
+   "circuit_wire_max_distance": 9,
+   "default_train_stopped_signal": {
+    "type": "virtual",
+    "name": "signal-T"
+   },
+   "default_trains_count_signal": {
+    "type": "virtual",
+    "name": "signal-C"
+   },
+   "default_trains_limit_signal": {
+    "type": "virtual",
+    "name": "signal-L"
+   },
+   "default_priority_signal": {
+    "type": "virtual",
+    "name": "signal-P"
+   }
+  }
+ },
+ "rail-signal": {
+  "rail-signal": {
+   "type": "rail-signal",
+   "name": "rail-signal",
+   "icon": "__base__/graphics/icons/rail-signal.png",
+   "flags": [
+    "placeable-neutral",
+    "player-creation",
+    "building-direction-16-way",
+    "filter-directions"
+   ],
+   "fast_replaceable_group": "rail-signal",
+   "minable": {
+    "mining_time": 0.1,
+    "result": "rail-signal"
+   },
+   "max_health": 100,
+   "corpse": "rail-signal-remnants",
+   "dying_explosion": "rail-signal-explosion",
+   "collision_box": [
+    [
+     -0.2,
+     -0.2
+    ],
+    [
+     0.2,
+     0.2
+    ]
+   ],
+   "selection_box": [
+    [
+     -0.45,
+     -0.65
+    ],
+    [
+     0.45,
+     0.65
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "spark-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "circuit_wire_max_distance": 9,
+   "default_red_output_signal": {
+    "type": "virtual",
+    "name": "signal-red"
+   },
+   "default_orange_output_signal": {
+    "type": "virtual",
+    "name": "signal-yellow"
+   },
+   "default_green_output_signal": {
+    "type": "virtual",
+    "name": "signal-green"
+   }
+  }
+ },
+ "locomotive": {
+  "locomotive": {
+   "type": "locomotive",
+   "name": "locomotive",
+   "icon": "__base__/graphics/icons/locomotive.png",
+   "flags": [
+    "placeable-neutral",
+    "player-creation",
+    "placeable-off-grid"
+   ],
+   "minable": {
+    "mining_time": 0.5,
+    "result": "locomotive"
+   },
+   "max_health": 1000,
+   "deliver_category": "vehicle",
+   "corpse": "locomotive-remnants",
+   "dying_explosion": "locomotive-explosion",
+   "collision_box": [
+    [
+     -0.6,
+     -2.6
+    ],
+    [
+     0.6,
+     2.6
+    ]
+   ],
+   "selection_box": [
+    [
+     -1,
+     -3
+    ],
+    [
+     1,
+     3
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "spark-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "drawing_box_vertical_extension": 1,
+   "weight": 2000,
+   "max_speed": 1.2,
+   "max_power": "600kW",
+   "reversing_power_modifier": 0.6,
+   "braking_force": 10,
+   "friction_force": 0.5,
+   "vertical_selection_shift": -0.5,
+   "air_resistance": 0.0075,
+   "connection_distance": 3,
+   "joint_distance": 4,
+   "energy_per_hit_point": 5,
+   "resistances": [
+    {
+     "type": "fire",
+     "decrease": 15,
+     "percent": 50
+    },
+    {
+     "type": "physical",
+     "decrease": 15,
+     "percent": 30
+    },
+    {
+     "type": "impact",
+     "decrease": 50,
+     "percent": 60
+    },
+    {
+     "type": "explosion",
+     "decrease": 15,
+     "percent": 30
+    },
+    {
+     "type": "acid",
+     "decrease": 3,
+     "percent": 20
+    }
+   ],
+   "energy_source": {
+    "type": "burner",
+    "fuel_categories": [
+     "chemical"
+    ],
+    "effectivity": 1,
+    "fuel_inventory_size": 3
+   },
+   "color": {
+    "r": 0.9200000000000002,
+    "g": 0.07,
+    "b": 0,
+    "a": 1
+   },
+   "default_copy_color_from_train_stop": true,
+   "minimap_representation": {
+    "filename": "__base__/graphics/entity/locomotive/minimap-representation/locomotive-minimap-representation.png",
+    "flags": [
+     "icon"
+    ],
+    "size": [
+     20,
+     40
+    ],
+    "scale": 0.5
+   },
+   "selected_minimap_representation": {
+    "filename": "__base__/graphics/entity/locomotive/minimap-representation/locomotive-selected-minimap-representation.png",
+    "flags": [
+     "icon"
+    ],
+    "size": [
+     20,
+     40
+    ],
+    "scale": 0.5
+   },
+   "wheels": {
+    "rotated": {
+     "priority": "very-low",
+     "direction_count": 256,
+     "scale": 0.5,
+     "shift": [
+      0.015625,
+      0.03125
+     ],
+     "usage": "train",
+     "width": 230,
+     "height": 228,
+     "line_length": 4,
+     "filenames": [
+      "__base__/graphics/entity/train-wheel/train-wheel-1.png",
+      "__base__/graphics/entity/train-wheel/train-wheel-2.png",
+      "__base__/graphics/entity/train-wheel/train-wheel-3.png",
+      "__base__/graphics/entity/train-wheel/train-wheel-4.png",
+      "__base__/graphics/entity/train-wheel/train-wheel-5.png",
+      "__base__/graphics/entity/train-wheel/train-wheel-6.png",
+      "__base__/graphics/entity/train-wheel/train-wheel-7.png",
+      "__base__/graphics/entity/train-wheel/train-wheel-8.png"
+     ],
+     "lines_per_file": 8
+    }
+   },
+   "stop_trigger": [
+    {
+     "type": "create-trivial-smoke",
+     "repeat_count": 125,
+     "smoke_name": "smoke-train-stop",
+     "initial_height": 0,
+     "speed": [
+      -0.03,
+      0
+     ],
+     "speed_multiplier": 0.75,
+     "speed_multiplier_deviation": 1.1,
+     "offset_deviation": [
+      [
+       -0.75,
+       -2.7
+      ],
+      [
+       -0.3,
+       2.7
+      ]
+     ]
+    },
+    {
+     "type": "create-trivial-smoke",
+     "repeat_count": 125,
+     "smoke_name": "smoke-train-stop",
+     "initial_height": 0,
+     "speed": [
+      0.03,
+      0
+     ],
+     "speed_multiplier": 0.75,
+     "speed_multiplier_deviation": 1.1,
+     "offset_deviation": [
+      [
+       0.3,
+       -2.7
+      ],
+      [
+       0.75,
+       2.7
+      ]
+     ]
+    },
+    {
+     "type": "play-sound"
+    },
+    {
+     "type": "play-sound"
+    }
+   ],
+   "drive_over_tie_trigger": {
+    "type": "play-sound"
+   },
+   "drive_over_tie_trigger_minimal_speed": 0.5,
+   "tie_distance": 50,
+   "impact_category": "metal-large",
+   "allow_remote_driving": true
+  }
+ },
+ "cargo-wagon": {
+  "cargo-wagon": {
+   "type": "cargo-wagon",
+   "name": "cargo-wagon",
+   "icon": "__base__/graphics/icons/cargo-wagon.png",
+   "flags": [
+    "placeable-neutral",
+    "player-creation",
+    "placeable-off-grid"
+   ],
+   "inventory_size": 40,
+   "minable": {
+    "mining_time": 0.5,
+    "result": "cargo-wagon"
+   },
+   "max_health": 600,
+   "deliver_category": "vehicle",
+   "corpse": "cargo-wagon-remnants",
+   "dying_explosion": "cargo-wagon-explosion",
+   "collision_box": [
+    [
+     -0.6,
+     -2.4
+    ],
+    [
+     0.6,
+     2.4
+    ]
+   ],
+   "selection_box": [
+    [
+     -1,
+     -2.703125
+    ],
+    [
+     1,
+     3.296875
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "spark-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "vertical_selection_shift": -0.796875,
+   "weight": 1000,
+   "braking_force": 3,
+   "friction_force": 0.5,
+   "air_resistance": 0.01,
+   "connection_distance": 3,
+   "joint_distance": 4,
+   "energy_per_hit_point": 5,
+   "resistances": [
+    {
+     "type": "fire",
+     "decrease": 15,
+     "percent": 50
+    },
+    {
+     "type": "physical",
+     "decrease": 15,
+     "percent": 30
+    },
+    {
+     "type": "impact",
+     "decrease": 50,
+     "percent": 60
+    },
+    {
+     "type": "explosion",
+     "decrease": 15,
+     "percent": 30
+    },
+    {
+     "type": "acid",
+     "decrease": 3,
+     "percent": 20
+    }
+   ],
+   "color": {
+    "r": 0.43,
+    "g": 0.23000000000000004,
+    "b": 0,
+    "a": 1
+   },
+   "horizontal_doors": {},
+   "vertical_doors": {},
+   "minimap_representation": {
+    "filename": "__base__/graphics/entity/cargo-wagon/minimap-representation/cargo-wagon-minimap-representation.png",
+    "flags": [
+     "icon"
+    ],
+    "size": [
+     20,
+     40
+    ],
+    "scale": 0.5
+   },
+   "selected_minimap_representation": {
+    "filename": "__base__/graphics/entity/cargo-wagon/minimap-representation/cargo-wagon-selected-minimap-representation.png",
+    "flags": [
+     "icon"
+    ],
+    "size": [
+     20,
+     40
+    ],
+    "scale": 0.5
+   },
+   "wheels": {
+    "rotated": {
+     "priority": "very-low",
+     "direction_count": 256,
+     "scale": 0.5,
+     "shift": [
+      0.015625,
+      0.03125
+     ],
+     "usage": "train",
+     "width": 230,
+     "height": 228,
+     "line_length": 4,
+     "filenames": [
+      "__base__/graphics/entity/train-wheel/train-wheel-1.png",
+      "__base__/graphics/entity/train-wheel/train-wheel-2.png",
+      "__base__/graphics/entity/train-wheel/train-wheel-3.png",
+      "__base__/graphics/entity/train-wheel/train-wheel-4.png",
+      "__base__/graphics/entity/train-wheel/train-wheel-5.png",
+      "__base__/graphics/entity/train-wheel/train-wheel-6.png",
+      "__base__/graphics/entity/train-wheel/train-wheel-7.png",
+      "__base__/graphics/entity/train-wheel/train-wheel-8.png"
+     ],
+     "lines_per_file": 8
+    }
+   },
+   "drive_over_tie_trigger": {
+    "type": "play-sound"
+   },
+   "drive_over_tie_trigger_minimal_speed": 0.5,
+   "tie_distance": 50,
+   "impact_category": "metal-large"
+  }
+ },
+ "fluid-wagon": {
+  "fluid-wagon": {
+   "type": "fluid-wagon",
+   "name": "fluid-wagon",
+   "icon": "__base__/graphics/icons/fluid-wagon.png",
+   "flags": [
+    "placeable-neutral",
+    "player-creation",
+    "placeable-off-grid"
+   ],
+   "minable": {
+    "mining_time": 0.5,
+    "result": "fluid-wagon"
+   },
+   "max_health": 600,
+   "capacity": 50000,
+   "deliver_category": "vehicle",
+   "corpse": "fluid-wagon-remnants",
+   "dying_explosion": "fluid-wagon-explosion",
+   "collision_box": [
+    [
+     -0.6,
+     -2.4
+    ],
+    [
+     0.6,
+     2.4
+    ]
+   ],
+   "selection_box": [
+    [
+     -1,
+     -2.703125
+    ],
+    [
+     1,
+     3.296875
+    ]
+   ],
+   "damaged_trigger_effect": {
+    "type": "create-entity",
+    "entity_name": "spark-explosion",
+    "offset_deviation": [
+     [
+      -0.5,
+      -0.5
+     ],
+     [
+      0.5,
+      0.5
+     ]
+    ],
+    "offsets": [
+     [
+      0,
+      1
+     ]
+    ],
+    "damage_type_filters": "fire"
+   },
+   "vertical_selection_shift": -0.796875,
+   "weight": 1000,
+   "braking_force": 3,
+   "friction_force": 0.5,
+   "air_resistance": 0.01,
+   "connection_distance": 3,
+   "joint_distance": 4,
+   "energy_per_hit_point": 6,
+   "resistances": [
+    {
+     "type": "fire",
+     "decrease": 15,
+     "percent": 50
+    },
+    {
+     "type": "physical",
+     "decrease": 15,
+     "percent": 30
+    },
+    {
+     "type": "impact",
+     "decrease": 50,
+     "percent": 60
+    },
+    {
+     "type": "explosion",
+     "decrease": 15,
+     "percent": 30
+    },
+    {
+     "type": "acid",
+     "decrease": 3,
+     "percent": 20
+    }
+   ],
+   "color": {
+    "r": 0.43,
+    "g": 0.23000000000000004,
+    "b": 0,
+    "a": 0.5
+   },
+   "minimap_representation": {
+    "filename": "__base__/graphics/entity/fluid-wagon/minimap-representation/fluid-wagon-minimap-representation.png",
+    "flags": [
+     "icon"
+    ],
+    "size": [
+     20,
+     40
+    ],
+    "scale": 0.5
+   },
+   "selected_minimap_representation": {
+    "filename": "__base__/graphics/entity/fluid-wagon/minimap-representation/fluid-wagon-selected-minimap-representation.png",
+    "flags": [
+     "icon"
+    ],
+    "size": [
+     20,
+     40
+    ],
+    "scale": 0.5
+   },
+   "wheels": {
+    "rotated": {
+     "priority": "very-low",
+     "direction_count": 256,
+     "scale": 0.5,
+     "shift": [
+      0.015625,
+      0.03125
+     ],
+     "usage": "train",
+     "width": 230,
+     "height": 228,
+     "line_length": 4,
+     "filenames": [
+      "__base__/graphics/entity/train-wheel/train-wheel-1.png",
+      "__base__/graphics/entity/train-wheel/train-wheel-2.png",
+      "__base__/graphics/entity/train-wheel/train-wheel-3.png",
+      "__base__/graphics/entity/train-wheel/train-wheel-4.png",
+      "__base__/graphics/entity/train-wheel/train-wheel-5.png",
+      "__base__/graphics/entity/train-wheel/train-wheel-6.png",
+      "__base__/graphics/entity/train-wheel/train-wheel-7.png",
+      "__base__/graphics/entity/train-wheel/train-wheel-8.png"
+     ],
+     "lines_per_file": 8
+    }
+   },
+   "drive_over_tie_trigger": {
+    "type": "play-sound"
+   },
+   "drive_over_tie_trigger_minimal_speed": 0.5,
+   "tie_distance": 50,
+   "impact_category": "metal-large",
+   "valve_to_valve_offset_when_horizontal": [
+    2,
+    0
+   ],
+   "valve_to_valve_offset_when_vertical": [
+    0,
+    1.775
+   ],
+   "base_valve_z_offset_projected_when_horizontal": -1.4,
+   "base_valve_z_offset_projected_when_vertical": -1.55,
+   "base_valve_xy_offset_when_horizontal": [
+    0,
+    0
+   ],
+   "base_valve_xy_offset_when_vertical": [
+    0,
+    0
+   ]
+  }
+ },
+ "item-with-entity-data": {
+  "locomotive": {
+   "type": "item-with-entity-data",
+   "name": "locomotive",
+   "icon": "__base__/graphics/icons/locomotive.png",
+   "subgroup": "train-transport",
+   "order": "c[rolling-stock]-a[locomotive]",
+   "place_result": "locomotive",
+   "stack_size": 5
+  },
+  "cargo-wagon": {
+   "type": "item-with-entity-data",
+   "name": "cargo-wagon",
+   "icon": "__base__/graphics/icons/cargo-wagon.png",
+   "subgroup": "train-transport",
+   "order": "c[rolling-stock]-b[cargo-wagon]",
+   "place_result": "cargo-wagon",
+   "stack_size": 5
+  },
+  "fluid-wagon": {
+   "type": "item-with-entity-data",
+   "name": "fluid-wagon",
+   "icon": "__base__/graphics/icons/fluid-wagon.png",
+   "subgroup": "train-transport",
+   "order": "c[rolling-stock]-c[fluid-wagon]",
+   "place_result": "fluid-wagon",
+   "stack_size": 5
+  }
+ },
+ "item": {
+  "coal": {
+   "type": "item",
+   "name": "coal",
+   "icon": "__base__/graphics/icons/coal.png",
+   "dark_background_icon": "__base__/graphics/icons/coal-dark-background.png",
+   "fuel_categories": [
+    "chemical"
+   ],
+   "fuel_value": "4MJ",
+   "subgroup": "raw-resource",
+   "order": "b[coal]",
+   "stack_size": 50,
+   "weight": 2000
+  },
+  "iron-plate": {
+   "type": "item",
+   "name": "iron-plate",
+   "icon": "__base__/graphics/icons/iron-plate.png",
+   "subgroup": "raw-material",
+   "color_hint": {
+    "text": "I"
+   },
+   "order": "a[smelting]-a[iron-plate]",
+   "stack_size": 100
+  },
+  "assembling-machine-1": {
+   "type": "item",
+   "name": "assembling-machine-1",
+   "icon": "__base__/graphics/icons/assembling-machine-1.png",
+   "subgroup": "production-machine",
+   "color_hint": {
+    "text": "1"
+   },
+   "order": "a[assembling-machine-1]",
+   "place_result": "assembling-machine-1",
+   "stack_size": 50
+  },
+  "assembling-machine-2": {
+   "type": "item",
+   "name": "assembling-machine-2",
+   "icon": "__base__/graphics/icons/assembling-machine-2.png",
+   "subgroup": "production-machine",
+   "color_hint": {
+    "text": "2"
+   },
+   "order": "b[assembling-machine-2]",
+   "place_result": "assembling-machine-2",
+   "stack_size": 50
+  },
+  "chemical-plant": {
+   "type": "item",
+   "name": "chemical-plant",
+   "icon": "__base__/graphics/icons/chemical-plant.png",
+   "subgroup": "production-machine",
+   "order": "e[chemical-plant]",
+   "place_result": "chemical-plant",
+   "stack_size": 10
+  },
+  "oil-refinery": {
+   "type": "item",
+   "name": "oil-refinery",
+   "icon": "__base__/graphics/icons/oil-refinery.png",
+   "subgroup": "production-machine",
+   "order": "d[refinery]",
+   "place_result": "oil-refinery",
+   "stack_size": 10
+  },
+  "stone-furnace": {
+   "type": "item",
+   "name": "stone-furnace",
+   "icon": "__base__/graphics/icons/stone-furnace.png",
+   "subgroup": "smelting-machine",
+   "order": "a[stone-furnace]",
+   "place_result": "stone-furnace",
+   "stack_size": 50
+  },
+  "electric-furnace": {
+   "type": "item",
+   "name": "electric-furnace",
+   "icon": "__base__/graphics/icons/electric-furnace.png",
+   "subgroup": "smelting-machine",
+   "order": "c[electric-furnace]",
+   "place_result": "electric-furnace",
+   "stack_size": 50,
+   "weight": 20000
+  },
+  "rocket-silo": {
+   "type": "item",
+   "name": "rocket-silo",
+   "icon": "__base__/graphics/icons/rocket-silo.png",
+   "subgroup": "space-related",
+   "order": "a[rocket-silo]",
+   "place_result": "rocket-silo",
+   "weight": 10000000,
+   "stack_size": 1
+  },
+  "lab": {
+   "type": "item",
+   "name": "lab",
+   "icon": "__base__/graphics/icons/lab.png",
+   "subgroup": "production-machine",
+   "order": "z[lab]",
+   "place_result": "lab",
+   "stack_size": 10
+  },
+  "beacon": {
+   "type": "item",
+   "name": "beacon",
+   "icon": "__base__/graphics/icons/beacon.png",
+   "subgroup": "module",
+   "order": "a[beacon]",
+   "place_result": "beacon",
+   "stack_size": 20
+  },
+  "transport-belt": {
+   "type": "item",
+   "name": "transport-belt",
+   "icon": "__base__/graphics/icons/transport-belt.png",
+   "subgroup": "belt",
+   "color_hint": {
+    "text": "1"
+   },
+   "order": "a[transport-belt]-a[transport-belt]",
+   "place_result": "transport-belt",
+   "stack_size": 100
+  },
+  "underground-belt": {
+   "type": "item",
+   "name": "underground-belt",
+   "icon": "__base__/graphics/icons/underground-belt.png",
+   "subgroup": "belt",
+   "color_hint": {
+    "text": "1"
+   },
+   "order": "b[underground-belt]-a[underground-belt]",
+   "place_result": "underground-belt",
+   "stack_size": 50
+  },
+  "splitter": {
+   "type": "item",
+   "name": "splitter",
+   "icon": "__base__/graphics/icons/splitter.png",
+   "subgroup": "belt",
+   "color_hint": {
+    "text": "1"
+   },
+   "order": "c[splitter]-a[splitter]",
+   "place_result": "splitter",
+   "stack_size": 50,
+   "weight": 20000
+  },
+  "inserter": {
+   "type": "item",
+   "name": "inserter",
+   "icon": "__base__/graphics/icons/inserter.png",
+   "subgroup": "inserter",
+   "color_hint": {
+    "text": "Y"
+   },
+   "order": "b[inserter]",
+   "place_result": "inserter",
+   "stack_size": 50
+  },
+  "bulk-inserter": {
+   "type": "item",
+   "name": "bulk-inserter",
+   "icon": "__base__/graphics/icons/bulk-inserter.png",
+   "subgroup": "inserter",
+   "color_hint": {
+    "text": "B"
+   },
+   "order": "f[bulk-inserter]",
+   "place_result": "bulk-inserter",
+   "stack_size": 50,
+   "weight": 20000
+  },
+  "medium-electric-pole": {
+   "type": "item",
+   "name": "medium-electric-pole",
+   "icon": "__base__/graphics/icons/medium-electric-pole.png",
+   "subgroup": "energy-pipe-distribution",
+   "order": "a[energy]-b[medium-electric-pole]",
+   "place_result": "medium-electric-pole",
+   "stack_size": 50
+  },
+  "substation": {
+   "type": "item",
+   "name": "substation",
+   "icon": "__base__/graphics/icons/substation.png",
+   "subgroup": "energy-pipe-distribution",
+   "order": "a[energy]-d[substation]",
+   "place_result": "substation",
+   "stack_size": 50
+  },
+  "pipe": {
+   "type": "item",
+   "name": "pipe",
+   "icon": "__base__/graphics/icons/pipe.png",
+   "subgroup": "energy-pipe-distribution",
+   "order": "a[pipe]-a[pipe]",
+   "place_result": "pipe",
+   "stack_size": 100,
+   "weight": 5000
+  },
+  "pipe-to-ground": {
+   "type": "item",
+   "name": "pipe-to-ground",
+   "icon": "__base__/graphics/icons/pipe-to-ground.png",
+   "subgroup": "energy-pipe-distribution",
+   "order": "a[pipe]-b[pipe-to-ground]",
+   "place_result": "pipe-to-ground",
+   "stack_size": 50
+  },
+  "storage-tank": {
+   "type": "item",
+   "name": "storage-tank",
+   "icon": "__base__/graphics/icons/storage-tank.png",
+   "subgroup": "storage",
+   "order": "b[fluid]-a[storage-tank]",
+   "place_result": "storage-tank",
+   "stack_size": 50
+  },
+  "pump": {
+   "type": "item",
+   "name": "pump",
+   "icon": "__base__/graphics/icons/pump.png",
+   "subgroup": "energy-pipe-distribution",
+   "order": "b[pipe]-c[pump]",
+   "place_result": "pump",
+   "stack_size": 50
+  },
+  "nuclear-fuel": {
+   "type": "item",
+   "name": "nuclear-fuel",
+   "icon": "__base__/graphics/icons/nuclear-fuel.png",
+   "fuel_categories": [
+    "chemical"
+   ],
+   "fuel_value": "1.21GJ",
+   "fuel_acceleration_multiplier": 2.5,
+   "fuel_top_speed_multiplier": 1.15,
+   "subgroup": "uranium-processing",
+   "order": "r[uranium-processing]-e[nuclear-fuel]",
+   "stack_size": 1,
+   "weight": 100000
+  },
+  "steam-engine": {
+   "type": "item",
+   "name": "steam-engine",
+   "icon": "__base__/graphics/icons/steam-engine.png",
+   "subgroup": "energy",
+   "order": "b[steam-power]-b[steam-engine]",
+   "place_result": "steam-engine",
+   "stack_size": 10
+  },
+  "steam-turbine": {
+   "type": "item",
+   "name": "steam-turbine",
+   "icon": "__base__/graphics/icons/steam-turbine.png",
+   "subgroup": "energy",
+   "order": "f[nuclear-energy]-d[steam-turbine]",
+   "place_result": "steam-turbine",
+   "stack_size": 10
+  },
+  "boiler": {
+   "type": "item",
+   "name": "boiler",
+   "icon": "__base__/graphics/icons/boiler.png",
+   "subgroup": "energy",
+   "order": "b[steam-power]-a[boiler]",
+   "place_result": "boiler",
+   "stack_size": 50
+  },
+  "heat-exchanger": {
+   "type": "item",
+   "name": "heat-exchanger",
+   "icon": "__base__/graphics/icons/heat-boiler.png",
+   "subgroup": "energy",
+   "order": "f[nuclear-energy]-c[heat-exchanger]",
+   "place_result": "heat-exchanger",
+   "stack_size": 50,
+   "weight": 40000
+  },
+  "solar-panel": {
+   "type": "item",
+   "name": "solar-panel",
+   "icon": "__base__/graphics/icons/solar-panel.png",
+   "subgroup": "energy",
+   "order": "d[solar-panel]-a[solar-panel]",
+   "place_result": "solar-panel",
+   "stack_size": 50
+  },
+  "accumulator": {
+   "type": "item",
+   "name": "accumulator",
+   "icon": "__base__/graphics/icons/accumulator.png",
+   "subgroup": "energy",
+   "order": "e[accumulator]-a[accumulator]",
+   "place_result": "accumulator",
+   "stack_size": 50
+  },
+  "nuclear-reactor": {
+   "type": "item",
+   "name": "nuclear-reactor",
+   "icon": "__base__/graphics/icons/nuclear-reactor.png",
+   "subgroup": "energy",
+   "order": "f[nuclear-energy]-a[reactor]",
+   "place_result": "nuclear-reactor",
+   "weight": 1000000,
+   "stack_size": 10
+  },
+  "steel-chest": {
+   "type": "item",
+   "name": "steel-chest",
+   "icon": "__base__/graphics/icons/steel-chest.png",
+   "subgroup": "storage",
+   "order": "a[items]-c[steel-chest]",
+   "place_result": "steel-chest",
+   "stack_size": 50
+  },
+  "electric-mining-drill": {
+   "type": "item",
+   "name": "electric-mining-drill",
+   "icon": "__base__/graphics/icons/electric-mining-drill.png",
+   "subgroup": "extraction-machine",
+   "order": "a[items]-b[electric-mining-drill]",
+   "place_result": "electric-mining-drill",
+   "stack_size": 50
+  },
+  "burner-mining-drill": {
+   "type": "item",
+   "name": "burner-mining-drill",
+   "icon": "__base__/graphics/icons/burner-mining-drill.png",
+   "subgroup": "extraction-machine",
+   "order": "a[items]-a[burner-mining-drill]",
+   "place_result": "burner-mining-drill",
+   "stack_size": 50
+  },
+  "pumpjack": {
+   "type": "item",
+   "name": "pumpjack",
+   "icon": "__base__/graphics/icons/pumpjack.png",
+   "subgroup": "extraction-machine",
+   "order": "b[fluids]-b[pumpjack]",
+   "place_result": "pumpjack",
+   "stack_size": 20
+  },
+  "offshore-pump": {
+   "type": "item",
+   "name": "offshore-pump",
+   "icon": "__base__/graphics/icons/offshore-pump.png",
+   "subgroup": "extraction-machine",
+   "order": "b[fluids]-a[offshore-pump]",
+   "place_result": "offshore-pump",
+   "stack_size": 20
+  },
+  "heat-pipe": {
+   "type": "item",
+   "name": "heat-pipe",
+   "icon": "__base__/graphics/icons/heat-pipe.png",
+   "subgroup": "energy",
+   "order": "f[nuclear-energy]-b[heat-pipe]",
+   "place_result": "heat-pipe",
+   "stack_size": 50,
+   "weight": 20000
+  },
+  "roboport": {
+   "type": "item",
+   "name": "roboport",
+   "icon": "__base__/graphics/icons/roboport.png",
+   "subgroup": "logistic-network",
+   "order": "c[signal]-a[roboport]",
+   "place_result": "roboport",
+   "stack_size": 10,
+   "weight": 100000
+  },
+  "requester-chest": {
+   "type": "item",
+   "name": "requester-chest",
+   "icon": "__base__/graphics/icons/requester-chest.png",
+   "subgroup": "logistic-network",
+   "color_hint": {
+    "text": "R"
+   },
+   "order": "b[storage]-e[requester-chest]",
+   "place_result": "requester-chest",
+   "stack_size": 50
+  },
+  "storage-chest": {
+   "type": "item",
+   "name": "storage-chest",
+   "icon": "__base__/graphics/icons/storage-chest.png",
+   "subgroup": "logistic-network",
+   "color_hint": {
+    "text": "S"
+   },
+   "order": "b[storage]-c[storage-chest]",
+   "place_result": "storage-chest",
+   "stack_size": 50
+  },
+  "logistic-robot": {
+   "type": "item",
+   "name": "logistic-robot",
+   "icon": "__base__/graphics/icons/logistic-robot.png",
+   "subgroup": "logistic-network",
+   "order": "a[robot]-a[logistic-robot]",
+   "place_result": "logistic-robot",
+   "stack_size": 50
+  },
+  "construction-robot": {
+   "type": "item",
+   "name": "construction-robot",
+   "icon": "__base__/graphics/icons/construction-robot.png",
+   "subgroup": "logistic-network",
+   "order": "a[robot]-b[construction-robot]",
+   "place_result": "construction-robot",
+   "stack_size": 50
+  },
+  "train-stop": {
+   "type": "item",
+   "name": "train-stop",
+   "icon": "__base__/graphics/icons/train-stop.png",
+   "subgroup": "train-transport",
+   "order": "b[train-automation]-a[train-stop]",
+   "place_result": "train-stop",
+   "stack_size": 10
+  },
+  "rail-signal": {
+   "type": "item",
+   "name": "rail-signal",
+   "icon": "__base__/graphics/icons/rail-signal.png",
+   "subgroup": "train-transport",
+   "order": "b[train-automation]-b[rail-signal]",
+   "place_result": "rail-signal",
+   "stack_size": 50
+  }
+ },
+ "module": {
+  "speed-module-3": {
+   "type": "module",
+   "name": "speed-module-3",
+   "icon": "__base__/graphics/icons/speed-module-3.png",
+   "subgroup": "module",
+   "color_hint": {
+    "text": "S"
+   },
+   "category": "speed",
+   "tier": 3,
+   "order": "a[speed]-c[speed-module-3]",
+   "stack_size": 50,
+   "weight": 20000,
+   "effect": {
+    "speed": 0.5,
+    "consumption": 0.7,
+    "quality": -0.025
+   },
+   "art_style": "vanilla",
+   "requires_beacon_alt_mode": false
+  },
+  "productivity-module-3": {
+   "type": "module",
+   "name": "productivity-module-3",
+   "icon": "__base__/graphics/icons/productivity-module-3.png",
+   "subgroup": "module",
+   "color_hint": {
+    "text": "P"
+   },
+   "category": "productivity",
+   "tier": 3,
+   "order": "c[productivity]-c[productivity-module-3]",
+   "stack_size": 50,
+   "weight": 20000,
+   "effect": {
+    "productivity": 0.1,
+    "consumption": 0.8,
+    "pollution": 0.1,
+    "speed": -0.15
+   }
+  }
+ },
+ "fluid": {
+  "water": {
+   "type": "fluid",
+   "name": "water",
+   "subgroup": "fluid",
+   "default_temperature": 15,
+   "max_temperature": 100,
+   "heat_capacity": "2kJ",
+   "base_color": [
+    0,
+    0.34,
+    0.6
+   ],
+   "flow_color": [
+    0.7,
+    0.7,
+    0.7
+   ],
+   "icon": "__base__/graphics/icons/fluid/water.png",
+   "order": "a[fluid]-a[water]-a[water]"
+  },
+  "crude-oil": {
+   "type": "fluid",
+   "name": "crude-oil",
+   "subgroup": "fluid",
+   "default_temperature": 25,
+   "base_color": [
+    0,
+    0,
+    0
+   ],
+   "flow_color": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "icon": "__base__/graphics/icons/fluid/crude-oil.png",
+   "order": "a[fluid]-b[oil]-a[crude-oil]"
+  },
+  "steam": {
+   "type": "fluid",
+   "name": "steam",
+   "subgroup": "fluid",
+   "default_temperature": 15,
+   "max_temperature": 500,
+   "heat_capacity": "0.2kJ",
+   "icon": "__base__/graphics/icons/fluid/steam.png",
+   "base_color": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "flow_color": [
+    1,
+    1,
+    1
+   ],
+   "order": "a[fluid]-a[water]-b[steam]",
+   "gas_temperature": 15,
+   "auto_barrel": false
+  },
+  "parameter-0": {
+   "type": "fluid",
+   "name": "parameter-0",
+   "subgroup": "parameters",
+   "parameter": true,
+   "auto_barrel": false,
+   "default_temperature": 25,
+   "base_color": [
+    1,
+    1,
+    0
+   ],
+   "flow_color": [
+    1,
+    1,
+    0
+   ],
+   "icon": "__base__/graphics/icons/parameter/parameter-0.png",
+   "order": "a"
+  }
+ },
+ "technology": {
+  "advanced-circuit": {
+   "type": "technology",
+   "name": "advanced-circuit",
+   "icon": "__base__/graphics/technology/advanced-circuit.png",
+   "icon_size": 256,
+   "effects": [
+    {
+     "type": "unlock-recipe",
+     "recipe": "advanced-circuit"
+    }
+   ],
+   "prerequisites": [
+    "plastics"
+   ],
+   "unit": {
+    "count": 200,
+    "ingredients": [
+     [
+      "automation-science-pack",
+      1
+     ],
+     [
+      "logistic-science-pack",
+      1
+     ]
+    ],
+    "time": 15
+   }
+  },
+  "plastics": {
+   "type": "technology",
+   "name": "plastics",
+   "icon": "__base__/graphics/technology/plastics.png",
+   "icon_size": 256,
+   "prerequisites": [
+    "oil-processing"
+   ],
+   "effects": [
+    {
+     "type": "unlock-recipe",
+     "recipe": "plastic-bar"
+    }
+   ],
+   "unit": {
+    "count": 200,
+    "ingredients": [
+     [
+      "automation-science-pack",
+      1
+     ],
+     [
+      "logistic-science-pack",
+      1
+     ]
+    ],
+    "time": 30
+   }
+  },
+  "steam-power": {
+   "type": "technology",
+   "name": "steam-power",
+   "icon": "__base__/graphics/technology/steam-power.png",
+   "icon_size": 256,
+   "effects": [
+    {
+     "type": "unlock-recipe",
+     "recipe": "pipe"
+    },
+    {
+     "type": "unlock-recipe",
+     "recipe": "pipe-to-ground"
+    },
+    {
+     "type": "unlock-recipe",
+     "recipe": "offshore-pump"
+    },
+    {
+     "type": "unlock-recipe",
+     "recipe": "boiler"
+    },
+    {
+     "type": "unlock-recipe",
+     "recipe": "steam-engine"
+    }
+   ],
+   "research_trigger": {
+    "type": "craft-item",
+    "item": "iron-plate",
+    "count": 50
+   }
+  },
+  "physical-projectile-damage-7": {
+   "type": "technology",
+   "name": "physical-projectile-damage-7",
+   "effects": [
+    {
+     "type": "ammo-damage",
+     "ammo_category": "bullet",
+     "modifier": 0.4
+    },
+    {
+     "type": "turret-attack",
+     "turret_id": "gun-turret",
+     "modifier": 0.7
+    },
+    {
+     "type": "ammo-damage",
+     "ammo_category": "shotgun-shell",
+     "modifier": 0.4
+    },
+    {
+     "type": "ammo-damage",
+     "ammo_category": "cannon-shell",
+     "modifier": 1
+    }
+   ],
+   "prerequisites": [
+    "physical-projectile-damage-6",
+    "space-science-pack"
+   ],
+   "unit": {
+    "count_formula": "2^(L-7)*1000",
+    "ingredients": [
+     [
+      "automation-science-pack",
+      1
+     ],
+     [
+      "logistic-science-pack",
+      1
+     ],
+     [
+      "chemical-science-pack",
+      1
+     ],
+     [
+      "military-science-pack",
+      1
+     ],
+     [
+      "utility-science-pack",
+      1
+     ],
+     [
+      "space-science-pack",
+      1
+     ]
+    ],
+    "time": 60
+   },
+   "max_level": "infinite",
+   "upgrade": true
+  },
+  "mining-productivity-1": {
+   "type": "technology",
+   "name": "mining-productivity-1",
+   "effects": [
+    {
+     "type": "mining-drill-productivity-bonus",
+     "modifier": 0.1
+    }
+   ],
+   "prerequisites": [
+    "advanced-circuit"
+   ],
+   "unit": {
+    "count": 250,
+    "ingredients": [
+     [
+      "automation-science-pack",
+      1
+     ],
+     [
+      "logistic-science-pack",
+      1
+     ]
+    ],
+    "time": 60
+   },
+   "upgrade": true
+  },
+  "research-speed-1": {
+   "type": "technology",
+   "name": "research-speed-1",
+   "effects": [
+    {
+     "type": "laboratory-speed",
+     "modifier": 0.2
+    }
+   ],
+   "prerequisites": [
+    "automation-2"
+   ],
+   "unit": {
+    "count": 100,
+    "ingredients": [
+     [
+      "automation-science-pack",
+      1
+     ],
+     [
+      "logistic-science-pack",
+      1
+     ]
+    ],
+    "time": 30
+   },
+   "upgrade": true
+  },
+  "inserter-capacity-bonus-2": {
+   "type": "technology",
+   "name": "inserter-capacity-bonus-2",
+   "effects": [
+    {
+     "type": "inserter-stack-size-bonus",
+     "modifier": 1
+    },
+    {
+     "type": "bulk-inserter-capacity-bonus",
+     "modifier": 1
+    }
+   ],
+   "prerequisites": [
+    "inserter-capacity-bonus-1"
+   ],
+   "unit": {
+    "count": 250,
+    "ingredients": [
+     [
+      "automation-science-pack",
+      1
+     ],
+     [
+      "logistic-science-pack",
+      1
+     ]
+    ],
+    "time": 30
+   },
+   "upgrade": true
+  },
+  "worker-robots-storage-1": {
+   "type": "technology",
+   "name": "worker-robots-storage-1",
+   "effects": [
+    {
+     "type": "worker-robot-storage",
+     "modifier": 1
+    }
+   ],
+   "prerequisites": [
+    "robotics"
+   ],
+   "unit": {
+    "count": 200,
+    "ingredients": [
+     [
+      "automation-science-pack",
+      1
+     ],
+     [
+      "logistic-science-pack",
+      1
+     ],
+     [
+      "chemical-science-pack",
+      1
+     ]
+    ],
+    "time": 30
+   },
+   "upgrade": true
+  }
+ },
+ "planet": {
+  "nauvis": {
+   "type": "planet",
+   "name": "nauvis",
+   "surface_properties": {
+    "day-night-cycle": 25200
+   },
+   "map_gen_settings": {
+    "autoplace_settings": {
+     "entity": {
+      "settings": {
+       "iron-ore": {},
+       "copper-ore": {},
+       "stone": {},
+       "coal": {},
+       "crude-oil": {},
+       "uranium-ore": {},
+       "fish": {},
+       "big-sand-rock": {},
+       "huge-rock": {},
+       "big-rock": {}
+      }
+     },
+     "tile": {
+      "settings": {
+       "grass-1": {},
+       "grass-2": {},
+       "grass-3": {},
+       "grass-4": {},
+       "dry-dirt": {},
+       "dirt-1": {},
+       "dirt-2": {},
+       "dirt-3": {},
+       "dirt-4": {},
+       "dirt-5": {},
+       "dirt-6": {},
+       "dirt-7": {},
+       "sand-1": {},
+       "sand-2": {},
+       "sand-3": {},
+       "red-desert-0": {},
+       "red-desert-1": {},
+       "red-desert-2": {},
+       "red-desert-3": {},
+       "water": {},
+       "deepwater": {}
+      }
+     }
+    }
+   }
+  }
+ },
+ "surface-property": {
+  "solar-power": {
+   "type": "surface-property",
+   "name": "solar-power",
+   "default_value": 100
+  },
+  "day-night-cycle": {
+   "type": "surface-property",
+   "name": "day-night-cycle",
+   "is_time": true,
+   "default_value": 300
+  }
+ },
+ "tile": {
+  "water": {
+   "name": "water",
+   "type": "tile",
+   "order": "a[water]-a[water]",
+   "collision_mask": {
+    "layers": {
+     "water_tile": true,
+     "resource": true,
+     "item": true,
+     "player": true,
+     "doodad": true,
+     "floor": true
+    }
+   },
+   "subgroup": "nauvis-tiles",
+   "fluid": "water",
+   "autoplace": {
+    "probability_expression": "water_base(0, 100)"
+   },
+   "effect": "water",
+   "effect_color": [
+    21,
+    147,
+    167
+   ],
+   "effect_color_secondary": [
+    49,
+    80,
+    14
+   ],
+   "layer_group": "water",
+   "layer": 3,
+   "variants": {
+    "main": [
+     {
+      "picture": "__base__/graphics/terrain/water/water1.png",
+      "count": 1,
+      "scale": 0.5,
+      "size": 1
+     },
+     {
+      "picture": "__base__/graphics/terrain/water/water2.png",
+      "count": 1,
+      "scale": 0.5,
+      "size": 2
+     },
+     {
+      "picture": "__base__/graphics/terrain/water/water4.png",
+      "count": 1,
+      "scale": 0.5,
+      "size": 4
+     }
+    ],
+    "empty_transitions": true
+   },
+   "transitions": [
+    {
+     "to_tiles": [
+      "out-of-map"
+     ],
+     "transition_group": 2,
+     "overlay_layer_group": "zero",
+     "apply_effect_color_to_overlay": true,
+     "background_layer_offset": 1,
+     "background_layer_group": "zero",
+     "offset_background_layer_by_tile_layer": true,
+     "spritesheet": "__base__/graphics/terrain/out-of-map-transition/water-out-of-map-transition-tintable.png",
+     "layout": {
+      "scale": 0.5,
+      "inner_corner_count": 4,
+      "outer_corner_count": 4,
+      "side_count": 8,
+      "u_transition_count": 1,
+      "o_transition_count": 1,
+      "inner_corner_y": 0,
+      "outer_corner_y": 576,
+      "side_y": 1152,
+      "u_transition_y": 1728,
+      "o_transition_y": 2304,
+      "inner_corner_tile_height": 2,
+      "outer_corner_tile_height": 2,
+      "side_tile_height": 2,
+      "u_transition_tile_height": 2,
+      "overlay": {
+       "x_offset": 0
+      },
+      "mask": {
+       "x_offset": 2176
+      },
+      "background": {
+       "x_offset": 1088
+      }
+     },
+     "background_enabled": false,
+     "apply_waving_effect_on_masks": true,
+     "waving_effect_time_scale": 0.013500000000000002,
+     "mask_enabled": true,
+     "mask_layout": {
+      "spritesheet": "__base__/graphics/terrain/masks/water-edge-transition.png",
+      "count": 1,
+      "double_side_count": 0,
+      "scale": 0.5,
+      "outer_corner_x": 64,
+      "side_x": 128,
+      "u_transition_x": 192,
+      "o_transition_x": 256,
+      "y": 0
+     }
+    }
+   ],
+   "map_color": [
+    51,
+    83,
+    95
+   ],
+   "absorptions_per_second": {
+    "pollution": 0.000025
+   },
+   "trigger_effect": [
+    {
+     "type": "create-particle",
+     "repeat_count": 10,
+     "repeat_count_deviation": 4,
+     "probability": 1,
+     "affects_target": false,
+     "show_in_tooltip": false,
+     "particle_name": "tintable-water-particle",
+     "apply_tile_tint": "primary",
+     "offsets": [
+      [
+       0,
+       0
+      ]
+     ],
+     "offset_deviation": [
+      [
+       -0.2969,
+       -0.2969
+      ],
+      [
+       0.2969,
+       0.2969
+      ]
+     ],
+     "initial_height": 0.1,
+     "initial_height_deviation": 0.5,
+     "initial_vertical_speed": 0.125,
+     "initial_vertical_speed_deviation": 0.069,
+     "speed_from_center": 0.05,
+     "speed_from_center_deviation": 0.05,
+     "frame_speed": 1,
+     "frame_speed_deviation": 0,
+     "tail_length": 12,
+     "tail_length_deviation": 20,
+     "tail_width": 1
+    },
+    {
+     "type": "create-particle",
+     "repeat_count": 7,
+     "repeat_count_deviation": 4,
+     "probability": 1,
+     "affects_target": false,
+     "show_in_tooltip": false,
+     "particle_name": "tintable-water-lower-particle",
+     "apply_tile_tint": "primary",
+     "offsets": [
+      [
+       0,
+       0
+      ]
+     ],
+     "offset_deviation": [
+      [
+       -0.2969,
+       -0.2969
+      ],
+      [
+       0.2969,
+       0.2969
+      ]
+     ],
+     "initial_height": 0.1,
+     "initial_height_deviation": 0.5,
+     "initial_vertical_speed": 0.125,
+     "initial_vertical_speed_deviation": 0.069,
+     "speed_from_center": 0.05,
+     "speed_from_center_deviation": 0.05,
+     "frame_speed": 1,
+     "frame_speed_deviation": 0,
+     "tail_length": 12,
+     "tail_length_deviation": 20,
+     "tail_width": 1
+    }
+   ],
+   "default_cover_tile": "landfill"
+  },
+  "grass-1": {
+   "name": "grass-1",
+   "type": "tile",
+   "order": "b[natural]-a[grass]-a[grass-1]",
+   "collision_mask": {
+    "layers": {
+     "ground_tile": true
+    }
+   },
+   "autoplace": {
+    "probability_expression": "expression_in_range_base(-10, 0.7, 11, 11) + noise_layer_noise(19)"
+   },
+   "layer": 26,
+   "variants": {
+    "main": [
+     {
+      "picture": "__base__/graphics/terrain/grass-1.png",
+      "count": 16,
+      "size": 1,
+      "y": 0,
+      "line_length": 16,
+      "scale": 0.5,
+      "weights": [
+       0.085,
+       0.085,
+       0.085,
+       0.085,
+       0.087,
+       0.085,
+       0.065,
+       0.085,
+       0.045,
+       0.045,
+       0.045,
+       0.045,
+       0.005,
+       0.025,
+       0.045,
+       0.045
+      ]
+     },
+     {
+      "picture": "__base__/graphics/terrain/grass-1.png",
+      "count": 16,
+      "size": 2,
+      "y": 128,
+      "line_length": 16,
+      "scale": 0.5,
+      "probability": 0.9099999999999999,
+      "weights": [
+       0.15,
+       0.15,
+       0.15,
+       0.15,
+       0.018,
+       0.02,
+       0.015,
+       0.025,
+       0.015,
+       0.02,
+       0.025,
+       0.015,
+       0.025,
+       0.025,
+       0.01,
+       0.025
+      ]
+     },
+     {
+      "picture": "__base__/graphics/terrain/grass-1.png",
+      "count": 16,
+      "size": 4,
+      "y": 320,
+      "line_length": 16,
+      "scale": 0.5,
+      "probability": 0.9099999999999999,
+      "weights": [
+       0.1,
+       0.8,
+       0.8,
+       0.1,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01,
+       0.01
+      ]
+     }
+    ],
+    "transition": {
+     "spritesheet": "__base__/graphics/terrain/masks/transition-3.png",
+     "layout": {
+      "scale": 0.5,
+      "count": 8,
+      "double_side_count": 0,
+      "u_transition_count": 1,
+      "o_transition_count": 1,
+      "u_transition_line_length": 1,
+      "o_transition_line_length": 2,
+      "outer_corner_x": 576,
+      "side_x": 1152,
+      "u_transition_x": 1728,
+      "o_transition_x": 2304,
+      "mask": {
+       "y_offset": 0
+      }
+     }
+    }
+   },
+   "subgroup": "nauvis-tiles",
+   "transitions": [
+    {
+     "to_tiles": [
+      "water",
+      "deepwater",
+      "water-green",
+      "deepwater-green",
+      "water-shallow",
+      "water-mud",
+      "water-wube"
+     ],
+     "transition_group": 1,
+     "side_weights": [
+      1,
+      1,
+      1,
+      1,
+      0.25,
+      0.25,
+      1,
+      1,
+      1,
+      1,
+      0.125,
+      0.25,
+      1,
+      1,
+      1,
+      1
+     ],
+     "spritesheet": "__base__/graphics/terrain/water-transitions/grass.png",
+     "layout": {
+      "scale": 0.5,
+      "inner_corner_count": 16,
+      "outer_corner_count": 16,
+      "side_count": 16,
+      "u_transition_count": 4,
+      "o_transition_count": 8,
+      "inner_corner_y": 0,
+      "outer_corner_y": 576,
+      "side_y": 1152,
+      "u_transition_y": 1728,
+      "o_transition_y": 2304,
+      "inner_corner_tile_height": 2,
+      "outer_corner_tile_height": 2,
+      "side_tile_height": 2,
+      "u_transition_tile_height": 2,
+      "overlay": {
+       "x_offset": 0
+      },
+      "mask": {
+       "x_offset": 2176
+      },
+      "background": {
+       "x_offset": 1088
+      }
+     },
+     "background_enabled": false,
+     "effect_map_layout": {
+      "spritesheet": "__base__/graphics/terrain/effect-maps/water-grass-mask.png",
+      "o_transition_count": 1
+     }
+    },
+    {
+     "to_tiles": [
+      "out-of-map"
+     ],
+     "transition_group": 2,
+     "background_layer_offset": 1,
+     "background_layer_group": "zero",
+     "offset_background_layer_by_tile_layer": true,
+     "spritesheet": "__base__/graphics/terrain/out-of-map-transition/out-of-map-transition.png",
+     "layout": {
+      "scale": 0.5,
+      "inner_corner_count": 4,
+      "outer_corner_count": 4,
+      "side_count": 8,
+      "u_transition_count": 1,
+      "o_transition_count": 1,
+      "inner_corner_y": 0,
+      "outer_corner_y": 576,
+      "side_y": 1152,
+      "u_transition_y": 1728,
+      "o_transition_y": 2304,
+      "inner_corner_tile_height": 2,
+      "outer_corner_tile_height": 2,
+      "side_tile_height": 2,
+      "u_transition_tile_height": 2,
+      "overlay": {
+       "x_offset": 0
+      },
+      "mask": {
+       "x_offset": 2176
+      },
+      "background": {
+       "x_offset": 1088
+      }
+     },
+     "overlay_enabled": false
+    }
+   ],
+   "transitions_between_transitions": [
+    {
+     "transition_group1": 0,
+     "transition_group2": 1,
+     "spritesheet": "__base__/graphics/terrain/water-transitions/grass-transition.png",
+     "layout": {
+      "scale": 0.5,
+      "inner_corner_count": 3,
+      "outer_corner_count": 3,
+      "side_count": 3,
+      "u_transition_count": 1,
+      "o_transition_count": 0,
+      "inner_corner_y": 0,
+      "outer_corner_y": 576,
+      "side_y": 1152,
+      "u_transition_y": 1728,
+      "o_transition_y": 2304,
+      "inner_corner_tile_height": 2,
+      "outer_corner_tile_height": 2,
+      "side_tile_height": 2,
+      "u_transition_tile_height": 2,
+      "overlay": {
+       "x_offset": 0
+      },
+      "mask": {
+       "x_offset": 2176
+      },
+      "background": {
+       "x_offset": 1088
+      }
+     },
+     "background_enabled": false,
+     "effect_map_layout": {
+      "spritesheet": "__base__/graphics/terrain/effect-maps/water-grass-to-land-mask.png",
+      "o_transition_count": 0
+     },
+     "water_patch": {
+      "filename": "__base__/graphics/terrain/water-transitions/water-patch.png",
+      "scale": 0.5,
+      "width": 64,
+      "height": 64
+     }
+    },
+    {
+     "transition_group1": 0,
+     "transition_group2": 2,
+     "background_layer_offset": 1,
+     "background_layer_group": "zero",
+     "offset_background_layer_by_tile_layer": true,
+     "spritesheet": "__base__/graphics/terrain/out-of-map-transition/grass-out-of-map-transition.png",
+     "layout": {
+      "scale": 0.5,
+      "inner_corner_count": 3,
+      "outer_corner_count": 3,
+      "side_count": 3,
+      "u_transition_count": 1,
+      "o_transition_count": 0,
+      "inner_corner_y": 0,
+      "outer_corner_y": 576,
+      "side_y": 1152,
+      "u_transition_y": 1728,
+      "o_transition_y": 2304,
+      "inner_corner_tile_height": 2,
+      "outer_corner_tile_height": 2,
+      "side_tile_height": 2,
+      "u_transition_tile_height": 2,
+      "overlay": {
+       "x_offset": 0
+      },
+      "mask": {
+       "x_offset": 2176
+      },
+      "background": {
+       "x_offset": 1088
+      }
+     },
+     "overlay_enabled": false
+    },
+    {
+     "transition_group1": 1,
+     "transition_group2": 2,
+     "background_layer_offset": 1,
+     "background_layer_group": "zero",
+     "offset_background_layer_by_tile_layer": true,
+     "spritesheet": "__base__/graphics/terrain/out-of-map-transition/grass-shore-out-of-map-transition.png",
+     "layout": {
+      "scale": 0.5,
+      "inner_corner_count": 3,
+      "outer_corner_count": 3,
+      "side_count": 3,
+      "u_transition_count": 1,
+      "o_transition_count": 0,
+      "inner_corner_y": 0,
+      "outer_corner_y": 576,
+      "side_y": 1152,
+      "u_transition_y": 1728,
+      "o_transition_y": 2304,
+      "inner_corner_tile_height": 2,
+      "outer_corner_tile_height": 2,
+      "side_tile_height": 2,
+      "u_transition_tile_height": 2,
+      "overlay": {
+       "x_offset": 0
+      },
+      "mask": {
+       "x_offset": 2176
+      },
+      "background": {
+       "x_offset": 1088
+      }
+     },
+     "effect_map_layout": {
+      "spritesheet": "__base__/graphics/terrain/effect-maps/water-grass-to-out-of-map-mask.png",
+      "o_transition_count": 0
+     }
+    }
+   ],
+   "map_color": [
+    55,
+    53,
+    11
+   ],
+   "scorch_mark_color": {
+    "r": 0.318,
+    "g": 0.22200000000000003,
+    "b": 0.152,
+    "a": 1
+   },
+   "absorptions_per_second": {
+    "pollution": 0.000018
+   },
+   "vehicle_friction_modifier": 1.6,
+   "trigger_effect": [
+    {
+     "type": "create-particle",
+     "repeat_count": 20,
+     "repeat_count_deviation": 5,
+     "probability": 1,
+     "affects_target": false,
+     "show_in_tooltip": false,
+     "particle_name": "grass-1-stone-particle-small",
+     "offsets": [
+      [
+       0,
+       0
+      ]
+     ],
+     "offset_deviation": [
+      [
+       -0.5,
+       -0.5977
+      ],
+      [
+       0.5,
+       0.5977
+      ]
+     ],
+     "initial_height": 0.2,
+     "initial_height_deviation": 0.22000000000000003,
+     "initial_vertical_speed": 0.1,
+     "initial_vertical_speed_deviation": 0.04100000000000001,
+     "speed_from_center": 0.05,
+     "speed_from_center_deviation": 0.05,
+     "frame_speed": 1,
+     "frame_speed_deviation": 0
+    },
+    {
+     "type": "create-particle",
+     "repeat_count": 7,
+     "repeat_count_deviation": 2,
+     "probability": 1,
+     "affects_target": false,
+     "show_in_tooltip": false,
+     "particle_name": "grass-1-stone-particle-medium",
+     "offsets": [
+      [
+       0,
+       0
+      ]
+     ],
+     "offset_deviation": [
+      [
+       -0.2,
+       -0.2
+      ],
+      [
+       0.3,
+       0.3
+      ]
+     ],
+     "initial_height": 0.2,
+     "initial_height_deviation": 0.5,
+     "initial_vertical_speed": 0.125,
+     "initial_vertical_speed_deviation": 0.042,
+     "speed_from_center": 0.03,
+     "speed_from_center_deviation": 0.05,
+     "frame_speed": 1,
+     "frame_speed_deviation": 0
+    },
+    {
+     "type": "create-particle",
+     "repeat_count": 7,
+     "repeat_count_deviation": 2,
+     "probability": 1,
+     "affects_target": false,
+     "show_in_tooltip": false,
+     "particle_name": "grass-1-stone-lower-particle-medium",
+     "offsets": [
+      [
+       0,
+       0
+      ]
+     ],
+     "offset_deviation": {
+      "left_top": [
+       -0.3984,
+       -0.7969
+      ],
+      "right_bottom": [
+       0.3984,
+       0.7969
+      ]
+     },
+     "initial_height": 0.2,
+     "initial_height_deviation": 0.2,
+     "initial_vertical_speed": 0.125,
+     "initial_vertical_speed_deviation": 0.042,
+     "speed_from_center": 0.03,
+     "speed_from_center_deviation": 0.05,
+     "frame_speed": 1,
+     "frame_speed_deviation": 0
+    },
+    {
+     "type": "create-particle",
+     "repeat_count": 15,
+     "repeat_count_deviation": 4,
+     "probability": 1,
+     "affects_target": false,
+     "show_in_tooltip": false,
+     "particle_name": "grass-1-stone-particle-tiny",
+     "offsets": [
+      [
+       0,
+       0
+      ]
+     ],
+     "offset_deviation": [
+      [
+       -0.4,
+       -0.4
+      ],
+      [
+       0.4,
+       0.4
+      ]
+     ],
+     "initial_height": 0.2,
+     "initial_height_deviation": 0.5,
+     "initial_vertical_speed": 0.1,
+     "initial_vertical_speed_deviation": 0.05,
+     "speed_from_center": 0.03,
+     "speed_from_center_deviation": 0.02,
+     "frame_speed": 1,
+     "frame_speed_deviation": 0
+    },
+    {
+     "type": "create-particle",
+     "repeat_count": 10,
+     "repeat_count_deviation": 5,
+     "probability": 1,
+     "affects_target": false,
+     "show_in_tooltip": false,
+     "particle_name": "green-carpet-grass-vegetation-particle-small-medium",
+     "offsets": [
+      [
+       0,
+       0
+      ]
+     ],
+     "offset_deviation": [
+      [
+       -0.6992,
+       -0.5
+      ],
+      [
+       0.6992,
+       0.5
+      ]
+     ],
+     "initial_height": 0.1,
+     "initial_height_deviation": 0.5,
+     "initial_vertical_speed": 0.09,
+     "initial_vertical_speed_deviation": 0.05,
+     "speed_from_center": 0.02,
+     "speed_from_center_deviation": 0.05,
+     "frame_speed": 1,
+     "frame_speed_deviation": 0
+    }
+   ]
+  }
+ },
+ "utility-constants": {
+  "default": {
+   "default_pipeline_extent": 320
+  }
+ }
+}

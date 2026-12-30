@@ -1,0 +1,68 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "./packages/ir"
+    },
+    {
+      "path": "./packages/data"
+    },
+    {
+      "path": "./packages/engine"
+    },
+    {
+      "path": "./packages/renderer"
+    },
+    {
+      "path": "./packages/mapgen"
+    },
+    {
+      "path": "./packages/solver-highs"
+    },
+    {
+      "path": "./apps/web"
+    },
+    {
+      "path": "./tools/ingame-verify"
+    },
+    {
+      "path": "./tools/engine-bench"
+    },
+    {
+      "path": "./tools/cell-synth"
+    },
+    {
+      "path": "./tools/catalog-gen"
+    },
+    {
+      "path": "./tools/fixture-gen"
+    },
+    {
+      "path": "./tools/sprite-gen"
+    },
+    {
+      "path": "./tools/foundry/oracle"
+    },
+    {
+      "path": "./tools/factoriolab-hash"
+    },
+    {
+      "path": "./tools/kernel-parity"
+    },
+    {
+      "path": "./tools/validator-parity"
+    },
+    {
+      "path": "./tools/row-composer"
+    },
+    {
+      "path": "./tools/rail-junctions"
+    },
+    {
+      "path": "./tools/validators-wasm"
+    },
+    {
+      "path": "./tools/mapgen-data"
+    }
+  ]
+}

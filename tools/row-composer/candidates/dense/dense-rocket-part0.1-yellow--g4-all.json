@@ -1,0 +1,38 @@
+{
+ "scenario": "dense-rocket-part0.1-yellow--g4-all",
+ "refine": 0,
+ "share": true,
+ "area": 238,
+ "joint": {
+  "belts": {
+   "5": [
+    [ 1, -1, 2, 0, 1, 2 ]
+   ]
+  },
+  "pipes": {
+   "0": [ 3, 4, 2 ],
+   "1": [ 3, 0, 4 ],
+   "2": [ 0, 1, 2 ],
+   "3": [ 0, 2, 3 ],
+   "4": [ 0, 1, 3 ]
+  }
+ },
+ "search": {
+  "seed": 1,
+  "rows": 2,
+  "steps": 8000,
+  "group": 4,
+  "seconds": 0
+ },
+ "placement": {
+  "rows": [
+   [ 2, 1, 0 ],
+   [ 4, 3, 5 ]
+  ],
+  "flipped": [ 0, 1 ],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0,
+  "gaps": [ 0, 1, 0, 1, 1, 1 ]
+ }
+}

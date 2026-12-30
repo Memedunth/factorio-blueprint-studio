@@ -1,0 +1,65 @@
+{
+ "scenario": "dense-utility1-red--utility-science-pack",
+ "share": true,
+ "orePorts": 1,
+ "beacons": {
+  "needs": 2,
+  "least": true,
+  "paired": [
+   [
+    "steel-plate",
+    "plastic-bar"
+   ],
+   [
+    "processing-unit",
+    "flying-robot-frame"
+   ]
+  ]
+ },
+ "placement": {
+  "rows": [
+   [],
+   [ 2, 1, 0 ],
+   [ 4, 3 ],
+   []
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 1,
+  "gaps": [ 0, 0, 0, 0, 2 ],
+  "beaconRows": [ 0, 3 ]
+ },
+ "joint": {
+  "belts": {
+   "0": [
+    [ 1, 1, 3, 0, 1, 2 ]
+   ],
+   "1": [
+    [ 2, 1, 1, 0, 1, 2 ]
+   ],
+   "3": [
+    [ 2, 1, 0, 0, 1, 2 ],
+    [ 3, -1, 4, 3, 4 ]
+   ],
+   "4": [
+    [ 2, 1, 2, 0, 1 ]
+   ],
+   "6": [
+    [ 2, 1, 0, 0, 1 ]
+   ]
+  },
+  "pipes": {}
+ },
+ "refine": 0,
+ "area": 286,
+ "search": {
+  "seed": 26,
+  "rows": 3,
+  "steps": 150000,
+  "group": 4,
+  "seconds": 0.74,
+  "dropped": 25,
+  "start": "MBM:2"
+ }
+}

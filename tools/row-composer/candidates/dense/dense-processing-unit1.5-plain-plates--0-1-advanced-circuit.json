@@ -1,0 +1,44 @@
+{
+ "scenario": "dense-processing-unit1.5-plain-plates--0-1-advanced-circuit",
+ "refine": 0,
+ "share": true,
+ "area": 360,
+ "joint": {
+  "belts": {
+   "0": [
+    [ 2, -1, 2, 0, 1 ]
+   ],
+   "1": [
+    [ 1, 1, 2, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 ]
+   ],
+   "2": [
+    [ 1, 1, 0, 0, 1, 2, 3, 4, 5, 6, 7 ]
+   ],
+   "3": [
+    [ 0, 1, 1, 0, 1, 2, 3, 4, 5, 6, 7 ]
+   ],
+   "4": [
+    [ 0, -1, 0, 0, 1, 2, 3, 4, 5, 6, 7 ]
+   ]
+  },
+  "pipes": {}
+ },
+ "search": {
+  "seed": 1,
+  "rows": 2,
+  "steps": 8000,
+  "group": 4,
+  "seconds": 0
+ },
+ "placement": {
+  "rows": [
+   [ 2, 3, 4, 5, 6, 7, 8, 9 ],
+   [ 0, 1 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0,
+  "gaps": [ 0, 2, 0, 0, 0, 0, 0, 0, 0, 0 ]
+ }
+}

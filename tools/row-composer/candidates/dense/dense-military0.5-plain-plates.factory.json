@@ -1,0 +1,219 @@
+{
+ "scenario": "dense-military0.5-plain-plates",
+ "request": {
+  "itemId": "military-science-pack",
+  "ratePerSecond": 0.5,
+  "options": "plain",
+  "supplied": "plates"
+ },
+ "order": [
+  "whole#0"
+ ],
+ "area": 208,
+ "tracks": 0,
+ "mouth": 1,
+ "columns": {
+  "towers": [
+   [
+    {
+     "left": [],
+     "right": [
+      "whole#0"
+     ],
+     "seam": 0
+    }
+   ]
+  ]
+ },
+ "partition": {
+  "workshops": [
+   {
+    "id": "whole",
+    "copies": 1,
+    "shares": {},
+    "graph": {
+     "nodes": [
+      {
+       "id": "firearm-magazine",
+       "recipeId": "firearm-magazine",
+       "machineId": "assembling-machine-3",
+       "exactMachineCount": 0.2,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 1
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "firearm-magazine",
+         "isFluid": false,
+         "ratePerSec": 0.25
+        }
+       ]
+      },
+      {
+       "id": "piercing-rounds-magazine",
+       "recipeId": "piercing-rounds-magazine",
+       "machineId": "assembling-machine-3",
+       "exactMachineCount": 0.6,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "firearm-magazine",
+         "isFluid": false,
+         "ratePerSec": 0.25
+        },
+        {
+         "itemId": "steel-plate",
+         "isFluid": false,
+         "ratePerSec": 0.125
+        },
+        {
+         "itemId": "copper-plate",
+         "isFluid": false,
+         "ratePerSec": 0.25
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "piercing-rounds-magazine",
+         "isFluid": false,
+         "ratePerSec": 0.25
+        }
+       ]
+      },
+      {
+       "id": "grenade",
+       "recipeId": "grenade",
+       "machineId": "assembling-machine-3",
+       "exactMachineCount": 1.6,
+       "ceilMachineCount": 2,
+       "inputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 1.25
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 2.5
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "grenade",
+         "isFluid": false,
+         "ratePerSec": 0.25
+        }
+       ]
+      },
+      {
+       "id": "stone-wall",
+       "recipeId": "stone-wall",
+       "machineId": "assembling-machine-3",
+       "exactMachineCount": 0.2,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "stone-brick",
+         "isFluid": false,
+         "ratePerSec": 2.5
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "stone-wall",
+         "isFluid": false,
+         "ratePerSec": 0.5
+        }
+       ]
+      },
+      {
+       "id": "military-science-pack",
+       "recipeId": "military-science-pack",
+       "machineId": "assembling-machine-3",
+       "exactMachineCount": 2,
+       "ceilMachineCount": 2,
+       "inputs": [
+        {
+         "itemId": "piercing-rounds-magazine",
+         "isFluid": false,
+         "ratePerSec": 0.25
+        },
+        {
+         "itemId": "grenade",
+         "isFluid": false,
+         "ratePerSec": 0.25
+        },
+        {
+         "itemId": "stone-wall",
+         "isFluid": false,
+         "ratePerSec": 0.5
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "military-science-pack",
+         "isFluid": false,
+         "ratePerSec": 0.5
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "iron-plate",
+       "ratePerSec": 2.25,
+       "isFluid": false
+      },
+      {
+       "itemId": "steel-plate",
+       "ratePerSec": 0.125,
+       "isFluid": false
+      },
+      {
+       "itemId": "copper-plate",
+       "ratePerSec": 0.25,
+       "isFluid": false
+      },
+      {
+       "itemId": "coal",
+       "ratePerSec": 2.5,
+       "isFluid": false
+      },
+      {
+       "itemId": "stone-brick",
+       "ratePerSec": 2.5,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "military-science-pack",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "military-science-pack",
+       "ratePerSec": 0.5,
+       "isFluid": false
+      }
+     ]
+    }
+   }
+  ],
+  "links": []
+ },
+ "sha256": "39adc2d71c07f82a35ee00445978bd7ccf08a83bf05b5459434320f31d95152e",
+ "stand": {
+  "itemId": "military-science-pack",
+  "planned": 0.5,
+  "measured": 0.5,
+  "tolerance": 0.025,
+  "game": "2.1.28",
+  "warmupTicks": 432000,
+  "date": "2026-12-30",
+  "blueprintSha256": "39adc2d71c07f82a35ee00445978bd7ccf08a83bf05b5459434320f31d95152e"
+ }
+}

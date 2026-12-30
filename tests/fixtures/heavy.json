@@ -1,0 +1,262 @@
+{
+ "set": "heavy",
+ "factorioVersion": "2.1.28",
+ "blueprintOffset": {
+  "x": 0,
+  "y": 0
+ },
+ "entities": [
+  {
+   "entityNumber": 1,
+   "name": "asteroid-collector",
+   "type": "asteroid-collector",
+   "position": {
+    "x": -9.5,
+    "y": -11.5
+   },
+   "direction": 0,
+   "tileWidth": 3,
+   "tileHeight": 3,
+   "prototypeTileWidth": 3,
+   "prototypeTileHeight": 3,
+   "boundingBox": [
+    [
+     -10.69921875,
+     -12.69921875
+    ],
+    [
+     -8.30078125,
+     -10.30078125
+    ]
+   ],
+   "blueprintPosition": {
+    "x": -9.5,
+    "y": -11.5
+   }
+  },
+  {
+   "entityNumber": 2,
+   "name": "gun-turret",
+   "type": "ammo-turret",
+   "position": {
+    "x": -5,
+    "y": -11
+   },
+   "direction": 0,
+   "tileWidth": 2,
+   "tileHeight": 2,
+   "prototypeTileWidth": 2,
+   "prototypeTileHeight": 2,
+   "boundingBox": [
+    [
+     -5.69921875,
+     -11.69921875
+    ],
+    [
+     -4.30078125,
+     -10.30078125
+    ]
+   ],
+   "blueprintPosition": {
+    "x": -5,
+    "y": -11
+   }
+  },
+  {
+   "entityNumber": 3,
+   "name": "gun-turret",
+   "type": "ammo-turret",
+   "position": {
+    "x": -3,
+    "y": -11
+   },
+   "direction": 0,
+   "tileWidth": 2,
+   "tileHeight": 2,
+   "prototypeTileWidth": 2,
+   "prototypeTileHeight": 2,
+   "boundingBox": [
+    [
+     -3.69921875,
+     -11.69921875
+    ],
+    [
+     -2.30078125,
+     -10.30078125
+    ]
+   ],
+   "blueprintPosition": {
+    "x": -3,
+    "y": -11
+   }
+  },
+  {
+   "entityNumber": 4,
+   "name": "gun-turret",
+   "type": "ammo-turret",
+   "position": {
+    "x": -1,
+    "y": -11
+   },
+   "direction": 0,
+   "tileWidth": 2,
+   "tileHeight": 2,
+   "prototypeTileWidth": 2,
+   "prototypeTileHeight": 2,
+   "boundingBox": [
+    [
+     -1.69921875,
+     -11.69921875
+    ],
+    [
+     -0.30078125,
+     -10.30078125
+    ]
+   ],
+   "blueprintPosition": {
+    "x": -1,
+    "y": -11
+   }
+  },
+  {
+   "entityNumber": 5,
+   "name": "space-platform-hub",
+   "type": "space-platform-hub",
+   "position": {
+    "x": 0,
+    "y": 0
+   },
+   "direction": 0,
+   "tileWidth": 8,
+   "tileHeight": 8,
+   "prototypeTileWidth": 8,
+   "prototypeTileHeight": 8,
+   "boundingBox": [
+    [
+     -3.8984375,
+     -3.8984375
+    ],
+    [
+     3.8984375,
+     3.8984375
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  {
+   "entityNumber": 6,
+   "name": "rocket-turret",
+   "type": "ammo-turret",
+   "position": {
+    "x": 1.5,
+    "y": -10.5
+   },
+   "direction": 0,
+   "tileWidth": 3,
+   "tileHeight": 3,
+   "prototypeTileWidth": 3,
+   "prototypeTileHeight": 3,
+   "boundingBox": [
+    [
+     0.30078125,
+     -11.69921875
+    ],
+    [
+     2.69921875,
+     -9.30078125
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 1.5,
+    "y": -10.5
+   }
+  },
+  {
+   "entityNumber": 7,
+   "name": "railgun-turret",
+   "type": "ammo-turret",
+   "position": {
+    "x": 4.5,
+    "y": -9.5
+   },
+   "direction": 0,
+   "tileWidth": 3,
+   "tileHeight": 5,
+   "prototypeTileWidth": 3,
+   "prototypeTileHeight": 5,
+   "boundingBox": [
+    [
+     3.09375,
+     -11.3984375
+    ],
+    [
+     5.90625,
+     -7.40234375
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 4.5,
+    "y": -9.5
+   }
+  },
+  {
+   "entityNumber": 8,
+   "name": "railgun-turret",
+   "type": "ammo-turret",
+   "position": {
+    "x": 9.5,
+    "y": 1.5
+   },
+   "direction": 4,
+   "tileWidth": 5,
+   "tileHeight": 3,
+   "prototypeTileWidth": 3,
+   "prototypeTileHeight": 5,
+   "boundingBox": [
+    [
+     7.40234375,
+     0.09375
+    ],
+    [
+     11.3984375,
+     2.90625
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 9.5,
+    "y": 1.5
+   }
+  },
+  {
+   "entityNumber": 9,
+   "name": "asteroid-collector",
+   "type": "asteroid-collector",
+   "position": {
+    "x": 11.5,
+    "y": -2.5
+   },
+   "direction": 4,
+   "tileWidth": 3,
+   "tileHeight": 3,
+   "prototypeTileWidth": 3,
+   "prototypeTileHeight": 3,
+   "boundingBox": [
+    [
+     10.30078125,
+     -3.69921875
+    ],
+    [
+     12.69921875,
+     -1.30078125
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 11.5,
+    "y": -2.5
+   }
+  }
+ ]
+}

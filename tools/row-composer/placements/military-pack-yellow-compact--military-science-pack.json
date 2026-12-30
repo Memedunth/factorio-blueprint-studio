@@ -1,0 +1,34 @@
+{
+ "scenario": "military-pack-yellow-compact--military-science-pack",
+ "share": true,
+ "orePorts": 1,
+ "search": {
+  "seed": 1,
+  "rows": 3,
+  "steps": 30000,
+  "group": 4,
+  "seconds": 3
+ },
+ "placement": {
+  "rows": [
+   [ 4, 5, 6, 7, 0, 1, 2, 3 ],
+   [ 8 ],
+   [ 13, 14, 15, 9, 10, 11, 12 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0
+ },
+ "choices": {
+  "0": "0Eb",
+  "1": "0Eb",
+  "2": "1Wtb",
+  "3": "2Etb",
+  "4": "2Eb",
+  "5": "3Et",
+  "6": "3Wt"
+ },
+ "refine": 0,
+ "area": 441
+}

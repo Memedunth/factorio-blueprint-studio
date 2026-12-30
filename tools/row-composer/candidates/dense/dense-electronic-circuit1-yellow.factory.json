@@ -1,0 +1,177 @@
+{
+ "scenario": "dense-electronic-circuit1-yellow",
+ "request": {
+  "itemId": "electronic-circuit",
+  "ratePerSecond": 1,
+  "options": "yellow"
+ },
+ "order": [
+  "whole#0"
+ ],
+ "area": 132,
+ "tracks": 0,
+ "mouth": 1,
+ "columns": {
+  "towers": [
+   [
+    {
+     "left": [],
+     "right": [
+      "whole#0"
+     ],
+     "seam": 0
+    }
+   ]
+  ]
+ },
+ "partition": {
+  "workshops": [
+   {
+    "id": "whole",
+    "copies": 1,
+    "shares": {},
+    "graph": {
+     "nodes": [
+      {
+       "id": "iron-plate",
+       "recipeId": "iron-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 1.6,
+       "ceilMachineCount": 2,
+       "inputs": [
+        {
+         "itemId": "iron-ore",
+         "isFluid": false,
+         "ratePerSec": 1
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.036
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 1
+        }
+       ]
+      },
+      {
+       "id": "copper-plate",
+       "recipeId": "copper-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 2.4,
+       "ceilMachineCount": 3,
+       "inputs": [
+        {
+         "itemId": "copper-ore",
+         "isFluid": false,
+         "ratePerSec": 1.5
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.054
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "copper-plate",
+         "isFluid": false,
+         "ratePerSec": 1.5
+        }
+       ]
+      },
+      {
+       "id": "copper-cable",
+       "recipeId": "copper-cable",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 1,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "copper-plate",
+         "isFluid": false,
+         "ratePerSec": 1.5
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "copper-cable",
+         "isFluid": false,
+         "ratePerSec": 3
+        }
+       ]
+      },
+      {
+       "id": "electronic-circuit",
+       "recipeId": "electronic-circuit",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 0.66666666666667,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 1
+        },
+        {
+         "itemId": "copper-cable",
+         "isFluid": false,
+         "ratePerSec": 3
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "electronic-circuit",
+         "isFluid": false,
+         "ratePerSec": 1
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "iron-ore",
+       "ratePerSec": 1,
+       "isFluid": false
+      },
+      {
+       "itemId": "coal",
+       "ratePerSec": 0.09,
+       "isFluid": false
+      },
+      {
+       "itemId": "copper-ore",
+       "ratePerSec": 1.5,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "electronic-circuit",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "electronic-circuit",
+       "ratePerSec": 1,
+       "isFluid": false
+      }
+     ]
+    }
+   }
+  ],
+  "links": []
+ },
+ "sha256": "0357fd6d46627511cae69a6da91b21bc977e472ccd83dd94dfc5995a02eb5189",
+ "stand": {
+  "itemId": "electronic-circuit",
+  "planned": 1,
+  "measured": 1,
+  "tolerance": 0.025,
+  "game": "2.1.28",
+  "warmupTicks": 432000,
+  "date": "2026-12-29",
+  "blueprintSha256": "0357fd6d46627511cae69a6da91b21bc977e472ccd83dd94dfc5995a02eb5189"
+ }
+}

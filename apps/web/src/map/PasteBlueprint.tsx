@@ -1,0 +1,65 @@
+import { readSiteBlueprints, SiteBlueprintError } from '@fbs/engine';
+import type { SiteBlueprint, SiteBlueprintProblem } from '@fbs/engine';
+import { useEffect, useState } from 'react';
+import type { MessageKey } from '../i18n/en';
+import { useI18n } from '../i18n/I18nProvider';
+
+const problems: Readonly<Record<SiteBlueprintProblem, MessageKey>> = {
+  unreadable: 'map.paste.unreadable', 'nothing-to-place': 'map.paste.nothing', 'old-version': 'map.paste.old'
+};
+
+/**
+ * Field for a blueprint string. A large base's string takes megabytes, so the pasted text is read at once and does not stay
+ * in the field. A book with several blueprints first asks which to take.
+ */
+export function PasteBlueprint({ label, action, onPick, offered }: {
+  label: string;
+  action: string;
+  onPick: (blueprint: SiteBlueprint) => void;
+  /** A book passed from the generator: its blueprints are in the list at once. */
+  offered?: readonly SiteBlueprint[] | undefined;
+}) {
+  const { t } = useI18n();
+  const [problem, setProblem] = useState<MessageKey>();
+  const [book, setBook] = useState<readonly SiteBlueprint[]>([]);
+  const [page, setPage] = useState(0);
+  useEffect(() => {
+    if (offered) setBook(offered);
+  }, [offered]);
+  const read = (text: string) => {
+    setProblem(undefined);
+    setBook([]);
+    if (!text.trim()) return;
+    try {
+      const found = readSiteBlueprints(text);
+      if (found.length === 1) onPick(found[0]!);
+      else {
+        setBook(found);
+        setPage(0);
+      }
+    } catch (error) {
+      setProblem(problems[error instanceof SiteBlueprintError ? error.problem : 'unreadable']);
+    }
+  };
+  return (
+    <div className="map-paste">
+      <label className="map-paste-field"><span className="muted">{label}</span>
+        <textarea rows={2} value="" placeholder={t('map.paste.placeholder')} spellCheck={false}
+          onPaste={(event) => {
+            event.preventDefault();
+            read(event.clipboardData.getData('text'));
+          }}
+          onChange={(event) => read(event.currentTarget.value)} />
+      </label>
+      {problem && <p className="error-text" role="alert">{t(problem)}</p>}
+      {book.length > 1 && (
+        <div className="map-book">
+          <select aria-label={t('map.paste.page')} value={page} onChange={(event) => setPage(Number(event.currentTarget.value))}>
+            {book.map((entry, i) => <option key={i} value={i}>{entry.label || t('map.unnamed')}</option>)}
+          </select>
+          <button type="button" className="secondary" onClick={() => onPick(book[page]!)}>{action}</button>
+        </div>
+      )}
+    </div>
+  );
+}

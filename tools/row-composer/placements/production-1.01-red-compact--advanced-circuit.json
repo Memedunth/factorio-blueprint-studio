@@ -1,0 +1,41 @@
+{
+ "scenario": "production-1.01-red-compact--advanced-circuit",
+ "share": true,
+ "orePorts": 1,
+ "search": {
+  "seed": 6,
+  "rows": 4,
+  "steps": 70000,
+  "group": 2,
+  "seconds": 79.2
+ },
+ "placement": {
+  "rows": [
+   [ 9, 8, 1, 2 ],
+   [ 10, 11, 0 ],
+   [ 3, 4, 5, 6, 7 ],
+   [ 12, 13, 15, 16, 14 ]
+  ],
+  "flipped": [ 6, 7, 9, 15, 16, 17 ],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0
+ },
+ "choices": {
+  "0": "2Etb",
+  "1": "0Eb|1E|2Et",
+  "2": "2Et|1Eb|2E|3Wb",
+  "3": "0Wb",
+  "4": "2Eb",
+  "5": "3Wtb",
+  "6": "0",
+  "7": "1",
+  "8": "0",
+  "9": "0",
+  "10": "0",
+  "11": "1Eb",
+  "13": "4Wt"
+ },
+ "refine": 0,
+ "area": 900
+}

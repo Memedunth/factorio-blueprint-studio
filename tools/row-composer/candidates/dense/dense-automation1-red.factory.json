@@ -1,0 +1,53 @@
+{
+ "scenario": "dense-automation1-red",
+ "request": {
+  "itemId": "automation-science-pack",
+  "ratePerSecond": 1,
+  "options": "red"
+ },
+ "order": [
+  "factory#0"
+ ],
+ "area": 153,
+ "tracks": 0,
+ "mouth": 1,
+ "columns": {
+  "towers": [
+   [
+    {
+     "left": [],
+     "right": [
+      "factory#0"
+     ],
+     "seam": 0
+    }
+   ]
+  ]
+ },
+ "partition": {
+  "workshops": [
+   {
+    "id": "factory",
+    "copies": 1,
+    "shares": {
+     "copper-plate": 1,
+     "iron-plate": 1,
+     "iron-gear-wheel": 1,
+     "automation-science-pack": 1
+    }
+   }
+  ],
+  "links": []
+ },
+ "sha256": "ec98128a42973c3df293fe81e91da0efd0c22bf734082f63da9ec459e4b0b03a",
+ "stand": {
+  "itemId": "automation-science-pack",
+  "planned": 1,
+  "measured": 1.05,
+  "tolerance": 0.025,
+  "game": "2.1.28",
+  "warmupTicks": 86400,
+  "date": "2026-12-29",
+  "blueprintSha256": "ec98128a42973c3df293fe81e91da0efd0c22bf734082f63da9ec459e4b0b03a"
+ }
+}

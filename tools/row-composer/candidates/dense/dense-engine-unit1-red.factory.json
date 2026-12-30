@@ -1,0 +1,280 @@
+{
+ "scenario": "dense-engine-unit1-red",
+ "request": {
+  "itemId": "engine-unit",
+  "ratePerSecond": 1,
+  "options": "red"
+ },
+ "order": [
+  "whole#0"
+ ],
+ "area": 320,
+ "tracks": 0,
+ "mouth": 1,
+ "columns": {
+  "towers": [
+   [
+    {
+     "left": [],
+     "right": [
+      "whole#0"
+     ],
+     "seam": 0
+    }
+   ]
+  ]
+ },
+ "partition": {
+  "workshops": [
+   {
+    "id": "whole",
+    "copies": 1,
+    "shares": {},
+    "graph": {
+     "nodes": [
+      {
+       "id": "iron-plate",
+       "recipeId": "iron-plate",
+       "machineId": "electric-furnace",
+       "exactMachineCount": 1.4635011016589,
+       "ceilMachineCount": 2,
+       "inputs": [
+        {
+         "itemId": "iron-ore",
+         "isFluid": false,
+         "ratePerSec": 4.5209750566893
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 5.4251700680272
+        }
+       ],
+       "items": [
+        {
+         "id": {
+          "name": "productivity-module-3"
+         },
+         "items": {
+          "in_inventory": [
+           {
+            "inventory": 4,
+            "stack": 0
+           },
+           {
+            "inventory": 4,
+            "stack": 1
+           }
+          ]
+         }
+        }
+       ],
+       "beaconCount": 8
+      },
+      {
+       "id": "steel-plate",
+       "recipeId": "steel-plate",
+       "machineId": "electric-furnace",
+       "exactMachineCount": 0.96343332711084,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 2.9761904761905
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "steel-plate",
+         "isFluid": false,
+         "ratePerSec": 0.71428571428571
+        }
+       ],
+       "items": [
+        {
+         "id": {
+          "name": "productivity-module-3"
+         },
+         "items": {
+          "in_inventory": [
+           {
+            "inventory": 4,
+            "stack": 0
+           },
+           {
+            "inventory": 4,
+            "stack": 1
+           }
+          ]
+         }
+        }
+       ],
+       "beaconCount": 8
+      },
+      {
+       "id": "iron-gear-wheel",
+       "recipeId": "iron-gear-wheel",
+       "machineId": "assembling-machine-3",
+       "exactMachineCount": 0.10741138560687,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 1.0204081632653
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "iron-gear-wheel",
+         "isFluid": false,
+         "ratePerSec": 0.71428571428571
+        }
+       ],
+       "items": [
+        {
+         "id": {
+          "name": "productivity-module-3"
+         },
+         "items": {
+          "in_inventory": [
+           {
+            "inventory": 4,
+            "stack": 0
+           },
+           {
+            "inventory": 4,
+            "stack": 1
+           },
+           {
+            "inventory": 4,
+            "stack": 2
+           },
+           {
+            "inventory": 4,
+            "stack": 3
+           }
+          ]
+         }
+        }
+       ],
+       "beaconCount": 1
+      },
+      {
+       "id": "pipe",
+       "recipeId": "pipe",
+       "machineId": "assembling-machine-3",
+       "exactMachineCount": 0.10899632561745,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 1.4285714285714
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "pipe",
+         "isFluid": false,
+         "ratePerSec": 1.4285714285714
+        }
+       ],
+       "beaconCount": 8
+      },
+      {
+       "id": "engine-unit",
+       "recipeId": "engine-unit",
+       "machineId": "assembling-machine-3",
+       "exactMachineCount": 1.6806722689076,
+       "ceilMachineCount": 2,
+       "inputs": [
+        {
+         "itemId": "steel-plate",
+         "isFluid": false,
+         "ratePerSec": 0.71428571428571
+        },
+        {
+         "itemId": "iron-gear-wheel",
+         "isFluid": false,
+         "ratePerSec": 0.71428571428571
+        },
+        {
+         "itemId": "pipe",
+         "isFluid": false,
+         "ratePerSec": 1.4285714285714
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "engine-unit",
+         "isFluid": false,
+         "ratePerSec": 1
+        }
+       ],
+       "items": [
+        {
+         "id": {
+          "name": "productivity-module-3"
+         },
+         "items": {
+          "in_inventory": [
+           {
+            "inventory": 4,
+            "stack": 0
+           },
+           {
+            "inventory": 4,
+            "stack": 1
+           },
+           {
+            "inventory": 4,
+            "stack": 2
+           },
+           {
+            "inventory": 4,
+            "stack": 3
+           }
+          ]
+         }
+        }
+       ],
+       "beaconCount": 4
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "iron-ore",
+       "ratePerSec": 4.5209750566893,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "engine-unit",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "engine-unit",
+       "ratePerSec": 1,
+       "isFluid": false
+      }
+     ]
+    }
+   }
+  ],
+  "links": []
+ },
+ "sha256": "b9f21ae2e2bb543b285dc6675432be5ffda4002a446ed44e939b63a6bcd18e87",
+ "stand": {
+  "itemId": "engine-unit",
+  "planned": 1,
+  "measured": 1.0483,
+  "tolerance": 0.025,
+  "game": "2.1.28",
+  "warmupTicks": 432000,
+  "date": "2026-12-29",
+  "blueprintSha256": "b9f21ae2e2bb543b285dc6675432be5ffda4002a446ed44e939b63a6bcd18e87"
+ }
+}

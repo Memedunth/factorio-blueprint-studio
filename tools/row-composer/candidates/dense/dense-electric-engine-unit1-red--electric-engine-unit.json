@@ -1,0 +1,45 @@
+{
+ "scenario": "dense-electric-engine-unit1-red--electric-engine-unit",
+ "refine": 0,
+ "share": true,
+ "area": 342,
+ "joint": {
+  "belts": {
+   "6": [
+    [ 0, 1, 2, 0, 1, 2, 3 ]
+   ],
+   "7": [
+    [ 0, 1, 0, 0, 1, 2, 3 ]
+   ],
+   "8": [
+    [ 1, 1, 0, 0, 1, 2, 3 ]
+   ]
+  },
+  "pipes": {
+   "0": [ 3, 1, 1 ],
+   "1": [ 1, 4, 1 ],
+   "2": [ 0, 0, 2 ],
+   "3": [ 3, 1, 4 ],
+   "4": [ 3, 3, 1 ],
+   "5": [ 0, 2, 2 ]
+  }
+ },
+ "search": {
+  "seed": 1,
+  "rows": 2,
+  "steps": 8000,
+  "group": 4,
+  "seconds": 0
+ },
+ "placement": {
+  "rows": [
+   [ 2, 3, 4, 5 ],
+   [ 1, 0 ]
+  ],
+  "flipped": [ 0, 1, 2, 3, 4, 5 ],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0,
+  "gaps": [ 0, 2, 0, 0, 0, 0 ]
+ }
+}

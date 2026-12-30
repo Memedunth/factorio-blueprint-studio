@@ -1,0 +1,35 @@
+{
+ "scenario": "pu2-red-compact-d1--circuits",
+ "share": true,
+ "orePorts": 2,
+ "search": {
+  "seed": 2,
+  "rows": 3,
+  "steps": 40000,
+  "group": 3,
+  "seconds": 26.9
+ },
+ "placement": {
+  "rows": [
+   [ 10, 11, 12, 0 ],
+   [ 7, 8, 9, 1 ],
+   [ 2, 3, 4, 5, 6 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 1
+ },
+ "choices": {
+  "0": "1Etb",
+  "1": "2Eb|1Wtb",
+  "2": "0Eb",
+  "3": "2Eb",
+  "4": "2Et",
+  "5": "2Wb",
+  "6": "0Eb",
+  "7": "2Et"
+ },
+ "refine": 0,
+ "area": 494
+}

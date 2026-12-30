@@ -1,0 +1,57 @@
+{
+ "scenario": "dense-lds1-red",
+ "request": {
+  "itemId": "low-density-structure",
+  "ratePerSecond": 1,
+  "options": "red"
+ },
+ "order": [
+  "factory#0"
+ ],
+ "area": 924,
+ "tracks": 0,
+ "mouth": 1,
+ "columns": {
+  "towers": [
+   [
+    {
+     "left": [],
+     "right": [
+      "factory#0"
+     ],
+     "seam": 0
+    }
+   ]
+  ]
+ },
+ "partition": {
+  "workshops": [
+   {
+    "id": "factory",
+    "copies": 1,
+    "shares": {
+     "iron-plate": 1,
+     "steel-plate": 1,
+     "copper-plate": 1,
+     "advanced-oil-processing": 1,
+     "heavy-oil-cracking": 1,
+     "light-oil-cracking": 1,
+     "plastic-bar": 1,
+     "low-density-structure": 1
+    }
+   }
+  ],
+  "links": []
+ },
+ "sha256": "c6f0dd8c83efb49d53ec56bf66d8b74dd66d3e685b4366d3ce77f6379e617737",
+ "stand": {
+  "itemId": "low-density-structure",
+  "planned": 1,
+  "measured": 1.04,
+  "tolerance": 0.025,
+  "game": "2.1.28",
+  "warmupTicks": 1440000,
+  "date": "2026-12-29",
+  "blueprintSha256": "c6f0dd8c83efb49d53ec56bf66d8b74dd66d3e685b4366d3ce77f6379e617737"
+ }
+}

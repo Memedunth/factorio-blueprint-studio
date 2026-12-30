@@ -1,0 +1,6616 @@
+{
+  "schema": 1,
+  "engineVersion": "0.1.0",
+  "commit": "67efc61",
+  "generatedAt": "2026-12-11",
+  "environment": {
+    "node": "v24.22.0",
+    "cpu": "13th Gen Intel(R) Core(TM) i9-13900HX",
+    "cores": 32,
+    "platform": "win32-x64"
+  },
+  "scenarios": [
+    {
+      "id": "pu2-red-book-d1",
+      "label": "2 PU/s red book · density 1",
+      "optionSet": "red",
+      "mode": "modular",
+      "rate": 2,
+      "ingame": null,
+      "status": "built",
+      "errorIssues": 0,
+      "warningIssues": 0,
+      "deterministic": true,
+      "timeMs": 58.9,
+      "timingsMs": {
+        "solve": 0.6,
+        "segment": 0.6,
+        "stamps": 5.3,
+        "compose": 0.2,
+        "validation": 39.8,
+        "codec": 10.9,
+        "quality": 1.1,
+        "other": 0.4,
+        "total": 58.8
+      },
+      "blocks": 11,
+      "width": null,
+      "height": null,
+      "area": 4069,
+      "entities": 1144,
+      "tilesPerItem": 2034.5,
+      "entitiesPerItem": 572,
+      "bookArea": 4069,
+      "bookEntities": 1144,
+      "compositionMultiplier": null,
+      "layout": {
+        "area": 4069,
+        "entityCount": 1144,
+        "machineCount": 64,
+        "occupiedTiles": 1956,
+        "emptyShare": 0.5193,
+        "tileShares": {
+          "machine": 0.1455,
+          "beacon": 0.0487,
+          "inserter": 0.0371,
+          "belt": 0.1541,
+          "pipe": 0.0659,
+          "pole": 0.0295,
+          "other": 0
+        },
+        "beltEntitiesPerMachine": 9.8,
+        "beltLength": 665,
+        "turnsPer100BeltTiles": 1.5
+      },
+      "composition": null,
+      "portsPerBlock": 3.73,
+      "floor": {
+        "machineTiles": 583,
+        "machineCount": 63,
+        "beaconIncidences": 63,
+        "machinesPerBeacon": 12,
+        "machinesPerBeaconExact": true,
+        "beaconCount": 6,
+        "beaconTiles": 54,
+        "inserterTouches": 118,
+        "inserterCount": 59,
+        "inserterTiles": 59,
+        "total": 696
+      },
+      "floorGap": 5.846,
+      "floorHolds": true
+    },
+    {
+      "id": "pu2-red-book-d4",
+      "label": "2 PU/s red book · density 4",
+      "optionSet": "red",
+      "mode": "modular",
+      "rate": 2,
+      "ingame": null,
+      "status": "built",
+      "errorIssues": 0,
+      "warningIssues": 7,
+      "deterministic": true,
+      "timeMs": 37,
+      "timingsMs": {
+        "solve": 0.4,
+        "segment": 0.4,
+        "stamps": 4.8,
+        "compose": 0.1,
+        "validation": 23.1,
+        "codec": 7.7,
+        "quality": 0.2,
+        "other": 0.3,
+        "total": 36.9
+      },
+      "blocks": 12,
+      "width": null,
+      "height": null,
+      "area": 3596,
+      "entities": 887,
+      "tilesPerItem": 1798,
+      "entitiesPerItem": 443.5,
+      "bookArea": 3596,
+      "bookEntities": 887,
+      "compositionMultiplier": null,
+      "layout": {
+        "area": 3596,
+        "entityCount": 887,
+        "machineCount": 46,
+        "occupiedTiles": 1858,
+        "emptyShare": 0.4833,
+        "tileShares": {
+          "machine": 0.1196,
+          "beacon": 0.1452,
+          "inserter": 0.0323,
+          "belt": 0.1143,
+          "pipe": 0.0665,
+          "pole": 0.0389,
+          "other": 0
+        },
+        "beltEntitiesPerMachine": 8.93,
+        "beltLength": 420,
+        "turnsPer100BeltTiles": 2.62
+      },
+      "composition": null,
+      "portsPerBlock": 3.75,
+      "floor": {
+        "machineTiles": 421,
+        "machineCount": 45,
+        "beaconIncidences": 129,
+        "machinesPerBeacon": 12,
+        "machinesPerBeaconExact": true,
+        "beaconCount": 11,
+        "beaconTiles": 99,
+        "inserterTouches": 82,
+        "inserterCount": 41,
+        "inserterTiles": 41,
+        "total": 561
+      },
+      "floorGap": 6.41,
+      "floorHolds": true
+    },
+    {
+      "id": "pu2-red-book-d8",
+      "label": "2 PU/s red book · density 8",
+      "optionSet": "red",
+      "mode": "modular",
+      "rate": 2,
+      "ingame": null,
+      "status": "built",
+      "errorIssues": 0,
+      "warningIssues": 10,
+      "deterministic": true,
+      "timeMs": 35.8,
+      "timingsMs": {
+        "solve": 0.6,
+        "segment": 0.4,
+        "stamps": 4.2,
+        "compose": 0,
+        "validation": 21.9,
+        "codec": 8.1,
+        "quality": 0.2,
+        "other": 0.3,
+        "total": 35.6
+      },
+      "blocks": 12,
+      "width": null,
+      "height": null,
+      "area": 3561,
+      "entities": 886,
+      "tilesPerItem": 1780.5,
+      "entitiesPerItem": 443,
+      "bookArea": 3561,
+      "bookEntities": 886,
+      "compositionMultiplier": null,
+      "layout": {
+        "area": 3561,
+        "entityCount": 886,
+        "machineCount": 41,
+        "occupiedTiles": 1907,
+        "emptyShare": 0.4645,
+        "tileShares": {
+          "machine": 0.1081,
+          "beacon": 0.1769,
+          "inserter": 0.0298,
+          "belt": 0.1165,
+          "pipe": 0.0671,
+          "pole": 0.0371,
+          "other": 0
+        },
+        "beltEntitiesPerMachine": 10.12,
+        "beltLength": 424,
+        "turnsPer100BeltTiles": 3.54
+      },
+      "composition": null,
+      "portsPerBlock": 3.58,
+      "floor": {
+        "machineTiles": 376,
+        "machineCount": 40,
+        "beaconIncidences": 169,
+        "machinesPerBeacon": 12,
+        "machinesPerBeaconExact": true,
+        "beaconCount": 15,
+        "beaconTiles": 135,
+        "inserterTouches": 72,
+        "inserterCount": 36,
+        "inserterTiles": 36,
+        "total": 547
+      },
+      "floorGap": 6.51,
+      "floorHolds": true
+    },
+    {
+      "id": "pu2-red-book-dauto",
+      "label": "2 PU/s red book · density auto",
+      "optionSet": "red",
+      "mode": "modular",
+      "rate": 2,
+      "ingame": null,
+      "status": "built",
+      "errorIssues": 0,
+      "warningIssues": 0,
+      "deterministic": true,
+      "timeMs": 54.7,
+      "timingsMs": {
+        "solve": 0.8,
+        "segment": 0.4,
+        "stamps": 8.9,
+        "compose": 0.1,
+        "validation": 36.3,
+        "codec": 7.1,
+        "quality": 0.2,
+        "other": 0.8,
+        "total": 54.6
+      },
+      "blocks": 11,
+      "width": null,
+      "height": null,
+      "area": 3461,
+      "entities": 870,
+      "tilesPerItem": 1730.5,
+      "entitiesPerItem": 435,
+      "bookArea": 3461,
+      "bookEntities": 870,
+      "compositionMultiplier": null,
+      "layout": {
+        "area": 3461,
+        "entityCount": 870,
+        "machineCount": 49,
+        "occupiedTiles": 1795,
+        "emptyShare": 0.4814,
+        "tileShares": {
+          "machine": 0.132,
+          "beacon": 0.13,
+          "inserter": 0.0352,
+          "belt": 0.119,
+          "pipe": 0.0641,
+          "pole": 0.0381,
+          "other": 0
+        },
+        "beltEntitiesPerMachine": 8.41,
+        "beltLength": 420,
+        "turnsPer100BeltTiles": 2.86
+      },
+      "composition": null,
+      "portsPerBlock": 3.91,
+      "floor": {
+        "machineTiles": 448,
+        "machineCount": 48,
+        "beaconIncidences": 120,
+        "machinesPerBeacon": 12,
+        "machinesPerBeaconExact": true,
+        "beaconCount": 10,
+        "beaconTiles": 90,
+        "inserterTouches": 88,
+        "inserterCount": 44,
+        "inserterTiles": 44,
+        "total": 582
+      },
+      "floorGap": 5.947,
+      "floorHolds": true
+    },
+    {
+      "id": "pu2-red-compact-d1",
+      "label": "2 PU/s red compact · density 1",
+      "optionSet": "red",
+      "mode": "compact-factory",
+      "rate": 2,
+      "ingame": {
+        "scenarioId": "processing-unit-2-compact-beaconed",
+        "verdict": "not run this time"
+      },
+      "status": "built",
+      "errorIssues": 0,
+      "warningIssues": 0,
+      "deterministic": true,
+      "timeMs": 3465.4,
+      "timingsMs": {
+        "solve": 0.3,
+        "segment": 0.4,
+        "stamps": 8.5,
+        "compose": 3241.7,
+        "validation": 203.6,
+        "codec": 10,
+        "quality": 0.3,
+        "other": 0.3,
+        "total": 3465.2
+      },
+      "blocks": 11,
+      "width": 73,
+      "height": 114,
+      "area": 8322,
+      "entities": 1528,
+      "tilesPerItem": 4161,
+      "entitiesPerItem": 764,
+      "bookArea": 4069,
+      "bookEntities": 1144,
+      "compositionMultiplier": 2.0452,
+      "layout": {
+        "area": 8322,
+        "entityCount": 1528,
+        "machineCount": 64,
+        "occupiedTiles": 2352,
+        "emptyShare": 0.7174,
+        "tileShares": {
+          "machine": 0.0711,
+          "beacon": 0.0238,
+          "inserter": 0.0181,
+          "belt": 0.1025,
+          "pipe": 0.0517,
+          "pole": 0.0154,
+          "other": 0
+        },
+        "beltEntitiesPerMachine": 13.23,
+        "beltLength": 1168,
+        "turnsPer100BeltTiles": 5.31
+      },
+      "composition": {
+        "interBlockEntityShare": 0.252,
+        "interBlockUndergroundPairs": 59,
+        "blockTiles": 4069
+      },
+      "portsPerBlock": 3.73,
+      "floor": {
+        "machineTiles": 583,
+        "machineCount": 63,
+        "beaconIncidences": 63,
+        "machinesPerBeacon": 12,
+        "machinesPerBeaconExact": true,
+        "beaconCount": 6,
+        "beaconTiles": 54,
+        "inserterTouches": 118,
+        "inserterCount": 59,
+        "inserterTiles": 59,
+        "total": 696
+      },
+      "floorGap": 11.957,
+      "floorHolds": true
+    },
+    {
+      "id": "pu2-red-compact-dauto",
+      "label": "2 PU/s red compact · density auto",
+      "optionSet": "red",
+      "mode": "compact-factory",
+      "rate": 2,
+      "ingame": {
+        "scenarioId": "processing-unit-2-compact-beaconed-auto",
+        "verdict": "not run this time"
+      },
+      "status": "built",
+      "errorIssues": 0,
+      "warningIssues": 0,
+      "deterministic": true,
+      "timeMs": 1151.8,
+      "timingsMs": {
+        "solve": 1.1,
+        "segment": 0.5,
+        "stamps": 8.5,
+        "compose": 810.2,
+        "validation": 318.2,
+        "codec": 11.8,
+        "quality": 0.4,
+        "other": 0.9,
+        "total": 1151.7
+      },
+      "blocks": 11,
+      "width": 92,
+      "height": 70,
+      "area": 6440,
+      "entities": 1332,
+      "tilesPerItem": 3220,
+      "entitiesPerItem": 666,
+      "bookArea": 3461,
+      "bookEntities": 870,
+      "compositionMultiplier": 1.8607,
+      "layout": {
+        "area": 6440,
+        "entityCount": 1332,
+        "machineCount": 52,
+        "occupiedTiles": 2249,
+        "emptyShare": 0.6508,
+        "tileShares": {
+          "machine": 0.0752,
+          "beacon": 0.0643,
+          "inserter": 0.0199,
+          "belt": 0.1051,
+          "pipe": 0.0655,
+          "pole": 0.0193,
+          "other": 0
+        },
+        "beltEntitiesPerMachine": 12.9,
+        "beltLength": 864,
+        "turnsPer100BeltTiles": 6.71
+      },
+      "composition": {
+        "interBlockEntityShare": 0.286,
+        "interBlockUndergroundPairs": 35,
+        "blockTiles": 3635
+      },
+      "portsPerBlock": 3.91,
+      "floor": {
+        "machineTiles": 475,
+        "machineCount": 51,
+        "beaconIncidences": 119,
+        "machinesPerBeacon": 12,
+        "machinesPerBeaconExact": true,
+        "beaconCount": 10,
+        "beaconTiles": 90,
+        "inserterTouches": 94,
+        "inserterCount": 47,
+        "inserterTiles": 47,
+        "total": 612
+      },
+      "floorGap": 10.523,
+      "floorHolds": true
+    },
+    {
+      "id": "spm60-red-book-d1",
+      "label": "60 SPM red book · density 1",
+      "optionSet": "red",
+      "mode": "modular",
+      "rate": 6,
+      "ingame": null,
+      "status": "built",
+      "errorIssues": 0,
+      "warningIssues": 0,
+      "deterministic": true,
+      "timeMs": 146.3,
+      "timingsMs": {
+        "solve": 1.5,
+        "segment": 1.9,
+        "stamps": 24.1,
+        "compose": 0.1,
+        "validation": 91.5,
+        "codec": 26,
+        "quality": 0.5,
+        "other": 0.6,
+        "total": 146.2
+      },
+      "blocks": 32,
+      "width": null,
+      "height": null,
+      "area": 8688,
+      "entities": 2553,
+      "tilesPerItem": 1448,
+      "entitiesPerItem": 425.5,
+      "bookArea": 8688,
+      "bookEntities": 2553,
+      "compositionMultiplier": null,
+      "layout": {
+        "area": 8688,
+        "entityCount": 2553,
+        "machineCount": 146,
+        "occupiedTiles": 4402,
+        "emptyShare": 0.4933,
+        "tileShares": {
+          "machine": 0.1549,
+          "beacon": 0.0549,
+          "inserter": 0.0421,
+          "belt": 0.1887,
+          "pipe": 0.0343,
+          "pole": 0.0318,
+          "other": 0
+        },
+        "beltEntitiesPerMachine": 11.23,
+        "beltLength": 1739,
+        "turnsPer100BeltTiles": 2.24
+      },
+      "composition": null,
+      "portsPerBlock": 4.03,
+      "floor": {
+        "machineTiles": 1346,
+        "machineCount": 146,
+        "beaconIncidences": 146,
+        "machinesPerBeacon": 12,
+        "machinesPerBeaconExact": true,
+        "beaconCount": 13,
+        "beaconTiles": 117,
+        "inserterTouches": 278,
+        "inserterCount": 139,
+        "inserterTiles": 139,
+        "total": 1602
+      },
+      "floorGap": 5.423,
+      "floorHolds": true
+    },
+    {
+      "id": "spm60-red-book-d4",
+      "label": "60 SPM red book · density 4",
+      "optionSet": "red",
+      "mode": "modular",
+      "rate": 6,
+      "ingame": null,
+      "status": "built",
+      "errorIssues": 0,
+      "warningIssues": 17,
+      "deterministic": true,
+      "timeMs": 121.9,
+      "timingsMs": {
+        "solve": 1.4,
+        "segment": 2.3,
+        "stamps": 15.9,
+        "compose": 0.1,
+        "validation": 80.2,
+        "codec": 20.8,
+        "quality": 0.5,
+        "other": 0.6,
+        "total": 121.8
+      },
+      "blocks": 33,
+      "width": null,
+      "height": null,
+      "area": 7814,
+      "entities": 1983,
+      "tilesPerItem": 1302.33,
+      "entitiesPerItem": 330.5,
+      "bookArea": 7814,
+      "bookEntities": 1983,
+      "compositionMultiplier": null,
+      "layout": {
+        "area": 7814,
+        "entityCount": 1983,
+        "machineCount": 103,
+        "occupiedTiles": 4255,
+        "emptyShare": 0.4555,
+        "tileShares": {
+          "machine": 0.1227,
+          "beacon": 0.1693,
+          "inserter": 0.0354,
+          "belt": 0.1344,
+          "pipe": 0.0448,
+          "pole": 0.0379,
+          "other": 0
+        },
+        "beltEntitiesPerMachine": 10.19,
+        "beltLength": 1066,
+        "turnsPer100BeltTiles": 4.03
+      },
+      "composition": null,
+      "portsPerBlock": 3.85,
+      "floor": {
+        "machineTiles": 959,
+        "machineCount": 103,
+        "beaconIncidences": 310,
+        "machinesPerBeacon": 12,
+        "machinesPerBeaconExact": true,
+        "beaconCount": 26,
+        "beaconTiles": 234,
+        "inserterTouches": 192,
+        "inserterCount": 96,
+        "inserterTiles": 96,
+        "total": 1289
+      },
+      "floorGap": 6.062,
+      "floorHolds": true
+    },
+    {
+      "id": "spm60-red-book-d8",
+      "label": "60 SPM red book · density 8",
+      "optionSet": "red",
+      "mode": "modular",
+      "rate": 6,
+      "ingame": null,
+      "status": "built",
+      "errorIssues": 0,
+      "warningIssues": 29,
+      "deterministic": true,
+      "timeMs": 104.8,
+      "timingsMs": {
+        "solve": 1.5,
+        "segment": 2,
+        "stamps": 16.9,
+        "compose": 0.1,
+        "validation": 63.4,
+        "codec": 20,
+        "quality": 0.5,
+        "other": 0.4,
+        "total": 104.7
+      },
+      "blocks": 33,
+      "width": null,
+      "height": null,
+      "area": 8105,
+      "entities": 2022,
+      "tilesPerItem": 1350.83,
+      "entitiesPerItem": 337,
+      "bookArea": 8105,
+      "bookEntities": 2022,
+      "compositionMultiplier": null,
+      "layout": {
+        "area": 8105,
+        "entityCount": 2022,
+        "machineCount": 91,
+        "occupiedTiles": 4486,
+        "emptyShare": 0.4465,
+        "tileShares": {
+          "machine": 0.105,
+          "beacon": 0.2032,
+          "inserter": 0.0313,
+          "belt": 0.1342,
+          "pipe": 0.0432,
+          "pole": 0.0365,
+          "other": 0
+        },
+        "beltEntitiesPerMachine": 11.96,
+        "beltLength": 1104,
+        "turnsPer100BeltTiles": 4.8
+      },
+      "composition": null,
+      "portsPerBlock": 3.85,
+      "floor": {
+        "machineTiles": 851,
+        "machineCount": 91,
+        "beaconIncidences": 418,
+        "machinesPerBeacon": 12,
+        "machinesPerBeaconExact": true,
+        "beaconCount": 35,
+        "beaconTiles": 315,
+        "inserterTouches": 168,
+        "inserterCount": 84,
+        "inserterTiles": 84,
+        "total": 1250
+      },
+      "floorGap": 6.484,
+      "floorHolds": true
+    },
+    {
+      "id": "spm60-red-book-dauto",
+      "label": "60 SPM red book · density auto",
+      "optionSet": "red",
+      "mode": "modular",
+      "rate": 6,
+      "ingame": null,
+      "status": "built",
+      "errorIssues": 0,
+      "warningIssues": 0,
+      "deterministic": true,
+      "timeMs": 178,
+      "timingsMs": {
+        "solve": 4.6,
+        "segment": 2.7,
+        "stamps": 27.3,
+        "compose": 0.1,
+        "validation": 122.5,
+        "codec": 17.8,
+        "quality": 0.4,
+        "other": 2.3,
+        "total": 177.7
+      },
+      "blocks": 32,
+      "width": null,
+      "height": null,
+      "area": 7117,
+      "entities": 2008,
+      "tilesPerItem": 1186.17,
+      "entitiesPerItem": 334.67,
+      "bookArea": 7117,
+      "bookEntities": 2008,
+      "compositionMultiplier": null,
+      "layout": {
+        "area": 7117,
+        "entityCount": 2008,
+        "machineCount": 115,
+        "occupiedTiles": 3960,
+        "emptyShare": 0.4436,
+        "tileShares": {
+          "machine": 0.1499,
+          "beacon": 0.1239,
+          "inserter": 0.0427,
+          "belt": 0.1609,
+          "pipe": 0.0419,
+          "pole": 0.0371,
+          "other": 0
+        },
+        "beltEntitiesPerMachine": 9.96,
+        "beltLength": 1190,
+        "turnsPer100BeltTiles": 3.19
+      },
+      "composition": null,
+      "portsPerBlock": 4.03,
+      "floor": {
+        "machineTiles": 1067,
+        "machineCount": 115,
+        "beaconIncidences": 253,
+        "machinesPerBeacon": 12,
+        "machinesPerBeaconExact": true,
+        "beaconCount": 22,
+        "beaconTiles": 198,
+        "inserterTouches": 216,
+        "inserterCount": 108,
+        "inserterTiles": 108,
+        "total": 1373
+      },
+      "floorGap": 5.184,
+      "floorHolds": true
+    },
+    {
+      "id": "pu10-red-book-d8",
+      "label": "10 PU/s red book (stress) · density 8",
+      "optionSet": "red",
+      "mode": "modular",
+      "rate": 10,
+      "ingame": null,
+      "status": "built",
+      "errorIssues": 0,
+      "warningIssues": 10,
+      "deterministic": true,
+      "timeMs": 116.3,
+      "timingsMs": {
+        "solve": 0.4,
+        "segment": 0.6,
+        "stamps": 9.6,
+        "compose": 0,
+        "validation": 75.1,
+        "codec": 29.7,
+        "quality": 0.5,
+        "other": 0.3,
+        "total": 116.2
+      },
+      "blocks": 12,
+      "width": null,
+      "height": null,
+      "area": 11307,
+      "entities": 3197,
+      "tilesPerItem": 1130.7,
+      "entitiesPerItem": 319.7,
+      "bookArea": 11307,
+      "bookEntities": 3197,
+      "compositionMultiplier": null,
+      "layout": {
+        "area": 11307,
+        "entityCount": 3197,
+        "machineCount": 174,
+        "occupiedTiles": 6643,
+        "emptyShare": 0.4125,
+        "tileShares": {
+          "machine": 0.1442,
+          "beacon": 0.1687,
+          "inserter": 0.0407,
+          "belt": 0.1519,
+          "pipe": 0.0495,
+          "pole": 0.0325,
+          "other": 0
+        },
+        "beltEntitiesPerMachine": 9.87,
+        "beltLength": 1750,
+        "turnsPer100BeltTiles": 3.6
+      },
+      "composition": null,
+      "portsPerBlock": 8.83,
+      "floor": {
+        "machineTiles": 1612,
+        "machineCount": 172,
+        "beaconIncidences": 767,
+        "machinesPerBeacon": 12,
+        "machinesPerBeaconExact": true,
+        "beaconCount": 64,
+        "beaconTiles": 576,
+        "inserterTouches": 324,
+        "inserterCount": 162,
+        "inserterTiles": 162,
+        "total": 2350
+      },
+      "floorGap": 4.811,
+      "floorHolds": true
+    },
+    {
+      "id": "pu10-red-book-dauto",
+      "label": "10 PU/s red book (stress) · density auto",
+      "optionSet": "red",
+      "mode": "modular",
+      "rate": 10,
+      "ingame": null,
+      "status": "built",
+      "errorIssues": 0,
+      "warningIssues": 0,
+      "deterministic": true,
+      "timeMs": 232,
+      "timingsMs": {
+        "solve": 0.8,
+        "segment": 0.6,
+        "stamps": 18.8,
+        "compose": 0.1,
+        "validation": 176,
+        "codec": 33.8,
+        "quality": 0.5,
+        "other": 1.3,
+        "total": 231.9
+      },
+      "blocks": 11,
+      "width": null,
+      "height": null,
+      "area": 11248,
+      "entities": 3224,
+      "tilesPerItem": 1124.8,
+      "entitiesPerItem": 322.4,
+      "bookArea": 11248,
+      "bookEntities": 3224,
+      "compositionMultiplier": null,
+      "layout": {
+        "area": 11248,
+        "entityCount": 3224,
+        "machineCount": 210,
+        "occupiedTiles": 6390,
+        "emptyShare": 0.4319,
+        "tileShares": {
+          "machine": 0.1737,
+          "beacon": 0.1128,
+          "inserter": 0.047,
+          "belt": 0.1531,
+          "pipe": 0.0487,
+          "pole": 0.0327,
+          "other": 0
+        },
+        "beltEntitiesPerMachine": 8.2,
+        "beltLength": 1754,
+        "turnsPer100BeltTiles": 2.57
+      },
+      "composition": null,
+      "portsPerBlock": 9.55,
+      "floor": {
+        "machineTiles": 1936,
+        "machineCount": 208,
+        "beaconIncidences": 541,
+        "machinesPerBeacon": 12,
+        "machinesPerBeaconExact": true,
+        "beaconCount": 46,
+        "beaconTiles": 414,
+        "inserterTouches": 396,
+        "inserterCount": 198,
+        "inserterTiles": 198,
+        "total": 2548
+      },
+      "floorGap": 4.414,
+      "floorHolds": true
+    },
+    {
+      "id": "pu2-yellow-compact-d1",
+      "label": "2 PU/s yellow compact, no modules · density 1",
+      "optionSet": "yellow",
+      "mode": "compact-factory",
+      "rate": 2,
+      "ingame": {
+        "scenarioId": "processing-unit-2-compact-yellow-d1",
+        "verdict": "not run this time"
+      },
+      "status": "built",
+      "errorIssues": 0,
+      "warningIssues": 0,
+      "deterministic": true,
+      "timeMs": 1438.6,
+      "timingsMs": {
+        "solve": 0.3,
+        "segment": 0.1,
+        "stamps": 5.2,
+        "compose": 1002.4,
+        "validation": 393.9,
+        "codec": 35.7,
+        "quality": 0.6,
+        "other": 0.2,
+        "total": 1438.5
+      },
+      "blocks": 11,
+      "width": 182,
+      "height": 148,
+      "area": 26936,
+      "entities": 6352,
+      "tilesPerItem": 13468,
+      "entitiesPerItem": 3176,
+      "bookArea": 8832,
+      "bookEntities": 3899,
+      "compositionMultiplier": 3.0498,
+      "layout": {
+        "area": 26936,
+        "entityCount": 6352,
+        "machineCount": 369,
+        "occupiedTiles": 8445,
+        "emptyShare": 0.6865,
+        "tileShares": {
+          "machine": 0.088,
+          "beacon": 0,
+          "inserter": 0.0319,
+          "belt": 0.1599,
+          "pipe": 0.027,
+          "pole": 0.0067,
+          "other": 0
+        },
+        "beltEntitiesPerMachine": 11.54,
+        "beltLength": 6834,
+        "turnsPer100BeltTiles": 6.26
+      },
+      "composition": {
+        "interBlockEntityShare": 0.3637,
+        "interBlockUndergroundPairs": 705,
+        "blockTiles": 9384
+      },
+      "portsPerBlock": 11.82,
+      "floor": {
+        "machineTiles": 2371,
+        "machineCount": 369,
+        "beaconIncidences": 0,
+        "machinesPerBeacon": 0,
+        "machinesPerBeaconExact": true,
+        "beaconCount": 0,
+        "beaconTiles": 0,
+        "inserterTouches": 712,
+        "inserterCount": 356,
+        "inserterTiles": 356,
+        "total": 2727
+      },
+      "floorGap": 9.878,
+      "floorHolds": true
+    },
+    {
+      "id": "spm60-red-main-bus-dauto",
+      "label": "60 SPM red main-bus · density auto",
+      "optionSet": "red",
+      "mode": "main-bus",
+      "rate": 6,
+      "ingame": {
+        "scenarioId": "science-60-spm-main-bus",
+        "verdict": "not run this time"
+      },
+      "status": "built",
+      "errorIssues": 0,
+      "warningIssues": 0,
+      "deterministic": true,
+      "timeMs": 811.8,
+      "timingsMs": {
+        "solve": 3.5,
+        "segment": 2.4,
+        "stamps": 21.7,
+        "compose": 204,
+        "validation": 529.1,
+        "codec": 48.5,
+        "quality": 0.7,
+        "other": 1.9,
+        "total": 811.7
+      },
+      "blocks": 31,
+      "width": 364,
+      "height": 140,
+      "area": 50960,
+      "entities": 9555,
+      "tilesPerItem": 8493.33,
+      "entitiesPerItem": 1592.5,
+      "bookArea": 7117,
+      "bookEntities": 2008,
+      "compositionMultiplier": 7.1603,
+      "layout": {
+        "area": 50960,
+        "entityCount": 9555,
+        "machineCount": 117,
+        "occupiedTiles": 11678,
+        "emptyShare": 0.7708,
+        "tileShares": {
+          "machine": 0.0213,
+          "beacon": 0.0168,
+          "inserter": 0.0059,
+          "belt": 0.1577,
+          "pipe": 0.0147,
+          "pole": 0.0089,
+          "other": 0.0039
+        },
+        "beltEntitiesPerMachine": 68.22,
+        "beltLength": 9514,
+        "turnsPer100BeltTiles": 3.92
+      },
+      "composition": {
+        "interBlockEntityShare": 0.7902,
+        "interBlockUndergroundPairs": 467,
+        "blockTiles": 7132
+      },
+      "portsPerBlock": 4.03,
+      "floor": {
+        "machineTiles": 1076,
+        "machineCount": 116,
+        "beaconIncidences": 251,
+        "machinesPerBeacon": 12,
+        "machinesPerBeaconExact": true,
+        "beaconCount": 21,
+        "beaconTiles": 189,
+        "inserterTouches": 218,
+        "inserterCount": 109,
+        "inserterTiles": 109,
+        "total": 1374
+      },
+      "floorGap": 37.089,
+      "floorHolds": true
+    },
+    {
+      "id": "web-preset-main-bus-dauto",
+      "label": "60 SPM + labs + 0.1 rocket-part/s red main-bus snap · density auto",
+      "optionSet": "red",
+      "mode": "main-bus",
+      "rate": 1.1,
+      "ingame": {
+        "scenarioId": "web-preset-main-bus",
+        "verdict": "not run this time"
+      },
+      "status": "built",
+      "errorIssues": 0,
+      "warningIssues": 0,
+      "deterministic": true,
+      "timeMs": 1359.2,
+      "timingsMs": {
+        "solve": 6.8,
+        "segment": 3.4,
+        "stamps": 29.9,
+        "compose": 351.7,
+        "validation": 884.7,
+        "codec": 78.6,
+        "quality": 1.6,
+        "other": 2.3,
+        "total": 1359
+      },
+      "blocks": 35,
+      "width": 434,
+      "height": 177,
+      "area": 76818,
+      "entities": 13660,
+      "tilesPerItem": 69834.55,
+      "entitiesPerItem": 12418.18,
+      "bookArea": 9777,
+      "bookEntities": 2911,
+      "compositionMultiplier": 7.857,
+      "layout": {
+        "area": 76818,
+        "entityCount": 13660,
+        "machineCount": 158,
+        "occupiedTiles": 16463,
+        "emptyShare": 0.7857,
+        "tileShares": {
+          "machine": 0.0201,
+          "beacon": 0.0134,
+          "inserter": 0.0054,
+          "belt": 0.1504,
+          "pipe": 0.0144,
+          "pole": 0.0078,
+          "other": 0.0029
+        },
+        "beltEntitiesPerMachine": 72.7,
+        "beltLength": 13635,
+        "turnsPer100BeltTiles": 3.78
+      },
+      "composition": {
+        "interBlockEntityShare": 0.7869,
+        "interBlockUndergroundPairs": 688,
+        "blockTiles": 9777
+      },
+      "portsPerBlock": 4.26,
+      "floor": {
+        "machineTiles": 1524,
+        "machineCount": 156,
+        "beaconIncidences": 315,
+        "machinesPerBeacon": 12,
+        "machinesPerBeaconExact": true,
+        "beaconCount": 27,
+        "beaconTiles": 243,
+        "inserterTouches": 270,
+        "inserterCount": 135,
+        "inserterTiles": 135,
+        "total": 1902
+      },
+      "floorGap": 40.388,
+      "floorHolds": true
+    },
+    {
+      "id": "spm60-red-main-bus-d1",
+      "label": "60 SPM red main-bus · density 1",
+      "optionSet": "red",
+      "mode": "main-bus",
+      "rate": 6,
+      "ingame": {
+        "scenarioId": "science-60-spm-main-bus-d1",
+        "verdict": "not run this time"
+      },
+      "status": "built",
+      "errorIssues": 0,
+      "warningIssues": 0,
+      "deterministic": true,
+      "timeMs": 839,
+      "timingsMs": {
+        "solve": 1,
+        "segment": 1.4,
+        "stamps": 15.2,
+        "compose": 257.9,
+        "validation": 504.7,
+        "codec": 57.7,
+        "quality": 0.6,
+        "other": 0.5,
+        "total": 839
+      },
+      "blocks": 31,
+      "width": 432,
+      "height": 137,
+      "area": 59184,
+      "entities": 10539,
+      "tilesPerItem": 9864,
+      "entitiesPerItem": 1756.5,
+      "bookArea": 8688,
+      "bookEntities": 2553,
+      "compositionMultiplier": 6.8122,
+      "layout": {
+        "area": 59184,
+        "entityCount": 10539,
+        "machineCount": 147,
+        "occupiedTiles": 12581,
+        "emptyShare": 0.7874,
+        "tileShares": {
+          "machine": 0.0229,
+          "beacon": 0.0081,
+          "inserter": 0.0061,
+          "belt": 0.1501,
+          "pipe": 0.0136,
+          "pole": 0.0084,
+          "other": 0.0034
+        },
+        "beltEntitiesPerMachine": 60.09,
+        "beltLength": 10372,
+        "turnsPer100BeltTiles": 3.67
+      },
+      "composition": {
+        "interBlockEntityShare": 0.7606,
+        "interBlockUndergroundPairs": 475,
+        "blockTiles": 8693
+      },
+      "portsPerBlock": 4.03,
+      "floor": {
+        "machineTiles": 1346,
+        "machineCount": 146,
+        "beaconIncidences": 146,
+        "machinesPerBeacon": 12,
+        "machinesPerBeaconExact": true,
+        "beaconCount": 13,
+        "beaconTiles": 117,
+        "inserterTouches": 278,
+        "inserterCount": 139,
+        "inserterTiles": 139,
+        "total": 1602
+      },
+      "floorGap": 36.944,
+      "floorHolds": true
+    },
+    {
+      "id": "labs-silo-main-bus",
+      "label": "60 SPM + labs + 1 rocket-part/s red main-bus snap",
+      "optionSet": "red",
+      "mode": "main-bus",
+      "rate": 2,
+      "ingame": {
+        "scenarioId": "labs-silo-main-bus",
+        "verdict": "not run this time"
+      },
+      "status": "built",
+      "errorIssues": 0,
+      "warningIssues": 0,
+      "deterministic": true,
+      "timeMs": 4375.5,
+      "timingsMs": {
+        "solve": 4.1,
+        "segment": 3.3,
+        "stamps": 51.1,
+        "compose": 835.6,
+        "validation": 3294.1,
+        "codec": 182.3,
+        "quality": 1.9,
+        "other": 2.9,
+        "total": 4375.4
+      },
+      "blocks": 35,
+      "width": 556,
+      "height": 348,
+      "area": 193488,
+      "entities": 38291,
+      "tilesPerItem": 96744,
+      "entitiesPerItem": 19145.5,
+      "bookArea": 24044,
+      "bookEntities": 7475,
+      "compositionMultiplier": 8.0472,
+      "layout": {
+        "area": 193488,
+        "entityCount": 38291,
+        "machineCount": 425,
+        "occupiedTiles": 45266,
+        "emptyShare": 0.7661,
+        "tileShares": {
+          "machine": 0.0212,
+          "beacon": 0.0133,
+          "inserter": 0.0054,
+          "belt": 0.1732,
+          "pipe": 0.0117,
+          "pole": 0.0073,
+          "other": 0.0018
+        },
+        "beltEntitiesPerMachine": 78.53,
+        "beltLength": 38793,
+        "turnsPer100BeltTiles": 2.12
+      },
+      "composition": {
+        "interBlockEntityShare": 0.8044,
+        "interBlockUndergroundPairs": 1690,
+        "blockTiles": 24071
+      },
+      "portsPerBlock": 6.57,
+      "floor": {
+        "machineTiles": 4078,
+        "machineCount": 422,
+        "beaconIncidences": 1043,
+        "machinesPerBeacon": 12,
+        "machinesPerBeaconExact": true,
+        "beaconCount": 87,
+        "beaconTiles": 783,
+        "inserterTouches": 758,
+        "inserterCount": 379,
+        "inserterTiles": 379,
+        "total": 5240
+      },
+      "floorGap": 36.925,
+      "floorHolds": true
+    },
+    {
+      "id": "pu10-red-main-bus",
+      "label": "10 PU/s red main-bus",
+      "optionSet": "red",
+      "mode": "main-bus",
+      "rate": 10,
+      "ingame": null,
+      "status": "built",
+      "errorIssues": 0,
+      "warningIssues": 0,
+      "deterministic": true,
+      "timeMs": 4802.6,
+      "timingsMs": {
+        "solve": 0.8,
+        "segment": 0.7,
+        "stamps": 19,
+        "compose": 778.1,
+        "validation": 3921.2,
+        "codec": 78.2,
+        "quality": 0.8,
+        "other": 3.8,
+        "total": 4802.5
+      },
+      "blocks": 11,
+      "width": 261,
+      "height": 261,
+      "area": 68121,
+      "entities": 15412,
+      "tilesPerItem": 6812.1,
+      "entitiesPerItem": 1541.2,
+      "bookArea": 11248,
+      "bookEntities": 3224,
+      "compositionMultiplier": 6.0563,
+      "layout": {
+        "area": 68121,
+        "entityCount": 15412,
+        "machineCount": 210,
+        "occupiedTiles": 18675,
+        "emptyShare": 0.7259,
+        "tileShares": {
+          "machine": 0.0287,
+          "beacon": 0.0186,
+          "inserter": 0.0078,
+          "belt": 0.1967,
+          "pipe": 0.0148,
+          "pole": 0.0076,
+          "other": 0
+        },
+        "beltEntitiesPerMachine": 63.52,
+        "beltLength": 14433,
+        "turnsPer100BeltTiles": 3.58
+      },
+      "composition": {
+        "interBlockEntityShare": 0.7908,
+        "interBlockUndergroundPairs": 461,
+        "blockTiles": 11248
+      },
+      "portsPerBlock": 9.55,
+      "floor": {
+        "machineTiles": 1936,
+        "machineCount": 208,
+        "beaconIncidences": 541,
+        "machinesPerBeacon": 12,
+        "machinesPerBeaconExact": true,
+        "beaconCount": 46,
+        "beaconTiles": 414,
+        "inserterTouches": 396,
+        "inserterCount": 198,
+        "inserterTiles": 198,
+        "total": 2548
+      },
+      "floorGap": 26.735,
+      "floorHolds": true
+    },
+    {
+      "id": "ec15-yellow-compact",
+      "label": "15 electronic-circuit/s yellow compact",
+      "optionSet": "yellow",
+      "mode": "compact-factory",
+      "rate": 15,
+      "ingame": {
+        "scenarioId": "electronic-circuit-15-compact",
+        "verdict": "not run this time"
+      },
+      "status": "built",
+      "errorIssues": 0,
+      "warningIssues": 0,
+      "deterministic": true,
+      "timeMs": 114.4,
+      "timingsMs": {
+        "solve": 0.1,
+        "segment": 0.1,
+        "stamps": 0.6,
+        "compose": 41.2,
+        "validation": 66.4,
+        "codec": 5.7,
+        "quality": 0.1,
+        "other": 0.1,
+        "total": 114.3
+      },
+      "blocks": 3,
+      "width": 65,
+      "height": 46,
+      "area": 2990,
+      "entities": 1000,
+      "tilesPerItem": 199.33,
+      "entitiesPerItem": 66.67,
+      "bookArea": 1454,
+      "bookEntities": 643,
+      "compositionMultiplier": 2.0564,
+      "layout": {
+        "area": 2990,
+        "entityCount": 1000,
+        "machineCount": 85,
+        "occupiedTiles": 1391,
+        "emptyShare": 0.5348,
+        "tileShares": {
+          "machine": 0.1555,
+          "beacon": 0,
+          "inserter": 0.0652,
+          "belt": 0.2344,
+          "pipe": 0,
+          "pole": 0.01,
+          "other": 0
+        },
+        "beltEntitiesPerMachine": 8.12,
+        "beltLength": 1011,
+        "turnsPer100BeltTiles": 8.7
+      },
+      "composition": {
+        "interBlockEntityShare": 0.357,
+        "interBlockUndergroundPairs": 98,
+        "blockTiles": 1454
+      },
+      "portsPerBlock": 10,
+      "floor": {
+        "machineTiles": 465,
+        "machineCount": 85,
+        "beaconIncidences": 0,
+        "machinesPerBeacon": 0,
+        "machinesPerBeaconExact": true,
+        "beaconCount": 0,
+        "beaconTiles": 0,
+        "inserterTouches": 170,
+        "inserterCount": 85,
+        "inserterTiles": 85,
+        "total": 550
+      },
+      "floorGap": 5.436,
+      "floorHolds": true
+    },
+    {
+      "id": "plastic30-yellow-compact",
+      "label": "30 plastic-bar/s yellow compact",
+      "optionSet": "yellow",
+      "mode": "compact-factory",
+      "rate": 30,
+      "ingame": null,
+      "status": "built",
+      "errorIssues": 0,
+      "warningIssues": 0,
+      "deterministic": true,
+      "timeMs": 115.6,
+      "timingsMs": {
+        "solve": 0.1,
+        "segment": 0,
+        "stamps": 1.3,
+        "compose": 82.5,
+        "validation": 23.2,
+        "codec": 8.1,
+        "quality": 0.2,
+        "other": 0.1,
+        "total": 115.5
+      },
+      "blocks": 4,
+      "width": 86,
+      "height": 66,
+      "area": 5676,
+      "entities": 1567,
+      "tilesPerItem": 189.2,
+      "entitiesPerItem": 52.23,
+      "bookArea": 3755,
+      "bookEntities": 1349,
+      "compositionMultiplier": 1.5116,
+      "layout": {
+        "area": 5676,
+        "entityCount": 1567,
+        "machineCount": 50,
+        "occupiedTiles": 2269,
+        "emptyShare": 0.6002,
+        "tileShares": {
+          "machine": 0.1244,
+          "beacon": 0,
+          "inserter": 0.0056,
+          "belt": 0.0226,
+          "pipe": 0.2368,
+          "pole": 0.0104,
+          "other": 0
+        },
+        "beltEntitiesPerMachine": 2.54,
+        "beltLength": 169,
+        "turnsPer100BeltTiles": 7.69
+      },
+      "composition": {
+        "interBlockEntityShare": 0.1391,
+        "interBlockUndergroundPairs": 10,
+        "blockTiles": 3755
+      },
+      "portsPerBlock": 4.25,
+      "floor": {
+        "machineTiles": 697,
+        "machineCount": 49,
+        "beaconIncidences": 0,
+        "machinesPerBeacon": 0,
+        "machinesPerBeaconExact": true,
+        "beaconCount": 0,
+        "beaconTiles": 0,
+        "inserterTouches": 30,
+        "inserterCount": 15,
+        "inserterTiles": 15,
+        "total": 712
+      },
+      "floorGap": 7.972,
+      "floorHolds": true
+    },
+    {
+      "id": "ac2-yellow-compact",
+      "label": "2 advanced-circuit/s yellow compact",
+      "optionSet": "yellow",
+      "mode": "compact-factory",
+      "rate": 2,
+      "ingame": null,
+      "status": "built",
+      "errorIssues": 0,
+      "warningIssues": 0,
+      "deterministic": true,
+      "timeMs": 174.9,
+      "timingsMs": {
+        "solve": 0.2,
+        "segment": 0.1,
+        "stamps": 1,
+        "compose": 73.2,
+        "validation": 92.9,
+        "codec": 7.1,
+        "quality": 0.2,
+        "other": 0.1,
+        "total": 174.8
+      },
+      "blocks": 8,
+      "width": 116,
+      "height": 41,
+      "area": 4756,
+      "entities": 1141,
+      "tilesPerItem": 2378,
+      "entitiesPerItem": 570.5,
+      "bookArea": 2311,
+      "bookEntities": 808,
+      "compositionMultiplier": 2.058,
+      "layout": {
+        "area": 4756,
+        "entityCount": 1141,
+        "machineCount": 58,
+        "occupiedTiles": 1574,
+        "emptyShare": 0.669,
+        "tileShares": {
+          "machine": 0.0957,
+          "beacon": 0,
+          "inserter": 0.0271,
+          "belt": 0.128,
+          "pipe": 0.0696,
+          "pole": 0.0105,
+          "other": 0
+        },
+        "beltEntitiesPerMachine": 10.4,
+        "beltLength": 742,
+        "turnsPer100BeltTiles": 8.09
+      },
+      "composition": {
+        "interBlockEntityShare": 0.2349,
+        "interBlockUndergroundPairs": 42,
+        "blockTiles": 2847
+      },
+      "portsPerBlock": 4.88,
+      "floor": {
+        "machineTiles": 446,
+        "machineCount": 57,
+        "beaconIncidences": 0,
+        "machinesPerBeacon": 0,
+        "machinesPerBeaconExact": true,
+        "beaconCount": 0,
+        "beaconTiles": 0,
+        "inserterTouches": 102,
+        "inserterCount": 51,
+        "inserterTiles": 51,
+        "total": 497
+      },
+      "floorGap": 9.569,
+      "floorHolds": true
+    },
+    {
+      "id": "iron30-yellow-book",
+      "label": "30 iron-plate/s yellow book",
+      "optionSet": "yellow",
+      "mode": "modular",
+      "rate": 30,
+      "ingame": {
+        "scenarioId": "iron-plate-30",
+        "verdict": "not run this time"
+      },
+      "status": "built",
+      "errorIssues": 0,
+      "warningIssues": 0,
+      "deterministic": true,
+      "timeMs": 5.4,
+      "timingsMs": {
+        "solve": 0.1,
+        "segment": 0,
+        "stamps": 0.3,
+        "compose": 0,
+        "validation": 2.6,
+        "codec": 2.3,
+        "quality": 0,
+        "other": 0.1,
+        "total": 5.4
+      },
+      "blocks": 1,
+      "width": null,
+      "height": null,
+      "area": 720,
+      "entities": 340,
+      "tilesPerItem": 24,
+      "entitiesPerItem": 11.33,
+      "bookArea": 720,
+      "bookEntities": 340,
+      "compositionMultiplier": null,
+      "layout": {
+        "area": 720,
+        "entityCount": 340,
+        "machineCount": 48,
+        "occupiedTiles": 484,
+        "emptyShare": 0.3278,
+        "tileShares": {
+          "machine": 0.2667,
+          "beacon": 0,
+          "inserter": 0.1333,
+          "belt": 0.2556,
+          "pipe": 0,
+          "pole": 0.0167,
+          "other": 0
+        },
+        "beltEntitiesPerMachine": 3.83,
+        "beltLength": 185,
+        "turnsPer100BeltTiles": 4.32
+      },
+      "composition": null,
+      "portsPerBlock": 10,
+      "floor": {
+        "machineTiles": 192,
+        "machineCount": 48,
+        "beaconIncidences": 0,
+        "machinesPerBeacon": 0,
+        "machinesPerBeaconExact": true,
+        "beaconCount": 0,
+        "beaconTiles": 0,
+        "inserterTouches": 96,
+        "inserterCount": 48,
+        "inserterTiles": 48,
+        "total": 240
+      },
+      "floorGap": 3,
+      "floorHolds": true
+    },
+    {
+      "id": "ec15-yellow-book",
+      "label": "15 electronic-circuit/s yellow book",
+      "optionSet": "yellow",
+      "mode": "modular",
+      "rate": 15,
+      "ingame": null,
+      "status": "built",
+      "errorIssues": 0,
+      "warningIssues": 0,
+      "deterministic": true,
+      "timeMs": 12.3,
+      "timingsMs": {
+        "solve": 0.1,
+        "segment": 0.1,
+        "stamps": 0.6,
+        "compose": 0,
+        "validation": 6.3,
+        "codec": 4.9,
+        "quality": 0.1,
+        "other": 0.1,
+        "total": 12.2
+      },
+      "blocks": 3,
+      "width": null,
+      "height": null,
+      "area": 1454,
+      "entities": 643,
+      "tilesPerItem": 96.93,
+      "entitiesPerItem": 42.87,
+      "bookArea": 1454,
+      "bookEntities": 643,
+      "compositionMultiplier": null,
+      "layout": {
+        "area": 1454,
+        "entityCount": 643,
+        "machineCount": 85,
+        "occupiedTiles": 1023,
+        "emptyShare": 0.2964,
+        "tileShares": {
+          "machine": 0.3198,
+          "beacon": 0,
+          "inserter": 0.1341,
+          "belt": 0.2304,
+          "pipe": 0,
+          "pole": 0.0193,
+          "other": 0
+        },
+        "beltEntitiesPerMachine": 3.94,
+        "beltLength": 336,
+        "turnsPer100BeltTiles": 3.57
+      },
+      "composition": null,
+      "portsPerBlock": 10,
+      "floor": {
+        "machineTiles": 465,
+        "machineCount": 85,
+        "beaconIncidences": 0,
+        "machinesPerBeacon": 0,
+        "machinesPerBeaconExact": true,
+        "beaconCount": 0,
+        "beaconTiles": 0,
+        "inserterTouches": 170,
+        "inserterCount": 85,
+        "inserterTiles": 85,
+        "total": 550
+      },
+      "floorGap": 2.644,
+      "floorHolds": true
+    },
+    {
+      "id": "plastic30-yellow-book",
+      "label": "30 plastic-bar/s yellow book",
+      "optionSet": "yellow",
+      "mode": "modular",
+      "rate": 30,
+      "ingame": null,
+      "status": "built",
+      "errorIssues": 0,
+      "warningIssues": 0,
+      "deterministic": true,
+      "timeMs": 22.4,
+      "timingsMs": {
+        "solve": 0.1,
+        "segment": 0,
+        "stamps": 1.3,
+        "compose": 0,
+        "validation": 9.4,
+        "codec": 11.3,
+        "quality": 0.1,
+        "other": 0.1,
+        "total": 22.3
+      },
+      "blocks": 4,
+      "width": null,
+      "height": null,
+      "area": 3755,
+      "entities": 1349,
+      "tilesPerItem": 125.17,
+      "entitiesPerItem": 44.97,
+      "bookArea": 3755,
+      "bookEntities": 1349,
+      "compositionMultiplier": null,
+      "layout": {
+        "area": 3755,
+        "entityCount": 1349,
+        "machineCount": 50,
+        "occupiedTiles": 2047,
+        "emptyShare": 0.4549,
+        "tileShares": {
+          "machine": 0.188,
+          "beacon": 0,
+          "inserter": 0.0085,
+          "belt": 0.0192,
+          "pipe": 0.3153,
+          "pole": 0.0141,
+          "other": 0
+        },
+        "beltEntitiesPerMachine": 1.44,
+        "beltLength": 75,
+        "turnsPer100BeltTiles": 0
+      },
+      "composition": null,
+      "portsPerBlock": 4.25,
+      "floor": {
+        "machineTiles": 697,
+        "machineCount": 49,
+        "beaconIncidences": 0,
+        "machinesPerBeacon": 0,
+        "machinesPerBeaconExact": true,
+        "beaconCount": 0,
+        "beaconTiles": 0,
+        "inserterTouches": 30,
+        "inserterCount": 15,
+        "inserterTiles": 15,
+        "total": 712
+      },
+      "floorGap": 5.274,
+      "floorHolds": true
+    },
+    {
+      "id": "pu2-yellow-book",
+      "label": "2 processing-unit/s yellow book",
+      "optionSet": "yellow",
+      "mode": "modular",
+      "rate": 2,
+      "ingame": {
+        "scenarioId": "processing-unit-2-book",
+        "verdict": "not run this time"
+      },
+      "status": "built",
+      "errorIssues": 0,
+      "warningIssues": 0,
+      "deterministic": true,
+      "timeMs": 78.3,
+      "timingsMs": {
+        "solve": 0.3,
+        "segment": 0.1,
+        "stamps": 4.2,
+        "compose": 0,
+        "validation": 39.9,
+        "codec": 33.1,
+        "quality": 0.4,
+        "other": 0.2,
+        "total": 78.2
+      },
+      "blocks": 11,
+      "width": null,
+      "height": null,
+      "area": 8832,
+      "entities": 3899,
+      "tilesPerItem": 4416,
+      "entitiesPerItem": 1949.5,
+      "bookArea": 8832,
+      "bookEntities": 3899,
+      "compositionMultiplier": null,
+      "layout": {
+        "area": 8832,
+        "entityCount": 3899,
+        "machineCount": 369,
+        "occupiedTiles": 5928,
+        "emptyShare": 0.3288,
+        "tileShares": {
+          "machine": 0.2685,
+          "beacon": 0,
+          "inserter": 0.0971,
+          "belt": 0.2238,
+          "pipe": 0.0644,
+          "pole": 0.0173,
+          "other": 0
+        },
+        "beltEntitiesPerMachine": 5.36,
+        "beltLength": 1993,
+        "turnsPer100BeltTiles": 2.96
+      },
+      "composition": null,
+      "portsPerBlock": 11.82,
+      "floor": {
+        "machineTiles": 2371,
+        "machineCount": 369,
+        "beaconIncidences": 0,
+        "machinesPerBeacon": 0,
+        "machinesPerBeaconExact": true,
+        "beaconCount": 0,
+        "beaconTiles": 0,
+        "inserterTouches": 712,
+        "inserterCount": 356,
+        "inserterTiles": 356,
+        "total": 2727
+      },
+      "floorGap": 3.239,
+      "floorHolds": true
+    },
+    {
+      "id": "automation-pack-red-compact",
+      "label": "1 automation-science-pack/s red compact",
+      "optionSet": "red",
+      "mode": "compact-factory",
+      "rate": 1,
+      "ingame": {
+        "scenarioId": "automation-science-pack-compact",
+        "verdict": "not run this time"
+      },
+      "status": "built",
+      "errorIssues": 0,
+      "warningIssues": 0,
+      "deterministic": true,
+      "timeMs": 14.5,
+      "timingsMs": {
+        "solve": 0.3,
+        "segment": 0.3,
+        "stamps": 1.5,
+        "compose": 3.3,
+        "validation": 8.5,
+        "codec": 0.4,
+        "quality": 0,
+        "other": 0.2,
+        "total": 14.4
+      },
+      "blocks": 3,
+      "width": 32,
+      "height": 14,
+      "area": 448,
+      "entities": 101,
+      "tilesPerItem": 448,
+      "entitiesPerItem": 101,
+      "bookArea": 287,
+      "bookEntities": 79,
+      "compositionMultiplier": 1.561,
+      "layout": {
+        "area": 448,
+        "entityCount": 101,
+        "machineCount": 5,
+        "occupiedTiles": 180,
+        "emptyShare": 0.5982,
+        "tileShares": {
+          "machine": 0.1004,
+          "beacon": 0.0603,
+          "inserter": 0.0268,
+          "belt": 0.1696,
+          "pipe": 0,
+          "pole": 0.0446,
+          "other": 0
+        },
+        "beltEntitiesPerMachine": 15.2,
+        "beltLength": 83,
+        "turnsPer100BeltTiles": 15.66
+      },
+      "composition": {
+        "interBlockEntityShare": 0.2178,
+        "interBlockUndergroundPairs": 2,
+        "blockTiles": 287
+      },
+      "portsPerBlock": 2.33,
+      "floor": {
+        "machineTiles": 45,
+        "machineCount": 5,
+        "beaconIncidences": 5,
+        "machinesPerBeacon": 12,
+        "machinesPerBeaconExact": true,
+        "beaconCount": 1,
+        "beaconTiles": 9,
+        "inserterTouches": 10,
+        "inserterCount": 5,
+        "inserterTiles": 5,
+        "total": 59
+      },
+      "floorGap": 7.593,
+      "floorHolds": true
+    },
+    {
+      "id": "logistic-pack-red-compact",
+      "label": "1 logistic-science-pack/s red compact",
+      "optionSet": "red",
+      "mode": "compact-factory",
+      "rate": 1,
+      "ingame": {
+        "scenarioId": "logistic-science-pack-compact",
+        "verdict": "not run this time"
+      },
+      "status": "built",
+      "errorIssues": 0,
+      "warningIssues": 0,
+      "deterministic": true,
+      "timeMs": 134.3,
+      "timingsMs": {
+        "solve": 0.4,
+        "segment": 0.6,
+        "stamps": 2.9,
+        "compose": 82,
+        "validation": 46.9,
+        "codec": 1.1,
+        "quality": 0,
+        "other": 0.3,
+        "total": 134.2
+      },
+      "blocks": 6,
+      "width": 68,
+      "height": 22,
+      "area": 1496,
+      "entities": 286,
+      "tilesPerItem": 1496,
+      "entitiesPerItem": 286,
+      "bookArea": 597,
+      "bookEntities": 178,
+      "compositionMultiplier": 2.5059,
+      "layout": {
+        "area": 1496,
+        "entityCount": 286,
+        "machineCount": 10,
+        "occupiedTiles": 445,
+        "emptyShare": 0.7025,
+        "tileShares": {
+          "machine": 0.0602,
+          "beacon": 0.0361,
+          "inserter": 0.0214,
+          "belt": 0.1557,
+          "pipe": 0,
+          "pole": 0.0241,
+          "other": 0
+        },
+        "beltEntitiesPerMachine": 22.9,
+        "beltLength": 332,
+        "turnsPer100BeltTiles": 12.95
+      },
+      "composition": {
+        "interBlockEntityShare": 0.3776,
+        "interBlockUndergroundPairs": 24,
+        "blockTiles": 597
+      },
+      "portsPerBlock": 2.83,
+      "floor": {
+        "machineTiles": 90,
+        "machineCount": 10,
+        "beaconIncidences": 10,
+        "machinesPerBeacon": 12,
+        "machinesPerBeaconExact": true,
+        "beaconCount": 1,
+        "beaconTiles": 9,
+        "inserterTouches": 20,
+        "inserterCount": 10,
+        "inserterTiles": 10,
+        "total": 109
+      },
+      "floorGap": 13.725,
+      "floorHolds": true
+    },
+    {
+      "id": "military-pack-red-compact",
+      "label": "1 military-science-pack/s red compact",
+      "optionSet": "red",
+      "mode": "compact-factory",
+      "rate": 1,
+      "ingame": {
+        "scenarioId": "military-science-pack-compact",
+        "verdict": "not run this time"
+      },
+      "status": "built",
+      "errorIssues": 0,
+      "warningIssues": 0,
+      "deterministic": true,
+      "timeMs": 153.2,
+      "timingsMs": {
+        "solve": 0.4,
+        "segment": 0.6,
+        "stamps": 4.2,
+        "compose": 74.4,
+        "validation": 71.1,
+        "codec": 1.9,
+        "quality": 0.1,
+        "other": 0.4,
+        "total": 153.2
+      },
+      "blocks": 7,
+      "width": 35,
+      "height": 43,
+      "area": 1505,
+      "entities": 405,
+      "tilesPerItem": 1505,
+      "entitiesPerItem": 405,
+      "bookArea": 836,
+      "bookEntities": 209,
+      "compositionMultiplier": 1.8002,
+      "layout": {
+        "area": 1505,
+        "entityCount": 405,
+        "machineCount": 14,
+        "occupiedTiles": 633,
+        "emptyShare": 0.5794,
+        "tileShares": {
+          "machine": 0.0837,
+          "beacon": 0.0538,
+          "inserter": 0.0213,
+          "belt": 0.2246,
+          "pipe": 0,
+          "pole": 0.0372,
+          "other": 0
+        },
+        "beltEntitiesPerMachine": 24,
+        "beltLength": 483,
+        "turnsPer100BeltTiles": 10.35
+      },
+      "composition": {
+        "interBlockEntityShare": 0.3309,
+        "interBlockUndergroundPairs": 35,
+        "blockTiles": 840
+      },
+      "portsPerBlock": 2.71,
+      "floor": {
+        "machineTiles": 126,
+        "machineCount": 14,
+        "beaconIncidences": 14,
+        "machinesPerBeacon": 12,
+        "machinesPerBeaconExact": true,
+        "beaconCount": 2,
+        "beaconTiles": 18,
+        "inserterTouches": 28,
+        "inserterCount": 14,
+        "inserterTiles": 14,
+        "total": 158
+      },
+      "floorGap": 9.525,
+      "floorHolds": true
+    },
+    {
+      "id": "chemical-pack-red-compact",
+      "label": "1 chemical-science-pack/s red compact",
+      "optionSet": "red",
+      "mode": "compact-factory",
+      "rate": 1,
+      "ingame": {
+        "scenarioId": "chemical-science-pack-compact",
+        "verdict": "not run this time"
+      },
+      "status": "built",
+      "errorIssues": 0,
+      "warningIssues": 0,
+      "deterministic": true,
+      "timeMs": 1751.4,
+      "timingsMs": {
+        "solve": 0.8,
+        "segment": 0.8,
+        "stamps": 5.6,
+        "compose": 1551.8,
+        "validation": 184.8,
+        "codec": 6.7,
+        "quality": 0.2,
+        "other": 0.7,
+        "total": 1751.3
+      },
+      "blocks": 13,
+      "width": 59,
+      "height": 87,
+      "area": 5133,
+      "entities": 1141,
+      "tilesPerItem": 5133,
+      "entitiesPerItem": 1141,
+      "bookArea": 2162,
+      "bookEntities": 566,
+      "compositionMultiplier": 2.3742,
+      "layout": {
+        "area": 5133,
+        "entityCount": 1141,
+        "machineCount": 27,
+        "occupiedTiles": 1579,
+        "emptyShare": 0.6924,
+        "tileShares": {
+          "machine": 0.0505,
+          "beacon": 0.0228,
+          "inserter": 0.0132,
+          "belt": 0.126,
+          "pipe": 0.074,
+          "pole": 0.0179,
+          "other": 0.0031
+        },
+        "beltEntitiesPerMachine": 23.7,
+        "beltLength": 1091,
+        "turnsPer100BeltTiles": 9.99
+      },
+      "composition": {
+        "interBlockEntityShare": 0.5048,
+        "interBlockUndergroundPairs": 86,
+        "blockTiles": 2162
+      },
+      "portsPerBlock": 3.38,
+      "floor": {
+        "machineTiles": 259,
+        "machineCount": 27,
+        "beaconIncidences": 27,
+        "machinesPerBeacon": 12,
+        "machinesPerBeaconExact": true,
+        "beaconCount": 3,
+        "beaconTiles": 27,
+        "inserterTouches": 47,
+        "inserterCount": 24,
+        "inserterTiles": 24,
+        "total": 310
+      },
+      "floorGap": 16.558,
+      "floorHolds": true
+    },
+    {
+      "id": "production-pack-red-compact",
+      "label": "1 production-science-pack/s red compact",
+      "optionSet": "red",
+      "mode": "compact-factory",
+      "rate": 1,
+      "ingame": {
+        "scenarioId": "production-science-pack-compact",
+        "verdict": "not run this time"
+      },
+      "status": "built",
+      "errorIssues": 0,
+      "warningIssues": 0,
+      "deterministic": true,
+      "timeMs": 2180.3,
+      "timingsMs": {
+        "solve": 1,
+        "segment": 0.7,
+        "stamps": 6.8,
+        "compose": 2050.1,
+        "validation": 113.3,
+        "codec": 7.5,
+        "quality": 0.2,
+        "other": 0.7,
+        "total": 2180.3
+      },
+      "blocks": 13,
+      "width": 108,
+      "height": 71,
+      "area": 7668,
+      "entities": 1329,
+      "tilesPerItem": 7668,
+      "entitiesPerItem": 1329,
+      "bookArea": 3253,
+      "bookEntities": 799,
+      "compositionMultiplier": 2.3572,
+      "layout": {
+        "area": 7668,
+        "entityCount": 1329,
+        "machineCount": 46,
+        "occupiedTiles": 2245,
+        "emptyShare": 0.7072,
+        "tileShares": {
+          "machine": 0.0561,
+          "beacon": 0.0587,
+          "inserter": 0.0137,
+          "belt": 0.1137,
+          "pipe": 0.0313,
+          "pole": 0.0162,
+          "other": 0.0031
+        },
+        "beltEntitiesPerMachine": 18.76,
+        "beltLength": 1420,
+        "turnsPer100BeltTiles": 9.3
+      },
+      "composition": {
+        "interBlockEntityShare": 0.4108,
+        "interBlockUndergroundPairs": 107,
+        "blockTiles": 3202
+      },
+      "portsPerBlock": 3.64,
+      "floor": {
+        "machineTiles": 421,
+        "machineCount": 45,
+        "beaconIncidences": 134,
+        "machinesPerBeacon": 12,
+        "machinesPerBeaconExact": true,
+        "beaconCount": 12,
+        "beaconTiles": 108,
+        "inserterTouches": 84,
+        "inserterCount": 42,
+        "inserterTiles": 42,
+        "total": 571
+      },
+      "floorGap": 13.429,
+      "floorHolds": true
+    },
+    {
+      "id": "utility-pack-red-compact",
+      "label": "1 utility-science-pack/s red compact",
+      "optionSet": "red",
+      "mode": "compact-factory",
+      "rate": 1,
+      "ingame": {
+        "scenarioId": "utility-science-pack-compact",
+        "verdict": "not run this time"
+      },
+      "status": "built",
+      "errorIssues": 0,
+      "warningIssues": 0,
+      "deterministic": true,
+      "timeMs": 5070.6,
+      "timingsMs": {
+        "solve": 1.4,
+        "segment": 0.9,
+        "stamps": 9.6,
+        "compose": 4795.4,
+        "validation": 243.2,
+        "codec": 18.4,
+        "quality": 0.3,
+        "other": 1.2,
+        "total": 5070.5
+      },
+      "blocks": 20,
+      "width": 109,
+      "height": 150,
+      "area": 16350,
+      "entities": 2280,
+      "tilesPerItem": 16350,
+      "entitiesPerItem": 2280,
+      "bookArea": 3595,
+      "bookEntities": 963,
+      "compositionMultiplier": 4.548,
+      "layout": {
+        "area": 16350,
+        "entityCount": 2280,
+        "machineCount": 50,
+        "occupiedTiles": 3109,
+        "emptyShare": 0.8098,
+        "tileShares": {
+          "machine": 0.0285,
+          "beacon": 0.016,
+          "inserter": 0.0078,
+          "belt": 0.0929,
+          "pipe": 0.033,
+          "pole": 0.0105,
+          "other": 0.0015
+        },
+        "beltEntitiesPerMachine": 29.94,
+        "beltLength": 2730,
+        "turnsPer100BeltTiles": 8.68
+      },
+      "composition": {
+        "interBlockEntityShare": 0.5526,
+        "interBlockUndergroundPairs": 245,
+        "blockTiles": 3710
+      },
+      "portsPerBlock": 3.75,
+      "floor": {
+        "machineTiles": 466,
+        "machineCount": 50,
+        "beaconIncidences": 65,
+        "machinesPerBeacon": 12,
+        "machinesPerBeaconExact": true,
+        "beaconCount": 6,
+        "beaconTiles": 54,
+        "inserterTouches": 90,
+        "inserterCount": 45,
+        "inserterTiles": 45,
+        "total": 565
+      },
+      "floorGap": 28.938,
+      "floorHolds": true
+    },
+    {
+      "id": "research1-yellow-main-bus",
+      "label": "research 1/s yellow main-bus",
+      "optionSet": "yellow",
+      "mode": "main-bus",
+      "rate": 1,
+      "ingame": null,
+      "status": "built",
+      "errorIssues": 0,
+      "warningIssues": 0,
+      "deterministic": true,
+      "timeMs": 5734.1,
+      "timingsMs": {
+        "solve": 1.1,
+        "segment": 1.5,
+        "stamps": 16,
+        "compose": 1264.9,
+        "validation": 4231.5,
+        "codec": 216.3,
+        "quality": 2.1,
+        "other": 0.5,
+        "total": 5734
+      },
+      "blocks": 34,
+      "width": 709,
+      "height": 267,
+      "area": 189303,
+      "entities": 45169,
+      "tilesPerItem": 189303,
+      "entitiesPerItem": 45169,
+      "bookArea": 19525,
+      "bookEntities": 8681,
+      "compositionMultiplier": 9.6954,
+      "layout": {
+        "area": 189303,
+        "entityCount": 45169,
+        "machineCount": 783,
+        "occupiedTiles": 49818,
+        "emptyShare": 0.7368,
+        "tileShares": {
+          "machine": 0.0271,
+          "beacon": 0,
+          "inserter": 0.0096,
+          "belt": 0.214,
+          "pipe": 0.008,
+          "pole": 0.0045,
+          "other": 0
+        },
+        "beltEntitiesPerMachine": 51.51,
+        "beltLength": 46744,
+        "turnsPer100BeltTiles": 2.49
+      },
+      "composition": {
+        "interBlockEntityShare": 0.8073,
+        "interBlockUndergroundPairs": 2004,
+        "blockTiles": 19609
+      },
+      "portsPerBlock": 7.76,
+      "floor": {
+        "machineTiles": 5088,
+        "machineCount": 778,
+        "beaconIncidences": 0,
+        "machinesPerBeacon": 0,
+        "machinesPerBeaconExact": true,
+        "beaconCount": 0,
+        "beaconTiles": 0,
+        "inserterTouches": 1445,
+        "inserterCount": 723,
+        "inserterTiles": 723,
+        "total": 5811
+      },
+      "floorGap": 32.577,
+      "floorHolds": true
+    },
+    {
+      "id": "research1-red-main-bus",
+      "label": "research 1/s red main-bus",
+      "optionSet": "red",
+      "mode": "main-bus",
+      "rate": 1,
+      "ingame": null,
+      "status": "built",
+      "errorIssues": 0,
+      "warningIssues": 0,
+      "deterministic": true,
+      "timeMs": 752,
+      "timingsMs": {
+        "solve": 2.8,
+        "segment": 2,
+        "stamps": 20.7,
+        "compose": 139,
+        "validation": 534.2,
+        "codec": 51,
+        "quality": 0.6,
+        "other": 1.7,
+        "total": 752
+      },
+      "blocks": 32,
+      "width": 406,
+      "height": 143,
+      "area": 58058,
+      "entities": 10146,
+      "tilesPerItem": 58058,
+      "entitiesPerItem": 10146,
+      "bookArea": 7865,
+      "bookEntities": 2331,
+      "compositionMultiplier": 7.3818,
+      "layout": {
+        "area": 58058,
+        "entityCount": 10146,
+        "machineCount": 128,
+        "occupiedTiles": 12243,
+        "emptyShare": 0.7891,
+        "tileShares": {
+          "machine": 0.0204,
+          "beacon": 0.0141,
+          "inserter": 0.0059,
+          "belt": 0.1486,
+          "pipe": 0.0133,
+          "pole": 0.0086,
+          "other": 0
+        },
+        "beltEntitiesPerMachine": 67.01,
+        "beltLength": 10244,
+        "turnsPer100BeltTiles": 4.33
+      },
+      "composition": {
+        "interBlockEntityShare": 0.7703,
+        "interBlockUndergroundPairs": 548,
+        "blockTiles": 7865
+      },
+      "portsPerBlock": 4.03,
+      "floor": {
+        "machineTiles": 1166,
+        "machineCount": 126,
+        "beaconIncidences": 240,
+        "machinesPerBeacon": 12,
+        "machinesPerBeaconExact": true,
+        "beaconCount": 20,
+        "beaconTiles": 180,
+        "inserterTouches": 215,
+        "inserterCount": 108,
+        "inserterTiles": 108,
+        "total": 1454
+      },
+      "floorGap": 39.93,
+      "floorHolds": true
+    },
+    {
+      "id": "research5-blue-main-bus",
+      "label": "research 5/s blue main-bus",
+      "optionSet": "blue",
+      "mode": "main-bus",
+      "rate": 5,
+      "ingame": null,
+      "status": "built",
+      "errorIssues": 0,
+      "warningIssues": 0,
+      "deterministic": true,
+      "timeMs": 12963.8,
+      "timingsMs": {
+        "solve": 5.9,
+        "segment": 2.8,
+        "stamps": 50.5,
+        "compose": 2153.4,
+        "validation": 10600.9,
+        "codec": 145.4,
+        "quality": 1.8,
+        "other": 3,
+        "total": 12963.7
+      },
+      "blocks": 35,
+      "width": 664,
+      "height": 260,
+      "area": 172640,
+      "entities": 29101,
+      "tilesPerItem": 34528,
+      "entitiesPerItem": 5820.2,
+      "bookArea": 23667,
+      "bookEntities": 7347,
+      "compositionMultiplier": 7.2945,
+      "layout": {
+        "area": 172640,
+        "entityCount": 29101,
+        "machineCount": 475,
+        "occupiedTiles": 36637,
+        "emptyShare": 0.7878,
+        "tileShares": {
+          "machine": 0.0253,
+          "beacon": 0.0187,
+          "inserter": 0.0072,
+          "belt": 0.1472,
+          "pipe": 0.0069,
+          "pole": 0.0069,
+          "other": 0
+        },
+        "beltEntitiesPerMachine": 53.31,
+        "beltLength": 29071,
+        "turnsPer100BeltTiles": 2.7
+      },
+      "composition": {
+        "interBlockEntityShare": 0.7475,
+        "interBlockUndergroundPairs": 1142,
+        "blockTiles": 23667
+      },
+      "portsPerBlock": 5.29,
+      "floor": {
+        "machineTiles": 4353,
+        "machineCount": 473,
+        "beaconIncidences": 1226,
+        "machinesPerBeacon": 12,
+        "machinesPerBeaconExact": true,
+        "beaconCount": 103,
+        "beaconTiles": 927,
+        "inserterTouches": 798,
+        "inserterCount": 399,
+        "inserterTiles": 399,
+        "total": 5679
+      },
+      "floorGap": 30.4,
+      "floorHolds": true
+    },
+    {
+      "id": "research1000spm-blue-book",
+      "label": "research 1000/60 /s blue book",
+      "optionSet": "blue",
+      "mode": "modular",
+      "rate": 16.666666666666668,
+      "ingame": null,
+      "status": "built",
+      "errorIssues": 0,
+      "warningIssues": 0,
+      "deterministic": true,
+      "timeMs": 1453.6,
+      "timingsMs": {
+        "solve": 3.1,
+        "segment": 4.1,
+        "stamps": 128.4,
+        "compose": 0.2,
+        "validation": 1126.5,
+        "codec": 184.3,
+        "quality": 2,
+        "other": 4.9,
+        "total": 1453.5
+      },
+      "blocks": 37,
+      "width": null,
+      "height": null,
+      "area": 68904,
+      "entities": 21729,
+      "tilesPerItem": 4134.24,
+      "entitiesPerItem": 1303.74,
+      "bookArea": 68904,
+      "bookEntities": 21729,
+      "compositionMultiplier": null,
+      "layout": {
+        "area": 68904,
+        "entityCount": 21729,
+        "machineCount": 1515,
+        "occupiedTiles": 43882,
+        "emptyShare": 0.3631,
+        "tileShares": {
+          "machine": 0.2021,
+          "beacon": 0.1315,
+          "inserter": 0.0571,
+          "belt": 0.1854,
+          "pipe": 0.0284,
+          "pole": 0.0323,
+          "other": 0
+        },
+        "beltEntitiesPerMachine": 8.43,
+        "beltLength": 13179,
+        "turnsPer100BeltTiles": 2
+      },
+      "composition": null,
+      "portsPerBlock": 11.35,
+      "floor": {
+        "machineTiles": 13869,
+        "machineCount": 1509,
+        "beaconIncidences": 4044,
+        "machinesPerBeacon": 12,
+        "machinesPerBeaconExact": true,
+        "beaconCount": 337,
+        "beaconTiles": 3033,
+        "inserterTouches": 2543,
+        "inserterCount": 1272,
+        "inserterTiles": 1272,
+        "total": 18174
+      },
+      "floorGap": 3.791,
+      "floorHolds": true
+    },
+    {
+      "id": "pu2-red-main-bus",
+      "label": "2 PU/s red main-bus",
+      "optionSet": "red",
+      "mode": "main-bus",
+      "rate": 2,
+      "ingame": null,
+      "status": "built",
+      "errorIssues": 0,
+      "warningIssues": 0,
+      "deterministic": true,
+      "timeMs": 205,
+      "timingsMs": {
+        "solve": 0.6,
+        "segment": 0.4,
+        "stamps": 8.1,
+        "compose": 67.5,
+        "validation": 113.3,
+        "codec": 14.2,
+        "quality": 0.2,
+        "other": 0.7,
+        "total": 204.9
+      },
+      "blocks": 11,
+      "width": 200,
+      "height": 125,
+      "area": 25000,
+      "entities": 2711,
+      "tilesPerItem": 12500,
+      "entitiesPerItem": 1355.5,
+      "bookArea": 3461,
+      "bookEntities": 870,
+      "compositionMultiplier": 7.2233,
+      "layout": {
+        "area": 25000,
+        "entityCount": 2711,
+        "machineCount": 49,
+        "occupiedTiles": 3665,
+        "emptyShare": 0.8534,
+        "tileShares": {
+          "machine": 0.0183,
+          "beacon": 0.018,
+          "inserter": 0.0049,
+          "belt": 0.0723,
+          "pipe": 0.0242,
+          "pole": 0.0089,
+          "other": 0
+        },
+        "beltEntitiesPerMachine": 36.67,
+        "beltLength": 1973,
+        "turnsPer100BeltTiles": 5.17
+      },
+      "composition": {
+        "interBlockEntityShare": 0.6791,
+        "interBlockUndergroundPairs": 57,
+        "blockTiles": 3461
+      },
+      "portsPerBlock": 3.91,
+      "floor": {
+        "machineTiles": 448,
+        "machineCount": 48,
+        "beaconIncidences": 120,
+        "machinesPerBeacon": 12,
+        "machinesPerBeaconExact": true,
+        "beaconCount": 10,
+        "beaconTiles": 90,
+        "inserterTouches": 88,
+        "inserterCount": 44,
+        "inserterTiles": 44,
+        "total": 582
+      },
+      "floorGap": 42.955,
+      "floorHolds": true
+    },
+    {
+      "id": "research1-red-compact",
+      "label": "research 1/s red compact",
+      "optionSet": "red",
+      "mode": "compact-factory",
+      "rate": 1,
+      "ingame": {
+        "scenarioId": "research-1-compact",
+        "verdict": "not run this time"
+      },
+      "status": "built",
+      "errorIssues": 0,
+      "warningIssues": 0,
+      "deterministic": true,
+      "timeMs": 6656.9,
+      "timingsMs": {
+        "solve": 2.6,
+        "segment": 1.8,
+        "stamps": 19.7,
+        "compose": 5821.2,
+        "validation": 779.4,
+        "codec": 30,
+        "quality": 0.5,
+        "other": 1.5,
+        "total": 6656.8
+      },
+      "blocks": 32,
+      "width": 211,
+      "height": 117,
+      "area": 24687,
+      "entities": 5078,
+      "tilesPerItem": 24687,
+      "entitiesPerItem": 5078,
+      "bookArea": 7865,
+      "bookEntities": 2331,
+      "compositionMultiplier": 3.1388,
+      "layout": {
+        "area": 24687,
+        "entityCount": 5078,
+        "machineCount": 133,
+        "occupiedTiles": 7133,
+        "emptyShare": 0.7111,
+        "tileShares": {
+          "machine": 0.0498,
+          "beacon": 0.0292,
+          "inserter": 0.0142,
+          "belt": 0.158,
+          "pipe": 0.0234,
+          "pole": 0.012,
+          "other": 0.0024
+        },
+        "beltEntitiesPerMachine": 28.95,
+        "beltLength": 7526,
+        "turnsPer100BeltTiles": 6.91
+      },
+      "composition": {
+        "interBlockEntityShare": 0.5242,
+        "interBlockUndergroundPairs": 703,
+        "blockTiles": 8053
+      },
+      "portsPerBlock": 4.03,
+      "floor": {
+        "machineTiles": 1211,
+        "machineCount": 131,
+        "beaconIncidences": 218,
+        "machinesPerBeacon": 12,
+        "machinesPerBeaconExact": true,
+        "beaconCount": 19,
+        "beaconTiles": 171,
+        "inserterTouches": 225,
+        "inserterCount": 113,
+        "inserterTiles": 113,
+        "total": 1495
+      },
+      "floorGap": 16.513,
+      "floorHolds": true
+    },
+    {
+      "id": "research1-yellow-compact",
+      "label": "research 1/s yellow compact",
+      "optionSet": "yellow",
+      "mode": "compact-factory",
+      "rate": 1,
+      "ingame": null,
+      "status": "built",
+      "errorIssues": 0,
+      "warningIssues": 0,
+      "deterministic": true,
+      "timeMs": 77699.9,
+      "timingsMs": {
+        "solve": 1,
+        "segment": 1.5,
+        "stamps": 13.8,
+        "compose": 75593.5,
+        "validation": 1959.6,
+        "codec": 128.2,
+        "quality": 1.5,
+        "other": 0.7,
+        "total": 77699.8
+      },
+      "blocks": 34,
+      "width": 181,
+      "height": 648,
+      "area": 117288,
+      "entities": 21544,
+      "tilesPerItem": 117288,
+      "entitiesPerItem": 21544,
+      "bookArea": 19525,
+      "bookEntities": 8681,
+      "compositionMultiplier": 6.0071,
+      "layout": {
+        "area": 117288,
+        "entityCount": 21544,
+        "machineCount": 828,
+        "occupiedTiles": 26668,
+        "emptyShare": 0.7726,
+        "tileShares": {
+          "machine": 0.0471,
+          "beacon": 0,
+          "inserter": 0.0162,
+          "belt": 0.142,
+          "pipe": 0.0155,
+          "pole": 0.0051,
+          "other": 0.0014
+        },
+        "beltEntitiesPerMachine": 19.87,
+        "beltLength": 28950,
+        "turnsPer100BeltTiles": 7.44
+      },
+      "composition": {
+        "interBlockEntityShare": 0.5364,
+        "interBlockUndergroundPairs": 3426,
+        "blockTiles": 25608
+      },
+      "portsPerBlock": 7.76,
+      "floor": {
+        "machineTiles": 5088,
+        "machineCount": 778,
+        "beaconIncidences": 0,
+        "machinesPerBeacon": 0,
+        "machinesPerBeaconExact": true,
+        "beaconCount": 0,
+        "beaconTiles": 0,
+        "inserterTouches": 1445,
+        "inserterCount": 723,
+        "inserterTiles": 723,
+        "total": 5811
+      },
+      "floorGap": 20.184,
+      "floorHolds": true
+    },
+    {
+      "id": "pu10-red-compact",
+      "label": "10 PU/s red compact",
+      "optionSet": "red",
+      "mode": "compact-factory",
+      "rate": 10,
+      "ingame": null,
+      "status": "built",
+      "errorIssues": 0,
+      "warningIssues": 0,
+      "deterministic": true,
+      "timeMs": 40554.3,
+      "timingsMs": {
+        "solve": 0.8,
+        "segment": 0.7,
+        "stamps": 22.8,
+        "compose": 37056.2,
+        "validation": 3386.7,
+        "codec": 84.7,
+        "quality": 0.9,
+        "other": 1.3,
+        "total": 40554.2
+      },
+      "blocks": 11,
+      "width": 256,
+      "height": 261,
+      "area": 66816,
+      "entities": 15019,
+      "tilesPerItem": 6681.6,
+      "entitiesPerItem": 1501.9,
+      "bookArea": 11248,
+      "bookEntities": 3224,
+      "compositionMultiplier": 5.9403,
+      "layout": {
+        "area": 66816,
+        "entityCount": 15019,
+        "machineCount": 199,
+        "occupiedTiles": 18377,
+        "emptyShare": 0.725,
+        "tileShares": {
+          "machine": 0.0278,
+          "beacon": 0.0222,
+          "inserter": 0.0076,
+          "belt": 0.1951,
+          "pipe": 0.0148,
+          "pole": 0.0076,
+          "other": 0
+        },
+        "beltEntitiesPerMachine": 65.21,
+        "beltLength": 14060,
+        "turnsPer100BeltTiles": 3.62
+      },
+      "composition": {
+        "interBlockEntityShare": 0.785,
+        "interBlockUndergroundPairs": 453,
+        "blockTiles": 11224
+      },
+      "portsPerBlock": 9.55,
+      "floor": {
+        "machineTiles": 1837,
+        "machineCount": 197,
+        "beaconIncidences": 625,
+        "machinesPerBeacon": 12,
+        "machinesPerBeaconExact": true,
+        "beaconCount": 53,
+        "beaconTiles": 477,
+        "inserterTouches": 374,
+        "inserterCount": 187,
+        "inserterTiles": 187,
+        "total": 2501
+      },
+      "floorGap": 26.716,
+      "floorHolds": true
+    },
+    {
+      "id": "research5-blue-compact",
+      "label": "research 5/s blue compact",
+      "optionSet": "blue",
+      "mode": "compact-factory",
+      "rate": 5,
+      "ingame": null,
+      "status": "built",
+      "errorIssues": 0,
+      "warningIssues": 0,
+      "deterministic": true,
+      "timeMs": 60230.9,
+      "timingsMs": {
+        "solve": 4,
+        "segment": 3.7,
+        "stamps": 60.7,
+        "compose": 54895.6,
+        "validation": 5134.8,
+        "codec": 126.9,
+        "quality": 1.9,
+        "other": 3.4,
+        "total": 60230.8
+      },
+      "blocks": 35,
+      "width": 183,
+      "height": 555,
+      "area": 101565,
+      "entities": 16614,
+      "tilesPerItem": 20313,
+      "entitiesPerItem": 3322.8,
+      "bookArea": 23667,
+      "bookEntities": 7347,
+      "compositionMultiplier": 4.2914,
+      "layout": {
+        "area": 101565,
+        "entityCount": 16614,
+        "machineCount": 549,
+        "occupiedTiles": 25833,
+        "emptyShare": 0.7457,
+        "tileShares": {
+          "machine": 0.0496,
+          "beacon": 0.0396,
+          "inserter": 0.0141,
+          "belt": 0.12,
+          "pipe": 0.018,
+          "pole": 0.0115,
+          "other": 0.0015
+        },
+        "beltEntitiesPerMachine": 21.93,
+        "beltLength": 23388,
+        "turnsPer100BeltTiles": 7.27
+      },
+      "composition": {
+        "interBlockEntityShare": 0.4478,
+        "interBlockUndergroundPairs": 1788,
+        "blockTiles": 31140
+      },
+      "portsPerBlock": 5.29,
+      "floor": {
+        "machineTiles": 4560,
+        "machineCount": 496,
+        "beaconIncidences": 1141,
+        "machinesPerBeacon": 12,
+        "machinesPerBeaconExact": true,
+        "beaconCount": 96,
+        "beaconTiles": 864,
+        "inserterTouches": 844,
+        "inserterCount": 422,
+        "inserterTiles": 422,
+        "total": 5846
+      },
+      "floorGap": 17.373,
+      "floorHolds": true
+    },
+    {
+      "id": "labs-rp01-red-compact",
+      "label": "60 SPM + labs + 0.1 rocket-part/s red compact",
+      "optionSet": "red",
+      "mode": "compact-factory",
+      "rate": 1.1,
+      "ingame": null,
+      "status": "built",
+      "errorIssues": 0,
+      "warningIssues": 0,
+      "deterministic": true,
+      "timeMs": 30633.6,
+      "timingsMs": {
+        "solve": 4.4,
+        "segment": 3.1,
+        "stamps": 28.8,
+        "compose": 27500.8,
+        "validation": 3017.3,
+        "codec": 75.7,
+        "quality": 0.9,
+        "other": 2.6,
+        "total": 30633.5
+      },
+      "blocks": 35,
+      "width": 213,
+      "height": 282,
+      "area": 60066,
+      "entities": 9670,
+      "tilesPerItem": 54605.45,
+      "entitiesPerItem": 8790.91,
+      "bookArea": 9777,
+      "bookEntities": 2911,
+      "compositionMultiplier": 6.1436,
+      "layout": {
+        "area": 60066,
+        "entityCount": 9670,
+        "machineCount": 178,
+        "occupiedTiles": 13286,
+        "emptyShare": 0.7788,
+        "tileShares": {
+          "machine": 0.0301,
+          "beacon": 0.0246,
+          "inserter": 0.008,
+          "belt": 0.1259,
+          "pipe": 0.02,
+          "pole": 0.0108,
+          "other": 0.0019
+        },
+        "beltEntitiesPerMachine": 41.96,
+        "beltLength": 15884,
+        "turnsPer100BeltTiles": 7.5
+      },
+      "composition": {
+        "interBlockEntityShare": 0.6244,
+        "interBlockUndergroundPairs": 1630,
+        "blockTiles": 13018
+      },
+      "portsPerBlock": 4.26,
+      "floor": {
+        "machineTiles": 1524,
+        "machineCount": 156,
+        "beaconIncidences": 315,
+        "machinesPerBeacon": 12,
+        "machinesPerBeaconExact": true,
+        "beaconCount": 27,
+        "beaconTiles": 243,
+        "inserterTouches": 270,
+        "inserterCount": 135,
+        "inserterTiles": 135,
+        "total": 1902
+      },
+      "floorGap": 31.58,
+      "floorHolds": true
+    }
+  ],
+  "sweep": {
+    "full": false,
+    "items": 197,
+    "runs": [
+      {
+        "optionSet": "yellow",
+        "rate": 0.1,
+        "items": 197,
+        "built": 184,
+        "warnings": 6,
+        "unbuildable": 13,
+        "validation": 0,
+        "exception": 0,
+        "skipped": 0,
+        "reasons": [
+          {
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)",
+            "count": 13,
+            "examples": [
+              "crude-oil",
+              "crude-oil-barrel",
+              "express-loader",
+              "fast-loader"
+            ]
+          },
+          {
+            "status": "warnings",
+            "reason": "CATALYST_GROSS_PORTS",
+            "count": 6,
+            "examples": [
+              "atomic-bomb",
+              "fission-reactor-equipment",
+              "nuclear-fuel",
+              "spidertron"
+            ]
+          }
+        ],
+        "cells": [
+          {
+            "item": "accumulator",
+            "status": "built"
+          },
+          {
+            "item": "active-provider-chest",
+            "status": "built"
+          },
+          {
+            "item": "advanced-circuit",
+            "status": "built"
+          },
+          {
+            "item": "arithmetic-combinator",
+            "status": "built"
+          },
+          {
+            "item": "artillery-shell",
+            "status": "built"
+          },
+          {
+            "item": "artillery-turret",
+            "status": "built"
+          },
+          {
+            "item": "artillery-wagon",
+            "status": "built"
+          },
+          {
+            "item": "assembling-machine-1",
+            "status": "built"
+          },
+          {
+            "item": "assembling-machine-2",
+            "status": "built"
+          },
+          {
+            "item": "assembling-machine-3",
+            "status": "built"
+          },
+          {
+            "item": "atomic-bomb",
+            "status": "warnings",
+            "reason": "CATALYST_GROSS_PORTS"
+          },
+          {
+            "item": "automation-science-pack",
+            "status": "built"
+          },
+          {
+            "item": "barrel",
+            "status": "built"
+          },
+          {
+            "item": "battery",
+            "status": "built"
+          },
+          {
+            "item": "battery-equipment",
+            "status": "built"
+          },
+          {
+            "item": "battery-mk2-equipment",
+            "status": "built"
+          },
+          {
+            "item": "beacon",
+            "status": "built"
+          },
+          {
+            "item": "belt-immunity-equipment",
+            "status": "built"
+          },
+          {
+            "item": "big-electric-pole",
+            "status": "built"
+          },
+          {
+            "item": "boiler",
+            "status": "built"
+          },
+          {
+            "item": "buffer-chest",
+            "status": "built"
+          },
+          {
+            "item": "bulk-inserter",
+            "status": "built"
+          },
+          {
+            "item": "burner-inserter",
+            "status": "built"
+          },
+          {
+            "item": "burner-mining-drill",
+            "status": "built"
+          },
+          {
+            "item": "cannon-shell",
+            "status": "built"
+          },
+          {
+            "item": "car",
+            "status": "built"
+          },
+          {
+            "item": "cargo-landing-pad",
+            "status": "built"
+          },
+          {
+            "item": "cargo-wagon",
+            "status": "built"
+          },
+          {
+            "item": "centrifuge",
+            "status": "built"
+          },
+          {
+            "item": "chemical-plant",
+            "status": "built"
+          },
+          {
+            "item": "chemical-science-pack",
+            "status": "built"
+          },
+          {
+            "item": "cliff-explosives",
+            "status": "built"
+          },
+          {
+            "item": "cluster-grenade",
+            "status": "built"
+          },
+          {
+            "item": "combat-shotgun",
+            "status": "built"
+          },
+          {
+            "item": "concrete",
+            "status": "built"
+          },
+          {
+            "item": "constant-combinator",
+            "status": "built"
+          },
+          {
+            "item": "construction-robot",
+            "status": "built"
+          },
+          {
+            "item": "copper-cable",
+            "status": "built"
+          },
+          {
+            "item": "copper-plate",
+            "status": "built"
+          },
+          {
+            "item": "crude-oil",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "crude-oil-barrel",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "decider-combinator",
+            "status": "built"
+          },
+          {
+            "item": "defender-capsule",
+            "status": "built"
+          },
+          {
+            "item": "destroyer-capsule",
+            "status": "built"
+          },
+          {
+            "item": "discharge-defense-equipment",
+            "status": "built"
+          },
+          {
+            "item": "display-panel",
+            "status": "built"
+          },
+          {
+            "item": "distractor-capsule",
+            "status": "built"
+          },
+          {
+            "item": "efficiency-module",
+            "status": "built"
+          },
+          {
+            "item": "efficiency-module-2",
+            "status": "built"
+          },
+          {
+            "item": "efficiency-module-3",
+            "status": "built"
+          },
+          {
+            "item": "electric-engine-unit",
+            "status": "built"
+          },
+          {
+            "item": "electric-furnace",
+            "status": "built"
+          },
+          {
+            "item": "electric-mining-drill",
+            "status": "built"
+          },
+          {
+            "item": "electronic-circuit",
+            "status": "built"
+          },
+          {
+            "item": "energy-shield-equipment",
+            "status": "built"
+          },
+          {
+            "item": "energy-shield-mk2-equipment",
+            "status": "built"
+          },
+          {
+            "item": "engine-unit",
+            "status": "built"
+          },
+          {
+            "item": "exoskeleton-equipment",
+            "status": "built"
+          },
+          {
+            "item": "explosive-cannon-shell",
+            "status": "built"
+          },
+          {
+            "item": "explosive-rocket",
+            "status": "built"
+          },
+          {
+            "item": "explosive-uranium-cannon-shell",
+            "status": "built"
+          },
+          {
+            "item": "explosives",
+            "status": "built"
+          },
+          {
+            "item": "express-loader",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "express-splitter",
+            "status": "built"
+          },
+          {
+            "item": "express-transport-belt",
+            "status": "built"
+          },
+          {
+            "item": "express-underground-belt",
+            "status": "built"
+          },
+          {
+            "item": "fast-inserter",
+            "status": "built"
+          },
+          {
+            "item": "fast-loader",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "fast-splitter",
+            "status": "built"
+          },
+          {
+            "item": "fast-transport-belt",
+            "status": "built"
+          },
+          {
+            "item": "fast-underground-belt",
+            "status": "built"
+          },
+          {
+            "item": "firearm-magazine",
+            "status": "built"
+          },
+          {
+            "item": "fission-reactor-equipment",
+            "status": "warnings",
+            "reason": "CATALYST_GROSS_PORTS"
+          },
+          {
+            "item": "flamethrower",
+            "status": "built"
+          },
+          {
+            "item": "flamethrower-ammo",
+            "status": "built"
+          },
+          {
+            "item": "flamethrower-turret",
+            "status": "built"
+          },
+          {
+            "item": "fluid-wagon",
+            "status": "built"
+          },
+          {
+            "item": "flying-robot-frame",
+            "status": "built"
+          },
+          {
+            "item": "gate",
+            "status": "built"
+          },
+          {
+            "item": "grenade",
+            "status": "built"
+          },
+          {
+            "item": "gun-turret",
+            "status": "built"
+          },
+          {
+            "item": "hazard-concrete",
+            "status": "built"
+          },
+          {
+            "item": "heat-exchanger",
+            "status": "built"
+          },
+          {
+            "item": "heat-pipe",
+            "status": "built"
+          },
+          {
+            "item": "heavy-armor",
+            "status": "built"
+          },
+          {
+            "item": "heavy-oil",
+            "status": "built"
+          },
+          {
+            "item": "heavy-oil-barrel",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "inserter",
+            "status": "built"
+          },
+          {
+            "item": "iron-chest",
+            "status": "built"
+          },
+          {
+            "item": "iron-gear-wheel",
+            "status": "built"
+          },
+          {
+            "item": "iron-plate",
+            "status": "built"
+          },
+          {
+            "item": "iron-stick",
+            "status": "built"
+          },
+          {
+            "item": "lab",
+            "status": "built"
+          },
+          {
+            "item": "land-mine",
+            "status": "built"
+          },
+          {
+            "item": "landfill",
+            "status": "built"
+          },
+          {
+            "item": "laser-turret",
+            "status": "built"
+          },
+          {
+            "item": "light-armor",
+            "status": "built"
+          },
+          {
+            "item": "light-oil",
+            "status": "built"
+          },
+          {
+            "item": "light-oil-barrel",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "loader",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "locomotive",
+            "status": "built"
+          },
+          {
+            "item": "logistic-robot",
+            "status": "built"
+          },
+          {
+            "item": "logistic-science-pack",
+            "status": "built"
+          },
+          {
+            "item": "long-handed-inserter",
+            "status": "built"
+          },
+          {
+            "item": "low-density-structure",
+            "status": "built"
+          },
+          {
+            "item": "lubricant",
+            "status": "built"
+          },
+          {
+            "item": "lubricant-barrel",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "medium-electric-pole",
+            "status": "built"
+          },
+          {
+            "item": "military-science-pack",
+            "status": "built"
+          },
+          {
+            "item": "modular-armor",
+            "status": "built"
+          },
+          {
+            "item": "night-vision-equipment",
+            "status": "built"
+          },
+          {
+            "item": "nuclear-fuel",
+            "status": "warnings",
+            "reason": "CATALYST_GROSS_PORTS"
+          },
+          {
+            "item": "nuclear-reactor",
+            "status": "built"
+          },
+          {
+            "item": "offshore-pump",
+            "status": "built"
+          },
+          {
+            "item": "oil-refinery",
+            "status": "built"
+          },
+          {
+            "item": "passive-provider-chest",
+            "status": "built"
+          },
+          {
+            "item": "personal-laser-defense-equipment",
+            "status": "built"
+          },
+          {
+            "item": "personal-roboport-equipment",
+            "status": "built"
+          },
+          {
+            "item": "personal-roboport-mk2-equipment",
+            "status": "built"
+          },
+          {
+            "item": "petroleum-gas",
+            "status": "built"
+          },
+          {
+            "item": "petroleum-gas-barrel",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "piercing-rounds-magazine",
+            "status": "built"
+          },
+          {
+            "item": "piercing-shotgun-shell",
+            "status": "built"
+          },
+          {
+            "item": "pipe",
+            "status": "built"
+          },
+          {
+            "item": "pipe-to-ground",
+            "status": "built"
+          },
+          {
+            "item": "pistol",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "plastic-bar",
+            "status": "built"
+          },
+          {
+            "item": "poison-capsule",
+            "status": "built"
+          },
+          {
+            "item": "power-armor",
+            "status": "built"
+          },
+          {
+            "item": "power-armor-mk2",
+            "status": "built"
+          },
+          {
+            "item": "power-switch",
+            "status": "built"
+          },
+          {
+            "item": "processing-unit",
+            "status": "built"
+          },
+          {
+            "item": "production-science-pack",
+            "status": "built"
+          },
+          {
+            "item": "productivity-module",
+            "status": "built"
+          },
+          {
+            "item": "productivity-module-2",
+            "status": "built"
+          },
+          {
+            "item": "productivity-module-3",
+            "status": "built"
+          },
+          {
+            "item": "programmable-speaker",
+            "status": "built"
+          },
+          {
+            "item": "pump",
+            "status": "built"
+          },
+          {
+            "item": "pumpjack",
+            "status": "built"
+          },
+          {
+            "item": "radar",
+            "status": "built"
+          },
+          {
+            "item": "rail",
+            "status": "built"
+          },
+          {
+            "item": "rail-chain-signal",
+            "status": "built"
+          },
+          {
+            "item": "rail-signal",
+            "status": "built"
+          },
+          {
+            "item": "refined-concrete",
+            "status": "built"
+          },
+          {
+            "item": "refined-hazard-concrete",
+            "status": "built"
+          },
+          {
+            "item": "repair-pack",
+            "status": "built"
+          },
+          {
+            "item": "requester-chest",
+            "status": "built"
+          },
+          {
+            "item": "research",
+            "status": "built"
+          },
+          {
+            "item": "roboport",
+            "status": "built"
+          },
+          {
+            "item": "rocket",
+            "status": "built"
+          },
+          {
+            "item": "rocket-fuel",
+            "status": "built"
+          },
+          {
+            "item": "rocket-launcher",
+            "status": "built"
+          },
+          {
+            "item": "rocket-part",
+            "status": "built"
+          },
+          {
+            "item": "rocket-silo",
+            "status": "built"
+          },
+          {
+            "item": "satellite",
+            "status": "built"
+          },
+          {
+            "item": "selector-combinator",
+            "status": "built"
+          },
+          {
+            "item": "shotgun",
+            "status": "built"
+          },
+          {
+            "item": "shotgun-shell",
+            "status": "built"
+          },
+          {
+            "item": "slowdown-capsule",
+            "status": "built"
+          },
+          {
+            "item": "small-electric-pole",
+            "status": "built"
+          },
+          {
+            "item": "small-lamp",
+            "status": "built"
+          },
+          {
+            "item": "solar-panel",
+            "status": "built"
+          },
+          {
+            "item": "solar-panel-equipment",
+            "status": "built"
+          },
+          {
+            "item": "solid-fuel",
+            "status": "built"
+          },
+          {
+            "item": "speed-module",
+            "status": "built"
+          },
+          {
+            "item": "speed-module-2",
+            "status": "built"
+          },
+          {
+            "item": "speed-module-3",
+            "status": "built"
+          },
+          {
+            "item": "spidertron",
+            "status": "warnings",
+            "reason": "CATALYST_GROSS_PORTS"
+          },
+          {
+            "item": "splitter",
+            "status": "built"
+          },
+          {
+            "item": "steam-engine",
+            "status": "built"
+          },
+          {
+            "item": "steam-turbine",
+            "status": "built"
+          },
+          {
+            "item": "steel-chest",
+            "status": "built"
+          },
+          {
+            "item": "steel-furnace",
+            "status": "built"
+          },
+          {
+            "item": "steel-plate",
+            "status": "built"
+          },
+          {
+            "item": "stone-brick",
+            "status": "built"
+          },
+          {
+            "item": "stone-furnace",
+            "status": "built"
+          },
+          {
+            "item": "stone-wall",
+            "status": "built"
+          },
+          {
+            "item": "storage-chest",
+            "status": "built"
+          },
+          {
+            "item": "storage-tank",
+            "status": "built"
+          },
+          {
+            "item": "submachine-gun",
+            "status": "built"
+          },
+          {
+            "item": "substation",
+            "status": "built"
+          },
+          {
+            "item": "sulfur",
+            "status": "built"
+          },
+          {
+            "item": "sulfuric-acid",
+            "status": "built"
+          },
+          {
+            "item": "sulfuric-acid-barrel",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "tank",
+            "status": "built"
+          },
+          {
+            "item": "train-stop",
+            "status": "built"
+          },
+          {
+            "item": "transport-belt",
+            "status": "built"
+          },
+          {
+            "item": "underground-belt",
+            "status": "built"
+          },
+          {
+            "item": "uranium-235",
+            "status": "warnings",
+            "reason": "CATALYST_GROSS_PORTS"
+          },
+          {
+            "item": "uranium-238",
+            "status": "built"
+          },
+          {
+            "item": "uranium-cannon-shell",
+            "status": "built"
+          },
+          {
+            "item": "uranium-fuel-cell",
+            "status": "warnings",
+            "reason": "CATALYST_GROSS_PORTS"
+          },
+          {
+            "item": "uranium-rounds-magazine",
+            "status": "built"
+          },
+          {
+            "item": "utility-science-pack",
+            "status": "built"
+          },
+          {
+            "item": "water",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "water-barrel",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "wooden-chest",
+            "status": "built"
+          }
+        ]
+      },
+      {
+        "optionSet": "yellow",
+        "rate": 1,
+        "items": 197,
+        "built": 184,
+        "warnings": 6,
+        "unbuildable": 13,
+        "validation": 0,
+        "exception": 0,
+        "skipped": 0,
+        "reasons": [
+          {
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)",
+            "count": 13,
+            "examples": [
+              "crude-oil",
+              "crude-oil-barrel",
+              "express-loader",
+              "fast-loader"
+            ]
+          },
+          {
+            "status": "warnings",
+            "reason": "CATALYST_GROSS_PORTS",
+            "count": 6,
+            "examples": [
+              "atomic-bomb",
+              "fission-reactor-equipment",
+              "nuclear-fuel",
+              "spidertron"
+            ]
+          }
+        ],
+        "cells": [
+          {
+            "item": "accumulator",
+            "status": "built"
+          },
+          {
+            "item": "active-provider-chest",
+            "status": "built"
+          },
+          {
+            "item": "advanced-circuit",
+            "status": "built"
+          },
+          {
+            "item": "arithmetic-combinator",
+            "status": "built"
+          },
+          {
+            "item": "artillery-shell",
+            "status": "built"
+          },
+          {
+            "item": "artillery-turret",
+            "status": "built"
+          },
+          {
+            "item": "artillery-wagon",
+            "status": "built"
+          },
+          {
+            "item": "assembling-machine-1",
+            "status": "built"
+          },
+          {
+            "item": "assembling-machine-2",
+            "status": "built"
+          },
+          {
+            "item": "assembling-machine-3",
+            "status": "built"
+          },
+          {
+            "item": "atomic-bomb",
+            "status": "warnings",
+            "reason": "CATALYST_GROSS_PORTS"
+          },
+          {
+            "item": "automation-science-pack",
+            "status": "built"
+          },
+          {
+            "item": "barrel",
+            "status": "built"
+          },
+          {
+            "item": "battery",
+            "status": "built"
+          },
+          {
+            "item": "battery-equipment",
+            "status": "built"
+          },
+          {
+            "item": "battery-mk2-equipment",
+            "status": "built"
+          },
+          {
+            "item": "beacon",
+            "status": "built"
+          },
+          {
+            "item": "belt-immunity-equipment",
+            "status": "built"
+          },
+          {
+            "item": "big-electric-pole",
+            "status": "built"
+          },
+          {
+            "item": "boiler",
+            "status": "built"
+          },
+          {
+            "item": "buffer-chest",
+            "status": "built"
+          },
+          {
+            "item": "bulk-inserter",
+            "status": "built"
+          },
+          {
+            "item": "burner-inserter",
+            "status": "built"
+          },
+          {
+            "item": "burner-mining-drill",
+            "status": "built"
+          },
+          {
+            "item": "cannon-shell",
+            "status": "built"
+          },
+          {
+            "item": "car",
+            "status": "built"
+          },
+          {
+            "item": "cargo-landing-pad",
+            "status": "built"
+          },
+          {
+            "item": "cargo-wagon",
+            "status": "built"
+          },
+          {
+            "item": "centrifuge",
+            "status": "built"
+          },
+          {
+            "item": "chemical-plant",
+            "status": "built"
+          },
+          {
+            "item": "chemical-science-pack",
+            "status": "built"
+          },
+          {
+            "item": "cliff-explosives",
+            "status": "built"
+          },
+          {
+            "item": "cluster-grenade",
+            "status": "built"
+          },
+          {
+            "item": "combat-shotgun",
+            "status": "built"
+          },
+          {
+            "item": "concrete",
+            "status": "built"
+          },
+          {
+            "item": "constant-combinator",
+            "status": "built"
+          },
+          {
+            "item": "construction-robot",
+            "status": "built"
+          },
+          {
+            "item": "copper-cable",
+            "status": "built"
+          },
+          {
+            "item": "copper-plate",
+            "status": "built"
+          },
+          {
+            "item": "crude-oil",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "crude-oil-barrel",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "decider-combinator",
+            "status": "built"
+          },
+          {
+            "item": "defender-capsule",
+            "status": "built"
+          },
+          {
+            "item": "destroyer-capsule",
+            "status": "built"
+          },
+          {
+            "item": "discharge-defense-equipment",
+            "status": "built"
+          },
+          {
+            "item": "display-panel",
+            "status": "built"
+          },
+          {
+            "item": "distractor-capsule",
+            "status": "built"
+          },
+          {
+            "item": "efficiency-module",
+            "status": "built"
+          },
+          {
+            "item": "efficiency-module-2",
+            "status": "built"
+          },
+          {
+            "item": "efficiency-module-3",
+            "status": "built"
+          },
+          {
+            "item": "electric-engine-unit",
+            "status": "built"
+          },
+          {
+            "item": "electric-furnace",
+            "status": "built"
+          },
+          {
+            "item": "electric-mining-drill",
+            "status": "built"
+          },
+          {
+            "item": "electronic-circuit",
+            "status": "built"
+          },
+          {
+            "item": "energy-shield-equipment",
+            "status": "built"
+          },
+          {
+            "item": "energy-shield-mk2-equipment",
+            "status": "built"
+          },
+          {
+            "item": "engine-unit",
+            "status": "built"
+          },
+          {
+            "item": "exoskeleton-equipment",
+            "status": "built"
+          },
+          {
+            "item": "explosive-cannon-shell",
+            "status": "built"
+          },
+          {
+            "item": "explosive-rocket",
+            "status": "built"
+          },
+          {
+            "item": "explosive-uranium-cannon-shell",
+            "status": "built"
+          },
+          {
+            "item": "explosives",
+            "status": "built"
+          },
+          {
+            "item": "express-loader",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "express-splitter",
+            "status": "built"
+          },
+          {
+            "item": "express-transport-belt",
+            "status": "built"
+          },
+          {
+            "item": "express-underground-belt",
+            "status": "built"
+          },
+          {
+            "item": "fast-inserter",
+            "status": "built"
+          },
+          {
+            "item": "fast-loader",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "fast-splitter",
+            "status": "built"
+          },
+          {
+            "item": "fast-transport-belt",
+            "status": "built"
+          },
+          {
+            "item": "fast-underground-belt",
+            "status": "built"
+          },
+          {
+            "item": "firearm-magazine",
+            "status": "built"
+          },
+          {
+            "item": "fission-reactor-equipment",
+            "status": "warnings",
+            "reason": "CATALYST_GROSS_PORTS"
+          },
+          {
+            "item": "flamethrower",
+            "status": "built"
+          },
+          {
+            "item": "flamethrower-ammo",
+            "status": "built"
+          },
+          {
+            "item": "flamethrower-turret",
+            "status": "built"
+          },
+          {
+            "item": "fluid-wagon",
+            "status": "built"
+          },
+          {
+            "item": "flying-robot-frame",
+            "status": "built"
+          },
+          {
+            "item": "gate",
+            "status": "built"
+          },
+          {
+            "item": "grenade",
+            "status": "built"
+          },
+          {
+            "item": "gun-turret",
+            "status": "built"
+          },
+          {
+            "item": "hazard-concrete",
+            "status": "built"
+          },
+          {
+            "item": "heat-exchanger",
+            "status": "built"
+          },
+          {
+            "item": "heat-pipe",
+            "status": "built"
+          },
+          {
+            "item": "heavy-armor",
+            "status": "built"
+          },
+          {
+            "item": "heavy-oil",
+            "status": "built"
+          },
+          {
+            "item": "heavy-oil-barrel",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "inserter",
+            "status": "built"
+          },
+          {
+            "item": "iron-chest",
+            "status": "built"
+          },
+          {
+            "item": "iron-gear-wheel",
+            "status": "built"
+          },
+          {
+            "item": "iron-plate",
+            "status": "built"
+          },
+          {
+            "item": "iron-stick",
+            "status": "built"
+          },
+          {
+            "item": "lab",
+            "status": "built"
+          },
+          {
+            "item": "land-mine",
+            "status": "built"
+          },
+          {
+            "item": "landfill",
+            "status": "built"
+          },
+          {
+            "item": "laser-turret",
+            "status": "built"
+          },
+          {
+            "item": "light-armor",
+            "status": "built"
+          },
+          {
+            "item": "light-oil",
+            "status": "built"
+          },
+          {
+            "item": "light-oil-barrel",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "loader",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "locomotive",
+            "status": "built"
+          },
+          {
+            "item": "logistic-robot",
+            "status": "built"
+          },
+          {
+            "item": "logistic-science-pack",
+            "status": "built"
+          },
+          {
+            "item": "long-handed-inserter",
+            "status": "built"
+          },
+          {
+            "item": "low-density-structure",
+            "status": "built"
+          },
+          {
+            "item": "lubricant",
+            "status": "built"
+          },
+          {
+            "item": "lubricant-barrel",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "medium-electric-pole",
+            "status": "built"
+          },
+          {
+            "item": "military-science-pack",
+            "status": "built"
+          },
+          {
+            "item": "modular-armor",
+            "status": "built"
+          },
+          {
+            "item": "night-vision-equipment",
+            "status": "built"
+          },
+          {
+            "item": "nuclear-fuel",
+            "status": "warnings",
+            "reason": "CATALYST_GROSS_PORTS"
+          },
+          {
+            "item": "nuclear-reactor",
+            "status": "built"
+          },
+          {
+            "item": "offshore-pump",
+            "status": "built"
+          },
+          {
+            "item": "oil-refinery",
+            "status": "built"
+          },
+          {
+            "item": "passive-provider-chest",
+            "status": "built"
+          },
+          {
+            "item": "personal-laser-defense-equipment",
+            "status": "built"
+          },
+          {
+            "item": "personal-roboport-equipment",
+            "status": "built"
+          },
+          {
+            "item": "personal-roboport-mk2-equipment",
+            "status": "built"
+          },
+          {
+            "item": "petroleum-gas",
+            "status": "built"
+          },
+          {
+            "item": "petroleum-gas-barrel",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "piercing-rounds-magazine",
+            "status": "built"
+          },
+          {
+            "item": "piercing-shotgun-shell",
+            "status": "built"
+          },
+          {
+            "item": "pipe",
+            "status": "built"
+          },
+          {
+            "item": "pipe-to-ground",
+            "status": "built"
+          },
+          {
+            "item": "pistol",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "plastic-bar",
+            "status": "built"
+          },
+          {
+            "item": "poison-capsule",
+            "status": "built"
+          },
+          {
+            "item": "power-armor",
+            "status": "built"
+          },
+          {
+            "item": "power-armor-mk2",
+            "status": "built"
+          },
+          {
+            "item": "power-switch",
+            "status": "built"
+          },
+          {
+            "item": "processing-unit",
+            "status": "built"
+          },
+          {
+            "item": "production-science-pack",
+            "status": "built"
+          },
+          {
+            "item": "productivity-module",
+            "status": "built"
+          },
+          {
+            "item": "productivity-module-2",
+            "status": "built"
+          },
+          {
+            "item": "productivity-module-3",
+            "status": "built"
+          },
+          {
+            "item": "programmable-speaker",
+            "status": "built"
+          },
+          {
+            "item": "pump",
+            "status": "built"
+          },
+          {
+            "item": "pumpjack",
+            "status": "built"
+          },
+          {
+            "item": "radar",
+            "status": "built"
+          },
+          {
+            "item": "rail",
+            "status": "built"
+          },
+          {
+            "item": "rail-chain-signal",
+            "status": "built"
+          },
+          {
+            "item": "rail-signal",
+            "status": "built"
+          },
+          {
+            "item": "refined-concrete",
+            "status": "built"
+          },
+          {
+            "item": "refined-hazard-concrete",
+            "status": "built"
+          },
+          {
+            "item": "repair-pack",
+            "status": "built"
+          },
+          {
+            "item": "requester-chest",
+            "status": "built"
+          },
+          {
+            "item": "research",
+            "status": "built"
+          },
+          {
+            "item": "roboport",
+            "status": "built"
+          },
+          {
+            "item": "rocket",
+            "status": "built"
+          },
+          {
+            "item": "rocket-fuel",
+            "status": "built"
+          },
+          {
+            "item": "rocket-launcher",
+            "status": "built"
+          },
+          {
+            "item": "rocket-part",
+            "status": "built"
+          },
+          {
+            "item": "rocket-silo",
+            "status": "built"
+          },
+          {
+            "item": "satellite",
+            "status": "built"
+          },
+          {
+            "item": "selector-combinator",
+            "status": "built"
+          },
+          {
+            "item": "shotgun",
+            "status": "built"
+          },
+          {
+            "item": "shotgun-shell",
+            "status": "built"
+          },
+          {
+            "item": "slowdown-capsule",
+            "status": "built"
+          },
+          {
+            "item": "small-electric-pole",
+            "status": "built"
+          },
+          {
+            "item": "small-lamp",
+            "status": "built"
+          },
+          {
+            "item": "solar-panel",
+            "status": "built"
+          },
+          {
+            "item": "solar-panel-equipment",
+            "status": "built"
+          },
+          {
+            "item": "solid-fuel",
+            "status": "built"
+          },
+          {
+            "item": "speed-module",
+            "status": "built"
+          },
+          {
+            "item": "speed-module-2",
+            "status": "built"
+          },
+          {
+            "item": "speed-module-3",
+            "status": "built"
+          },
+          {
+            "item": "spidertron",
+            "status": "warnings",
+            "reason": "CATALYST_GROSS_PORTS"
+          },
+          {
+            "item": "splitter",
+            "status": "built"
+          },
+          {
+            "item": "steam-engine",
+            "status": "built"
+          },
+          {
+            "item": "steam-turbine",
+            "status": "built"
+          },
+          {
+            "item": "steel-chest",
+            "status": "built"
+          },
+          {
+            "item": "steel-furnace",
+            "status": "built"
+          },
+          {
+            "item": "steel-plate",
+            "status": "built"
+          },
+          {
+            "item": "stone-brick",
+            "status": "built"
+          },
+          {
+            "item": "stone-furnace",
+            "status": "built"
+          },
+          {
+            "item": "stone-wall",
+            "status": "built"
+          },
+          {
+            "item": "storage-chest",
+            "status": "built"
+          },
+          {
+            "item": "storage-tank",
+            "status": "built"
+          },
+          {
+            "item": "submachine-gun",
+            "status": "built"
+          },
+          {
+            "item": "substation",
+            "status": "built"
+          },
+          {
+            "item": "sulfur",
+            "status": "built"
+          },
+          {
+            "item": "sulfuric-acid",
+            "status": "built"
+          },
+          {
+            "item": "sulfuric-acid-barrel",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "tank",
+            "status": "built"
+          },
+          {
+            "item": "train-stop",
+            "status": "built"
+          },
+          {
+            "item": "transport-belt",
+            "status": "built"
+          },
+          {
+            "item": "underground-belt",
+            "status": "built"
+          },
+          {
+            "item": "uranium-235",
+            "status": "warnings",
+            "reason": "CATALYST_GROSS_PORTS"
+          },
+          {
+            "item": "uranium-238",
+            "status": "built"
+          },
+          {
+            "item": "uranium-cannon-shell",
+            "status": "built"
+          },
+          {
+            "item": "uranium-fuel-cell",
+            "status": "warnings",
+            "reason": "CATALYST_GROSS_PORTS"
+          },
+          {
+            "item": "uranium-rounds-magazine",
+            "status": "built"
+          },
+          {
+            "item": "utility-science-pack",
+            "status": "built"
+          },
+          {
+            "item": "water",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "water-barrel",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "wooden-chest",
+            "status": "built"
+          }
+        ]
+      },
+      {
+        "optionSet": "red",
+        "rate": 0.1,
+        "items": 197,
+        "built": 184,
+        "warnings": 60,
+        "unbuildable": 13,
+        "validation": 0,
+        "exception": 0,
+        "skipped": 0,
+        "reasons": [
+          {
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)",
+            "count": 13,
+            "examples": [
+              "crude-oil",
+              "crude-oil-barrel",
+              "express-loader",
+              "fast-loader"
+            ]
+          },
+          {
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK",
+            "count": 54,
+            "examples": [
+              "active-provider-chest",
+              "arithmetic-combinator",
+              "artillery-shell",
+              "artillery-turret"
+            ]
+          },
+          {
+            "status": "warnings",
+            "reason": "CATALYST_GROSS_PORTS",
+            "count": 4,
+            "examples": [
+              "atomic-bomb",
+              "nuclear-fuel",
+              "uranium-235",
+              "uranium-fuel-cell"
+            ]
+          },
+          {
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK, CATALYST_GROSS_PORTS",
+            "count": 2,
+            "examples": [
+              "fission-reactor-equipment",
+              "spidertron"
+            ]
+          }
+        ],
+        "cells": [
+          {
+            "item": "accumulator",
+            "status": "built"
+          },
+          {
+            "item": "active-provider-chest",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "advanced-circuit",
+            "status": "built"
+          },
+          {
+            "item": "arithmetic-combinator",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "artillery-shell",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "artillery-turret",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "artillery-wagon",
+            "status": "built"
+          },
+          {
+            "item": "assembling-machine-1",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "assembling-machine-2",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "assembling-machine-3",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "atomic-bomb",
+            "status": "warnings",
+            "reason": "CATALYST_GROSS_PORTS"
+          },
+          {
+            "item": "automation-science-pack",
+            "status": "built"
+          },
+          {
+            "item": "barrel",
+            "status": "built"
+          },
+          {
+            "item": "battery",
+            "status": "built"
+          },
+          {
+            "item": "battery-equipment",
+            "status": "built"
+          },
+          {
+            "item": "battery-mk2-equipment",
+            "status": "built"
+          },
+          {
+            "item": "beacon",
+            "status": "built"
+          },
+          {
+            "item": "belt-immunity-equipment",
+            "status": "built"
+          },
+          {
+            "item": "big-electric-pole",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "boiler",
+            "status": "built"
+          },
+          {
+            "item": "buffer-chest",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "bulk-inserter",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "burner-inserter",
+            "status": "built"
+          },
+          {
+            "item": "burner-mining-drill",
+            "status": "built"
+          },
+          {
+            "item": "cannon-shell",
+            "status": "built"
+          },
+          {
+            "item": "car",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "cargo-landing-pad",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "cargo-wagon",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "centrifuge",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "chemical-plant",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "chemical-science-pack",
+            "status": "built"
+          },
+          {
+            "item": "cliff-explosives",
+            "status": "built"
+          },
+          {
+            "item": "cluster-grenade",
+            "status": "built"
+          },
+          {
+            "item": "combat-shotgun",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "concrete",
+            "status": "built"
+          },
+          {
+            "item": "constant-combinator",
+            "status": "built"
+          },
+          {
+            "item": "construction-robot",
+            "status": "built"
+          },
+          {
+            "item": "copper-cable",
+            "status": "built"
+          },
+          {
+            "item": "copper-plate",
+            "status": "built"
+          },
+          {
+            "item": "crude-oil",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "crude-oil-barrel",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "decider-combinator",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "defender-capsule",
+            "status": "built"
+          },
+          {
+            "item": "destroyer-capsule",
+            "status": "built"
+          },
+          {
+            "item": "discharge-defense-equipment",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "display-panel",
+            "status": "built"
+          },
+          {
+            "item": "distractor-capsule",
+            "status": "built"
+          },
+          {
+            "item": "efficiency-module",
+            "status": "built"
+          },
+          {
+            "item": "efficiency-module-2",
+            "status": "built"
+          },
+          {
+            "item": "efficiency-module-3",
+            "status": "built"
+          },
+          {
+            "item": "electric-engine-unit",
+            "status": "built"
+          },
+          {
+            "item": "electric-furnace",
+            "status": "built"
+          },
+          {
+            "item": "electric-mining-drill",
+            "status": "built"
+          },
+          {
+            "item": "electronic-circuit",
+            "status": "built"
+          },
+          {
+            "item": "energy-shield-equipment",
+            "status": "built"
+          },
+          {
+            "item": "energy-shield-mk2-equipment",
+            "status": "built"
+          },
+          {
+            "item": "engine-unit",
+            "status": "built"
+          },
+          {
+            "item": "exoskeleton-equipment",
+            "status": "built"
+          },
+          {
+            "item": "explosive-cannon-shell",
+            "status": "built"
+          },
+          {
+            "item": "explosive-rocket",
+            "status": "built"
+          },
+          {
+            "item": "explosive-uranium-cannon-shell",
+            "status": "built"
+          },
+          {
+            "item": "explosives",
+            "status": "built"
+          },
+          {
+            "item": "express-loader",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "express-splitter",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "express-transport-belt",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "express-underground-belt",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "fast-inserter",
+            "status": "built"
+          },
+          {
+            "item": "fast-loader",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "fast-splitter",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "fast-transport-belt",
+            "status": "built"
+          },
+          {
+            "item": "fast-underground-belt",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "firearm-magazine",
+            "status": "built"
+          },
+          {
+            "item": "fission-reactor-equipment",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK, CATALYST_GROSS_PORTS"
+          },
+          {
+            "item": "flamethrower",
+            "status": "built"
+          },
+          {
+            "item": "flamethrower-ammo",
+            "status": "built"
+          },
+          {
+            "item": "flamethrower-turret",
+            "status": "built"
+          },
+          {
+            "item": "fluid-wagon",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "flying-robot-frame",
+            "status": "built"
+          },
+          {
+            "item": "gate",
+            "status": "built"
+          },
+          {
+            "item": "grenade",
+            "status": "built"
+          },
+          {
+            "item": "gun-turret",
+            "status": "built"
+          },
+          {
+            "item": "hazard-concrete",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "heat-exchanger",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "heat-pipe",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "heavy-armor",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "heavy-oil",
+            "status": "built"
+          },
+          {
+            "item": "heavy-oil-barrel",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "inserter",
+            "status": "built"
+          },
+          {
+            "item": "iron-chest",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "iron-gear-wheel",
+            "status": "built"
+          },
+          {
+            "item": "iron-plate",
+            "status": "built"
+          },
+          {
+            "item": "iron-stick",
+            "status": "built"
+          },
+          {
+            "item": "lab",
+            "status": "built"
+          },
+          {
+            "item": "land-mine",
+            "status": "built"
+          },
+          {
+            "item": "landfill",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "laser-turret",
+            "status": "built"
+          },
+          {
+            "item": "light-armor",
+            "status": "built"
+          },
+          {
+            "item": "light-oil",
+            "status": "built"
+          },
+          {
+            "item": "light-oil-barrel",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "loader",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "locomotive",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "logistic-robot",
+            "status": "built"
+          },
+          {
+            "item": "logistic-science-pack",
+            "status": "built"
+          },
+          {
+            "item": "long-handed-inserter",
+            "status": "built"
+          },
+          {
+            "item": "low-density-structure",
+            "status": "built"
+          },
+          {
+            "item": "lubricant",
+            "status": "built"
+          },
+          {
+            "item": "lubricant-barrel",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "medium-electric-pole",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "military-science-pack",
+            "status": "built"
+          },
+          {
+            "item": "modular-armor",
+            "status": "built"
+          },
+          {
+            "item": "night-vision-equipment",
+            "status": "built"
+          },
+          {
+            "item": "nuclear-fuel",
+            "status": "warnings",
+            "reason": "CATALYST_GROSS_PORTS"
+          },
+          {
+            "item": "nuclear-reactor",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "offshore-pump",
+            "status": "built"
+          },
+          {
+            "item": "oil-refinery",
+            "status": "built"
+          },
+          {
+            "item": "passive-provider-chest",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "personal-laser-defense-equipment",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "personal-roboport-equipment",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "personal-roboport-mk2-equipment",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "petroleum-gas",
+            "status": "built"
+          },
+          {
+            "item": "petroleum-gas-barrel",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "piercing-rounds-magazine",
+            "status": "built"
+          },
+          {
+            "item": "piercing-shotgun-shell",
+            "status": "built"
+          },
+          {
+            "item": "pipe",
+            "status": "built"
+          },
+          {
+            "item": "pipe-to-ground",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "pistol",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "plastic-bar",
+            "status": "built"
+          },
+          {
+            "item": "poison-capsule",
+            "status": "built"
+          },
+          {
+            "item": "power-armor",
+            "status": "built"
+          },
+          {
+            "item": "power-armor-mk2",
+            "status": "built"
+          },
+          {
+            "item": "power-switch",
+            "status": "built"
+          },
+          {
+            "item": "processing-unit",
+            "status": "built"
+          },
+          {
+            "item": "production-science-pack",
+            "status": "built"
+          },
+          {
+            "item": "productivity-module",
+            "status": "built"
+          },
+          {
+            "item": "productivity-module-2",
+            "status": "built"
+          },
+          {
+            "item": "productivity-module-3",
+            "status": "built"
+          },
+          {
+            "item": "programmable-speaker",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "pump",
+            "status": "built"
+          },
+          {
+            "item": "pumpjack",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "radar",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "rail",
+            "status": "built"
+          },
+          {
+            "item": "rail-chain-signal",
+            "status": "built"
+          },
+          {
+            "item": "rail-signal",
+            "status": "built"
+          },
+          {
+            "item": "refined-concrete",
+            "status": "built"
+          },
+          {
+            "item": "refined-hazard-concrete",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "repair-pack",
+            "status": "built"
+          },
+          {
+            "item": "requester-chest",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "research",
+            "status": "built"
+          },
+          {
+            "item": "roboport",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "rocket",
+            "status": "built"
+          },
+          {
+            "item": "rocket-fuel",
+            "status": "built"
+          },
+          {
+            "item": "rocket-launcher",
+            "status": "built"
+          },
+          {
+            "item": "rocket-part",
+            "status": "built"
+          },
+          {
+            "item": "rocket-silo",
+            "status": "built"
+          },
+          {
+            "item": "satellite",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "selector-combinator",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "shotgun",
+            "status": "built"
+          },
+          {
+            "item": "shotgun-shell",
+            "status": "built"
+          },
+          {
+            "item": "slowdown-capsule",
+            "status": "built"
+          },
+          {
+            "item": "small-electric-pole",
+            "status": "built"
+          },
+          {
+            "item": "small-lamp",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "solar-panel",
+            "status": "built"
+          },
+          {
+            "item": "solar-panel-equipment",
+            "status": "built"
+          },
+          {
+            "item": "solid-fuel",
+            "status": "built"
+          },
+          {
+            "item": "speed-module",
+            "status": "built"
+          },
+          {
+            "item": "speed-module-2",
+            "status": "built"
+          },
+          {
+            "item": "speed-module-3",
+            "status": "built"
+          },
+          {
+            "item": "spidertron",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK, CATALYST_GROSS_PORTS"
+          },
+          {
+            "item": "splitter",
+            "status": "built"
+          },
+          {
+            "item": "steam-engine",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "steam-turbine",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "steel-chest",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "steel-furnace",
+            "status": "built"
+          },
+          {
+            "item": "steel-plate",
+            "status": "built"
+          },
+          {
+            "item": "stone-brick",
+            "status": "built"
+          },
+          {
+            "item": "stone-furnace",
+            "status": "built"
+          },
+          {
+            "item": "stone-wall",
+            "status": "built"
+          },
+          {
+            "item": "storage-chest",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "storage-tank",
+            "status": "built"
+          },
+          {
+            "item": "submachine-gun",
+            "status": "built"
+          },
+          {
+            "item": "substation",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "sulfur",
+            "status": "built"
+          },
+          {
+            "item": "sulfuric-acid",
+            "status": "built"
+          },
+          {
+            "item": "sulfuric-acid-barrel",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "tank",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "train-stop",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "transport-belt",
+            "status": "built"
+          },
+          {
+            "item": "underground-belt",
+            "status": "built"
+          },
+          {
+            "item": "uranium-235",
+            "status": "warnings",
+            "reason": "CATALYST_GROSS_PORTS"
+          },
+          {
+            "item": "uranium-238",
+            "status": "built"
+          },
+          {
+            "item": "uranium-cannon-shell",
+            "status": "built"
+          },
+          {
+            "item": "uranium-fuel-cell",
+            "status": "warnings",
+            "reason": "CATALYST_GROSS_PORTS"
+          },
+          {
+            "item": "uranium-rounds-magazine",
+            "status": "built"
+          },
+          {
+            "item": "utility-science-pack",
+            "status": "built"
+          },
+          {
+            "item": "water",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "water-barrel",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "wooden-chest",
+            "status": "built"
+          }
+        ]
+      },
+      {
+        "optionSet": "red",
+        "rate": 1,
+        "items": 197,
+        "built": 184,
+        "warnings": 57,
+        "unbuildable": 13,
+        "validation": 0,
+        "exception": 0,
+        "skipped": 0,
+        "reasons": [
+          {
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)",
+            "count": 13,
+            "examples": [
+              "crude-oil",
+              "crude-oil-barrel",
+              "express-loader",
+              "fast-loader"
+            ]
+          },
+          {
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK",
+            "count": 51,
+            "examples": [
+              "active-provider-chest",
+              "arithmetic-combinator",
+              "artillery-shell",
+              "assembling-machine-1"
+            ]
+          },
+          {
+            "status": "warnings",
+            "reason": "CATALYST_GROSS_PORTS",
+            "count": 4,
+            "examples": [
+              "atomic-bomb",
+              "nuclear-fuel",
+              "uranium-235",
+              "uranium-fuel-cell"
+            ]
+          },
+          {
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK, CATALYST_GROSS_PORTS",
+            "count": 2,
+            "examples": [
+              "fission-reactor-equipment",
+              "spidertron"
+            ]
+          }
+        ],
+        "cells": [
+          {
+            "item": "accumulator",
+            "status": "built"
+          },
+          {
+            "item": "active-provider-chest",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "advanced-circuit",
+            "status": "built"
+          },
+          {
+            "item": "arithmetic-combinator",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "artillery-shell",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "artillery-turret",
+            "status": "built"
+          },
+          {
+            "item": "artillery-wagon",
+            "status": "built"
+          },
+          {
+            "item": "assembling-machine-1",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "assembling-machine-2",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "assembling-machine-3",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "atomic-bomb",
+            "status": "warnings",
+            "reason": "CATALYST_GROSS_PORTS"
+          },
+          {
+            "item": "automation-science-pack",
+            "status": "built"
+          },
+          {
+            "item": "barrel",
+            "status": "built"
+          },
+          {
+            "item": "battery",
+            "status": "built"
+          },
+          {
+            "item": "battery-equipment",
+            "status": "built"
+          },
+          {
+            "item": "battery-mk2-equipment",
+            "status": "built"
+          },
+          {
+            "item": "beacon",
+            "status": "built"
+          },
+          {
+            "item": "belt-immunity-equipment",
+            "status": "built"
+          },
+          {
+            "item": "big-electric-pole",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "boiler",
+            "status": "built"
+          },
+          {
+            "item": "buffer-chest",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "bulk-inserter",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "burner-inserter",
+            "status": "built"
+          },
+          {
+            "item": "burner-mining-drill",
+            "status": "built"
+          },
+          {
+            "item": "cannon-shell",
+            "status": "built"
+          },
+          {
+            "item": "car",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "cargo-landing-pad",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "cargo-wagon",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "centrifuge",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "chemical-plant",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "chemical-science-pack",
+            "status": "built"
+          },
+          {
+            "item": "cliff-explosives",
+            "status": "built"
+          },
+          {
+            "item": "cluster-grenade",
+            "status": "built"
+          },
+          {
+            "item": "combat-shotgun",
+            "status": "built"
+          },
+          {
+            "item": "concrete",
+            "status": "built"
+          },
+          {
+            "item": "constant-combinator",
+            "status": "built"
+          },
+          {
+            "item": "construction-robot",
+            "status": "built"
+          },
+          {
+            "item": "copper-cable",
+            "status": "built"
+          },
+          {
+            "item": "copper-plate",
+            "status": "built"
+          },
+          {
+            "item": "crude-oil",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "crude-oil-barrel",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "decider-combinator",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "defender-capsule",
+            "status": "built"
+          },
+          {
+            "item": "destroyer-capsule",
+            "status": "built"
+          },
+          {
+            "item": "discharge-defense-equipment",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "display-panel",
+            "status": "built"
+          },
+          {
+            "item": "distractor-capsule",
+            "status": "built"
+          },
+          {
+            "item": "efficiency-module",
+            "status": "built"
+          },
+          {
+            "item": "efficiency-module-2",
+            "status": "built"
+          },
+          {
+            "item": "efficiency-module-3",
+            "status": "built"
+          },
+          {
+            "item": "electric-engine-unit",
+            "status": "built"
+          },
+          {
+            "item": "electric-furnace",
+            "status": "built"
+          },
+          {
+            "item": "electric-mining-drill",
+            "status": "built"
+          },
+          {
+            "item": "electronic-circuit",
+            "status": "built"
+          },
+          {
+            "item": "energy-shield-equipment",
+            "status": "built"
+          },
+          {
+            "item": "energy-shield-mk2-equipment",
+            "status": "built"
+          },
+          {
+            "item": "engine-unit",
+            "status": "built"
+          },
+          {
+            "item": "exoskeleton-equipment",
+            "status": "built"
+          },
+          {
+            "item": "explosive-cannon-shell",
+            "status": "built"
+          },
+          {
+            "item": "explosive-rocket",
+            "status": "built"
+          },
+          {
+            "item": "explosive-uranium-cannon-shell",
+            "status": "built"
+          },
+          {
+            "item": "explosives",
+            "status": "built"
+          },
+          {
+            "item": "express-loader",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "express-splitter",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "express-transport-belt",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "express-underground-belt",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "fast-inserter",
+            "status": "built"
+          },
+          {
+            "item": "fast-loader",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "fast-splitter",
+            "status": "built"
+          },
+          {
+            "item": "fast-transport-belt",
+            "status": "built"
+          },
+          {
+            "item": "fast-underground-belt",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "firearm-magazine",
+            "status": "built"
+          },
+          {
+            "item": "fission-reactor-equipment",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK, CATALYST_GROSS_PORTS"
+          },
+          {
+            "item": "flamethrower",
+            "status": "built"
+          },
+          {
+            "item": "flamethrower-ammo",
+            "status": "built"
+          },
+          {
+            "item": "flamethrower-turret",
+            "status": "built"
+          },
+          {
+            "item": "fluid-wagon",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "flying-robot-frame",
+            "status": "built"
+          },
+          {
+            "item": "gate",
+            "status": "built"
+          },
+          {
+            "item": "grenade",
+            "status": "built"
+          },
+          {
+            "item": "gun-turret",
+            "status": "built"
+          },
+          {
+            "item": "hazard-concrete",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "heat-exchanger",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "heat-pipe",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "heavy-armor",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "heavy-oil",
+            "status": "built"
+          },
+          {
+            "item": "heavy-oil-barrel",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "inserter",
+            "status": "built"
+          },
+          {
+            "item": "iron-chest",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "iron-gear-wheel",
+            "status": "built"
+          },
+          {
+            "item": "iron-plate",
+            "status": "built"
+          },
+          {
+            "item": "iron-stick",
+            "status": "built"
+          },
+          {
+            "item": "lab",
+            "status": "built"
+          },
+          {
+            "item": "land-mine",
+            "status": "built"
+          },
+          {
+            "item": "landfill",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "laser-turret",
+            "status": "built"
+          },
+          {
+            "item": "light-armor",
+            "status": "built"
+          },
+          {
+            "item": "light-oil",
+            "status": "built"
+          },
+          {
+            "item": "light-oil-barrel",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "loader",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "locomotive",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "logistic-robot",
+            "status": "built"
+          },
+          {
+            "item": "logistic-science-pack",
+            "status": "built"
+          },
+          {
+            "item": "long-handed-inserter",
+            "status": "built"
+          },
+          {
+            "item": "low-density-structure",
+            "status": "built"
+          },
+          {
+            "item": "lubricant",
+            "status": "built"
+          },
+          {
+            "item": "lubricant-barrel",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "medium-electric-pole",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "military-science-pack",
+            "status": "built"
+          },
+          {
+            "item": "modular-armor",
+            "status": "built"
+          },
+          {
+            "item": "night-vision-equipment",
+            "status": "built"
+          },
+          {
+            "item": "nuclear-fuel",
+            "status": "warnings",
+            "reason": "CATALYST_GROSS_PORTS"
+          },
+          {
+            "item": "nuclear-reactor",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "offshore-pump",
+            "status": "built"
+          },
+          {
+            "item": "oil-refinery",
+            "status": "built"
+          },
+          {
+            "item": "passive-provider-chest",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "personal-laser-defense-equipment",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "personal-roboport-equipment",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "personal-roboport-mk2-equipment",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "petroleum-gas",
+            "status": "built"
+          },
+          {
+            "item": "petroleum-gas-barrel",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "piercing-rounds-magazine",
+            "status": "built"
+          },
+          {
+            "item": "piercing-shotgun-shell",
+            "status": "built"
+          },
+          {
+            "item": "pipe",
+            "status": "built"
+          },
+          {
+            "item": "pipe-to-ground",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "pistol",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "plastic-bar",
+            "status": "built"
+          },
+          {
+            "item": "poison-capsule",
+            "status": "built"
+          },
+          {
+            "item": "power-armor",
+            "status": "built"
+          },
+          {
+            "item": "power-armor-mk2",
+            "status": "built"
+          },
+          {
+            "item": "power-switch",
+            "status": "built"
+          },
+          {
+            "item": "processing-unit",
+            "status": "built"
+          },
+          {
+            "item": "production-science-pack",
+            "status": "built"
+          },
+          {
+            "item": "productivity-module",
+            "status": "built"
+          },
+          {
+            "item": "productivity-module-2",
+            "status": "built"
+          },
+          {
+            "item": "productivity-module-3",
+            "status": "built"
+          },
+          {
+            "item": "programmable-speaker",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "pump",
+            "status": "built"
+          },
+          {
+            "item": "pumpjack",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "radar",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "rail",
+            "status": "built"
+          },
+          {
+            "item": "rail-chain-signal",
+            "status": "built"
+          },
+          {
+            "item": "rail-signal",
+            "status": "built"
+          },
+          {
+            "item": "refined-concrete",
+            "status": "built"
+          },
+          {
+            "item": "refined-hazard-concrete",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "repair-pack",
+            "status": "built"
+          },
+          {
+            "item": "requester-chest",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "research",
+            "status": "built"
+          },
+          {
+            "item": "roboport",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "rocket",
+            "status": "built"
+          },
+          {
+            "item": "rocket-fuel",
+            "status": "built"
+          },
+          {
+            "item": "rocket-launcher",
+            "status": "built"
+          },
+          {
+            "item": "rocket-part",
+            "status": "built"
+          },
+          {
+            "item": "rocket-silo",
+            "status": "built"
+          },
+          {
+            "item": "satellite",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "selector-combinator",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "shotgun",
+            "status": "built"
+          },
+          {
+            "item": "shotgun-shell",
+            "status": "built"
+          },
+          {
+            "item": "slowdown-capsule",
+            "status": "built"
+          },
+          {
+            "item": "small-electric-pole",
+            "status": "built"
+          },
+          {
+            "item": "small-lamp",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "solar-panel",
+            "status": "built"
+          },
+          {
+            "item": "solar-panel-equipment",
+            "status": "built"
+          },
+          {
+            "item": "solid-fuel",
+            "status": "built"
+          },
+          {
+            "item": "speed-module",
+            "status": "built"
+          },
+          {
+            "item": "speed-module-2",
+            "status": "built"
+          },
+          {
+            "item": "speed-module-3",
+            "status": "built"
+          },
+          {
+            "item": "spidertron",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK, CATALYST_GROSS_PORTS"
+          },
+          {
+            "item": "splitter",
+            "status": "built"
+          },
+          {
+            "item": "steam-engine",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "steam-turbine",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "steel-chest",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "steel-furnace",
+            "status": "built"
+          },
+          {
+            "item": "steel-plate",
+            "status": "built"
+          },
+          {
+            "item": "stone-brick",
+            "status": "built"
+          },
+          {
+            "item": "stone-furnace",
+            "status": "built"
+          },
+          {
+            "item": "stone-wall",
+            "status": "built"
+          },
+          {
+            "item": "storage-chest",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "storage-tank",
+            "status": "built"
+          },
+          {
+            "item": "submachine-gun",
+            "status": "built"
+          },
+          {
+            "item": "substation",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "sulfur",
+            "status": "built"
+          },
+          {
+            "item": "sulfuric-acid",
+            "status": "built"
+          },
+          {
+            "item": "sulfuric-acid-barrel",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "tank",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "train-stop",
+            "status": "warnings",
+            "reason": "BEACON_DENSITY_FALLBACK"
+          },
+          {
+            "item": "transport-belt",
+            "status": "built"
+          },
+          {
+            "item": "underground-belt",
+            "status": "built"
+          },
+          {
+            "item": "uranium-235",
+            "status": "warnings",
+            "reason": "CATALYST_GROSS_PORTS"
+          },
+          {
+            "item": "uranium-238",
+            "status": "built"
+          },
+          {
+            "item": "uranium-cannon-shell",
+            "status": "built"
+          },
+          {
+            "item": "uranium-fuel-cell",
+            "status": "warnings",
+            "reason": "CATALYST_GROSS_PORTS"
+          },
+          {
+            "item": "uranium-rounds-magazine",
+            "status": "built"
+          },
+          {
+            "item": "utility-science-pack",
+            "status": "built"
+          },
+          {
+            "item": "water",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "water-barrel",
+            "status": "unbuildable",
+            "reason": "No buildable recipe (NO_BUILDABLE_BLOCKS)"
+          },
+          {
+            "item": "wooden-chest",
+            "status": "built"
+          }
+        ]
+      }
+    ]
+  },
+  "references": [
+    {
+      "id": "ref-chem-neovortex",
+      "product": "chemical-science-pack",
+      "ratePerSecond": 0.75,
+      "status": "missing"
+    },
+    {
+      "id": "ref-red-circuit-pandu",
+      "product": "advanced-circuit",
+      "ratePerSecond": 1.5,
+      "status": "missing"
+    },
+    {
+      "id": "ref-red-circuit-impatient",
+      "product": "advanced-circuit",
+      "ratePerSecond": 1.5,
+      "status": "missing"
+    },
+    {
+      "id": "ref-red-circuit-honsik",
+      "product": "advanced-circuit",
+      "ratePerSecond": 30,
+      "status": "missing"
+    },
+    {
+      "id": "ref-green-circuit-alexis",
+      "product": "electronic-circuit",
+      "ratePerSecond": 40,
+      "status": "missing"
+    },
+    {
+      "id": "ref-circuit-book-ranzolger",
+      "product": "advanced-circuit",
+      "ratePerSecond": 11.25,
+      "status": "missing"
+    },
+    {
+      "id": "ref-pu-zuzudop",
+      "product": "processing-unit",
+      "ratePerSecond": 10.78,
+      "status": "missing"
+    },
+    {
+      "id": "ref-plastic-aquelajuno",
+      "product": "plastic-bar",
+      "ratePerSecond": 23.333,
+      "status": "missing"
+    }
+  ]
+}

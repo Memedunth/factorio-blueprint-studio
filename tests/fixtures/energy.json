@@ -1,0 +1,374 @@
+{
+ "set": "energy",
+ "factorioVersion": "2.1.25",
+ "blueprintOffset": {
+  "x": 0,
+  "y": 0
+ },
+ "entities": [
+  {
+   "entityNumber": 1,
+   "name": "offshore-pump",
+   "type": "offshore-pump",
+   "position": {
+    "x": 3.5,
+    "y": 11.5
+   },
+   "direction": 12,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     2.453125,
+     10.90234375
+    ],
+    [
+     3.796875,
+     12.09765625
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 3.5,
+    "y": 11.5
+   }
+  },
+  {
+   "entityNumber": 2,
+   "name": "steam-engine",
+   "type": "generator",
+   "position": {
+    "x": 5.5,
+    "y": 7.5
+   },
+   "direction": 0,
+   "tileWidth": 3,
+   "tileHeight": 5,
+   "prototypeTileWidth": 3,
+   "prototypeTileHeight": 5,
+   "boundingBox": [
+    [
+     4.25,
+     5.15234375
+    ],
+    [
+     6.75,
+     9.84765625
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 5.5,
+    "y": 7.5
+   }
+  },
+  {
+   "entityNumber": 3,
+   "name": "boiler",
+   "type": "boiler",
+   "position": {
+    "x": 5.5,
+    "y": 11
+   },
+   "direction": 0,
+   "tileWidth": 3,
+   "tileHeight": 2,
+   "prototypeTileWidth": 3,
+   "prototypeTileHeight": 2,
+   "boundingBox": [
+    [
+     4.2109375,
+     10.2109375
+    ],
+    [
+     6.7890625,
+     11.7890625
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 5.5,
+    "y": 11
+   }
+  },
+  {
+   "entityNumber": 4,
+   "name": "solar-panel",
+   "type": "solar-panel",
+   "position": {
+    "x": 13.5,
+    "y": 1.5
+   },
+   "direction": 0,
+   "tileWidth": 3,
+   "tileHeight": 3,
+   "prototypeTileWidth": 3,
+   "prototypeTileHeight": 3,
+   "boundingBox": [
+    [
+     12.15234375,
+     0.15234375
+    ],
+    [
+     14.84765625,
+     2.84765625
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 13.5,
+    "y": 1.5
+   }
+  },
+  {
+   "entityNumber": 5,
+   "name": "accumulator",
+   "type": "accumulator",
+   "position": {
+    "x": 16,
+    "y": 1
+   },
+   "direction": 0,
+   "tileWidth": 2,
+   "tileHeight": 2,
+   "prototypeTileWidth": 2,
+   "prototypeTileHeight": 2,
+   "boundingBox": [
+    [
+     15.1015625,
+     0.1015625
+    ],
+    [
+     16.8984375,
+     1.8984375
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 16,
+    "y": 1
+   }
+  },
+  {
+   "entityNumber": 6,
+   "name": "medium-electric-pole",
+   "type": "electric-pole",
+   "position": {
+    "x": 17.5,
+    "y": 0.5
+   },
+   "direction": 0,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     17.3515625,
+     0.3515625
+    ],
+    [
+     17.6484375,
+     0.6484375
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 17.5,
+    "y": 0.5
+   }
+  },
+  {
+   "entityNumber": 7,
+   "name": "nuclear-reactor",
+   "type": "reactor",
+   "position": {
+    "x": 32.5,
+    "y": 2.5
+   },
+   "direction": 0,
+   "tileWidth": 5,
+   "tileHeight": 5,
+   "prototypeTileWidth": 5,
+   "prototypeTileHeight": 5,
+   "boundingBox": [
+    [
+     30.30078125,
+     0.30078125
+    ],
+    [
+     34.69921875,
+     4.69921875
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 32.5,
+    "y": 2.5
+   }
+  },
+  {
+   "entityNumber": 8,
+   "name": "heat-pipe",
+   "type": "heat-pipe",
+   "position": {
+    "x": 35.5,
+    "y": 2.5
+   },
+   "direction": 0,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     35.203125,
+     2.203125
+    ],
+    [
+     35.796875,
+     2.796875
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 35.5,
+    "y": 2.5
+   }
+  },
+  {
+   "entityNumber": 9,
+   "name": "heat-pipe",
+   "type": "heat-pipe",
+   "position": {
+    "x": 36.5,
+    "y": 2.5
+   },
+   "direction": 0,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     36.203125,
+     2.203125
+    ],
+    [
+     36.796875,
+     2.796875
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 36.5,
+    "y": 2.5
+   }
+  },
+  {
+   "entityNumber": 10,
+   "name": "heat-pipe",
+   "type": "heat-pipe",
+   "position": {
+    "x": 37.5,
+    "y": 2.5
+   },
+   "direction": 0,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     37.203125,
+     2.203125
+    ],
+    [
+     37.796875,
+     2.796875
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 37.5,
+    "y": 2.5
+   }
+  },
+  {
+   "entityNumber": 11,
+   "name": "steam-turbine",
+   "type": "generator",
+   "position": {
+    "x": 38.5,
+    "y": -2.5
+   },
+   "direction": 0,
+   "tileWidth": 3,
+   "tileHeight": 5,
+   "prototypeTileWidth": 3,
+   "prototypeTileHeight": 5,
+   "boundingBox": [
+    [
+     37.25,
+     -4.84765625
+    ],
+    [
+     39.75,
+     -0.15234375
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 38.5,
+    "y": -2.5
+   }
+  },
+  {
+   "entityNumber": 12,
+   "name": "heat-exchanger",
+   "type": "boiler",
+   "position": {
+    "x": 38.5,
+    "y": 1
+   },
+   "direction": 0,
+   "tileWidth": 3,
+   "tileHeight": 2,
+   "prototypeTileWidth": 3,
+   "prototypeTileHeight": 2,
+   "boundingBox": [
+    [
+     37.2109375,
+     0.2109375
+    ],
+    [
+     39.7890625,
+     1.7890625
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 38.5,
+    "y": 1
+   }
+  },
+  {
+   "entityNumber": 13,
+   "name": "heat-pipe",
+   "type": "heat-pipe",
+   "position": {
+    "x": 38.5,
+    "y": 2.5
+   },
+   "direction": 0,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     38.203125,
+     2.203125
+    ],
+    [
+     38.796875,
+     2.796875
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 38.5,
+    "y": 2.5
+   }
+  }
+ ]
+}

@@ -1,0 +1,37 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "rootDir": "src",
+    "outDir": "dist-types",
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ]
+  },
+  "references": [
+    {
+      "path": "../../packages/ir"
+    },
+    {
+      "path": "../../packages/data"
+    },
+    {
+      "path": "../../packages/engine"
+    },
+    {
+      "path": "../../packages/renderer"
+    },
+    {
+      "path": "../../packages/mapgen"
+    },
+    {
+      "path": "../../packages/solver-highs"
+    }
+  ],
+  "include": [
+    "src",
+    "src/**/*.json"
+  ]
+}

@@ -1,0 +1,55 @@
+{
+ "scenario": "dense-rocket0.1-red--processing-unit.electronic-circuit",
+ "share": true,
+ "orePorts": 1,
+ "beacons": {
+  "needs": 6,
+  "least": true
+ },
+ "refine": 0,
+ "area": 414,
+ "joint": {
+  "belts": {
+   "0": [
+    [ 4, -1, 0, 0, 1, 2, 3 ]
+   ],
+   "1": [
+    [ 2, -1, 0, 1, 2, 3 ],
+    [ 3, 1, 1, 0 ]
+   ],
+   "2": [
+    [ 4, -1, 2, 0 ]
+   ],
+   "3": [
+    [ 1, 1, 2, 0, 1, 2 ]
+   ],
+   "4": [
+    [ 3, -1, 4, 0, 1, 2 ]
+   ]
+  },
+  "pipes": {}
+ },
+ "placement": {
+  "rows": [
+   [],
+   [ 3, 2, 1 ],
+   [],
+   [ 0, 4, 5, 6 ],
+   []
+  ],
+  "flipped": [],
+  "swapped": [ 0 ],
+  "padLeft": 1,
+  "padRight": 1,
+  "gaps": [ 0, 1, 0, 0, 0, 0, 0 ],
+  "beaconRows": [ 0, 2, 4 ]
+ },
+ "search": {
+  "seed": 2,
+  "rows": 5,
+  "steps": 80000,
+  "group": 4,
+  "seconds": 26.8,
+  "start": "MBM:6"
+ }
+}

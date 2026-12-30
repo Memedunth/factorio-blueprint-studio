@@ -1,0 +1,56 @@
+name: Site
+
+# Public site on GitHub Pages: every push to `main` that changes the site, and manually. Enable once: Settings → Pages →
+# Source: GitHub Actions.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**', '*.md', 'tests/**', '.github/ISSUE_TEMPLATE/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A deployment is not interrupted halfway; of several queued runs the last one remains.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # Pages is usually disabled in forks: the site is not deployed there.
+    if: github.repository == 'Memedunth/factorio-blueprint-studio'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '20'
+          cache: npm
+      - uses: ./.github/actions/setup-rust
+        with:
+          wasm-bindgen: 'true'
+      - run: npm ci
+      - run: npm run kernel:web
+      - id: pages
+        uses: actions/configure-pages@v6
+      # The site lives in the `/<repository>/` subfolder; `siteUrl.ts` and Vite take it from `--base`.
+      - run: npx vite build apps/web --base="${BASE_PATH}/"
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: apps/web/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

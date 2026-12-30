@@ -1,0 +1,45 @@
+{
+ "scenario": "chemical0.5-yellow-compact--plastic-bar",
+ "share": true,
+ "orePorts": 1,
+ "search": {
+  "seed": 4,
+  "rows": 1,
+  "steps": 80000,
+  "group": 4,
+  "seconds": 0.77,
+  "dropped": 25
+ },
+ "placement": {
+  "rows": [
+   [ 3, 1, 2, 4, 0 ]
+  ],
+  "flipped": [ 4 ],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0,
+  "gaps": [ 1, 1, 0, 0, 1 ]
+ },
+ "joint": {
+  "belts": {
+   "5": [
+    [ 0, 1, 4, 0 ]
+   ],
+   "6": [
+    [ 0, -1, 2, 0 ]
+   ],
+   "7": [
+    [ 1, -1, 0, 0 ]
+   ]
+  },
+  "pipes": {
+   "0": [ 2, 2 ],
+   "1": [ 2, 4 ],
+   "2": [ 0, 4 ],
+   "3": [ 0, 4 ],
+   "4": [ 0, 2 ]
+  }
+ },
+ "refine": 0,
+ "area": 260
+}

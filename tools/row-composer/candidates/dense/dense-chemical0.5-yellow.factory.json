@@ -1,0 +1,119 @@
+{
+ "scenario": "dense-chemical0.5-yellow",
+ "request": {
+  "itemId": "chemical-science-pack",
+  "ratePerSecond": 0.5,
+  "options": "yellow"
+ },
+ "order": [
+  "plastic-bar#0",
+  "engines#0",
+  "circuits#0",
+  "chemical-science-pack#0"
+ ],
+ "area": 1680,
+ "tracks": 3,
+ "mouth": 1,
+ "columns": {
+  "towers": [
+   [
+    {
+     "left": [
+      "plastic-bar#0",
+      "engines#0"
+     ],
+     "right": [
+      "circuits#0",
+      "chemical-science-pack#0"
+     ],
+     "seam": 0
+    }
+   ]
+  ]
+ },
+ "partition": {
+  "workshops": [
+   {
+    "id": "plastic-bar",
+    "copies": 1,
+    "shares": {
+     "advanced-oil-processing": 1,
+     "heavy-oil-cracking": 1,
+     "light-oil-cracking": 1,
+     "plastic-bar": 1,
+     "sulfur": 1
+    }
+   },
+   {
+    "id": "chemical-science-pack",
+    "copies": 1,
+    "shares": {
+     "chemical-science-pack": 1
+    }
+   },
+   {
+    "id": "circuits",
+    "copies": 1,
+    "shares": {
+     "advanced-circuit": 1,
+     "copper-cable": 1,
+     "copper-plate": 1,
+     "electronic-circuit": 1,
+     "iron-plate": 0.25
+    }
+   },
+   {
+    "id": "engines",
+    "copies": 1,
+    "shares": {
+     "engine-unit": 1,
+     "iron-gear-wheel": 1,
+     "iron-plate": 0.75,
+     "pipe": 1,
+     "steel-plate": 1
+    }
+   }
+  ],
+  "links": [
+   {
+    "itemId": "advanced-circuit",
+    "from": "circuits",
+    "to": "chemical-science-pack",
+    "belts": 1,
+    "rate": 0.75
+   },
+   {
+    "itemId": "engine-unit",
+    "from": "engines",
+    "to": "chemical-science-pack",
+    "belts": 1,
+    "rate": 0.5
+   },
+   {
+    "itemId": "plastic-bar",
+    "from": "plastic-bar",
+    "to": "circuits",
+    "belts": 1,
+    "rate": 1.5
+   },
+   {
+    "itemId": "sulfur",
+    "from": "plastic-bar",
+    "to": "chemical-science-pack",
+    "belts": 1,
+    "rate": 0.25
+   }
+  ]
+ },
+ "sha256": "6476362ee8b0af4005c2b24a8a66fc5dc8f05405fc4d3689957b391de1869475",
+ "stand": {
+  "itemId": "chemical-science-pack",
+  "planned": 0.5,
+  "measured": 0.5,
+  "tolerance": 0.025,
+  "game": "2.1.28",
+  "warmupTicks": 1440000,
+  "date": "2026-12-29",
+  "blueprintSha256": "6476362ee8b0af4005c2b24a8a66fc5dc8f05405fc4d3689957b391de1869475"
+ }
+}

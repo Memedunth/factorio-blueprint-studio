@@ -1,0 +1,9 @@
+* text=auto eol=lf
+
+# Written by tools: collapsed in diffs and left out of the language statistics
+*.generated.ts linguist-generated
+packages/data/src/generated/** linguist-generated
+packages/mapgen/data/** linguist-generated
+tools/row-composer/candidates/** linguist-generated
+tools/row-composer/placements/** linguist-generated
+tests/fixtures/** linguist-generated

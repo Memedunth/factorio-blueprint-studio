@@ -1,0 +1,42 @@
+{
+ "scenario": "dense-advanced-circuit1-red--plastic-bar",
+ "refine": 0,
+ "share": true,
+ "area": 225,
+ "joint": {
+  "belts": {
+   "5": [
+    [ 2, -1, 2, 0 ]
+   ],
+   "6": [
+    [ 2, -1, 0, 0 ]
+   ]
+  },
+  "pipes": {
+   "0": [ 0, 1, 4, 1 ],
+   "1": [ 0, 4, 1, 3 ],
+   "2": [ 0, 0, 3, 1 ],
+   "3": [ 0, 0, 1, 0 ],
+   "4": [ 0, 3, 0, 3 ]
+  }
+ },
+ "search": {
+  "seed": 1,
+  "rows": 3,
+  "steps": 8000,
+  "group": 4,
+  "seconds": 0
+ },
+ "placement": {
+  "rows": [
+   [ 0 ],
+   [ 2, 1 ],
+   [ 3 ]
+  ],
+  "flipped": [ 0 ],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0,
+  "gaps": [ 1, 0, 0, 2 ]
+ }
+}

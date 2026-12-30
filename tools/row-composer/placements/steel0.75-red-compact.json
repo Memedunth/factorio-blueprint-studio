@@ -1,0 +1,28 @@
+{
+ "scenario": "steel0.75-red-compact",
+ "share": true,
+ "orePorts": 1,
+ "search": {
+  "seed": 1,
+  "rows": 1,
+  "steps": 40000,
+  "group": 4,
+  "seconds": 2
+ },
+ "placement": {
+  "rows": [
+   [ 2, 3, 4, 0, 1 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0
+ },
+ "choices": {
+  "0": "0Wb",
+  "1": "0Wb",
+  "2": "0Wb"
+ },
+ "refine": 0,
+ "area": 144
+}

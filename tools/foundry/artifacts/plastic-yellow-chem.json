@@ -1,0 +1,447 @@
+{
+  "id": "plastic-yellow-chem",
+  "signature": {
+    "machineId": "chemical-plant",
+    "machineDir": "N",
+    "recipeCategory": "chemistry",
+    "solidInputs": 1,
+    "fluidInputs": 1,
+    "solidOutputs": 1,
+    "beltTier": "yellow",
+    "beaconsPerMachine": 0
+  },
+  "facts": {
+    "machine": {
+      "id": "chemical-plant",
+      "width": 3,
+      "height": 3
+    },
+    "belt": {
+      "tier": "yellow",
+      "id": "transport-belt",
+      "throughput": 15,
+      "splitterId": "splitter"
+    },
+    "arms": [
+      {
+        "id": "inserter",
+        "reach": 1,
+        "beltItemsPerSecond": 0.83,
+        "directItemsPerSecond": 0.83
+      },
+      {
+        "id": "long-handed-inserter",
+        "reach": 2,
+        "beltItemsPerSecond": 1.18,
+        "directItemsPerSecond": 1.2
+      },
+      {
+        "id": "fast-inserter",
+        "reach": 1,
+        "beltItemsPerSecond": 2.3,
+        "directItemsPerSecond": 2.5
+      }
+    ],
+    "pole": {
+      "id": "medium-electric-pole",
+      "width": 1,
+      "height": 1,
+      "supplyRadius": 3.5,
+      "wireReach": 9
+    },
+    "model": {
+      "mixedInserterEfficiency": 0.9,
+      "busyLaneShare": 0.63,
+      "busyLaneSwingRate": 1,
+      "busyLaneArmShare": 0.44
+    },
+    "fluid": {
+      "pipeId": "pipe",
+      "pipeCapacity": 0,
+      "ports": {
+        "N": [
+          {
+            "dx": 0,
+            "dy": 0,
+            "side": "N"
+          }
+        ],
+        "S": [
+          {
+            "dx": 2,
+            "dy": 2,
+            "side": "S"
+          }
+        ]
+      }
+    }
+  },
+  "probeRates": {
+    "inputs": [
+      0.9375
+    ],
+    "output": 1.875
+  },
+  "extraMachines": 1,
+  "height": 12,
+  "machineRows": [
+    1,
+    8
+  ],
+  "period": {
+    "width": 8,
+    "machines": 2,
+    "gap": 1
+  },
+  "belts": [
+    {
+      "y": 5,
+      "dir": "W",
+      "content": {
+        "kind": "out"
+      }
+    },
+    {
+      "y": 6,
+      "dir": "W",
+      "content": {
+        "kind": "single",
+        "slot": "in0"
+      }
+    }
+  ],
+  "pipes": [
+    {
+      "y": 0,
+      "slot": "f0",
+      "side": "left"
+    },
+    {
+      "y": 11,
+      "slot": "f0",
+      "side": "left"
+    }
+  ],
+  "body": [
+    {
+      "kind": "machine",
+      "dx": 0,
+      "dy": 1,
+      "dir": "N",
+      "row": 0,
+      "slot": 0
+    },
+    {
+      "kind": "machine",
+      "dx": 4,
+      "dy": 1,
+      "dir": "N",
+      "row": 0,
+      "slot": 1
+    },
+    {
+      "kind": "pole",
+      "prototypeId": "medium-electric-pole",
+      "dx": 3,
+      "dy": 3,
+      "dir": "N"
+    },
+    {
+      "kind": "arm",
+      "prototypeId": "fast-inserter",
+      "dx": 0,
+      "dy": 4,
+      "dir": "N",
+      "row": 0,
+      "slot": 0
+    },
+    {
+      "kind": "arm",
+      "prototypeId": "fast-inserter",
+      "dx": 1,
+      "dy": 4,
+      "dir": "N",
+      "row": 0,
+      "slot": 0
+    },
+    {
+      "kind": "arm",
+      "prototypeId": "long-handed-inserter",
+      "dx": 2,
+      "dy": 4,
+      "dir": "S",
+      "row": 0,
+      "slot": 0
+    },
+    {
+      "kind": "arm",
+      "prototypeId": "fast-inserter",
+      "dx": 4,
+      "dy": 4,
+      "dir": "N",
+      "row": 0,
+      "slot": 1
+    },
+    {
+      "kind": "arm",
+      "prototypeId": "fast-inserter",
+      "dx": 5,
+      "dy": 4,
+      "dir": "N",
+      "row": 0,
+      "slot": 1
+    },
+    {
+      "kind": "arm",
+      "prototypeId": "long-handed-inserter",
+      "dx": 6,
+      "dy": 4,
+      "dir": "S",
+      "row": 0,
+      "slot": 1
+    },
+    {
+      "kind": "arm",
+      "prototypeId": "long-handed-inserter",
+      "dx": 0,
+      "dy": 7,
+      "dir": "S",
+      "row": 1,
+      "slot": 0
+    },
+    {
+      "kind": "arm",
+      "prototypeId": "long-handed-inserter",
+      "dx": 1,
+      "dy": 7,
+      "dir": "S",
+      "row": 1,
+      "slot": 0
+    },
+    {
+      "kind": "arm",
+      "prototypeId": "fast-inserter",
+      "dx": 2,
+      "dy": 7,
+      "dir": "N",
+      "row": 1,
+      "slot": 0
+    },
+    {
+      "kind": "pole",
+      "prototypeId": "medium-electric-pole",
+      "dx": 3,
+      "dy": 7,
+      "dir": "N"
+    },
+    {
+      "kind": "arm",
+      "prototypeId": "long-handed-inserter",
+      "dx": 4,
+      "dy": 7,
+      "dir": "S",
+      "row": 1,
+      "slot": 1
+    },
+    {
+      "kind": "arm",
+      "prototypeId": "long-handed-inserter",
+      "dx": 5,
+      "dy": 7,
+      "dir": "S",
+      "row": 1,
+      "slot": 1
+    },
+    {
+      "kind": "arm",
+      "prototypeId": "fast-inserter",
+      "dx": 6,
+      "dy": 7,
+      "dir": "N",
+      "row": 1,
+      "slot": 1
+    },
+    {
+      "kind": "machine",
+      "dx": 0,
+      "dy": 8,
+      "dir": "S",
+      "row": 1,
+      "slot": 0
+    },
+    {
+      "kind": "machine",
+      "dx": 4,
+      "dy": 8,
+      "dir": "S",
+      "row": 1,
+      "slot": 1
+    }
+  ],
+  "left": {
+    "width": 0,
+    "entities": []
+  },
+  "right": {
+    "width": 0,
+    "entities": []
+  },
+  "ports": [
+    {
+      "side": "left",
+      "y": 5,
+      "direction": "out",
+      "slot": "out",
+      "lanes": {
+        "left": "out",
+        "right": "out"
+      },
+      "share": 1,
+      "rows": [
+        0,
+        1
+      ]
+    },
+    {
+      "side": "left",
+      "y": 0,
+      "direction": "in",
+      "slot": "f0",
+      "lanes": {
+        "left": null,
+        "right": null
+      },
+      "share": 1,
+      "rows": [
+        0
+      ]
+    },
+    {
+      "side": "left",
+      "y": 11,
+      "direction": "in",
+      "slot": "f0",
+      "lanes": {
+        "left": null,
+        "right": null
+      },
+      "share": 1,
+      "rows": [
+        1
+      ]
+    },
+    {
+      "side": "right",
+      "y": 6,
+      "direction": "in",
+      "slot": "in0",
+      "lanes": {
+        "left": "in0",
+        "right": "in0"
+      },
+      "share": 1,
+      "rows": [
+        0,
+        1
+      ]
+    }
+  ],
+  "objective": {
+    "probeMachines": 16,
+    "area": 456,
+    "width": 19,
+    "height": 24,
+    "tilesPerMachine": 28.5,
+    "bodyTilesPerMachine": 24,
+    "marginTiles": 0,
+    "entitiesPerMachine": 13.9375,
+    "polesPerMachine": 0.5,
+    "canonical": "FMIBBIMF|g1k2|Wo,Win0|dNS|m@0,1N;m@4,1N;pmedium-electric-pole@3,3N;afast-inserter@0,4N;afast-inserter@1,4N;along-handed-inserter@2,4S;afast-inserter@4,4N;afast-inserter@5,4N;along-handed-inserter@6,4S;along-handed-inserter@0,7S;along-handed-inserter@1,7S;afast-inserter@2,7N;pmedium-electric-pole@3,7N;along-handed-inserter@4,7S;along-handed-inserter@5,7S;afast-inserter@6,7N;m@0,8S;m@4,8S",
+    "ports": 4
+  },
+  "search": {
+    "complete": true,
+    "nodes": 9740,
+    "nodeLimit": 0,
+    "bestBoundTilesPerMachine": 28.5,
+    "candidates": 20,
+    "rejectedByValidation": 0,
+    "poleSubproblems": {
+      "calls": 0,
+      "nodes": 0,
+      "truncated": 0
+    }
+  },
+  "provenance": {
+    "tool": "tools/foundry",
+    "modelVersion": "cells-1",
+    "solver": "OR-Tools CP-SAT 9.15.6755",
+    "python": "3.13.18",
+    "catalogVersion": "vanilla-2.1.25-r3",
+    "status": "optimal",
+    "lowerBoundArea": 456,
+    "lowerBoundTilesPerMachine": 28.5,
+    "optimality": "area (the first criterion of CellObjective); the other criteria are the best among the evaluated candidates of the smallest area; inserter slots and poles of one structure count as equal in area",
+    "initialBoundArea": 494,
+    "referenceAreas": {
+      "currentStamp": 493,
+      "library": 494
+    },
+    "space": {
+      "gaps": [
+        0,
+        1
+      ],
+      "periods": [
+        1,
+        2
+      ],
+      "machineRows": [
+        1,
+        2
+      ],
+      "arms": [
+        "inserter",
+        "long-handed-inserter",
+        "fast-inserter"
+      ],
+      "inputArms": "any number (the search uses only the smallest)"
+    },
+    "seconds": 1.91,
+    "workers": 8,
+    "timeLimit": 120.0,
+    "bucketTime": 120.0,
+    "ties": true,
+    "search": {
+      "buckets": 824,
+      "bucketsSolved": 3,
+      "bucketsPrunedByBound": 44,
+      "bucketsInfeasible": 773,
+      "bucketsOpen": 0,
+      "bucketsOverBudget": 0,
+      "bucketsClosed": 3,
+      "solves": 803,
+      "branches": 9740,
+      "evaluations": 20,
+      "structureCuts": 20,
+      "nogoods": 0,
+      "modelErrors": 0,
+      "rejectedByEngine": 8,
+      "rejectedByValidation": 0,
+      "poleCuts": 0,
+      "lowerBoundViolations": 0,
+      "stackMismatches": 0,
+      "modelErrorDetails": [],
+      "solverSeconds": 5.398971277000002,
+      "engineCodes": {
+        "CELL_ROUTE": 4,
+        "CELL_PORT_LIMIT": 4,
+        "CELL_OVERLAP": 2,
+        "CELL_PORT": 5
+      },
+      "screenSeconds": 1.3,
+      "oracleCalls": 26
+    },
+    "stand": "passed: Factorio 2.1.25, 2026-12-11, foundry-plastic-yellow, plastic-bar 30.000/30.000 (+0.0 %)"
+  }
+}

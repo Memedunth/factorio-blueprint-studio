@@ -1,0 +1,40 @@
+# Roadmap
+
+What works, what comes next and what is known to be broken. Measurements are in [in-game results](in-game-results.md).
+
+## Done
+
+- **Belt factories.** All 184 base-game items with a buildable recipe: one compact factory, a main bus or separate workshops.
+- **Railway city blocks.** Seven junctions, six styles, stations, signals, trains, schedules and refuelling.
+- **Mining, power and robot factories.** Ore fields, oil wells; steam, solar, nuclear and fusion plants.
+- **Space Age.** Data and machines of every planet, all six science packs, heating on Aquilo, spoilage on Gleba.
+- **Space ships.** Inner planets, Aquilo and promethium runs.
+- **Map.** Shows a map seed, reads the base you paste, and lets you place new blocks beside it.
+- **Speed.** Search, validators and row layout run in Rust compiled to WebAssembly.
+
+## Next
+
+- **Join a new block to an existing base.** The map already lists what a new block lacks; connecting it to the rails or to the
+  main bus is the next step.
+- **Gleba main buses.** About 171 of 196 items build, but some of them stop in the game (see "Known defects").
+- **Large factories.** Eight very large ones stay at 87 to 97 % of their rate without a warning; the cause is not known yet.
+- **Balancers.** The repository has two balancer designs; the search in `tools/foundry` should find the other sizes.
+
+Later, no order yet: a limit on the size of a blueprint and a choice of sides for inputs and outputs; quality as a goal;
+popular mods; analysis of blueprints made elsewhere.
+
+## Known defects
+
+- Workshops of one book joined port to port can fall short: 2 processing units/s gave 1.125/s. A main bus does not have this
+  problem.
+- The validators do not catch every slow start: a long branch of a priority splitter can fill for hours.
+- On Gleba these main buses make almost nothing at 0.1/s although no error is shown: `processing-unit`, `advanced-circuit`,
+  `accumulator`, `cannon-shell`, `flying-robot-frame`, `logistic-robot`, `construction-robot`, `poison-capsule`.
+- Promethium factories can hatch biter eggs if the output is blocked for more than about 30 minutes.
+- Trains share a shortage by arrival order, not by the plan.
+- Of the railway city blocks only part of the junction, style and product combinations was measured in the game.
+- Oil wells on the site stand on a regular grid, not at the positions of a real field.
+- Game data is from 2.1.25. Recent test runs used 2.1.28; the full set was not repeated there.
+
+A blueprint that does not work is the most useful thing to report:
+[open an issue](https://github.com/Memedunth/factorio-blueprint-studio/issues/new/choose).

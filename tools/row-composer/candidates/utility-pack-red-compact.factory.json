@@ -1,0 +1,17 @@
+{
+ "scenario": "utility-pack-red-compact",
+ "order": [
+  "copper-plate--flying-robot-frame#0",
+  "electronic-circuit#0",
+  "engine-unit#0",
+  "steel-plate--flying-robot-frame#0",
+  "iron-plate--flying-robot-frame#0",
+  "flying-robot-frame#0",
+  "utility-science-pack#0",
+  "steel-plate--utility-science-pack#0",
+  "copper-plate--utility-science-pack#0"
+ ],
+ "area": 4312,
+ "tracks": 6,
+ "mouth": 1
+}

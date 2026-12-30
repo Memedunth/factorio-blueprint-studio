@@ -1,0 +1,44 @@
+{
+ "scenario": "lds0.5-yellow-compact--plastic-bar",
+ "share": true,
+ "orePorts": 1,
+ "search": {
+  "seed": 10,
+  "rows": 3,
+  "steps": 60000,
+  "group": 4,
+  "seconds": 1,
+  "dropped": 25
+ },
+ "placement": {
+  "rows": [
+   [ 1, 0 ],
+   [ 3, 4, 2 ],
+   [ 6, 5 ]
+  ],
+  "flipped": [ 0, 1 ],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0,
+  "gaps": [ 1, 0, 1, 1, 0, 1, 0 ]
+ },
+ "joint": {
+  "belts": {
+   "5": [
+    [ 2, 1, 0, 0, 1 ]
+   ],
+   "6": [
+    [ 2, -1, 4, 0, 1 ]
+   ]
+  },
+  "pipes": {
+   "0": [ 1, 4, 2, 4 ],
+   "1": [ 1, 0, 4, 4 ],
+   "2": [ 0, 0, 3, 4 ],
+   "3": [ 0, 0, 0, 3 ],
+   "4": [ 0, 2, 2, 0 ]
+  }
+ },
+ "refine": 0,
+ "area": 297
+}

@@ -1,0 +1,36 @@
+{
+ "scenario": "logistic-pack-red-compact",
+ "share": true,
+ "orePorts": 1,
+ "search": {
+  "seed": 2,
+  "rows": 3,
+  "steps": 20000,
+  "group": 4,
+  "seconds": 0
+ },
+ "placement": {
+  "rows": [
+   [ 3, 8, 9, 2 ],
+   [ 4, 5, 6, 7 ],
+   [ 0, 1 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0
+ },
+ "area": 378,
+ "choices": {
+  "0": "2Eb",
+  "1": "2Etb",
+  "2": "0Wb",
+  "3": "0Wb",
+  "4": "1Etb",
+  "5": "2Et",
+  "6": "1Eb",
+  "7": "2Wt|1Wtb",
+  "9": "0Wb"
+ },
+ "refine": 0
+}

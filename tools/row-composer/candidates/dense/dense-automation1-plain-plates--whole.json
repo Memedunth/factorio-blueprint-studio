@@ -1,0 +1,40 @@
+{
+ "scenario": "dense-automation1-plain-plates--whole",
+ "refine": 0,
+ "share": true,
+ "area": 128,
+ "joint": {
+  "belts": {
+   "0": [
+    [ 0, -1, 2, 0 ]
+   ],
+   "1": [
+    [ 1, -1, 0, 4, 3, 1, 2, 0 ]
+   ],
+   "2": [
+    [ 0, 1, 4, 0, 1, 2, 3 ]
+   ],
+   "3": [
+    [ 1, -1, 3, 0, 1, 2, 3 ]
+   ]
+  },
+  "pipes": {}
+ },
+ "search": {
+  "seed": 1,
+  "rows": 1,
+  "steps": 8000,
+  "group": 4,
+  "seconds": 0
+ },
+ "placement": {
+  "rows": [
+   [ 4, 3, 1, 2, 0 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0,
+  "gaps": [ 1, 0, 0, 0, 0 ]
+ }
+}

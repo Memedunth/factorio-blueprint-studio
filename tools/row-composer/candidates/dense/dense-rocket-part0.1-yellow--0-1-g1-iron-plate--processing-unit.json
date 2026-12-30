@@ -1,0 +1,36 @@
+{
+ "scenario": "dense-rocket-part0.1-yellow--0-1-g1-iron-plate--processing-unit",
+ "refine": 0,
+ "share": true,
+ "area": 14,
+ "joint": {
+  "belts": {
+   "0": [
+    [ 0, -1, 0, 0 ]
+   ],
+   "1": [
+    [ 0, -1, 0, 0 ]
+   ],
+   "2": [
+    [ 1, -1, 1, 0 ]
+   ]
+  },
+  "pipes": {}
+ },
+ "search": {
+  "seed": 1,
+  "rows": 1,
+  "steps": 8000,
+  "group": 4,
+  "seconds": 0
+ },
+ "placement": {
+  "rows": [
+   [ 0 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0
+ }
+}

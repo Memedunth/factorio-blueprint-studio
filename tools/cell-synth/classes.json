@@ -1,0 +1,124 @@
+[
+  {
+    "id": "chem-pack-yellow-am2",
+    "label": "Class 1: assembler, 3 solid inputs, no modules, yellow belts (chemical-science-pack 1/s)",
+    "intent": {
+      "targets": [
+        {
+          "itemId": "chemical-science-pack",
+          "ratePerSecond": 1
+        }
+      ],
+      "options": {
+        "gameVersion": "vanilla-2.0",
+        "beltTier": "yellow",
+        "furnaceTier": "steel",
+        "assemblerTier": 2,
+        "outputMode": "blueprint-book"
+      }
+    },
+    "product": "chemical-science-pack",
+    "arms": [
+      "inserter",
+      "long-handed-inserter",
+      "fast-inserter"
+    ],
+    "pole": "medium-electric-pole",
+    "gaps": [
+      0,
+      1
+    ],
+    "periods": [
+      1,
+      2
+    ],
+    "machineRows": [
+      1,
+      2
+    ],
+    "nodeLimit": 60000000
+  },
+  {
+    "id": "ac-red-am3-b4",
+    "label": "Class 2: assembler with beacons and tier 3 modules, red belts (advanced-circuit 10/s, 4 beacons per machine)",
+    "intent": {
+      "targets": [
+        {
+          "itemId": "advanced-circuit",
+          "ratePerSecond": 10
+        }
+      ],
+      "options": {
+        "gameVersion": "vanilla-2.0",
+        "beltTier": "red",
+        "furnaceTier": "electric",
+        "assemblerTier": 3,
+        "outputMode": "blueprint-book",
+        "modulePreset": "beaconed-t3",
+        "optimizationProfile": "compact",
+        "beaconDensity": 4
+      }
+    },
+    "product": "advanced-circuit",
+    "arms": [
+      "fast-inserter",
+      "long-handed-inserter",
+      "bulk-inserter"
+    ],
+    "pole": "medium-electric-pole",
+    "beacon": "beacon",
+    "gaps": [
+      0,
+      1
+    ],
+    "periods": [
+      1,
+      2
+    ],
+    "machineRows": [
+      1
+    ],
+    "nodeLimit": 3000000
+  },
+  {
+    "id": "plastic-yellow-chem",
+    "label": "Class 3: recipe with a fluid, chemical plants without modules, yellow belts (plastic-bar 30/s)",
+    "intent": {
+      "targets": [
+        {
+          "itemId": "plastic-bar",
+          "ratePerSecond": 30
+        }
+      ],
+      "options": {
+        "gameVersion": "vanilla-2.0",
+        "beltTier": "yellow",
+        "furnaceTier": "steel",
+        "assemblerTier": 2,
+        "outputMode": "blueprint-book"
+      }
+    },
+    "product": "plastic-bar",
+    "arms": [
+      "inserter",
+      "long-handed-inserter",
+      "fast-inserter"
+    ],
+    "pole": "medium-electric-pole",
+    "gaps": [
+      0,
+      1
+    ],
+    "periods": [
+      1,
+      2
+    ],
+    "machineRows": [
+      1,
+      2
+    ],
+    "nodeLimit": 20000000,
+    "extraOutputArms": 1,
+    "extraMachines": 1
+  }
+]

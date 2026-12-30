@@ -1,0 +1,52 @@
+{
+ "scenario": "dense-production0.5-plain-plates--production-science-pack",
+ "refine": 0,
+ "share": true,
+ "area": 204,
+ "joint": {
+  "belts": {
+   "0": [
+    [ 0, -1, 0, 0 ]
+   ],
+   "1": [
+    [ 0, 1, 3, 0, 1, 2 ]
+   ],
+   "2": [
+    [ 1, -1, 2, 0 ]
+   ],
+   "3": [
+    [ 1, -1, 2, 0 ],
+    [ 0, -1, 2, 1, 2 ],
+    [ 1, 1, 3, 4, 5, 3 ]
+   ],
+   "4": [
+    [ 1, 1, 0, 0, 1 ]
+   ],
+   "6": [
+    [ 2, 1, 0, 0, 1, 2 ]
+   ],
+   "7": [
+    [ 1, 1, 0, 0, 1, 2 ]
+   ]
+  },
+  "pipes": {}
+ },
+ "search": {
+  "seed": 1,
+  "rows": 2,
+  "steps": 24000,
+  "group": 4,
+  "seconds": 0
+ },
+ "placement": {
+  "rows": [
+   [ 1, 2, 0 ],
+   [ 4, 3, 5 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0,
+  "gaps": [ 2, 1, 0, 0, 1, 0 ]
+ }
+}

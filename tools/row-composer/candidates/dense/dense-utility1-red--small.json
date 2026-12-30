@@ -1,0 +1,65 @@
+{
+ "scenario": "dense-utility1-red--small",
+ "share": true,
+ "orePorts": 1,
+ "beacons": {
+  "needs": 4,
+  "least": true,
+  "single": [
+   "iron-gear-wheel",
+   "pipe",
+   "engine-unit"
+  ]
+ },
+ "placement": {
+  "rows": [
+   [],
+   [ 5, 1, 4, 0 ],
+   [ 3, 2 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0,
+  "gaps": [ 0, 1, 2, 0, 0, 0 ],
+  "beaconRows": [ 0 ]
+ },
+ "joint": {
+  "belts": {
+   "0": [
+    [ 1, -1, 0, 0 ]
+   ],
+   "1": [
+    [ 2, -1, 0, 0, 1, 3 ],
+    [ 3, -1, 2, 2 ]
+   ],
+   "2": [
+    [ 1, -1, 1, 0, 1 ]
+   ],
+   "3": [
+    [ 3, -1, 3, 0 ]
+   ],
+   "4": [
+    [ 3, -1, 3, 0 ]
+   ],
+   "5": [
+    [ 2, -1, 0, 0, 1, 2 ]
+   ],
+   "7": [
+    [ 2, -1, 4, 0 ]
+   ]
+  },
+  "pipes": {}
+ },
+ "refine": 0,
+ "area": 234,
+ "search": {
+  "seed": 6,
+  "rows": 3,
+  "steps": 150000,
+  "group": 4,
+  "seconds": 1.01,
+  "dropped": 25,
+  "start": "BMM:4:s"
+ }
+}

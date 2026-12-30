@@ -1,0 +1,30 @@
+{
+ "scenario": "research1-red-compact--automation-science-pack",
+ "share": true,
+ "orePorts": 1,
+ "search": {
+  "seed": 1,
+  "rows": 1,
+  "steps": 4000,
+  "group": 4,
+  "seconds": 0.2
+ },
+ "placement": {
+  "rows": [
+   [ 3, 4, 0, 2, 1 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0
+ },
+ "choices": {
+  "0": "0Eb",
+  "1": "1Wt|0Wb",
+  "2": "0Wb",
+  "3": "0Wb",
+  "5": "1Wt"
+ },
+ "refine": 0,
+ "area": 192
+}

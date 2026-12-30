@@ -1,0 +1,22 @@
+name: Problem with the site
+description: Something on the page is broken, unclear or hard to use
+labels: [bug, site]
+body:
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened, and what did you expect?
+      description: Steps to repeat it help most. A screenshot is welcome.
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link from the "Link" button, if a request is involved
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: Firefox 146, Windows 11
+    validations:
+      required: true

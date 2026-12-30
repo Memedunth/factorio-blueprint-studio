@@ -1,0 +1,41 @@
+{
+ "scenario": "dense-utility1-plain-plates--g2-electronic-circuit--processing-unit",
+ "refine": 0,
+ "share": true,
+ "area": 483,
+ "joint": {
+  "belts": {
+   "0": [
+    [ 3, -1, 4, 0, 3, 6 ],
+    [ 1, 1, 1, 1, 2, 4, 5, 7 ]
+   ],
+   "1": [
+    [ 2, -1, 4, 0, 3, 6, 4, 5, 7 ],
+    [ 1, 1, 0, 1, 2 ]
+   ],
+   "2": [
+    [ 2, 1, 0, 0, 3, 6, 4, 7, 5 ],
+    [ 0, -1, 2, 1, 2 ]
+   ]
+  },
+  "pipes": {}
+ },
+ "search": {
+  "seed": 1,
+  "rows": 3,
+  "steps": 8000,
+  "group": 4,
+  "seconds": 0
+ },
+ "placement": {
+  "rows": [
+   [ 1, 2 ],
+   [ 4, 7, 5 ],
+   [ 3, 6, 0 ]
+  ],
+  "flipped": [],
+  "swapped": [ 0, 2, 6 ],
+  "padLeft": 1,
+  "padRight": 1
+ }
+}

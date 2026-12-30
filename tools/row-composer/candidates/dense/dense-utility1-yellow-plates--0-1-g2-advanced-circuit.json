@@ -1,0 +1,46 @@
+{
+ "scenario": "dense-utility1-yellow-plates--0-1-g2-advanced-circuit",
+ "refine": 0,
+ "share": true,
+ "area": 198,
+ "joint": {
+  "belts": {
+   "0": [
+    [ 0, -1, 2, 0, 1 ]
+   ],
+   "1": [
+    [ 1, -1, 0, 0, 1, 2, 3, 4, 5, 6 ]
+   ],
+   "2": [
+    [ 0, -1, 2, 0 ]
+   ],
+   "3": [
+    [ 1, -1, 4, 0, 1, 2, 3, 4 ]
+   ],
+   "4": [
+    [ 0, 1, 0, 0, 1, 2, 3 ]
+   ],
+   "5": [
+    [ 0, -1, 2, 0, 1, 2, 3 ]
+   ]
+  },
+  "pipes": {}
+ },
+ "search": {
+  "seed": 1,
+  "rows": 1,
+  "steps": 40000,
+  "group": 4,
+  "seconds": 0
+ },
+ "placement": {
+  "rows": [
+   [ 3, 4, 5, 6, 2, 0, 1 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0,
+  "gaps": [ 0, 0, 1, 0, 0, 0, 0 ]
+ }
+}

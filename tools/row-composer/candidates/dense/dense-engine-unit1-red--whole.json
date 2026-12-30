@@ -1,0 +1,55 @@
+{
+ "scenario": "dense-engine-unit1-red--whole",
+ "refine": 0,
+ "share": true,
+ "area": 320,
+ "joint": {
+  "belts": {
+   "0": [
+    [ 0, -1, 0, 0, 1, 2 ]
+   ],
+   "1": [
+    [ 1, -1, 1, 0, 1, 2 ],
+    [ 4, 1, 1, 3, 4, 5, 6 ]
+   ],
+   "2": [
+    [ 4, -1, 0, 0, 1 ],
+    [ 3, 1, 0, 2, 3, 4 ]
+   ],
+   "4": [
+    [ 3, -1, 1, 0, 1, 2 ]
+   ],
+   "5": [
+    [ 2, 1, 3, 0, 1 ]
+   ]
+  },
+  "pipes": {}
+ },
+ "beacons": {
+  "needs": 3,
+  "least": true
+ },
+ "search": {
+  "seed": 1,
+  "rows": 4,
+  "steps": 8000,
+  "group": 4,
+  "seconds": 0
+ },
+ "placement": {
+  "rows": [
+   [ 0, 1, 2 ],
+   [],
+   [ 7, 8 ],
+   [ 5, 6 ],
+   [ 3, 4 ],
+   []
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 1,
+  "padRight": 0,
+  "gaps": [ 0, 0, 0, 2, 0, 2, 0, 2, 0 ],
+  "beaconRows": [ 1, 5 ]
+ }
+}

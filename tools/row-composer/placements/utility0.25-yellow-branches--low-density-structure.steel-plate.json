@@ -1,0 +1,45 @@
+{
+ "scenario": "utility0.25-yellow-branches--low-density-structure.steel-plate",
+ "share": true,
+ "orePorts": 1,
+ "search": {
+  "seed": 1,
+  "rows": 3,
+  "steps": 9000,
+  "group": 4,
+  "dropped": 10,
+  "seconds": 0
+ },
+ "placement": {
+  "rows": [
+   [ 0, 1, 2, 3 ],
+   [],
+   [ 4, 5, 6, 7 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 1,
+  "padRight": 1
+ },
+ "joint": {
+  "belts": {
+   "0": [
+    [ 0, 1, 0, 0, 1, 2, 3 ]
+   ],
+   "1": [
+    [ 1, -1, 0, 0, 1, 2, 3 ],
+    [ 2, 1, 4, 4, 5, 6, 7 ]
+   ],
+   "2": [
+    [ 1, 1, 0, 0, 1, 2, 3 ],
+    [ 3, -1, 0, 4, 5, 6, 7 ]
+   ],
+   "3": [
+    [ 3, -1, 0, 0, 1, 2, 3 ]
+   ]
+  },
+  "pipes": {}
+ },
+ "refine": 0,
+ "area": 180
+}

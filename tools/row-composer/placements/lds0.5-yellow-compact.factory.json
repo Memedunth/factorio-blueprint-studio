@@ -1,0 +1,12 @@
+{
+ "scenario": "lds0.5-yellow-compact",
+ "order": [
+  "steel-plate#0",
+  "low-density-structure#0",
+  "copper-plate#0",
+  "plastic-bar#0"
+ ],
+ "area": 1386,
+ "tracks": 3,
+ "mouth": 1
+}

@@ -1,0 +1,38 @@
+{
+ "scenario": "utility0.25-yellow-branches--processing-unit.iron-plate--processing-unit",
+ "share": true,
+ "orePorts": 1,
+ "search": {
+  "seed": 1,
+  "rows": 1,
+  "steps": 500,
+  "group": 4,
+  "dropped": 10,
+  "seconds": 0
+ },
+ "placement": {
+  "rows": [
+   [ 0 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 1,
+  "padRight": 0
+ },
+ "joint": {
+  "belts": {
+   "0": [
+    [ 0, -1, 0, 0 ]
+   ],
+   "1": [
+    [ 1, -1, 0, 0 ]
+   ],
+   "2": [
+    [ 0, -1, 3, 0 ]
+   ]
+  },
+  "pipes": {}
+ },
+ "refine": 0,
+ "area": 21
+}

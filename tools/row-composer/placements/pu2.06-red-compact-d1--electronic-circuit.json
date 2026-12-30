@@ -1,0 +1,34 @@
+{
+ "scenario": "pu2.06-red-compact-d1--electronic-circuit",
+ "share": true,
+ "orePorts": 2,
+ "search": {
+  "seed": 1,
+  "rows": 3,
+  "steps": 40000,
+  "group": 3,
+  "seconds": 16.6
+ },
+ "placement": {
+  "rows": [
+   [ 7, 8, 9, 1 ],
+   [ 10, 11, 12, 0 ],
+   [ 2, 3, 4, 5, 6 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0
+ },
+ "choices": {
+  "0": "1Etb",
+  "1": "2Eb|1Wtb",
+  "2": "2Et|1E|0Wb",
+  "3": "2Wb",
+  "4": "0Wb",
+  "5": "3Wt",
+  "6": "2Wt"
+ },
+ "refine": 0,
+ "area": 575
+}

@@ -1,0 +1,8 @@
+{
+  "name": "fbs-link-belt",
+  "version": "1.0.0",
+  "title": "Factorio Blueprint Studio: linked belt for the in-game stand",
+  "author": "Factorio Blueprint Studio",
+  "factorio_version": "2.1",
+  "dependencies": ["base"]
+}

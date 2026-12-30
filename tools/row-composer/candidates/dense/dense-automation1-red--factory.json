@@ -1,0 +1,55 @@
+{
+ "scenario": "dense-automation1-red--factory",
+ "share": true,
+ "orePorts": 1,
+ "beacons": {
+  "needs": 3,
+  "least": true
+ },
+ "placement": {
+  "rows": [
+   [],
+   [ 2, 3 ],
+   [ 1, 0 ],
+   []
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 1,
+  "padRight": 1,
+  "gaps": [ 1, 0, 0, 1 ],
+  "beaconRows": [ 0, 3 ]
+ },
+ "joint": {
+  "belts": {
+   "0": [
+    [ 2, -1, 0, 0 ]
+   ],
+   "1": [
+    [ 2, 1, 0, 1 ],
+    [ 2, 1, 0, 0, 2 ]
+   ],
+   "2": [
+    [ 2, 1, 0, 0 ]
+   ],
+   "3": [
+    [ 2, -1, 1, 0, 1 ]
+   ],
+   "5": [
+    [ 2, 1, 2, 0 ]
+   ]
+  },
+  "pipes": {}
+ },
+ "refine": 0,
+ "area": 153,
+ "search": {
+  "seed": 19,
+  "rows": 3,
+  "steps": 150000,
+  "group": 4,
+  "seconds": 0.95,
+  "dropped": 25,
+  "start": "MBM:3"
+ }
+}

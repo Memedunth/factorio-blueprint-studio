@@ -1,0 +1,58 @@
+{
+ "scenario": "dense-military1-red",
+ "request": {
+  "itemId": "military-science-pack",
+  "ratePerSecond": 1,
+  "options": "red"
+ },
+ "order": [
+  "factory#0"
+ ],
+ "area": 435,
+ "tracks": 0,
+ "mouth": 1,
+ "columns": {
+  "towers": [
+   [
+    {
+     "left": [],
+     "right": [
+      "factory#0"
+     ],
+     "seam": 0
+    }
+   ]
+  ]
+ },
+ "partition": {
+  "workshops": [
+   {
+    "id": "factory",
+    "copies": 1,
+    "shares": {
+     "iron-plate": 1,
+     "firearm-magazine": 1,
+     "steel-plate": 1,
+     "copper-plate": 1,
+     "piercing-rounds-magazine": 1,
+     "grenade": 1,
+     "stone-brick": 1,
+     "stone-wall": 1,
+     "military-science-pack": 1
+    }
+   }
+  ],
+  "links": []
+ },
+ "sha256": "34b713009800bda520c87659fc834e332955731f826893f953be9499ce4324ff",
+ "stand": {
+  "itemId": "military-science-pack",
+  "planned": 1,
+  "measured": 1.05,
+  "tolerance": 0.025,
+  "game": "2.1.28",
+  "warmupTicks": 129600,
+  "date": "2026-12-29",
+  "blueprintSha256": "34b713009800bda520c87659fc834e332955731f826893f953be9499ce4324ff"
+ }
+}

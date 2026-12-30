@@ -1,0 +1,17 @@
+{
+  "2 PU/s red book · density 1": "75ff0c66fdffead9525c2da5d05455de65dd0a4629032e92fa938302cdac47e6",
+  "2 PU/s red book · density 4": "c7da5549df08c96af5a19a29b559c43ca6ff3268eddfd741d68f0d39fd0d46d4",
+  "2 PU/s red book · density 8": "91e3697d2f27839b1132dabefb3e5b49103e1ba72df2d30afd6f3c6c44993d5e",
+  "2 PU/s red book · density auto": "0a6f9c3c5d614463419dc2497c230d07400decb140c026e3904f637c9f15a2b4",
+  "2 PU/s red compact · density 1": "2ee09900a9689c009edaf77398467f38f76f50a77fe36e102838caeada1222fc",
+  "2 PU/s red compact · density auto": "80d7091d6a42650f2307b2cc94bc57d4d59bb8f09450a79c1c06ddf8eb8149c1",
+  "60 SPM red book · density 1": "740f67e1e056d1bfac28d282ee11dab9d6db2de564b3f4ba252b029bb49a59d3",
+  "60 SPM red book · density 4": "2e82f6c80bb4e8b6763c1c44a67543be4639469f831acee38d8a29f309b9fad1",
+  "60 SPM red book · density 8": "2a503fe3bba8eb36901fd30bb8397bb48fe6b5c5e21e3527e64951aca33508fe",
+  "60 SPM red book · density auto": "5241da92accc0ef840eace4652dabfa6b637a6c5680ac27379032e7fda127a6d",
+  "10 PU/s red book (stress) · density 8": "70b9071f1591f3121fe773cb570dfbde290cca989bc982735fb9a8ebca374f60",
+  "10 PU/s red book (stress) · density auto": "94dbe5fd8adf73c1407d3f7c9d66d50737408eb0cc6c3d360dc73335e5a560a1",
+  "2 PU/s yellow compact, no modules · density 1": "418e26be19c8c8d13dd7a1de6a2c5fdd4a4e252bcd557dfac5a79d1e9ab219b7",
+  "60 SPM red main-bus · density auto": "6c3ea69c37f6e3ad4cde8083880462764fac4018ce2e17ee8a3015c833e8ff24",
+  "60 SPM + labs + 0.1 rocket-part/s red main-bus snap · density auto": "5f2399ff2e5e0ab5c9ce7baed893d19e5cbee1452c12070eac51d530cf6c5494"
+}

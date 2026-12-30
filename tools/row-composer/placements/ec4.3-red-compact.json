@@ -1,0 +1,31 @@
+{
+ "scenario": "ec4.3-red-compact",
+ "share": true,
+ "orePorts": 1,
+ "search": {
+  "seed": 8,
+  "rows": 2,
+  "steps": 40000,
+  "group": 4,
+  "seconds": 1.8
+ },
+ "placement": {
+  "rows": [
+   [ 1, 0 ],
+   [ 2, 4, 3 ]
+  ],
+  "flipped": [],
+  "swapped": [ 0 ],
+  "padLeft": 0,
+  "padRight": 0
+ },
+ "choices": {
+  "0": "2Et|1Wt",
+  "1": "1Etb",
+  "2": "0Wb",
+  "3": "1Etb",
+  "4": "1Wb"
+ },
+ "refine": 0,
+ "area": 224
+}

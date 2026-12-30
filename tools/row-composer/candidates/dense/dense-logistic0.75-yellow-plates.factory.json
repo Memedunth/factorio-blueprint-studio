@@ -1,0 +1,225 @@
+{
+ "scenario": "dense-logistic0.75-yellow-plates",
+ "request": {
+  "itemId": "logistic-science-pack",
+  "ratePerSecond": 0.75,
+  "options": "yellow",
+  "supplied": "plates"
+ },
+ "order": [
+  "whole#0"
+ ],
+ "area": 270,
+ "tracks": 0,
+ "mouth": 1,
+ "columns": {
+  "towers": [
+   [
+    {
+     "left": [],
+     "right": [
+      "whole#0"
+     ],
+     "seam": 0
+    }
+   ]
+  ]
+ },
+ "partition": {
+  "workshops": [
+   {
+    "id": "whole",
+    "copies": 1,
+    "shares": {},
+    "graph": {
+     "nodes": [
+      {
+       "id": "copper-cable",
+       "recipeId": "copper-cable",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 0.75,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "copper-plate",
+         "isFluid": false,
+         "ratePerSec": 1.125
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "copper-cable",
+         "isFluid": false,
+         "ratePerSec": 2.25
+        }
+       ]
+      },
+      {
+       "id": "electronic-circuit",
+       "recipeId": "electronic-circuit",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 0.5,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.75
+        },
+        {
+         "itemId": "copper-cable",
+         "isFluid": false,
+         "ratePerSec": 2.25
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "electronic-circuit",
+         "isFluid": false,
+         "ratePerSec": 0.75
+        }
+       ]
+      },
+      {
+       "id": "iron-gear-wheel",
+       "recipeId": "iron-gear-wheel",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 0.75,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 2.25
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "iron-gear-wheel",
+         "isFluid": false,
+         "ratePerSec": 1.125
+        }
+       ]
+      },
+      {
+       "id": "inserter",
+       "recipeId": "inserter",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 0.5,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "electronic-circuit",
+         "isFluid": false,
+         "ratePerSec": 0.75
+        },
+        {
+         "itemId": "iron-gear-wheel",
+         "isFluid": false,
+         "ratePerSec": 0.75
+        },
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.75
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "inserter",
+         "isFluid": false,
+         "ratePerSec": 0.75
+        }
+       ]
+      },
+      {
+       "id": "transport-belt",
+       "recipeId": "transport-belt",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 0.25,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.375
+        },
+        {
+         "itemId": "iron-gear-wheel",
+         "isFluid": false,
+         "ratePerSec": 0.375
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "transport-belt",
+         "isFluid": false,
+         "ratePerSec": 0.75
+        }
+       ]
+      },
+      {
+       "id": "logistic-science-pack",
+       "recipeId": "logistic-science-pack",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 6,
+       "ceilMachineCount": 6,
+       "inputs": [
+        {
+         "itemId": "inserter",
+         "isFluid": false,
+         "ratePerSec": 0.75
+        },
+        {
+         "itemId": "transport-belt",
+         "isFluid": false,
+         "ratePerSec": 0.75
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "logistic-science-pack",
+         "isFluid": false,
+         "ratePerSec": 0.75
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "copper-plate",
+       "ratePerSec": 1.125,
+       "isFluid": false
+      },
+      {
+       "itemId": "iron-plate",
+       "ratePerSec": 4.125,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "logistic-science-pack",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "logistic-science-pack",
+       "ratePerSec": 0.75,
+       "isFluid": false
+      }
+     ]
+    }
+   }
+  ],
+  "links": []
+ },
+ "sha256": "642a1ead6bdc022cac80f4349726e2c2bd142fa78f0b79fa0bd39a6bc5849882",
+ "stand": {
+  "itemId": "logistic-science-pack",
+  "planned": 0.75,
+  "measured": 0.75,
+  "tolerance": 0.025,
+  "game": "2.1.28",
+  "warmupTicks": 432000,
+  "date": "2026-12-30",
+  "blueprintSha256": "642a1ead6bdc022cac80f4349726e2c2bd142fa78f0b79fa0bd39a6bc5849882"
+ }
+}

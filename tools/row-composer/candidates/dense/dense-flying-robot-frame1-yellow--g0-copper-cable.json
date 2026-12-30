@@ -1,0 +1,41 @@
+{
+ "scenario": "dense-flying-robot-frame1-yellow--g0-copper-cable",
+ "refine": 0,
+ "share": true,
+ "area": 117,
+ "joint": {
+  "belts": {
+   "0": [
+    [ 0, -1, 0, 0, 1, 2, 3 ]
+   ],
+   "1": [
+    [ 1, -1, 4, 0, 1, 2, 3 ]
+   ],
+   "2": [
+    [ 1, -1, 0, 0, 1, 2, 3 ],
+    [ 1, 1, 0, 4, 5 ]
+   ],
+   "3": [
+    [ 1, -1, 0, 0, 1 ]
+   ]
+  },
+  "pipes": {}
+ },
+ "search": {
+  "seed": 1,
+  "rows": 2,
+  "steps": 24000,
+  "group": 4,
+  "seconds": 0
+ },
+ "placement": {
+  "rows": [
+   [ 0, 1, 2, 3 ],
+   [ 4, 5 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 1,
+  "padRight": 0
+ }
+}

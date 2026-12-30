@@ -1,0 +1,29 @@
+{
+ "scenario": "production-pack-red-compact--steel",
+ "share": true,
+ "orePorts": 1,
+ "search": {
+  "seed": 1,
+  "rows": 2,
+  "steps": 60000,
+  "group": 3,
+  "seconds": 21.5
+ },
+ "placement": {
+  "rows": [
+   [ 12, 15, 8, 16, 9, 5, 1, 0, 6 ],
+   [ 10, 11, 17, 14, 13, 2, 4, 7, 3 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0
+ },
+ "choices": {
+  "0": "1Wtb",
+  "1": "1Wtb",
+  "2": "1Wtb"
+ },
+ "refine": 0,
+ "area": 420
+}

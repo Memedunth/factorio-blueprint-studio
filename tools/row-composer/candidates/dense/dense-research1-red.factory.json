@@ -1,0 +1,379 @@
+{
+ "scenario": "dense-research1-red",
+ "request": {
+  "itemId": "research",
+  "ratePerSecond": 1,
+  "options": "red"
+ },
+ "order": [
+  "logistic-science-pack#0",
+  "automation-science-pack#0",
+  "chemical-science-pack.chemical-science-pack#0",
+  "production-science-pack.steel-plate#0",
+  "production-science-pack.steel-plate#1",
+  "utility-science-pack.small#0",
+  "utility-science-pack.utility-science-pack#0",
+  "utility-science-pack.plates#0",
+  "military-science-pack#0",
+  "research#0",
+  "chemical-science-pack.engine-unit#0",
+  "production-science-pack.production-science-pack#0",
+  "production-science-pack.advanced-circuit#0",
+  "utility-science-pack.electronic-circuit#0",
+  "utility-science-pack.flying-robot-frame#0"
+ ],
+ "area": 9450,
+ "tracks": 4,
+ "mouth": 1,
+ "columns": {
+  "towers": [
+   [
+    {
+     "left": [
+      "logistic-science-pack#0",
+      "automation-science-pack#0",
+      "chemical-science-pack.chemical-science-pack#0",
+      "production-science-pack.steel-plate#0",
+      "production-science-pack.steel-plate#1",
+      "utility-science-pack.small#0",
+      "utility-science-pack.utility-science-pack#0",
+      "utility-science-pack.plates#0"
+     ],
+     "right": [
+      "military-science-pack#0",
+      "research#0",
+      "chemical-science-pack.engine-unit#0",
+      "production-science-pack.production-science-pack#0",
+      "production-science-pack.advanced-circuit#0",
+      "utility-science-pack.electronic-circuit#0",
+      "utility-science-pack.flying-robot-frame#0"
+     ],
+     "low": true,
+     "seam": 3
+    }
+   ]
+  ]
+ },
+ "partition": {
+  "workshops": [
+   {
+    "id": "research",
+    "copies": 1,
+    "shares": {
+     "research": 1
+    }
+   },
+   {
+    "id": "automation-science-pack",
+    "copies": 1,
+    "shares": {
+     "copper-plate": 0.025962093109366476,
+     "iron-plate": 0.01872471411790086,
+     "iron-gear-wheel": 0.2997815003641565,
+     "automation-science-pack": 1
+    }
+   },
+   {
+    "id": "logistic-science-pack",
+    "copies": 1,
+    "shares": {
+     "iron-plate": 0.05711037805959804,
+     "copper-plate": 0.019868948808188666,
+     "copper-cable": 0.03421787709497158,
+     "electronic-circuit": 0.04648956356736101,
+     "iron-gear-wheel": 0.4496722505462373,
+     "inserter": 0.9999999999999832,
+     "transport-belt": 0.9999999999999832,
+     "logistic-science-pack": 1
+    }
+   },
+   {
+    "id": "military-science-pack",
+    "copies": 1,
+    "shares": {
+     "iron-plate": 0.07263628684902365,
+     "firearm-magazine": 1,
+     "steel-plate": 0.02255144754432428,
+     "copper-plate": 0.012981046554683455,
+     "piercing-rounds-magazine": 1,
+     "grenade": 1,
+     "stone-brick": 0.5999999999999999,
+     "stone-wall": 0.9999999999999832,
+     "military-science-pack": 1
+    }
+   },
+   {
+    "id": "chemical-science-pack.engine-unit",
+    "copies": 1,
+    "shares": {
+     "engine-unit": 0.8546511627906933,
+     "iron-gear-wheel": 0.2141296431172561,
+     "iron-plate": 0.07110933099536168,
+     "pipe": 0.8546511627906979,
+     "steel-plate": 0.06443270726949946
+    }
+   },
+   {
+    "id": "chemical-science-pack.chemical-science-pack",
+    "copies": 1,
+    "shares": {
+     "advanced-circuit": 0.259259259259259,
+     "advanced-oil-processing": 0.20778542088945312,
+     "chemical-science-pack": 1,
+     "copper-cable": 0.14175977653631275,
+     "copper-plate": 0.08231421649106846,
+     "electronic-circuit": 0.09962049335862906,
+     "heavy-oil-cracking": 0.22693374320012383,
+     "iron-plate": 0.020062193697750766,
+     "light-oil-cracking": 0.21413373448052492,
+     "plastic-bar": 0.1810344827586174,
+     "sulfur": 0.4010622669228178
+    }
+   },
+   {
+    "id": "production-science-pack.steel-plate",
+    "copies": 2,
+    "shares": {
+     "iron-plate": 0.22755728962726818,
+     "steel-plate": 0.37585745907207635
+    }
+   },
+   {
+    "id": "production-science-pack.advanced-circuit",
+    "copies": 1,
+    "shares": {
+     "advanced-circuit": 0.5761316872428043,
+     "advanced-oil-processing": 0.34203361463284154,
+     "copper-cable": 0.31502172563624725,
+     "copper-plate": 0.18292048109126155,
+     "electronic-circuit": 0.22137887413029236,
+     "heavy-oil-cracking": 0.37355348674918254,
+     "iron-plate": 0.044582652661669386,
+     "light-oil-cracking": 0.35248351354818597,
+     "plastic-bar": 0.40229885057471476
+    }
+   },
+   {
+    "id": "production-science-pack.production-science-pack",
+    "copies": 1,
+    "shares": {
+     "copper-cable": 0.05702979515828627,
+     "copper-plate": 0.03311491468031467,
+     "electric-furnace": 1,
+     "electronic-circuit": 0.07748260594560266,
+     "iron-plate": 0.03900982107896019,
+     "iron-stick": 1,
+     "production-science-pack": 1,
+     "productivity-module": 1,
+     "rail": 1,
+     "stone-brick": 0.39999999999999997
+    }
+   },
+   {
+    "id": "utility-science-pack.flying-robot-frame",
+    "copies": 1,
+    "shares": {
+     "advanced-circuit": 0.16460905349794241,
+     "advanced-oil-processing": 0.4501809644776837,
+     "battery": 1,
+     "copper-cable": 0.043451272501553145,
+     "electric-engine-unit": 1,
+     "flying-robot-frame": 1,
+     "heavy-oil-cracking": 0.39951277005066127,
+     "light-oil-cracking": 0.4333827519712706,
+     "lubricant": 1,
+     "plastic-bar": 0.4166666666666678,
+     "processing-unit": 1,
+     "sulfur": 0.5989377330771821,
+     "sulfuric-acid": 1
+    }
+   },
+   {
+    "id": "utility-science-pack.electronic-circuit",
+    "copies": 1,
+    "shares": {
+     "copper-cable": 0.408519553072637,
+     "copper-plate": 0.23721091944470965,
+     "electronic-circuit": 0.5550284629980907,
+     "iron-plate": 0.11177507917318479
+    }
+   },
+   {
+    "id": "utility-science-pack.utility-science-pack",
+    "copies": 1,
+    "shares": {
+     "low-density-structure": 1,
+     "utility-science-pack": 1
+    }
+   },
+   {
+    "id": "utility-science-pack.small",
+    "copies": 1,
+    "shares": {
+     "copper-plate": 0.03474033540088809,
+     "engine-unit": 0.14534883720930666,
+     "iron-gear-wheel": 0.036416605972322415,
+     "iron-plate": 0.03185532195409139,
+     "pipe": 0.14534883720930217,
+     "steel-plate": 0.03243551250301317
+    }
+   },
+   {
+    "id": "utility-science-pack.plates",
+    "copies": 1,
+    "shares": {
+     "copper-plate": 0.37088704441953313,
+     "iron-plate": 0.07801964215792118,
+     "steel-plate": 0.1288654145389998
+    }
+   }
+  ],
+  "links": [
+   {
+    "itemId": "automation-science-pack",
+    "from": "automation-science-pack",
+    "to": "research",
+    "belts": 1,
+    "rate": 0.83333333333333
+   },
+   {
+    "itemId": "logistic-science-pack",
+    "from": "logistic-science-pack",
+    "to": "research",
+    "belts": 1,
+    "rate": 0.83333333333333
+   },
+   {
+    "itemId": "military-science-pack",
+    "from": "military-science-pack",
+    "to": "research",
+    "belts": 1,
+    "rate": 0.83333333333333
+   },
+   {
+    "itemId": "engine-unit",
+    "from": "chemical-science-pack.engine-unit",
+    "to": "chemical-science-pack.chemical-science-pack",
+    "belts": 1,
+    "rate": 0.5952380952380892
+   },
+   {
+    "itemId": "chemical-science-pack",
+    "from": "chemical-science-pack.chemical-science-pack",
+    "to": "research",
+    "belts": 1,
+    "rate": 0.83333333333333
+   },
+   {
+    "itemId": "advanced-circuit",
+    "from": "production-science-pack.advanced-circuit",
+    "to": "production-science-pack.production-science-pack",
+    "belts": 1,
+    "rate": 1.9841269841269922
+   },
+   {
+    "itemId": "steel-plate",
+    "from": "production-science-pack.steel-plate",
+    "to": "production-science-pack.production-science-pack",
+    "belts": 2,
+    "rate": 2.4801587301587404,
+    "merge": true
+   },
+   {
+    "itemId": "production-science-pack",
+    "from": "production-science-pack.production-science-pack",
+    "to": "research",
+    "belts": 1,
+    "rate": 0.83333333333333
+   },
+   {
+    "itemId": "electronic-circuit",
+    "from": "utility-science-pack.electronic-circuit",
+    "to": "utility-science-pack.flying-robot-frame",
+    "belts": 1,
+    "rate": 7.106413994169089
+   },
+   {
+    "itemId": "engine-unit",
+    "from": "utility-science-pack.small",
+    "to": "utility-science-pack.flying-robot-frame",
+    "belts": 1,
+    "rate": 0.10123096857790793
+   },
+   {
+    "itemId": "flying-robot-frame",
+    "from": "utility-science-pack.flying-robot-frame",
+    "to": "utility-science-pack.utility-science-pack",
+    "belts": 1,
+    "rate": 0.1984126984126992
+   },
+   {
+    "itemId": "plastic-bar",
+    "from": "utility-science-pack.flying-robot-frame",
+    "to": "utility-science-pack.utility-science-pack",
+    "belts": 1,
+    "rate": 2.1258503401360747
+   },
+   {
+    "itemId": "processing-unit",
+    "from": "utility-science-pack.flying-robot-frame",
+    "to": "utility-science-pack.utility-science-pack",
+    "belts": 1,
+    "rate": 0.3968253968253984
+   },
+   {
+    "itemId": "copper-plate",
+    "from": "utility-science-pack.small",
+    "to": "utility-science-pack.flying-robot-frame",
+    "belts": 1,
+    "rate": 0.7964986099096895
+   },
+   {
+    "itemId": "copper-plate",
+    "from": "utility-science-pack.plates",
+    "to": "utility-science-pack.utility-science-pack",
+    "belts": 1,
+    "rate": 8.503401360544133
+   },
+   {
+    "itemId": "steel-plate",
+    "from": "utility-science-pack.small",
+    "to": "utility-science-pack.flying-robot-frame",
+    "belts": 1,
+    "rate": 0.1417233560090661
+   },
+   {
+    "itemId": "steel-plate",
+    "from": "utility-science-pack.plates",
+    "to": "utility-science-pack.utility-science-pack",
+    "belts": 1,
+    "rate": 0.8503401360544133
+   },
+   {
+    "itemId": "iron-plate",
+    "from": "utility-science-pack.small",
+    "to": "utility-science-pack.flying-robot-frame",
+    "belts": 1,
+    "rate": 0.30692750472970715
+   },
+   {
+    "itemId": "utility-science-pack",
+    "from": "utility-science-pack.utility-science-pack",
+    "to": "research",
+    "belts": 1,
+    "rate": 0.83333333333333
+   }
+  ]
+ },
+ "sha256": "6841f0f75da44fdb41cc34d6209e3f71348bfc1f1eee36c537a1174761eb9762",
+ "stand": {
+  "itemId": "research",
+  "planned": 1,
+  "measured": 1.0033,
+  "tolerance": 0.025,
+  "game": "2.1.28",
+  "warmupTicks": 1440000,
+  "date": "2026-12-29",
+  "blueprintSha256": "6841f0f75da44fdb41cc34d6209e3f71348bfc1f1eee36c537a1174761eb9762"
+ }
+}

@@ -1,0 +1,86 @@
+{
+ "scenario": "dense-rocket0.1-red--processing-unit.processing-unit",
+ "share": true,
+ "orePorts": 1,
+ "beacons": {
+  "needs": 4,
+  "least": true,
+  "single": [
+   "copper-cable",
+   "advanced-oil-processing",
+   "heavy-oil-cracking",
+   "light-oil-cracking",
+   "plastic-bar",
+   "sulfur",
+   "sulfuric-acid"
+  ]
+ },
+ "placement": {
+  "rows": [
+   [],
+   [ 12, 11, 8, 7 ],
+   [ 2, 0, 6 ],
+   [ 1, 9, 10 ],
+   [ 3, 4, 5 ]
+  ],
+  "flipped": [ 2, 5, 6, 7, 8, 9, 10, 11, 12 ],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0,
+  "gaps": [ 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1 ],
+  "beaconRows": [ 0 ]
+ },
+ "joint": {
+  "belts": {
+   "0": [
+    [ 2, -1, 2, 0 ]
+   ],
+   "1": [
+    [ 3, 1, 0, 0, 1, 2 ]
+   ],
+   "2": [
+    [ 3, 1, 2, 0 ]
+   ],
+   "3": [
+    [ 3, 1, 0, 0, 1 ]
+   ],
+   "10": [
+    [ 3, -1, 3, 0 ]
+   ],
+   "11": [
+    [ 3, 1, 2, 0 ],
+    [ 2, 1, 1, 1 ],
+    [ 2, -1, 2, 2, 3 ]
+   ],
+   "12": [
+    [ 1, 1, 3, 0, 1, 2, 3 ]
+   ],
+   "13": [
+    [ 2, -1, 0, 0, 1, 2, 3 ]
+   ],
+   "16": [
+    [ 2, -1, 4, 0, 1 ]
+   ]
+  },
+  "pipes": {
+   "5": [ 2, 0, 4, 3, 1, 2 ],
+   "6": [ 3, 3, 1, 2, 1, 2 ],
+   "7": [ 0, 4, 4, 4, 4, 0 ],
+   "8": [ 0, 2, 2, 3, 0, 0 ],
+   "9": [ 0, 0, 0, 3, 0, 2 ],
+   "15": [ 0, 1, 4, 0, 0, 4 ]
+  }
+ },
+ "refine": 0,
+ "area": 646,
+ "search": {
+  "seed": 5022,
+  "rows": 5,
+  "steps": 200000,
+  "group": 4,
+  "seconds": 4.07,
+  "dropped": 25,
+  "start": "MBMMM:4:s+processing-unit+advanced-circuit",
+  "refined": 1
+ }
+}

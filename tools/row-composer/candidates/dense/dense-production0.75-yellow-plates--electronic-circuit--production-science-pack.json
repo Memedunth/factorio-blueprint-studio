@@ -1,0 +1,40 @@
+{
+ "scenario": "dense-production0.75-yellow-plates--electronic-circuit--production-science-pack",
+ "refine": 0,
+ "share": true,
+ "area": 80,
+ "joint": {
+  "belts": {
+   "0": [
+    [ 0, -1, 0, 0, 1 ]
+   ],
+   "1": [
+    [ 0, -1, 4, 0, 1, 2 ]
+   ],
+   "2": [
+    [ 1, -1, 4, 0 ]
+   ],
+   "3": [
+    [ 0, -1, 4, 0 ]
+   ]
+  },
+  "pipes": {}
+ },
+ "search": {
+  "seed": 1,
+  "rows": 1,
+  "steps": 24000,
+  "group": 4,
+  "seconds": 0
+ },
+ "placement": {
+  "rows": [
+   [ 2, 0, 1 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0,
+  "gaps": [ 1, 0, 0 ]
+ }
+}

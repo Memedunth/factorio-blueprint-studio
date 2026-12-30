@@ -1,0 +1,30 @@
+{
+ "scenario": "chemical-pack-red-compact--chemical-science-pack",
+ "share": true,
+ "orePorts": 1,
+ "search": {
+  "seed": 1,
+  "rows": 2,
+  "steps": 20000,
+  "group": 4,
+  "seconds": 0.3
+ },
+ "placement": {
+  "rows": [
+   [],
+   [ 0, 1, 2, 3 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 1,
+  "padRight": 1
+ },
+ "choices": {
+  "0": "1Eb",
+  "1": "1Eb",
+  "2": "2Et",
+  "3": "2Et"
+ },
+ "refine": 0,
+ "area": 260
+}

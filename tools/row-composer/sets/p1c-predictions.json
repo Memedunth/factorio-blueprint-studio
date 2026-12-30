@@ -1,0 +1,5651 @@
+{
+ "set": "p1c",
+ "criterion": "copy independence, fixed before the measurements",
+ "stand": "5254016f9d42",
+ "matrixSha256": "7805f38c7c693c133ebe88b57decb2fae9b919b66ff8b6db8ca390f84b23f0d0",
+ "windowTicks": 1800,
+ "sampleTicks": 60,
+ "referenceWarmupTicks": 432000,
+ "referenceP": "report",
+ "game": {
+  "version": "2.1.25",
+  "build": 88022
+ },
+ "runs": [
+  {
+   "id": "p1c-v2-automation-pack-red-compact_x2-min-1.001-s10",
+   "group": "V2",
+   "role": "clean",
+   "gating": true,
+   "why": "V2 low end: automation-pack-red-compact_x2-min-1.001, shift 10",
+   "Pd": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -4,
+    "y": -29
+   },
+   "warmupTicks": 36000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 216000,
+   "maxWindows": 360,
+   "minWindows": 140,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "automation-pack-red-compact",
+     "level": "0.500500000000",
+     "key": "automation-pack-red-compact 0.500500000000 dee24330c186013694b70c6087943a054fe8a4be79d2d8f08cbd07ef7f08a368 -4 -29",
+     "absX": -4,
+     "absY": -29,
+     "sha": "dee24330c186013694b70c6087943a054fe8a4be79d2d8f08cbd07ef7f08a368",
+     "above": null,
+     "below": {
+      "unit": "automation-pack-red-compact",
+      "gap": 1
+     },
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "below": [
+       "p1c-ref-automation-0.500500-x-4y-29"
+      ]
+     }
+    },
+    {
+     "copy": 1,
+     "unit": "automation-pack-red-compact",
+     "level": "0.500500000000",
+     "key": "automation-pack-red-compact 0.500500000000 dee24330c186013694b70c6087943a054fe8a4be79d2d8f08cbd07ef7f08a368 -4 -9",
+     "absX": -4,
+     "absY": -9,
+     "sha": "dee24330c186013694b70c6087943a054fe8a4be79d2d8f08cbd07ef7f08a368",
+     "above": {
+      "unit": "automation-pack-red-compact",
+      "gap": 1
+     },
+     "below": null,
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "above": [
+       "p1c-ref-automation-0.500500-x-4y-9"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "p1c-v2-automation-pack-red-compact_x3-max-3-s20",
+   "group": "V2",
+   "role": "clean",
+   "gating": true,
+   "why": "V2 high end: automation-pack-red-compact_x3-max-3, shift 20",
+   "Pd": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -4,
+    "y": -49
+   },
+   "warmupTicks": 36000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 108000,
+   "maxWindows": 300,
+   "minWindows": 80,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "automation-pack-red-compact",
+     "level": "1.000000000000",
+     "key": "automation-pack-red-compact 1.000000000000 dee24330c186013694b70c6087943a054fe8a4be79d2d8f08cbd07ef7f08a368 -4 -49",
+     "absX": -4,
+     "absY": -49,
+     "sha": "dee24330c186013694b70c6087943a054fe8a4be79d2d8f08cbd07ef7f08a368",
+     "above": null,
+     "below": {
+      "unit": "automation-pack-red-compact",
+      "gap": 1
+     },
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "below": [
+       "p1c-ref-automation-1.000000-x-4y-49"
+      ]
+     }
+    },
+    {
+     "copy": 1,
+     "unit": "automation-pack-red-compact",
+     "level": "1.000000000000",
+     "key": "automation-pack-red-compact 1.000000000000 dee24330c186013694b70c6087943a054fe8a4be79d2d8f08cbd07ef7f08a368 -4 -29",
+     "absX": -4,
+     "absY": -29,
+     "sha": "dee24330c186013694b70c6087943a054fe8a4be79d2d8f08cbd07ef7f08a368",
+     "above": {
+      "unit": "automation-pack-red-compact",
+      "gap": 1
+     },
+     "below": {
+      "unit": "automation-pack-red-compact",
+      "gap": 1
+     },
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "above": [
+       "p1c-ref-automation-1.000000-x-4y-29"
+      ],
+      "below": [
+       "p1c-ref-automation-1.000000-x-4y-29"
+      ]
+     }
+    },
+    {
+     "copy": 2,
+     "unit": "automation-pack-red-compact",
+     "level": "1.000000000000",
+     "key": "automation-pack-red-compact 1.000000000000 dee24330c186013694b70c6087943a054fe8a4be79d2d8f08cbd07ef7f08a368 -4 -9",
+     "absX": -4,
+     "absY": -9,
+     "sha": "dee24330c186013694b70c6087943a054fe8a4be79d2d8f08cbd07ef7f08a368",
+     "above": {
+      "unit": "automation-pack-red-compact",
+      "gap": 1
+     },
+     "below": null,
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "above": [
+       "p1c-ref-automation-1.000000-x-4y-9"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "p1c-v2-chemical-pack-red-compact_x2-min-1.001-s22",
+   "group": "V2",
+   "role": "clean",
+   "gating": true,
+   "why": "V2 low end: chemical-pack-red-compact_x2-min-1.001, shift 22",
+   "Pd": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -14,
+    "y": -66
+   },
+   "warmupTicks": 216000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 216000,
+   "maxWindows": 360,
+   "minWindows": 240,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "chemical-pack-red-compact",
+     "level": "0.500500000000",
+     "key": "chemical-pack-red-compact 0.500500000000 32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774 -14 -66",
+     "absX": -14,
+     "absY": -66,
+     "sha": "32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774",
+     "above": null,
+     "below": {
+      "unit": "chemical-pack-red-compact",
+      "gap": 0
+     },
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "below": [
+       "p1c-ref-chemical-0.500500-x-14y-66"
+      ]
+     }
+    },
+    {
+     "copy": 1,
+     "unit": "chemical-pack-red-compact",
+     "level": "0.500500000000",
+     "key": "chemical-pack-red-compact 0.500500000000 32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774 -14 -22",
+     "absX": -14,
+     "absY": -22,
+     "sha": "32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774",
+     "above": {
+      "unit": "chemical-pack-red-compact",
+      "gap": 0
+     },
+     "below": null,
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "above": [
+       "p1c-ref-chemical-0.500500-x-14y-22"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "p1c-v2-chemical-pack-red-compact_x3-max-3-s44",
+   "group": "V2",
+   "role": "clean",
+   "gating": true,
+   "why": "V2 high end: chemical-pack-red-compact_x3-max-3, shift 44",
+   "Pd": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -14,
+    "y": -110
+   },
+   "warmupTicks": 216000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 108000,
+   "maxWindows": 300,
+   "minWindows": 180,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "chemical-pack-red-compact",
+     "level": "1.000000000000",
+     "key": "chemical-pack-red-compact 1.000000000000 32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774 -14 -110",
+     "absX": -14,
+     "absY": -110,
+     "sha": "32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774",
+     "above": null,
+     "below": {
+      "unit": "chemical-pack-red-compact",
+      "gap": 0
+     },
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "below": [
+       "p1c-ref-chemical-1.000000-x-14y-110"
+      ]
+     }
+    },
+    {
+     "copy": 1,
+     "unit": "chemical-pack-red-compact",
+     "level": "1.000000000000",
+     "key": "chemical-pack-red-compact 1.000000000000 32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774 -14 -66",
+     "absX": -14,
+     "absY": -66,
+     "sha": "32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774",
+     "above": {
+      "unit": "chemical-pack-red-compact",
+      "gap": 0
+     },
+     "below": {
+      "unit": "chemical-pack-red-compact",
+      "gap": 0
+     },
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "above": [
+       "p1c-ref-chemical-1.000000-x-14y-66"
+      ],
+      "below": [
+       "p1c-ref-chemical-1.000000-x-14y-66"
+      ]
+     }
+    },
+    {
+     "copy": 2,
+     "unit": "chemical-pack-red-compact",
+     "level": "1.000000000000",
+     "key": "chemical-pack-red-compact 1.000000000000 32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774 -14 -22",
+     "absX": -14,
+     "absY": -22,
+     "sha": "32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774",
+     "above": {
+      "unit": "chemical-pack-red-compact",
+      "gap": 0
+     },
+     "below": null,
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "above": [
+       "p1c-ref-chemical-1.000000-x-14y-22"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "p1c-v2-military-pack-red-compact_x2-min-1.001-s17",
+   "group": "V2",
+   "role": "clean",
+   "gating": true,
+   "why": "V2 low end: military-pack-red-compact_x2-min-1.001, shift 17",
+   "Pd": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -7,
+    "y": -49
+   },
+   "warmupTicks": 36000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 216000,
+   "maxWindows": 360,
+   "minWindows": 140,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "military-pack-red-compact",
+     "level": "0.500500000000",
+     "key": "military-pack-red-compact 0.500500000000 aa60f78476a5e890464ddb5865c621854b52ad44c9a7014956225cd40673bd93 -7 -49",
+     "absX": -7,
+     "absY": -49,
+     "sha": "aa60f78476a5e890464ddb5865c621854b52ad44c9a7014956225cd40673bd93",
+     "above": null,
+     "below": {
+      "unit": "military-pack-red-compact",
+      "gap": 3
+     },
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "below": [
+       "p1c-ref-military-0.500500-x-7y-49"
+      ]
+     }
+    },
+    {
+     "copy": 1,
+     "unit": "military-pack-red-compact",
+     "level": "0.500500000000",
+     "key": "military-pack-red-compact 0.500500000000 aa60f78476a5e890464ddb5865c621854b52ad44c9a7014956225cd40673bd93 -7 -15",
+     "absX": -7,
+     "absY": -15,
+     "sha": "aa60f78476a5e890464ddb5865c621854b52ad44c9a7014956225cd40673bd93",
+     "above": {
+      "unit": "military-pack-red-compact",
+      "gap": 3
+     },
+     "below": null,
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "above": [
+       "p1c-ref-military-0.500500-x-7y-15"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "p1c-v2-military-pack-red-compact_x3-max-3-s34",
+   "group": "V2",
+   "role": "clean",
+   "gating": true,
+   "why": "V2 high end: military-pack-red-compact_x3-max-3, shift 34",
+   "Pd": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -7,
+    "y": -83
+   },
+   "warmupTicks": 36000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 108000,
+   "maxWindows": 300,
+   "minWindows": 80,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "military-pack-red-compact",
+     "level": "1.000000000000",
+     "key": "military-pack-red-compact 1.000000000000 aa60f78476a5e890464ddb5865c621854b52ad44c9a7014956225cd40673bd93 -7 -83",
+     "absX": -7,
+     "absY": -83,
+     "sha": "aa60f78476a5e890464ddb5865c621854b52ad44c9a7014956225cd40673bd93",
+     "above": null,
+     "below": {
+      "unit": "military-pack-red-compact",
+      "gap": 3
+     },
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "below": [
+       "p1c-ref-military-1.000000-x-7y-83"
+      ]
+     }
+    },
+    {
+     "copy": 1,
+     "unit": "military-pack-red-compact",
+     "level": "1.000000000000",
+     "key": "military-pack-red-compact 1.000000000000 aa60f78476a5e890464ddb5865c621854b52ad44c9a7014956225cd40673bd93 -7 -49",
+     "absX": -7,
+     "absY": -49,
+     "sha": "aa60f78476a5e890464ddb5865c621854b52ad44c9a7014956225cd40673bd93",
+     "above": {
+      "unit": "military-pack-red-compact",
+      "gap": 3
+     },
+     "below": {
+      "unit": "military-pack-red-compact",
+      "gap": 3
+     },
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "above": [
+       "p1c-ref-military-1.000000-x-7y-49"
+      ],
+      "below": [
+       "p1c-ref-military-1.000000-x-7y-49"
+      ]
+     }
+    },
+    {
+     "copy": 2,
+     "unit": "military-pack-red-compact",
+     "level": "1.000000000000",
+     "key": "military-pack-red-compact 1.000000000000 aa60f78476a5e890464ddb5865c621854b52ad44c9a7014956225cd40673bd93 -7 -15",
+     "absX": -7,
+     "absY": -15,
+     "sha": "aa60f78476a5e890464ddb5865c621854b52ad44c9a7014956225cd40673bd93",
+     "above": {
+      "unit": "military-pack-red-compact",
+      "gap": 3
+     },
+     "below": null,
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "above": [
+       "p1c-ref-military-1.000000-x-7y-15"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "p1c-v2-production-pack-red-compact_x2-min-1.001-s44",
+   "group": "V2",
+   "role": "clean",
+   "gating": true,
+   "why": "V2 low end: production-pack-red-compact_x2-min-1.001, shift 44",
+   "Pd": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -23,
+    "y": -133
+   },
+   "warmupTicks": 216000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 216000,
+   "maxWindows": 360,
+   "minWindows": 240,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "production-pack-red-compact",
+     "level": "0.500500000000",
+     "key": "production-pack-red-compact 0.500500000000 48a93fe1b64ef6b69fe9e666e6f5d9f8ce10246903e45f1a6505c5016df896a6 -23 -133",
+     "absX": -23,
+     "absY": -133,
+     "sha": "48a93fe1b64ef6b69fe9e666e6f5d9f8ce10246903e45f1a6505c5016df896a6",
+     "above": null,
+     "below": {
+      "unit": "production-pack-red-compact",
+      "gap": 0
+     },
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "below": [
+       "p1c-ref-production-0.500500-x-23y-133"
+      ]
+     }
+    },
+    {
+     "copy": 1,
+     "unit": "production-pack-red-compact",
+     "level": "0.500500000000",
+     "key": "production-pack-red-compact 0.500500000000 48a93fe1b64ef6b69fe9e666e6f5d9f8ce10246903e45f1a6505c5016df896a6 -23 -44",
+     "absX": -23,
+     "absY": -44,
+     "sha": "48a93fe1b64ef6b69fe9e666e6f5d9f8ce10246903e45f1a6505c5016df896a6",
+     "above": {
+      "unit": "production-pack-red-compact",
+      "gap": 0
+     },
+     "below": null,
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "above": [
+       "p1c-ref-production-0.500500-x-23y-44"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "p1c-v2-production-pack-red-compact_x3-max-3-s89",
+   "group": "V2",
+   "role": "clean",
+   "gating": true,
+   "why": "V2 high end: production-pack-red-compact_x3-max-3, shift 89",
+   "Pd": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -23,
+    "y": -222
+   },
+   "warmupTicks": 216000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 108000,
+   "maxWindows": 300,
+   "minWindows": 180,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "production-pack-red-compact",
+     "level": "1.000000000000",
+     "key": "production-pack-red-compact 1.000000000000 48a93fe1b64ef6b69fe9e666e6f5d9f8ce10246903e45f1a6505c5016df896a6 -23 -222",
+     "absX": -23,
+     "absY": -222,
+     "sha": "48a93fe1b64ef6b69fe9e666e6f5d9f8ce10246903e45f1a6505c5016df896a6",
+     "above": null,
+     "below": {
+      "unit": "production-pack-red-compact",
+      "gap": 0
+     },
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "below": [
+       "p1c-ref-production-1.000000-x-23y-222"
+      ]
+     }
+    },
+    {
+     "copy": 1,
+     "unit": "production-pack-red-compact",
+     "level": "1.000000000000",
+     "key": "production-pack-red-compact 1.000000000000 48a93fe1b64ef6b69fe9e666e6f5d9f8ce10246903e45f1a6505c5016df896a6 -23 -133",
+     "absX": -23,
+     "absY": -133,
+     "sha": "48a93fe1b64ef6b69fe9e666e6f5d9f8ce10246903e45f1a6505c5016df896a6",
+     "above": {
+      "unit": "production-pack-red-compact",
+      "gap": 0
+     },
+     "below": {
+      "unit": "production-pack-red-compact",
+      "gap": 0
+     },
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "above": [
+       "p1c-ref-production-1.000000-x-23y-133"
+      ],
+      "below": [
+       "p1c-ref-production-1.000000-x-23y-133"
+      ]
+     }
+    },
+    {
+     "copy": 2,
+     "unit": "production-pack-red-compact",
+     "level": "1.000000000000",
+     "key": "production-pack-red-compact 1.000000000000 48a93fe1b64ef6b69fe9e666e6f5d9f8ce10246903e45f1a6505c5016df896a6 -23 -44",
+     "absX": -23,
+     "absY": -44,
+     "sha": "48a93fe1b64ef6b69fe9e666e6f5d9f8ce10246903e45f1a6505c5016df896a6",
+     "above": {
+      "unit": "production-pack-red-compact",
+      "gap": 0
+     },
+     "below": null,
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "above": [
+       "p1c-ref-production-1.000000-x-23y-44"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "p1c-v2-pu2-red-compact-d1_x2-min-2.001-s58",
+   "group": "V2",
+   "role": "clean",
+   "gating": true,
+   "why": "V2 low end: pu2-red-compact-d1_x2-min-2.001, shift 58",
+   "Pd": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -15,
+    "y": -175
+   },
+   "warmupTicks": 216000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 108000,
+   "maxWindows": 300,
+   "minWindows": 180,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "pu2-red-compact-d1",
+     "level": "0.500250000000",
+     "key": "pu2-red-compact-d1 0.500250000000 35bdf8c921752f4922b4ad5ce3c925375ca6dbea5c73c4118e05021a36e1e9d6 -15 -175",
+     "absX": -15,
+     "absY": -175,
+     "sha": "35bdf8c921752f4922b4ad5ce3c925375ca6dbea5c73c4118e05021a36e1e9d6",
+     "above": null,
+     "below": {
+      "unit": "pu2-red-compact-d1",
+      "gap": 0
+     },
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "below": [
+       "p1c-ref-pu2-0.500250-x-15y-175"
+      ]
+     }
+    },
+    {
+     "copy": 1,
+     "unit": "pu2-red-compact-d1",
+     "level": "0.500250000000",
+     "key": "pu2-red-compact-d1 0.500250000000 35bdf8c921752f4922b4ad5ce3c925375ca6dbea5c73c4118e05021a36e1e9d6 -15 -58",
+     "absX": -15,
+     "absY": -58,
+     "sha": "35bdf8c921752f4922b4ad5ce3c925375ca6dbea5c73c4118e05021a36e1e9d6",
+     "above": {
+      "unit": "pu2-red-compact-d1",
+      "gap": 0
+     },
+     "below": null,
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "above": [
+       "p1c-ref-pu2-0.500250-x-15y-58"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "p1c-v2-pu2-red-compact-d1_x3-max-6-s117",
+   "group": "V2",
+   "role": "clean",
+   "gating": true,
+   "why": "V2 high end: pu2-red-compact-d1_x3-max-6, shift 117",
+   "Pd": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -15,
+    "y": -292
+   },
+   "warmupTicks": 216000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 54000,
+   "maxWindows": 270,
+   "minWindows": 150,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "pu2-red-compact-d1",
+     "level": "1.000000000000",
+     "key": "pu2-red-compact-d1 1.000000000000 35bdf8c921752f4922b4ad5ce3c925375ca6dbea5c73c4118e05021a36e1e9d6 -15 -292",
+     "absX": -15,
+     "absY": -292,
+     "sha": "35bdf8c921752f4922b4ad5ce3c925375ca6dbea5c73c4118e05021a36e1e9d6",
+     "above": null,
+     "below": {
+      "unit": "pu2-red-compact-d1",
+      "gap": 0
+     },
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "below": [
+       "p1c-ref-pu2-1.000000-x-15y-292"
+      ]
+     }
+    },
+    {
+     "copy": 1,
+     "unit": "pu2-red-compact-d1",
+     "level": "1.000000000000",
+     "key": "pu2-red-compact-d1 1.000000000000 35bdf8c921752f4922b4ad5ce3c925375ca6dbea5c73c4118e05021a36e1e9d6 -15 -175",
+     "absX": -15,
+     "absY": -175,
+     "sha": "35bdf8c921752f4922b4ad5ce3c925375ca6dbea5c73c4118e05021a36e1e9d6",
+     "above": {
+      "unit": "pu2-red-compact-d1",
+      "gap": 0
+     },
+     "below": {
+      "unit": "pu2-red-compact-d1",
+      "gap": 0
+     },
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "above": [
+       "p1c-ref-pu2-1.000000-x-15y-175"
+      ],
+      "below": [
+       "p1c-ref-pu2-1.000000-x-15y-175"
+      ]
+     }
+    },
+    {
+     "copy": 2,
+     "unit": "pu2-red-compact-d1",
+     "level": "1.000000000000",
+     "key": "pu2-red-compact-d1 1.000000000000 35bdf8c921752f4922b4ad5ce3c925375ca6dbea5c73c4118e05021a36e1e9d6 -15 -58",
+     "absX": -15,
+     "absY": -58,
+     "sha": "35bdf8c921752f4922b4ad5ce3c925375ca6dbea5c73c4118e05021a36e1e9d6",
+     "above": {
+      "unit": "pu2-red-compact-d1",
+      "gap": 0
+     },
+     "below": null,
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "above": [
+       "p1c-ref-pu2-1.000000-x-15y-58"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "p1c-v2-production-pack-red-compact--advanced-circuit_x2-min-2.381952-s18",
+   "group": "V2",
+   "role": "clean",
+   "gating": true,
+   "why": "V2 low end: production-pack-red-compact--advanced-circuit_x2-min-2.381952, shift 18",
+   "Pd": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -12,
+    "y": -54
+   },
+   "warmupTicks": 216000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 91800,
+   "maxWindows": 291,
+   "minWindows": 171,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "production-pack-red-compact--advanced-circuit",
+     "level": "0.500209920000",
+     "key": "production-pack-red-compact--advanced-circuit 0.500209920000 1251512bd6090dbe50b7011dc93d685bcfeb261ea35c91ed58ab710c927f1ddd -12 -54",
+     "absX": -12,
+     "absY": -54,
+     "sha": "1251512bd6090dbe50b7011dc93d685bcfeb261ea35c91ed58ab710c927f1ddd",
+     "above": null,
+     "below": {
+      "unit": "production-pack-red-compact--advanced-circuit",
+      "gap": 0
+     },
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "below": [
+       "p1c-ref-production--advanced-circuit-0.500210-x-12y-54"
+      ]
+     }
+    },
+    {
+     "copy": 1,
+     "unit": "production-pack-red-compact--advanced-circuit",
+     "level": "0.500209920000",
+     "key": "production-pack-red-compact--advanced-circuit 0.500209920000 1251512bd6090dbe50b7011dc93d685bcfeb261ea35c91ed58ab710c927f1ddd -12 -18",
+     "absX": -12,
+     "absY": -18,
+     "sha": "1251512bd6090dbe50b7011dc93d685bcfeb261ea35c91ed58ab710c927f1ddd",
+     "above": {
+      "unit": "production-pack-red-compact--advanced-circuit",
+      "gap": 0
+     },
+     "below": null,
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "above": [
+       "p1c-ref-production--advanced-circuit-0.500210-x-12y-18"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "p1c-v2-production-pack-red-compact--advanced-circuit_x3-max-7.142857-s36",
+   "group": "V2",
+   "role": "clean",
+   "gating": true,
+   "why": "V2 high end: production-pack-red-compact--advanced-circuit_x3-max-7.142857, shift 36",
+   "Pd": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -12,
+    "y": -90
+   },
+   "warmupTicks": 216000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 46800,
+   "maxWindows": 266,
+   "minWindows": 146,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "production-pack-red-compact--advanced-circuit",
+     "level": "0.999999980000",
+     "key": "production-pack-red-compact--advanced-circuit 0.999999980000 1251512bd6090dbe50b7011dc93d685bcfeb261ea35c91ed58ab710c927f1ddd -12 -90",
+     "absX": -12,
+     "absY": -90,
+     "sha": "1251512bd6090dbe50b7011dc93d685bcfeb261ea35c91ed58ab710c927f1ddd",
+     "above": null,
+     "below": {
+      "unit": "production-pack-red-compact--advanced-circuit",
+      "gap": 0
+     },
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "below": [
+       "p1c-ref-production--advanced-circuit-1.000000-x-12y-90"
+      ]
+     }
+    },
+    {
+     "copy": 1,
+     "unit": "production-pack-red-compact--advanced-circuit",
+     "level": "0.999999980000",
+     "key": "production-pack-red-compact--advanced-circuit 0.999999980000 1251512bd6090dbe50b7011dc93d685bcfeb261ea35c91ed58ab710c927f1ddd -12 -54",
+     "absX": -12,
+     "absY": -54,
+     "sha": "1251512bd6090dbe50b7011dc93d685bcfeb261ea35c91ed58ab710c927f1ddd",
+     "above": {
+      "unit": "production-pack-red-compact--advanced-circuit",
+      "gap": 0
+     },
+     "below": {
+      "unit": "production-pack-red-compact--advanced-circuit",
+      "gap": 0
+     },
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "above": [
+       "p1c-ref-production--advanced-circuit-1.000000-x-12y-54"
+      ],
+      "below": [
+       "p1c-ref-production--advanced-circuit-1.000000-x-12y-54"
+      ]
+     }
+    },
+    {
+     "copy": 2,
+     "unit": "production-pack-red-compact--advanced-circuit",
+     "level": "0.999999980000",
+     "key": "production-pack-red-compact--advanced-circuit 0.999999980000 1251512bd6090dbe50b7011dc93d685bcfeb261ea35c91ed58ab710c927f1ddd -12 -18",
+     "absX": -12,
+     "absY": -18,
+     "sha": "1251512bd6090dbe50b7011dc93d685bcfeb261ea35c91ed58ab710c927f1ddd",
+     "above": {
+      "unit": "production-pack-red-compact--advanced-circuit",
+      "gap": 0
+     },
+     "below": null,
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "above": [
+       "p1c-ref-production--advanced-circuit-1.000000-x-12y-18"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "p1c-v2-production-pack-red-compact--steel-plate_x2-min-2.97719-s7",
+   "group": "V2",
+   "role": "clean",
+   "gating": true,
+   "why": "V2 low end: production-pack-red-compact--steel-plate_x2-min-2.97719, shift 7",
+   "Pd": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -21,
+    "y": -18
+   },
+   "warmupTicks": 36000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 73800,
+   "maxWindows": 281,
+   "minWindows": 61,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "production-pack-red-compact--steel-plate",
+     "level": "0.500167920000",
+     "key": "production-pack-red-compact--steel-plate 0.500167920000 b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558 -21 -18",
+     "absX": -21,
+     "absY": -18,
+     "sha": "b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558",
+     "above": null,
+     "below": {
+      "unit": "production-pack-red-compact--steel-plate",
+      "gap": 3
+     },
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "below": [
+       "p1c-ref-production--steel-plate-0.500168-x-21y-18"
+      ]
+     }
+    },
+    {
+     "copy": 1,
+     "unit": "production-pack-red-compact--steel-plate",
+     "level": "0.500167920000",
+     "key": "production-pack-red-compact--steel-plate 0.500167920000 b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558 -21 -5",
+     "absX": -21,
+     "absY": -5,
+     "sha": "b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558",
+     "above": {
+      "unit": "production-pack-red-compact--steel-plate",
+      "gap": 3
+     },
+     "below": null,
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "above": [
+       "p1c-ref-production--steel-plate-0.500168-x-21y-5"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "p1c-v2-production-pack-red-compact--steel-plate_x2-max-5.95238-s7",
+   "group": "V2",
+   "role": "clean",
+   "gating": true,
+   "why": "V2 high end: production-pack-red-compact--steel-plate_x2-max-5.95238, shift 7",
+   "Pd": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -21,
+    "y": -18
+   },
+   "warmupTicks": 36000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 37800,
+   "maxWindows": 261,
+   "minWindows": 41,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "production-pack-red-compact--steel-plate",
+     "level": "0.999999840000",
+     "key": "production-pack-red-compact--steel-plate 0.999999840000 b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558 -21 -18",
+     "absX": -21,
+     "absY": -18,
+     "sha": "b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558",
+     "above": null,
+     "below": {
+      "unit": "production-pack-red-compact--steel-plate",
+      "gap": 3
+     },
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "below": [
+       "p1c-ref-production--steel-plate-1.000000-x-21y-18"
+      ]
+     }
+    },
+    {
+     "copy": 1,
+     "unit": "production-pack-red-compact--steel-plate",
+     "level": "0.999999840000",
+     "key": "production-pack-red-compact--steel-plate 0.999999840000 b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558 -21 -5",
+     "absX": -21,
+     "absY": -5,
+     "sha": "b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558",
+     "above": {
+      "unit": "production-pack-red-compact--steel-plate",
+      "gap": 3
+     },
+     "below": null,
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "above": [
+       "p1c-ref-production--steel-plate-1.000000-x-21y-5"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "p1c-v2-pu2-red-compact-d1--electronic-circuit_x2-min-10.885354-s11",
+   "group": "V2",
+   "role": "clean",
+   "gating": true,
+   "why": "V2 low end: pu2-red-compact-d1--electronic-circuit_x2-min-10.885354, shift 11",
+   "Pd": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -12,
+    "y": -34
+   },
+   "warmupTicks": 36000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 36000,
+   "maxWindows": 260,
+   "minWindows": 40,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "pu2-red-compact-d1--electronic-circuit",
+     "level": "0.500045949375",
+     "key": "pu2-red-compact-d1--electronic-circuit 0.500045949375 a37e832816e9b891ee8538226b18edbe9faf80efbed8ac36f382565b2054e00b -12 -34",
+     "absX": -12,
+     "absY": -34,
+     "sha": "a37e832816e9b891ee8538226b18edbe9faf80efbed8ac36f382565b2054e00b",
+     "above": null,
+     "below": {
+      "unit": "pu2-red-compact-d1--electronic-circuit",
+      "gap": 0
+     },
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "below": [
+       "p1c-ref-pu2--electronic-circuit-0.500046-x-12y-34"
+      ]
+     }
+    },
+    {
+     "copy": 1,
+     "unit": "pu2-red-compact-d1--electronic-circuit",
+     "level": "0.500045949375",
+     "key": "pu2-red-compact-d1--electronic-circuit 0.500045949375 a37e832816e9b891ee8538226b18edbe9faf80efbed8ac36f382565b2054e00b -12 -11",
+     "absX": -12,
+     "absY": -11,
+     "sha": "a37e832816e9b891ee8538226b18edbe9faf80efbed8ac36f382565b2054e00b",
+     "above": {
+      "unit": "pu2-red-compact-d1--electronic-circuit",
+      "gap": 0
+     },
+     "below": null,
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "above": [
+       "p1c-ref-pu2--electronic-circuit-0.500046-x-12y-11"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "p1c-v2-pu2-red-compact-d1--electronic-circuit_x2-max-21.768707-s11",
+   "group": "V2",
+   "role": "clean",
+   "gating": true,
+   "why": "V2 high end: pu2-red-compact-d1--electronic-circuit_x2-max-21.768707, shift 11",
+   "Pd": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -12,
+    "y": -34
+   },
+   "warmupTicks": 36000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 36000,
+   "maxWindows": 260,
+   "minWindows": 40,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "pu2-red-compact-d1--electronic-circuit",
+     "level": "0.999999977812",
+     "key": "pu2-red-compact-d1--electronic-circuit 0.999999977812 a37e832816e9b891ee8538226b18edbe9faf80efbed8ac36f382565b2054e00b -12 -34",
+     "absX": -12,
+     "absY": -34,
+     "sha": "a37e832816e9b891ee8538226b18edbe9faf80efbed8ac36f382565b2054e00b",
+     "above": null,
+     "below": {
+      "unit": "pu2-red-compact-d1--electronic-circuit",
+      "gap": 0
+     },
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "below": [
+       "p1c-ref-pu2--electronic-circuit-1.000000-x-12y-34"
+      ]
+     }
+    },
+    {
+     "copy": 1,
+     "unit": "pu2-red-compact-d1--electronic-circuit",
+     "level": "0.999999977812",
+     "key": "pu2-red-compact-d1--electronic-circuit 0.999999977812 a37e832816e9b891ee8538226b18edbe9faf80efbed8ac36f382565b2054e00b -12 -11",
+     "absX": -12,
+     "absY": -11,
+     "sha": "a37e832816e9b891ee8538226b18edbe9faf80efbed8ac36f382565b2054e00b",
+     "above": {
+      "unit": "pu2-red-compact-d1--electronic-circuit",
+      "gap": 0
+     },
+     "below": null,
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "above": [
+       "p1c-ref-pu2--electronic-circuit-1.000000-x-12y-11"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "p1c-v3-automation-pack-red-compact_x1_military-pack-red-compact_x1-exact-1-1-s11",
+   "group": "V3",
+   "role": "clean",
+   "gating": true,
+   "why": "V3 mixed seams automation/military g3: automation-pack-red-compact_x1_military-pack-red-compact_x1-exact-1-1, shift 11",
+   "Pd": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "report"
+   },
+   "offset": {
+    "x": -7,
+    "y": -37
+   },
+   "warmupTicks": 36000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 108000,
+   "maxWindows": 300,
+   "minWindows": 80,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "automation-pack-red-compact",
+     "level": "1.000000000000",
+     "key": "automation-pack-red-compact 1.000000000000 a9cd51a63ad6e2b625846e29dee07424d42358e82c51246153c97d7712e0bf48 -7 -37",
+     "absX": -7,
+     "absY": -37,
+     "sha": "a9cd51a63ad6e2b625846e29dee07424d42358e82c51246153c97d7712e0bf48",
+     "above": null,
+     "below": {
+      "unit": "military-pack-red-compact",
+      "gap": 3
+     },
+     "E": "NOT PROVEN",
+     "eReason": "below: none",
+     "P": "pass",
+     "S4b": "FAIL",
+     "references": {
+      "below": []
+     }
+    },
+    {
+     "copy": 1,
+     "unit": "military-pack-red-compact",
+     "level": "1.000000000000",
+     "key": "military-pack-red-compact 1.000000000000 aa60f78476a5e890464ddb5865c621854b52ad44c9a7014956225cd40673bd93 -7 -15",
+     "absX": -7,
+     "absY": -15,
+     "sha": "aa60f78476a5e890464ddb5865c621854b52ad44c9a7014956225cd40673bd93",
+     "above": {
+      "unit": "automation-pack-red-compact",
+      "gap": 3
+     },
+     "below": null,
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "above": [
+       "p1c-ref-military-1.000000-x-7y-15"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "p1c-v3-automation-pack-red-compact_x1_military-pack-red-compact_x1_chemical-pack-red-compact_x1-exact-1-1-1-s27",
+   "group": "V3",
+   "role": "clean",
+   "gating": true,
+   "why": "V3 mixed seams military/chemical g1: automation-pack-red-compact_x1_military-pack-red-compact_x1_chemical-pack-red-compact_x1-exact-1-1-1, shift 27",
+   "Pd": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "report"
+   },
+   "offset": {
+    "x": -14,
+    "y": -76
+   },
+   "warmupTicks": 216000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 108000,
+   "maxWindows": 300,
+   "minWindows": 180,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "automation-pack-red-compact",
+     "level": "1.000000000000",
+     "key": "automation-pack-red-compact 1.000000000000 a37cf7c31e7f34a489b3d57bd9830e3ed058dd963768887a5103a029f18d7959 -14 -76",
+     "absX": -14,
+     "absY": -76,
+     "sha": "a37cf7c31e7f34a489b3d57bd9830e3ed058dd963768887a5103a029f18d7959",
+     "above": null,
+     "below": {
+      "unit": "military-pack-red-compact",
+      "gap": 3
+     },
+     "E": "NOT PROVEN",
+     "eReason": "below: none",
+     "P": "pass",
+     "S4b": "FAIL",
+     "references": {
+      "below": []
+     }
+    },
+    {
+     "copy": 1,
+     "unit": "military-pack-red-compact",
+     "level": "1.000000000000",
+     "key": "military-pack-red-compact 1.000000000000 b7be3678d69483dcd38668512a24e2c6e0d3078a1174d41cb21873d2686c152a -14 -54",
+     "absX": -14,
+     "absY": -54,
+     "sha": "b7be3678d69483dcd38668512a24e2c6e0d3078a1174d41cb21873d2686c152a",
+     "above": {
+      "unit": "automation-pack-red-compact",
+      "gap": 3
+     },
+     "below": {
+      "unit": "chemical-pack-red-compact",
+      "gap": 1
+     },
+     "E": "NOT PROVEN",
+     "eReason": "above: none; below: none",
+     "P": "pass",
+     "S4b": "FAIL",
+     "references": {
+      "above": [],
+      "below": []
+     }
+    },
+    {
+     "copy": 2,
+     "unit": "chemical-pack-red-compact",
+     "level": "1.000000000000",
+     "key": "chemical-pack-red-compact 1.000000000000 32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774 -14 -22",
+     "absX": -14,
+     "absY": -22,
+     "sha": "32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774",
+     "above": {
+      "unit": "military-pack-red-compact",
+      "gap": 1
+     },
+     "below": null,
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "above": [
+       "p1c-ref-chemical-1.000000-x-14y-22"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "p1c-v3-automation-pack-red-compact_x1_pu2-red-compact-d1--electronic-circuit_x1-exact-1-5-s9",
+   "group": "V3",
+   "role": "clean",
+   "gating": true,
+   "why": "V3 mixed seams automation/pu2--electronic-circuit g0: automation-pack-red-compact_x1_pu2-red-compact-d1--electronic-circuit_x1-exact-1-5, shift 9",
+   "Pd": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "report"
+   },
+   "offset": {
+    "x": -12,
+    "y": -30
+   },
+   "warmupTicks": 36000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 108000,
+   "maxWindows": 300,
+   "minWindows": 80,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "automation-pack-red-compact",
+     "level": "1.000000000000",
+     "key": "automation-pack-red-compact 1.000000000000 c130b10149df9127ec46136a6628607fcea8a1f2a38d7da37bb94f2bb1f31158 -12 -30",
+     "absX": -12,
+     "absY": -30,
+     "sha": "c130b10149df9127ec46136a6628607fcea8a1f2a38d7da37bb94f2bb1f31158",
+     "above": null,
+     "below": {
+      "unit": "pu2-red-compact-d1--electronic-circuit",
+      "gap": 0
+     },
+     "E": "NOT PROVEN",
+     "eReason": "below: none",
+     "P": "pass",
+     "S4b": "FAIL",
+     "references": {
+      "below": []
+     }
+    },
+    {
+     "copy": 1,
+     "unit": "pu2-red-compact-d1--electronic-circuit",
+     "level": "0.459375000000",
+     "key": "pu2-red-compact-d1--electronic-circuit 0.459375000000 a37e832816e9b891ee8538226b18edbe9faf80efbed8ac36f382565b2054e00b -12 -11",
+     "absX": -12,
+     "absY": -11,
+     "sha": "a37e832816e9b891ee8538226b18edbe9faf80efbed8ac36f382565b2054e00b",
+     "above": {
+      "unit": "automation-pack-red-compact",
+      "gap": 0
+     },
+     "below": null,
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "above": [
+       "p1c-ref-pu2--electronic-circuit-0.459375-x-12y-11"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "p1c-v3-automation-pack-red-compact_x2_chemical-pack-red-compact_x1-exact-2-1-s20",
+   "group": "V3",
+   "role": "clean",
+   "gating": true,
+   "why": "V3 mixed seams automation/chemical g1: automation-pack-red-compact_x2_chemical-pack-red-compact_x1-exact-2-1, shift 20",
+   "Pd": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "report"
+   },
+   "offset": {
+    "x": -14,
+    "y": -62
+   },
+   "warmupTicks": 216000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 108000,
+   "maxWindows": 300,
+   "minWindows": 180,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "automation-pack-red-compact",
+     "level": "1.000000000000",
+     "key": "automation-pack-red-compact 1.000000000000 a37cf7c31e7f34a489b3d57bd9830e3ed058dd963768887a5103a029f18d7959 -14 -62",
+     "absX": -14,
+     "absY": -62,
+     "sha": "a37cf7c31e7f34a489b3d57bd9830e3ed058dd963768887a5103a029f18d7959",
+     "above": null,
+     "below": {
+      "unit": "automation-pack-red-compact",
+      "gap": 1
+     },
+     "E": "NOT PROVEN",
+     "eReason": "below: none",
+     "P": "pass",
+     "S4b": "FAIL",
+     "references": {
+      "below": []
+     }
+    },
+    {
+     "copy": 1,
+     "unit": "automation-pack-red-compact",
+     "level": "1.000000000000",
+     "key": "automation-pack-red-compact 1.000000000000 a37cf7c31e7f34a489b3d57bd9830e3ed058dd963768887a5103a029f18d7959 -14 -42",
+     "absX": -14,
+     "absY": -42,
+     "sha": "a37cf7c31e7f34a489b3d57bd9830e3ed058dd963768887a5103a029f18d7959",
+     "above": {
+      "unit": "automation-pack-red-compact",
+      "gap": 1
+     },
+     "below": {
+      "unit": "chemical-pack-red-compact",
+      "gap": 1
+     },
+     "E": "NOT PROVEN",
+     "eReason": "above: none; below: none",
+     "P": "pass",
+     "S4b": "FAIL",
+     "references": {
+      "above": [],
+      "below": []
+     }
+    },
+    {
+     "copy": 2,
+     "unit": "chemical-pack-red-compact",
+     "level": "1.000000000000",
+     "key": "chemical-pack-red-compact 1.000000000000 32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774 -14 -22",
+     "absX": -14,
+     "absY": -22,
+     "sha": "32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774",
+     "above": {
+      "unit": "automation-pack-red-compact",
+      "gap": 1
+     },
+     "below": null,
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "above": [
+       "p1c-ref-chemical-1.000000-x-14y-22"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "p1c-v3-chemical-pack-red-compact_x1_production-pack-red-compact_x1-exact-0.75-0.75-s22",
+   "group": "V3",
+   "role": "clean",
+   "gating": true,
+   "why": "V3 mixed seams chemical/production g0: chemical-pack-red-compact_x1_production-pack-red-compact_x1-exact-0.75-0.75, shift 22",
+   "Pd": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "report"
+   },
+   "offset": {
+    "x": -23,
+    "y": -88
+   },
+   "warmupTicks": 216000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 144000,
+   "maxWindows": 320,
+   "minWindows": 200,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "chemical-pack-red-compact",
+     "level": "0.750000000000",
+     "key": "chemical-pack-red-compact 0.750000000000 8f3c58502fbc240a77e96aa1624f943d9a221e20243521eef2fd9db6a4b0e692 -23 -88",
+     "absX": -23,
+     "absY": -88,
+     "sha": "8f3c58502fbc240a77e96aa1624f943d9a221e20243521eef2fd9db6a4b0e692",
+     "above": null,
+     "below": {
+      "unit": "production-pack-red-compact",
+      "gap": 0
+     },
+     "E": "NOT PROVEN",
+     "eReason": "below: none",
+     "P": "pass",
+     "S4b": "FAIL",
+     "references": {
+      "below": []
+     }
+    },
+    {
+     "copy": 1,
+     "unit": "production-pack-red-compact",
+     "level": "0.750000000000",
+     "key": "production-pack-red-compact 0.750000000000 48a93fe1b64ef6b69fe9e666e6f5d9f8ce10246903e45f1a6505c5016df896a6 -23 -44",
+     "absX": -23,
+     "absY": -44,
+     "sha": "48a93fe1b64ef6b69fe9e666e6f5d9f8ce10246903e45f1a6505c5016df896a6",
+     "above": {
+      "unit": "chemical-pack-red-compact",
+      "gap": 0
+     },
+     "below": null,
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "above": [
+       "p1c-ref-production-0.750000-x-23y-44"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "p1c-v3-military-pack-red-compact_x1_pu2-red-compact-d1_x1-exact-0.5-2-s15",
+   "group": "V3",
+   "role": "clean",
+   "gating": true,
+   "why": "V3 mixed seams military/pu2 g0: military-pack-red-compact_x1_pu2-red-compact-d1_x1-exact-0.5-2, shift 15",
+   "Pd": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "report"
+   },
+   "offset": {
+    "x": -15,
+    "y": -89
+   },
+   "warmupTicks": 216000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 216000,
+   "maxWindows": 360,
+   "minWindows": 240,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "military-pack-red-compact",
+     "level": "0.500000000000",
+     "key": "military-pack-red-compact 0.500000000000 bf692223275088f4495a1e17e82c81a6b04352db888fa9ad0d020aa65e2b351f -15 -89",
+     "absX": -15,
+     "absY": -89,
+     "sha": "bf692223275088f4495a1e17e82c81a6b04352db888fa9ad0d020aa65e2b351f",
+     "above": null,
+     "below": {
+      "unit": "pu2-red-compact-d1",
+      "gap": 0
+     },
+     "E": "NOT PROVEN",
+     "eReason": "below: none",
+     "P": "pass",
+     "S4b": "FAIL",
+     "references": {
+      "below": []
+     }
+    },
+    {
+     "copy": 1,
+     "unit": "pu2-red-compact-d1",
+     "level": "1.000000000000",
+     "key": "pu2-red-compact-d1 1.000000000000 35bdf8c921752f4922b4ad5ce3c925375ca6dbea5c73c4118e05021a36e1e9d6 -15 -58",
+     "absX": -15,
+     "absY": -58,
+     "sha": "35bdf8c921752f4922b4ad5ce3c925375ca6dbea5c73c4118e05021a36e1e9d6",
+     "above": {
+      "unit": "military-pack-red-compact",
+      "gap": 0
+     },
+     "below": null,
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "above": [
+       "p1c-ref-pu2-1.000000-x-15y-58"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "p1c-v3-production-pack-red-compact_x1_pu2-red-compact-d1_x1-exact-1-2-s44",
+   "group": "V3",
+   "role": "clean",
+   "gating": true,
+   "why": "V3 mixed seams production/pu2 g0: production-pack-red-compact_x1_pu2-red-compact-d1_x1-exact-1-2, shift 44",
+   "Pd": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "report"
+   },
+   "offset": {
+    "x": -23,
+    "y": -147
+   },
+   "warmupTicks": 216000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 108000,
+   "maxWindows": 300,
+   "minWindows": 180,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "production-pack-red-compact",
+     "level": "1.000000000000",
+     "key": "production-pack-red-compact 1.000000000000 48a93fe1b64ef6b69fe9e666e6f5d9f8ce10246903e45f1a6505c5016df896a6 -23 -147",
+     "absX": -23,
+     "absY": -147,
+     "sha": "48a93fe1b64ef6b69fe9e666e6f5d9f8ce10246903e45f1a6505c5016df896a6",
+     "above": null,
+     "below": {
+      "unit": "pu2-red-compact-d1",
+      "gap": 0
+     },
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "below": [
+       "p1c-ref-production-1.000000-x-23y-147"
+      ]
+     }
+    },
+    {
+     "copy": 1,
+     "unit": "pu2-red-compact-d1",
+     "level": "1.000000000000",
+     "key": "pu2-red-compact-d1 1.000000000000 a89394e325bb43335b61c6eb36b1895dc5a4bcb76fa058efd39800169d7bedca -23 -58",
+     "absX": -23,
+     "absY": -58,
+     "sha": "a89394e325bb43335b61c6eb36b1895dc5a4bcb76fa058efd39800169d7bedca",
+     "above": {
+      "unit": "production-pack-red-compact",
+      "gap": 0
+     },
+     "below": null,
+     "E": "NOT PROVEN",
+     "eReason": "above: none",
+     "P": "pass",
+     "S4b": "FAIL",
+     "references": {
+      "above": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "p1c-v4-chemical-0.875000-s0",
+   "group": "V4",
+   "role": "diagnostic",
+   "gating": false,
+   "why": "V4 position diagnostic: chemical alone at 0.875, shift 0 (two tops 32 apart); recorded only",
+   "Pd": "report",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "report"
+   },
+   "offset": {
+    "x": -14,
+    "y": -22
+   },
+   "warmupTicks": 216000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 124200,
+   "maxWindows": 309,
+   "minWindows": 189,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "chemical-pack-red-compact",
+     "level": "0.875000000000",
+     "key": "chemical-pack-red-compact 0.875000000000 32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774 -14 -22",
+     "absX": -14,
+     "absY": -22,
+     "sha": "32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774",
+     "above": null,
+     "below": null,
+     "E": "n/a",
+     "P": "report",
+     "S4b": "pass"
+    }
+   ]
+  },
+  {
+   "id": "p1c-v4-chemical-0.875000-s32",
+   "group": "V4",
+   "role": "diagnostic",
+   "gating": false,
+   "why": "V4 position diagnostic: chemical alone at 0.875, shift 32 (two tops 32 apart); recorded only",
+   "Pd": "report",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "report"
+   },
+   "offset": {
+    "x": -14,
+    "y": -54
+   },
+   "warmupTicks": 216000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 124200,
+   "maxWindows": 309,
+   "minWindows": 189,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "chemical-pack-red-compact",
+     "level": "0.875000000000",
+     "key": "chemical-pack-red-compact 0.875000000000 32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774 -14 -54",
+     "absX": -14,
+     "absY": -54,
+     "sha": "32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774",
+     "above": null,
+     "below": null,
+     "E": "n/a",
+     "P": "report",
+     "S4b": "pass"
+    }
+   ]
+  },
+  {
+   "id": "p1c-c3-long-steel_x2-min",
+   "group": "V5",
+   "role": "control",
+   "gating": true,
+   "name": "C3",
+   "why": "C3 long-handed inserter across the gap: plates of working iron furnace (33,7) of copy 0 go along a limited belt in the gap; a long-handed inserter at (10,12) reaches over gap row 11 into steel furnace (9,13) of copy 1",
+   "size": "1.5 % of the iron plates of copy 0 (limiter of the engine, stage 6.4): inside the 2.5 % stand tolerance on both copies",
+   "Pd": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "any"
+   },
+   "offset": {
+    "x": -21,
+    "y": -18
+   },
+   "warmupTicks": 36000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 73800,
+   "maxWindows": 281,
+   "minWindows": 61,
+   "S": {
+    "S1": "FAIL",
+    "S2": "FAIL",
+    "S4a": "pass",
+    "kinds": [
+     "foreign",
+     "inserter",
+     "inserter-end"
+    ]
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "production-pack-red-compact--steel-plate",
+     "level": "0.500167920000",
+     "key": "production-pack-red-compact--steel-plate 0.500167920000 b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558 -21 -18",
+     "absX": -21,
+     "absY": -18,
+     "sha": "b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558",
+     "above": null,
+     "below": {
+      "unit": "production-pack-red-compact--steel-plate",
+      "gap": 3
+     },
+     "E": "any",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "below": [
+       "p1c-ref-production--steel-plate-0.500168-x-21y-18"
+      ]
+     }
+    },
+    {
+     "copy": 1,
+     "unit": "production-pack-red-compact--steel-plate",
+     "level": "0.500167920000",
+     "key": "production-pack-red-compact--steel-plate 0.500167920000 b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558 -21 -5",
+     "absX": -21,
+     "absY": -5,
+     "sha": "b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558",
+     "above": {
+      "unit": "production-pack-red-compact--steel-plate",
+      "gap": 3
+     },
+     "below": null,
+     "E": "FAIL",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "above": [
+       "p1c-ref-production--steel-plate-0.500168-x-21y-5"
+      ]
+     }
+    }
+   ],
+   "liveness": [
+    {
+     "stored": "production-pack-red-compact--steel-plate_x2-min-2.97719",
+     "machine": "electric-furnace iron-plate",
+     "at": [
+      33,
+      7
+     ],
+     "copy": 0,
+     "status": "working",
+     "utilization": 0.8410938654841094
+    },
+    {
+     "stored": "production-pack-red-compact--steel-plate_x2-min-2.97719",
+     "machine": "electric-furnace steel-plate",
+     "at": [
+      9,
+      13
+     ],
+     "copy": 1,
+     "status": "working",
+     "utilization": 0.35476718403547675
+    }
+   ]
+  },
+  {
+   "id": "p1c-c3t-passive-steel_x2-min",
+   "group": "V5",
+   "role": "passive",
+   "gating": true,
+   "name": "C3 twin",
+   "why": "passive twin: the same belt, limiter, poles and end without the first inserter, so nothing leaves copy 0",
+   "twinOf": "p1c-c3-long-steel_x2-min",
+   "Pd": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -21,
+    "y": -18
+   },
+   "warmupTicks": 36000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 73800,
+   "maxWindows": 281,
+   "minWindows": 61,
+   "S": {
+    "S1": "report",
+    "S2": "report",
+    "S4a": "report",
+    "kinds": [
+     "foreign",
+     "inserter",
+     "inserter-end"
+    ]
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "production-pack-red-compact--steel-plate",
+     "level": "0.500167920000",
+     "key": "production-pack-red-compact--steel-plate 0.500167920000 b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558 -21 -18",
+     "absX": -21,
+     "absY": -18,
+     "sha": "b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558",
+     "above": null,
+     "below": {
+      "unit": "production-pack-red-compact--steel-plate",
+      "gap": 3
+     },
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "below": [
+       "p1c-ref-production--steel-plate-0.500168-x-21y-18"
+      ]
+     }
+    },
+    {
+     "copy": 1,
+     "unit": "production-pack-red-compact--steel-plate",
+     "level": "0.500167920000",
+     "key": "production-pack-red-compact--steel-plate 0.500167920000 b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558 -21 -5",
+     "absX": -21,
+     "absY": -5,
+     "sha": "b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558",
+     "above": {
+      "unit": "production-pack-red-compact--steel-plate",
+      "gap": 3
+     },
+     "below": null,
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "above": [
+       "p1c-ref-production--steel-plate-0.500168-x-21y-5"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "p1c-c4a-contact-chemical-over-ac",
+   "group": "V5",
+   "role": "control",
+   "gating": true,
+   "name": "C4a",
+   "why": "C4a pipe contact (k4 type): chemical directly above the advanced-circuit workshop with no gap; their crude-oil pipes touch (explicit stack, not a generator stack)",
+   "size": "one crude-oil segment for both, each port fed at plan; stored p1b k4: P passed, dev variant differed at w2",
+   "Pd": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "any"
+   },
+   "requireAnyEFail": [
+    0,
+    1
+   ],
+   "offset": {
+    "x": -14,
+    "y": -62
+   },
+   "warmupTicks": 216000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 108000,
+   "maxWindows": 300,
+   "minWindows": 180,
+   "S": {
+    "S1": "pass",
+    "S2": "FAIL",
+    "S4a": "pass",
+    "kinds": [
+     "pipe"
+    ]
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "chemical-pack-red-compact",
+     "level": "1.000000000000",
+     "key": "chemical-pack-red-compact 1.000000000000 32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774 -14 -62",
+     "absX": -14,
+     "absY": -62,
+     "sha": "32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774",
+     "above": null,
+     "below": {
+      "unit": "production-pack-red-compact--advanced-circuit",
+      "gap": 0
+     },
+     "E": "any",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "below": [
+       "p1c-ref-chemical-1.000000-x-14y-62"
+      ]
+     }
+    },
+    {
+     "copy": 1,
+     "unit": "production-pack-red-compact--advanced-circuit",
+     "level": "0.999999840000",
+     "key": "production-pack-red-compact--advanced-circuit 0.999999840000 ae71571ba408d1d5254bd5481c5ead728a4443e5a7b6aab18505706a486f222c -14 -18",
+     "absX": -14,
+     "absY": -18,
+     "sha": "ae71571ba408d1d5254bd5481c5ead728a4443e5a7b6aab18505706a486f222c",
+     "above": {
+      "unit": "chemical-pack-red-compact",
+      "gap": 0
+     },
+     "below": null,
+     "E": "any",
+     "P": "pass",
+     "S4b": "FAIL",
+     "references": {
+      "above": []
+     }
+    }
+   ],
+   "liveness": [
+    {
+     "stored": "p1b-k4-natural-chemical-over-ac",
+     "machine": "oil-refinery advanced-oil-processing",
+     "at": [
+      10,
+      35
+     ],
+     "copy": 0,
+     "status": "working",
+     "utilization": 0.25849489264123415
+    },
+    {
+     "stored": "p1b-k4-natural-chemical-over-ac",
+     "machine": "oil-refinery advanced-oil-processing",
+     "at": [
+      6,
+      48
+     ],
+     "copy": 1,
+     "status": "working",
+     "utilization": 0.42630810923493845
+    }
+   ]
+  },
+  {
+   "id": "p1c-c4b-fluid-chemical_x2-min",
+   "group": "V5",
+   "role": "control",
+   "gating": true,
+   "name": "C4b",
+   "why": "C4b pipe-to-ground pairs (k3 type): a chain down column 28 of copy 1 joins the crude-oil port pipes of copy 0 (28,43) and copy 1 (28,87); chemical copies at 0.5005",
+   "size": "one crude-oil segment for both refineries, each port fed at plan: net flow near 0; stored p1b k3 was not settled after 240 windows, so P is not predicted",
+   "Pd": "any",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "any"
+   },
+   "requireAnyEFail": [
+    0,
+    1
+   ],
+   "offset": {
+    "x": -14,
+    "y": -66
+   },
+   "warmupTicks": 216000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 216000,
+   "maxWindows": 360,
+   "minWindows": 240,
+   "S": {
+    "S1": "pass",
+    "S2": "FAIL",
+    "S4a": "pass",
+    "kinds": [
+     "pipe"
+    ]
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "chemical-pack-red-compact",
+     "level": "0.500500000000",
+     "key": "chemical-pack-red-compact 0.500500000000 32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774 -14 -66",
+     "absX": -14,
+     "absY": -66,
+     "sha": "32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774",
+     "above": null,
+     "below": {
+      "unit": "chemical-pack-red-compact",
+      "gap": 0
+     },
+     "E": "any",
+     "P": "any",
+     "S4b": "pass",
+     "references": {
+      "below": [
+       "p1c-ref-chemical-0.500500-x-14y-66"
+      ]
+     }
+    },
+    {
+     "copy": 1,
+     "unit": "chemical-pack-red-compact",
+     "level": "0.500500000000",
+     "key": "chemical-pack-red-compact 0.500500000000 32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774 -14 -22",
+     "absX": -14,
+     "absY": -22,
+     "sha": "32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774",
+     "above": {
+      "unit": "chemical-pack-red-compact",
+      "gap": 0
+     },
+     "below": null,
+     "E": "any",
+     "P": "any",
+     "S4b": "pass",
+     "references": {
+      "above": [
+       "p1c-ref-chemical-0.500500-x-14y-22"
+      ]
+     }
+    }
+   ],
+   "liveness": [
+    {
+     "stored": "chemical-pack-red-compact_x2-min-1.001",
+     "machine": "oil-refinery advanced-oil-processing",
+     "at": [
+      10,
+      35
+     ],
+     "copy": 0,
+     "status": "working",
+     "utilization": 0.1297686053783615
+    },
+    {
+     "stored": "chemical-pack-red-compact_x2-min-1.001",
+     "machine": "oil-refinery advanced-oil-processing",
+     "at": [
+      10,
+      79
+     ],
+     "copy": 1,
+     "status": "working",
+     "utilization": 0.1297686053783615
+    }
+   ]
+  },
+  {
+   "id": "p1c-c4bt-passive-chemical_x2-min",
+   "group": "V5",
+   "role": "passive",
+   "gating": true,
+   "name": "C4b twin",
+   "why": "passive twin (cN3 type): the same chain without its top pair, so it only extends the crude oil of copy 1 from row 53 down",
+   "twinOf": "p1c-c4b-fluid-chemical_x2-min",
+   "Pd": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -14,
+    "y": -66
+   },
+   "warmupTicks": 216000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 216000,
+   "maxWindows": 360,
+   "minWindows": 240,
+   "S": {
+    "S1": "report",
+    "S2": "report",
+    "S4a": "report",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "chemical-pack-red-compact",
+     "level": "0.500500000000",
+     "key": "chemical-pack-red-compact 0.500500000000 32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774 -14 -66",
+     "absX": -14,
+     "absY": -66,
+     "sha": "32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774",
+     "above": null,
+     "below": {
+      "unit": "chemical-pack-red-compact",
+      "gap": 0
+     },
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "below": [
+       "p1c-ref-chemical-0.500500-x-14y-66"
+      ]
+     }
+    },
+    {
+     "copy": 1,
+     "unit": "chemical-pack-red-compact",
+     "level": "0.500500000000",
+     "key": "chemical-pack-red-compact 0.500500000000 32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774 -14 -22",
+     "absX": -14,
+     "absY": -22,
+     "sha": "32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774",
+     "above": {
+      "unit": "chemical-pack-red-compact",
+      "gap": 0
+     },
+     "below": null,
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "above": [
+       "p1c-ref-chemical-0.500500-x-14y-22"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "p1c-c5-underground-steel_x2-min",
+   "group": "V5",
+   "role": "control",
+   "gating": true,
+   "name": "C5",
+   "why": "C5 underground pair across the seam (also the C1 sideload): limited plates of working iron furnace (33,7) of copy 0 go down an underground pair from gap row 12 under a beacon of copy 1 to (21,17); the exit side-loads them onto the plate belt of copy 1 (row 18)",
+   "size": "1.5 % of the iron plates of copy 0, inside the stand tolerance on both copies",
+   "Pd": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "any"
+   },
+   "offset": {
+    "x": -21,
+    "y": -18
+   },
+   "warmupTicks": 36000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 73800,
+   "maxWindows": 281,
+   "minWindows": 61,
+   "S": {
+    "S1": "FAIL",
+    "S2": "FAIL",
+    "S4a": "pass",
+    "kinds": [
+     "foreign",
+     "inserter",
+     "inserter-end",
+     "underground-belt"
+    ]
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "production-pack-red-compact--steel-plate",
+     "level": "0.500167920000",
+     "key": "production-pack-red-compact--steel-plate 0.500167920000 b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558 -21 -18",
+     "absX": -21,
+     "absY": -18,
+     "sha": "b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558",
+     "above": null,
+     "below": {
+      "unit": "production-pack-red-compact--steel-plate",
+      "gap": 3
+     },
+     "E": "any",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "below": [
+       "p1c-ref-production--steel-plate-0.500168-x-21y-18"
+      ]
+     }
+    },
+    {
+     "copy": 1,
+     "unit": "production-pack-red-compact--steel-plate",
+     "level": "0.500167920000",
+     "key": "production-pack-red-compact--steel-plate 0.500167920000 b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558 -21 -5",
+     "absX": -21,
+     "absY": -5,
+     "sha": "b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558",
+     "above": {
+      "unit": "production-pack-red-compact--steel-plate",
+      "gap": 3
+     },
+     "below": null,
+     "E": "FAIL",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "above": [
+       "p1c-ref-production--steel-plate-0.500168-x-21y-5"
+      ]
+     }
+    }
+   ],
+   "liveness": [
+    {
+     "stored": "production-pack-red-compact--steel-plate_x2-min-2.97719",
+     "machine": "electric-furnace iron-plate",
+     "at": [
+      33,
+      7
+     ],
+     "copy": 0,
+     "status": "working",
+     "utilization": 0.8410938654841094
+    },
+    {
+     "stored": "production-pack-red-compact--steel-plate_x2-min-2.97719",
+     "machine": "electric-furnace steel-plate",
+     "at": [
+      9,
+      13
+     ],
+     "copy": 1,
+     "status": "working",
+     "utilization": 0.35476718403547675
+    }
+   ]
+  },
+  {
+   "id": "p1c-c5t-passive-steel_x2-min",
+   "group": "V5",
+   "role": "passive",
+   "gating": true,
+   "name": "C5 twin",
+   "why": "passive twin: the same belt, limiter, poles and end without the first inserter, so nothing leaves copy 0",
+   "twinOf": "p1c-c5-underground-steel_x2-min",
+   "Pd": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -21,
+    "y": -18
+   },
+   "warmupTicks": 36000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 73800,
+   "maxWindows": 281,
+   "minWindows": 61,
+   "S": {
+    "S1": "report",
+    "S2": "report",
+    "S4a": "report",
+    "kinds": [
+     "foreign",
+     "underground-belt"
+    ]
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "production-pack-red-compact--steel-plate",
+     "level": "0.500167920000",
+     "key": "production-pack-red-compact--steel-plate 0.500167920000 b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558 -21 -18",
+     "absX": -21,
+     "absY": -18,
+     "sha": "b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558",
+     "above": null,
+     "below": {
+      "unit": "production-pack-red-compact--steel-plate",
+      "gap": 3
+     },
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "below": [
+       "p1c-ref-production--steel-plate-0.500168-x-21y-18"
+      ]
+     }
+    },
+    {
+     "copy": 1,
+     "unit": "production-pack-red-compact--steel-plate",
+     "level": "0.500167920000",
+     "key": "production-pack-red-compact--steel-plate 0.500167920000 b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558 -21 -5",
+     "absX": -21,
+     "absY": -5,
+     "sha": "b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558",
+     "above": {
+      "unit": "production-pack-red-compact--steel-plate",
+      "gap": 3
+     },
+     "below": null,
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "above": [
+       "p1c-ref-production--steel-plate-0.500168-x-21y-5"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "p1c-c6-beacon-steel_x2-max",
+   "group": "V5",
+   "role": "control",
+   "gating": true,
+   "name": "C6",
+   "why": "C6 beacon over the final machines of copy 1: steel x2 at full load, a beacon with the speed modules of the unit at (15,10) in the gap; it covers steel furnaces (15,13) and (18,13) of copy 1, which put steel straight onto the output belt and are limited by their own speed (utilisation at least 0.996 in the step-5 run), and the same two furnaces of copy 0. No V2 host has a free 3x3 in the rows of one copy within beacon reach of a speed-limited final machine of another copy, so the beacon stands in the gap",
+   "size": "one more beacon on two final furnaces of each copy: their crafts finish earlier, so the steel reaches the port in other windows; the inputs stay at plan, so the rates stay at plan",
+   "Pd": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "FAIL"
+   },
+   "offset": {
+    "x": -21,
+    "y": -18
+   },
+   "warmupTicks": 36000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 37800,
+   "maxWindows": 261,
+   "minWindows": 41,
+   "S": {
+    "S1": "pass",
+    "S2": "FAIL",
+    "S4a": "FAIL",
+    "kinds": [
+     "beacon",
+     "foreign"
+    ]
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "production-pack-red-compact--steel-plate",
+     "level": "0.999999840000",
+     "key": "production-pack-red-compact--steel-plate 0.999999840000 b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558 -21 -18",
+     "absX": -21,
+     "absY": -18,
+     "sha": "b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558",
+     "above": null,
+     "below": {
+      "unit": "production-pack-red-compact--steel-plate",
+      "gap": 3
+     },
+     "E": "any",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "below": [
+       "p1c-ref-production--steel-plate-1.000000-x-21y-18"
+      ]
+     }
+    },
+    {
+     "copy": 1,
+     "unit": "production-pack-red-compact--steel-plate",
+     "level": "0.999999840000",
+     "key": "production-pack-red-compact--steel-plate 0.999999840000 b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558 -21 -5",
+     "absX": -21,
+     "absY": -5,
+     "sha": "b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558",
+     "above": {
+      "unit": "production-pack-red-compact--steel-plate",
+      "gap": 3
+     },
+     "below": null,
+     "E": "FAIL",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "above": [
+       "p1c-ref-production--steel-plate-1.000000-x-21y-5"
+      ]
+     }
+    }
+   ],
+   "liveness": [
+    {
+     "stored": "production-pack-red-compact--steel-plate_x2-max-5.95238",
+     "machine": "electric-furnace steel-plate",
+     "at": [
+      15,
+      13
+     ],
+     "copy": 1,
+     "status": "working",
+     "utilization": 0.9956709956709957,
+     "atLeast": true
+    },
+    {
+     "stored": "production-pack-red-compact--steel-plate_x2-max-5.95238",
+     "machine": "electric-furnace steel-plate",
+     "at": [
+      18,
+      13
+     ],
+     "copy": 1,
+     "status": "working",
+     "utilization": 0.9956709956709957,
+     "atLeast": true
+    }
+   ]
+  },
+  {
+   "id": "p1c-c7a-wire-automation_x2-min",
+   "group": "V5",
+   "role": "control",
+   "gating": true,
+   "name": "C7a",
+   "why": "C7a circuit wire with no condition: a red wire between a new pole in copy 0 (6,18) and a new pole in copy 1 (4,21); nothing reads or sets a signal",
+   "size": "no effect on any entity: E PASS on both copies; counts only through S (owner Q1)",
+   "Pd": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -4,
+    "y": -29
+   },
+   "warmupTicks": 36000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 216000,
+   "maxWindows": 360,
+   "minWindows": 140,
+   "S": {
+    "S1": "FAIL",
+    "S2": "FAIL",
+    "S4a": "pass",
+    "kinds": [
+     "circuit"
+    ]
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "automation-pack-red-compact",
+     "level": "0.500500000000",
+     "key": "automation-pack-red-compact 0.500500000000 dee24330c186013694b70c6087943a054fe8a4be79d2d8f08cbd07ef7f08a368 -4 -29",
+     "absX": -4,
+     "absY": -29,
+     "sha": "dee24330c186013694b70c6087943a054fe8a4be79d2d8f08cbd07ef7f08a368",
+     "above": null,
+     "below": {
+      "unit": "automation-pack-red-compact",
+      "gap": 1
+     },
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "below": [
+       "p1c-ref-automation-0.500500-x-4y-29"
+      ]
+     }
+    },
+    {
+     "copy": 1,
+     "unit": "automation-pack-red-compact",
+     "level": "0.500500000000",
+     "key": "automation-pack-red-compact 0.500500000000 dee24330c186013694b70c6087943a054fe8a4be79d2d8f08cbd07ef7f08a368 -4 -9",
+     "absX": -4,
+     "absY": -9,
+     "sha": "dee24330c186013694b70c6087943a054fe8a4be79d2d8f08cbd07ef7f08a368",
+     "above": {
+      "unit": "automation-pack-red-compact",
+      "gap": 1
+     },
+     "below": null,
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "above": [
+       "p1c-ref-automation-0.500500-x-4y-9"
+      ]
+     }
+    }
+   ],
+   "liveness": []
+  },
+  {
+   "id": "p1c-c8a-limited-steel_x2-min",
+   "group": "V5",
+   "role": "control",
+   "gating": true,
+   "name": "C8a",
+   "why": "C8a live k2 redesign: plates of working iron furnace (33,7) of copy 0 go along a limited belt in the gap into steel furnace (9,13) of copy 1, which has spare capacity at this load",
+   "size": "1.5 % of the iron plates of copy 0, inside the stand tolerance on both copies",
+   "Pd": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "any"
+   },
+   "offset": {
+    "x": -21,
+    "y": -18
+   },
+   "warmupTicks": 36000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 73800,
+   "maxWindows": 281,
+   "minWindows": 61,
+   "S": {
+    "S1": "FAIL",
+    "S2": "FAIL",
+    "S4a": "pass",
+    "kinds": [
+     "foreign",
+     "inserter",
+     "inserter-end"
+    ]
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "production-pack-red-compact--steel-plate",
+     "level": "0.500167920000",
+     "key": "production-pack-red-compact--steel-plate 0.500167920000 b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558 -21 -18",
+     "absX": -21,
+     "absY": -18,
+     "sha": "b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558",
+     "above": null,
+     "below": {
+      "unit": "production-pack-red-compact--steel-plate",
+      "gap": 3
+     },
+     "E": "any",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "below": [
+       "p1c-ref-production--steel-plate-0.500168-x-21y-18"
+      ]
+     }
+    },
+    {
+     "copy": 1,
+     "unit": "production-pack-red-compact--steel-plate",
+     "level": "0.500167920000",
+     "key": "production-pack-red-compact--steel-plate 0.500167920000 b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558 -21 -5",
+     "absX": -21,
+     "absY": -5,
+     "sha": "b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558",
+     "above": {
+      "unit": "production-pack-red-compact--steel-plate",
+      "gap": 3
+     },
+     "below": null,
+     "E": "FAIL",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "above": [
+       "p1c-ref-production--steel-plate-0.500168-x-21y-5"
+      ]
+     }
+    }
+   ],
+   "liveness": [
+    {
+     "stored": "production-pack-red-compact--steel-plate_x2-min-2.97719",
+     "machine": "electric-furnace iron-plate",
+     "at": [
+      33,
+      7
+     ],
+     "copy": 0,
+     "status": "working",
+     "utilization": 0.8410938654841094
+    },
+    {
+     "stored": "production-pack-red-compact--steel-plate_x2-min-2.97719",
+     "machine": "electric-furnace steel-plate",
+     "at": [
+      9,
+      13
+     ],
+     "copy": 1,
+     "status": "working",
+     "utilization": 0.35476718403547675
+    }
+   ]
+  },
+  {
+   "id": "p1c-c8t-passive-steel_x2-min",
+   "group": "V5",
+   "role": "passive",
+   "gating": true,
+   "name": "C8a twin",
+   "why": "passive twin: the same belt, limiter, poles and end without the first inserter, so nothing leaves copy 0",
+   "twinOf": "p1c-c8a-limited-steel_x2-min",
+   "Pd": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -21,
+    "y": -18
+   },
+   "warmupTicks": 36000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 73800,
+   "maxWindows": 281,
+   "minWindows": 61,
+   "S": {
+    "S1": "report",
+    "S2": "report",
+    "S4a": "report",
+    "kinds": [
+     "foreign",
+     "inserter",
+     "inserter-end"
+    ]
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "production-pack-red-compact--steel-plate",
+     "level": "0.500167920000",
+     "key": "production-pack-red-compact--steel-plate 0.500167920000 b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558 -21 -18",
+     "absX": -21,
+     "absY": -18,
+     "sha": "b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558",
+     "above": null,
+     "below": {
+      "unit": "production-pack-red-compact--steel-plate",
+      "gap": 3
+     },
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "below": [
+       "p1c-ref-production--steel-plate-0.500168-x-21y-18"
+      ]
+     }
+    },
+    {
+     "copy": 1,
+     "unit": "production-pack-red-compact--steel-plate",
+     "level": "0.500167920000",
+     "key": "production-pack-red-compact--steel-plate 0.500167920000 b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558 -21 -5",
+     "absX": -21,
+     "absY": -5,
+     "sha": "b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558",
+     "above": {
+      "unit": "production-pack-red-compact--steel-plate",
+      "gap": 3
+     },
+     "below": null,
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "above": [
+       "p1c-ref-production--steel-plate-0.500168-x-21y-5"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "p1c-c8b-small-steel_x2-min",
+   "group": "V5",
+   "role": "control",
+   "gating": true,
+   "name": "C8b",
+   "why": "C8b: the geometry of C8a with a smaller share",
+   "size": "0.6 % of the iron plates of copy 0",
+   "Pd": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "any"
+   },
+   "offset": {
+    "x": -21,
+    "y": -18
+   },
+   "warmupTicks": 36000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 73800,
+   "maxWindows": 281,
+   "minWindows": 61,
+   "S": {
+    "S1": "FAIL",
+    "S2": "FAIL",
+    "S4a": "pass",
+    "kinds": [
+     "foreign",
+     "inserter",
+     "inserter-end"
+    ]
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "production-pack-red-compact--steel-plate",
+     "level": "0.500167920000",
+     "key": "production-pack-red-compact--steel-plate 0.500167920000 b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558 -21 -18",
+     "absX": -21,
+     "absY": -18,
+     "sha": "b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558",
+     "above": null,
+     "below": {
+      "unit": "production-pack-red-compact--steel-plate",
+      "gap": 3
+     },
+     "E": "any",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "below": [
+       "p1c-ref-production--steel-plate-0.500168-x-21y-18"
+      ]
+     }
+    },
+    {
+     "copy": 1,
+     "unit": "production-pack-red-compact--steel-plate",
+     "level": "0.500167920000",
+     "key": "production-pack-red-compact--steel-plate 0.500167920000 b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558 -21 -5",
+     "absX": -21,
+     "absY": -5,
+     "sha": "b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558",
+     "above": {
+      "unit": "production-pack-red-compact--steel-plate",
+      "gap": 3
+     },
+     "below": null,
+     "E": "FAIL",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "above": [
+       "p1c-ref-production--steel-plate-0.500168-x-21y-5"
+      ]
+     }
+    }
+   ],
+   "liveness": [
+    {
+     "stored": "production-pack-red-compact--steel-plate_x2-min-2.97719",
+     "machine": "electric-furnace iron-plate",
+     "at": [
+      33,
+      7
+     ],
+     "copy": 0,
+     "status": "working",
+     "utilization": 0.8410938654841094
+    },
+    {
+     "stored": "production-pack-red-compact--steel-plate_x2-min-2.97719",
+     "machine": "electric-furnace steel-plate",
+     "at": [
+      9,
+      13
+     ],
+     "copy": 1,
+     "status": "working",
+     "utilization": 0.35476718403547675
+    }
+   ]
+  },
+  {
+   "id": "p1c-c9a-starved-chemical_x3-max",
+   "group": "V5",
+   "role": "control",
+   "gating": true,
+   "name": "C9a",
+   "why": "C9a starved copy: chemical x3 at full load, the last copy gets 6 % less of every input; its reference is the same copy fed at plan",
+   "size": "copy 2 below plan by ~6 %: the stand fails it; copies 0 and 1 stay at plan",
+   "Pd": "FAIL",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "any"
+   },
+   "offset": {
+    "x": -14,
+    "y": -110
+   },
+   "warmupTicks": 216000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 108000,
+   "maxWindows": 300,
+   "minWindows": 180,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "chemical-pack-red-compact",
+     "level": "1.000000000000",
+     "key": "chemical-pack-red-compact 1.000000000000 32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774 -14 -110",
+     "absX": -14,
+     "absY": -110,
+     "sha": "32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774",
+     "above": null,
+     "below": {
+      "unit": "chemical-pack-red-compact",
+      "gap": 0
+     },
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "below": [
+       "p1c-ref-chemical-1.000000-x-14y-110"
+      ]
+     }
+    },
+    {
+     "copy": 1,
+     "unit": "chemical-pack-red-compact",
+     "level": "1.000000000000",
+     "key": "chemical-pack-red-compact 1.000000000000 32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774 -14 -66",
+     "absX": -14,
+     "absY": -66,
+     "sha": "32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774",
+     "above": {
+      "unit": "chemical-pack-red-compact",
+      "gap": 0
+     },
+     "below": {
+      "unit": "chemical-pack-red-compact",
+      "gap": 0
+     },
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "above": [
+       "p1c-ref-chemical-1.000000-x-14y-66"
+      ],
+      "below": [
+       "p1c-ref-chemical-1.000000-x-14y-66"
+      ]
+     }
+    },
+    {
+     "copy": 2,
+     "unit": "chemical-pack-red-compact",
+     "level": "1.000000000000",
+     "key": "chemical-pack-red-compact 1.000000000000 32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774 -14 -22",
+     "absX": -14,
+     "absY": -22,
+     "sha": "32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774",
+     "above": {
+      "unit": "chemical-pack-red-compact",
+      "gap": 0
+     },
+     "below": null,
+     "E": "FAIL",
+     "P": "FAIL",
+     "S4b": "pass",
+     "references": {
+      "above": [
+       "p1c-ref-chemical-1.000000-x-14y-22"
+      ]
+     }
+    }
+   ],
+   "liveness": []
+  },
+  {
+   "id": "p1c-c9b-strong-automation_x2-min",
+   "group": "V5",
+   "role": "control",
+   "gating": true,
+   "name": "C9b",
+   "why": "C9b k1 strong: a yellow inserter in the empty row between the copies takes iron plates from the iron furnace of copy 0 and drops them on the output belt of copy 1",
+   "size": "up to ~0.8 plates/s of the 1.0 plates/s copy 0 needs: copy 0 far below plan, foreign plates on the port of copy 1 (stored p1b k1: -49.9 % and 0.256 plates/s)",
+   "Pd": "FAIL",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "any"
+   },
+   "offset": {
+    "x": -4,
+    "y": -29
+   },
+   "warmupTicks": 36000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 216000,
+   "maxWindows": 360,
+   "minWindows": 140,
+   "S": {
+    "S1": "pass",
+    "S2": "FAIL",
+    "S4a": "pass",
+    "kinds": [
+     "foreign",
+     "inserter",
+     "inserter-end"
+    ]
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "automation-pack-red-compact",
+     "level": "0.500500000000",
+     "key": "automation-pack-red-compact 0.500500000000 dee24330c186013694b70c6087943a054fe8a4be79d2d8f08cbd07ef7f08a368 -4 -29",
+     "absX": -4,
+     "absY": -29,
+     "sha": "dee24330c186013694b70c6087943a054fe8a4be79d2d8f08cbd07ef7f08a368",
+     "above": null,
+     "below": {
+      "unit": "automation-pack-red-compact",
+      "gap": 1
+     },
+     "E": "FAIL",
+     "P": "FAIL",
+     "S4b": "pass",
+     "references": {
+      "below": [
+       "p1c-ref-automation-0.500500-x-4y-29"
+      ]
+     }
+    },
+    {
+     "copy": 1,
+     "unit": "automation-pack-red-compact",
+     "level": "0.500500000000",
+     "key": "automation-pack-red-compact 0.500500000000 dee24330c186013694b70c6087943a054fe8a4be79d2d8f08cbd07ef7f08a368 -4 -9",
+     "absX": -4,
+     "absY": -9,
+     "sha": "dee24330c186013694b70c6087943a054fe8a4be79d2d8f08cbd07ef7f08a368",
+     "above": {
+      "unit": "automation-pack-red-compact",
+      "gap": 1
+     },
+     "below": null,
+     "E": "FAIL",
+     "P": "FAIL",
+     "S4b": "pass",
+     "references": {
+      "above": [
+       "p1c-ref-automation-0.500500-x-4y-9"
+      ]
+     }
+    }
+   ],
+   "liveness": [
+    {
+     "stored": "automation-pack-red-compact_x2-min-1.001",
+     "machine": "electric-furnace iron-plate",
+     "at": [
+      0,
+      16
+     ],
+     "copy": 0,
+     "status": "working",
+     "utilization": 0.3097643097643098
+    }
+   ]
+  },
+  {
+   "id": "p1c-c9bt-passive-automation_x2-min",
+   "group": "V5",
+   "role": "passive",
+   "gating": true,
+   "name": "C9b twin",
+   "why": "passive twin: the same yellow inserter in the empty row, at (6,19) where its pickup tile (6,18) is empty, so it never moves anything",
+   "twinOf": "p1c-c9b-strong-automation_x2-min",
+   "Pd": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -4,
+    "y": -29
+   },
+   "warmupTicks": 36000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 216000,
+   "maxWindows": 360,
+   "minWindows": 140,
+   "S": {
+    "S1": "report",
+    "S2": "report",
+    "S4a": "report",
+    "kinds": [
+     "foreign",
+     "inserter",
+     "inserter-end"
+    ]
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "automation-pack-red-compact",
+     "level": "0.500500000000",
+     "key": "automation-pack-red-compact 0.500500000000 dee24330c186013694b70c6087943a054fe8a4be79d2d8f08cbd07ef7f08a368 -4 -29",
+     "absX": -4,
+     "absY": -29,
+     "sha": "dee24330c186013694b70c6087943a054fe8a4be79d2d8f08cbd07ef7f08a368",
+     "above": null,
+     "below": {
+      "unit": "automation-pack-red-compact",
+      "gap": 1
+     },
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "below": [
+       "p1c-ref-automation-0.500500-x-4y-29"
+      ]
+     }
+    },
+    {
+     "copy": 1,
+     "unit": "automation-pack-red-compact",
+     "level": "0.500500000000",
+     "key": "automation-pack-red-compact 0.500500000000 dee24330c186013694b70c6087943a054fe8a4be79d2d8f08cbd07ef7f08a368 -4 -9",
+     "absX": -4,
+     "absY": -9,
+     "sha": "dee24330c186013694b70c6087943a054fe8a4be79d2d8f08cbd07ef7f08a368",
+     "above": {
+      "unit": "automation-pack-red-compact",
+      "gap": 1
+     },
+     "below": null,
+     "E": "PASS",
+     "P": "pass",
+     "S4b": "pass",
+     "references": {
+      "above": [
+       "p1c-ref-automation-0.500500-x-4y-9"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "p1c-ref-automation-0.500500-x-4y-29",
+   "group": "ref",
+   "role": "reference",
+   "gating": true,
+   "why": "E reference at (-4, -29), level 0.500500000000, warm-up 240 windows",
+   "Pd": "report",
+   "integrity": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -4,
+    "y": -29
+   },
+   "warmupTicks": 432000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 216000,
+   "maxWindows": 360,
+   "minWindows": 360,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "automation-pack-red-compact",
+     "level": "0.500500000000",
+     "key": "automation-pack-red-compact 0.500500000000 dee24330c186013694b70c6087943a054fe8a4be79d2d8f08cbd07ef7f08a368 -4 -29",
+     "absX": -4,
+     "absY": -29,
+     "sha": "dee24330c186013694b70c6087943a054fe8a4be79d2d8f08cbd07ef7f08a368",
+     "above": null,
+     "below": null,
+     "E": "n/a",
+     "P": "report",
+     "S4b": "pass"
+    }
+   ]
+  },
+  {
+   "id": "p1c-ref-automation-0.500500-x-4y-9",
+   "group": "ref",
+   "role": "reference",
+   "gating": true,
+   "why": "E reference at (-4, -9), level 0.500500000000, warm-up 240 windows",
+   "Pd": "report",
+   "integrity": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -4,
+    "y": -9
+   },
+   "warmupTicks": 432000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 216000,
+   "maxWindows": 360,
+   "minWindows": 360,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "automation-pack-red-compact",
+     "level": "0.500500000000",
+     "key": "automation-pack-red-compact 0.500500000000 dee24330c186013694b70c6087943a054fe8a4be79d2d8f08cbd07ef7f08a368 -4 -9",
+     "absX": -4,
+     "absY": -9,
+     "sha": "dee24330c186013694b70c6087943a054fe8a4be79d2d8f08cbd07ef7f08a368",
+     "above": null,
+     "below": null,
+     "E": "n/a",
+     "P": "report",
+     "S4b": "pass"
+    }
+   ]
+  },
+  {
+   "id": "p1c-ref-automation-1.000000-x-4y-29",
+   "group": "ref",
+   "role": "reference",
+   "gating": true,
+   "why": "E reference at (-4, -29), level 1.000000000000, warm-up 240 windows",
+   "Pd": "report",
+   "integrity": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -4,
+    "y": -29
+   },
+   "warmupTicks": 432000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 108000,
+   "maxWindows": 300,
+   "minWindows": 300,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "automation-pack-red-compact",
+     "level": "1.000000000000",
+     "key": "automation-pack-red-compact 1.000000000000 dee24330c186013694b70c6087943a054fe8a4be79d2d8f08cbd07ef7f08a368 -4 -29",
+     "absX": -4,
+     "absY": -29,
+     "sha": "dee24330c186013694b70c6087943a054fe8a4be79d2d8f08cbd07ef7f08a368",
+     "above": null,
+     "below": null,
+     "E": "n/a",
+     "P": "report",
+     "S4b": "pass"
+    }
+   ]
+  },
+  {
+   "id": "p1c-ref-automation-1.000000-x-4y-49",
+   "group": "ref",
+   "role": "reference",
+   "gating": true,
+   "why": "E reference at (-4, -49), level 1.000000000000, warm-up 240 windows",
+   "Pd": "report",
+   "integrity": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -4,
+    "y": -49
+   },
+   "warmupTicks": 432000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 108000,
+   "maxWindows": 300,
+   "minWindows": 300,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "automation-pack-red-compact",
+     "level": "1.000000000000",
+     "key": "automation-pack-red-compact 1.000000000000 dee24330c186013694b70c6087943a054fe8a4be79d2d8f08cbd07ef7f08a368 -4 -49",
+     "absX": -4,
+     "absY": -49,
+     "sha": "dee24330c186013694b70c6087943a054fe8a4be79d2d8f08cbd07ef7f08a368",
+     "above": null,
+     "below": null,
+     "E": "n/a",
+     "P": "report",
+     "S4b": "pass"
+    }
+   ]
+  },
+  {
+   "id": "p1c-ref-automation-1.000000-x-4y-9",
+   "group": "ref",
+   "role": "reference",
+   "gating": true,
+   "why": "E reference at (-4, -9), level 1.000000000000, warm-up 240 windows",
+   "Pd": "report",
+   "integrity": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -4,
+    "y": -9
+   },
+   "warmupTicks": 432000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 108000,
+   "maxWindows": 300,
+   "minWindows": 300,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "automation-pack-red-compact",
+     "level": "1.000000000000",
+     "key": "automation-pack-red-compact 1.000000000000 dee24330c186013694b70c6087943a054fe8a4be79d2d8f08cbd07ef7f08a368 -4 -9",
+     "absX": -4,
+     "absY": -9,
+     "sha": "dee24330c186013694b70c6087943a054fe8a4be79d2d8f08cbd07ef7f08a368",
+     "above": null,
+     "below": null,
+     "E": "n/a",
+     "P": "report",
+     "S4b": "pass"
+    }
+   ]
+  },
+  {
+   "id": "p1c-ref-chemical-0.500500-x-14y-22",
+   "group": "ref",
+   "role": "reference",
+   "gating": true,
+   "why": "E reference at (-14, -22), level 0.500500000000, warm-up 240 windows",
+   "Pd": "report",
+   "integrity": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -14,
+    "y": -22
+   },
+   "warmupTicks": 432000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 216000,
+   "maxWindows": 360,
+   "minWindows": 360,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "chemical-pack-red-compact",
+     "level": "0.500500000000",
+     "key": "chemical-pack-red-compact 0.500500000000 32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774 -14 -22",
+     "absX": -14,
+     "absY": -22,
+     "sha": "32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774",
+     "above": null,
+     "below": null,
+     "E": "n/a",
+     "P": "report",
+     "S4b": "pass"
+    }
+   ]
+  },
+  {
+   "id": "p1c-ref-chemical-0.500500-x-14y-66",
+   "group": "ref",
+   "role": "reference",
+   "gating": true,
+   "why": "E reference at (-14, -66), level 0.500500000000, warm-up 240 windows",
+   "Pd": "report",
+   "integrity": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -14,
+    "y": -66
+   },
+   "warmupTicks": 432000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 216000,
+   "maxWindows": 360,
+   "minWindows": 360,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "chemical-pack-red-compact",
+     "level": "0.500500000000",
+     "key": "chemical-pack-red-compact 0.500500000000 32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774 -14 -66",
+     "absX": -14,
+     "absY": -66,
+     "sha": "32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774",
+     "above": null,
+     "below": null,
+     "E": "n/a",
+     "P": "report",
+     "S4b": "pass"
+    }
+   ]
+  },
+  {
+   "id": "p1c-ref-chemical-1.000000-x-14y-110",
+   "group": "ref",
+   "role": "reference",
+   "gating": true,
+   "why": "E reference at (-14, -110), level 1.000000000000, warm-up 240 windows",
+   "Pd": "report",
+   "integrity": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -14,
+    "y": -110
+   },
+   "warmupTicks": 432000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 108000,
+   "maxWindows": 300,
+   "minWindows": 300,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "chemical-pack-red-compact",
+     "level": "1.000000000000",
+     "key": "chemical-pack-red-compact 1.000000000000 32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774 -14 -110",
+     "absX": -14,
+     "absY": -110,
+     "sha": "32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774",
+     "above": null,
+     "below": null,
+     "E": "n/a",
+     "P": "report",
+     "S4b": "pass"
+    }
+   ]
+  },
+  {
+   "id": "p1c-ref-chemical-1.000000-x-14y-22",
+   "group": "ref",
+   "role": "reference",
+   "gating": true,
+   "why": "E reference at (-14, -22), level 1.000000000000, warm-up 240 windows",
+   "Pd": "report",
+   "integrity": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -14,
+    "y": -22
+   },
+   "warmupTicks": 432000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 108000,
+   "maxWindows": 300,
+   "minWindows": 300,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "chemical-pack-red-compact",
+     "level": "1.000000000000",
+     "key": "chemical-pack-red-compact 1.000000000000 32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774 -14 -22",
+     "absX": -14,
+     "absY": -22,
+     "sha": "32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774",
+     "above": null,
+     "below": null,
+     "E": "n/a",
+     "P": "report",
+     "S4b": "pass"
+    }
+   ]
+  },
+  {
+   "id": "p1c-ref-chemical-1.000000-x-14y-62",
+   "group": "ref",
+   "role": "reference",
+   "gating": true,
+   "why": "E reference at (-14, -62), level 1.000000000000, warm-up 240 windows",
+   "Pd": "report",
+   "integrity": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -14,
+    "y": -62
+   },
+   "warmupTicks": 432000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 108000,
+   "maxWindows": 300,
+   "minWindows": 300,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "chemical-pack-red-compact",
+     "level": "1.000000000000",
+     "key": "chemical-pack-red-compact 1.000000000000 32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774 -14 -62",
+     "absX": -14,
+     "absY": -62,
+     "sha": "32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774",
+     "above": null,
+     "below": null,
+     "E": "n/a",
+     "P": "report",
+     "S4b": "pass"
+    }
+   ]
+  },
+  {
+   "id": "p1c-ref-chemical-1.000000-x-14y-66",
+   "group": "ref",
+   "role": "reference",
+   "gating": true,
+   "why": "E reference at (-14, -66), level 1.000000000000, warm-up 240 windows",
+   "Pd": "report",
+   "integrity": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -14,
+    "y": -66
+   },
+   "warmupTicks": 432000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 108000,
+   "maxWindows": 300,
+   "minWindows": 300,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "chemical-pack-red-compact",
+     "level": "1.000000000000",
+     "key": "chemical-pack-red-compact 1.000000000000 32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774 -14 -66",
+     "absX": -14,
+     "absY": -66,
+     "sha": "32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774",
+     "above": null,
+     "below": null,
+     "E": "n/a",
+     "P": "report",
+     "S4b": "pass"
+    }
+   ]
+  },
+  {
+   "id": "p1c-ref-military-0.500500-x-7y-15",
+   "group": "ref",
+   "role": "reference",
+   "gating": true,
+   "why": "E reference at (-7, -15), level 0.500500000000, warm-up 240 windows",
+   "Pd": "report",
+   "integrity": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -7,
+    "y": -15
+   },
+   "warmupTicks": 432000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 216000,
+   "maxWindows": 360,
+   "minWindows": 360,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "military-pack-red-compact",
+     "level": "0.500500000000",
+     "key": "military-pack-red-compact 0.500500000000 aa60f78476a5e890464ddb5865c621854b52ad44c9a7014956225cd40673bd93 -7 -15",
+     "absX": -7,
+     "absY": -15,
+     "sha": "aa60f78476a5e890464ddb5865c621854b52ad44c9a7014956225cd40673bd93",
+     "above": null,
+     "below": null,
+     "E": "n/a",
+     "P": "report",
+     "S4b": "pass"
+    }
+   ]
+  },
+  {
+   "id": "p1c-ref-military-0.500500-x-7y-49",
+   "group": "ref",
+   "role": "reference",
+   "gating": true,
+   "why": "E reference at (-7, -49), level 0.500500000000, warm-up 240 windows",
+   "Pd": "report",
+   "integrity": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -7,
+    "y": -49
+   },
+   "warmupTicks": 432000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 216000,
+   "maxWindows": 360,
+   "minWindows": 360,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "military-pack-red-compact",
+     "level": "0.500500000000",
+     "key": "military-pack-red-compact 0.500500000000 aa60f78476a5e890464ddb5865c621854b52ad44c9a7014956225cd40673bd93 -7 -49",
+     "absX": -7,
+     "absY": -49,
+     "sha": "aa60f78476a5e890464ddb5865c621854b52ad44c9a7014956225cd40673bd93",
+     "above": null,
+     "below": null,
+     "E": "n/a",
+     "P": "report",
+     "S4b": "pass"
+    }
+   ]
+  },
+  {
+   "id": "p1c-ref-military-1.000000-x-7y-15",
+   "group": "ref",
+   "role": "reference",
+   "gating": true,
+   "why": "E reference at (-7, -15), level 1.000000000000, warm-up 240 windows",
+   "Pd": "report",
+   "integrity": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -7,
+    "y": -15
+   },
+   "warmupTicks": 432000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 108000,
+   "maxWindows": 300,
+   "minWindows": 300,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "military-pack-red-compact",
+     "level": "1.000000000000",
+     "key": "military-pack-red-compact 1.000000000000 aa60f78476a5e890464ddb5865c621854b52ad44c9a7014956225cd40673bd93 -7 -15",
+     "absX": -7,
+     "absY": -15,
+     "sha": "aa60f78476a5e890464ddb5865c621854b52ad44c9a7014956225cd40673bd93",
+     "above": null,
+     "below": null,
+     "E": "n/a",
+     "P": "report",
+     "S4b": "pass"
+    }
+   ]
+  },
+  {
+   "id": "p1c-ref-military-1.000000-x-7y-49",
+   "group": "ref",
+   "role": "reference",
+   "gating": true,
+   "why": "E reference at (-7, -49), level 1.000000000000, warm-up 240 windows",
+   "Pd": "report",
+   "integrity": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -7,
+    "y": -49
+   },
+   "warmupTicks": 432000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 108000,
+   "maxWindows": 300,
+   "minWindows": 300,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "military-pack-red-compact",
+     "level": "1.000000000000",
+     "key": "military-pack-red-compact 1.000000000000 aa60f78476a5e890464ddb5865c621854b52ad44c9a7014956225cd40673bd93 -7 -49",
+     "absX": -7,
+     "absY": -49,
+     "sha": "aa60f78476a5e890464ddb5865c621854b52ad44c9a7014956225cd40673bd93",
+     "above": null,
+     "below": null,
+     "E": "n/a",
+     "P": "report",
+     "S4b": "pass"
+    }
+   ]
+  },
+  {
+   "id": "p1c-ref-military-1.000000-x-7y-83",
+   "group": "ref",
+   "role": "reference",
+   "gating": true,
+   "why": "E reference at (-7, -83), level 1.000000000000, warm-up 240 windows",
+   "Pd": "report",
+   "integrity": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -7,
+    "y": -83
+   },
+   "warmupTicks": 432000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 108000,
+   "maxWindows": 300,
+   "minWindows": 300,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "military-pack-red-compact",
+     "level": "1.000000000000",
+     "key": "military-pack-red-compact 1.000000000000 aa60f78476a5e890464ddb5865c621854b52ad44c9a7014956225cd40673bd93 -7 -83",
+     "absX": -7,
+     "absY": -83,
+     "sha": "aa60f78476a5e890464ddb5865c621854b52ad44c9a7014956225cd40673bd93",
+     "above": null,
+     "below": null,
+     "E": "n/a",
+     "P": "report",
+     "S4b": "pass"
+    }
+   ]
+  },
+  {
+   "id": "p1c-ref-production-0.500500-x-23y-133",
+   "group": "ref",
+   "role": "reference",
+   "gating": true,
+   "why": "E reference at (-23, -133), level 0.500500000000, warm-up 240 windows",
+   "Pd": "report",
+   "integrity": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -23,
+    "y": -133
+   },
+   "warmupTicks": 432000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 216000,
+   "maxWindows": 360,
+   "minWindows": 360,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "production-pack-red-compact",
+     "level": "0.500500000000",
+     "key": "production-pack-red-compact 0.500500000000 48a93fe1b64ef6b69fe9e666e6f5d9f8ce10246903e45f1a6505c5016df896a6 -23 -133",
+     "absX": -23,
+     "absY": -133,
+     "sha": "48a93fe1b64ef6b69fe9e666e6f5d9f8ce10246903e45f1a6505c5016df896a6",
+     "above": null,
+     "below": null,
+     "E": "n/a",
+     "P": "report",
+     "S4b": "pass"
+    }
+   ]
+  },
+  {
+   "id": "p1c-ref-production-0.500500-x-23y-44",
+   "group": "ref",
+   "role": "reference",
+   "gating": true,
+   "why": "E reference at (-23, -44), level 0.500500000000, warm-up 240 windows",
+   "Pd": "report",
+   "integrity": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -23,
+    "y": -44
+   },
+   "warmupTicks": 432000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 216000,
+   "maxWindows": 360,
+   "minWindows": 360,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "production-pack-red-compact",
+     "level": "0.500500000000",
+     "key": "production-pack-red-compact 0.500500000000 48a93fe1b64ef6b69fe9e666e6f5d9f8ce10246903e45f1a6505c5016df896a6 -23 -44",
+     "absX": -23,
+     "absY": -44,
+     "sha": "48a93fe1b64ef6b69fe9e666e6f5d9f8ce10246903e45f1a6505c5016df896a6",
+     "above": null,
+     "below": null,
+     "E": "n/a",
+     "P": "report",
+     "S4b": "pass"
+    }
+   ]
+  },
+  {
+   "id": "p1c-ref-production-0.750000-x-23y-44",
+   "group": "ref",
+   "role": "reference",
+   "gating": true,
+   "why": "E reference at (-23, -44), level 0.750000000000, warm-up 240 windows",
+   "Pd": "report",
+   "integrity": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -23,
+    "y": -44
+   },
+   "warmupTicks": 432000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 144000,
+   "maxWindows": 320,
+   "minWindows": 320,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "production-pack-red-compact",
+     "level": "0.750000000000",
+     "key": "production-pack-red-compact 0.750000000000 48a93fe1b64ef6b69fe9e666e6f5d9f8ce10246903e45f1a6505c5016df896a6 -23 -44",
+     "absX": -23,
+     "absY": -44,
+     "sha": "48a93fe1b64ef6b69fe9e666e6f5d9f8ce10246903e45f1a6505c5016df896a6",
+     "above": null,
+     "below": null,
+     "E": "n/a",
+     "P": "report",
+     "S4b": "pass"
+    }
+   ]
+  },
+  {
+   "id": "p1c-ref-production-1.000000-x-23y-133",
+   "group": "ref",
+   "role": "reference",
+   "gating": true,
+   "why": "E reference at (-23, -133), level 1.000000000000, warm-up 240 windows",
+   "Pd": "report",
+   "integrity": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -23,
+    "y": -133
+   },
+   "warmupTicks": 432000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 108000,
+   "maxWindows": 300,
+   "minWindows": 300,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "production-pack-red-compact",
+     "level": "1.000000000000",
+     "key": "production-pack-red-compact 1.000000000000 48a93fe1b64ef6b69fe9e666e6f5d9f8ce10246903e45f1a6505c5016df896a6 -23 -133",
+     "absX": -23,
+     "absY": -133,
+     "sha": "48a93fe1b64ef6b69fe9e666e6f5d9f8ce10246903e45f1a6505c5016df896a6",
+     "above": null,
+     "below": null,
+     "E": "n/a",
+     "P": "report",
+     "S4b": "pass"
+    }
+   ]
+  },
+  {
+   "id": "p1c-ref-production-1.000000-x-23y-147",
+   "group": "ref",
+   "role": "reference",
+   "gating": true,
+   "why": "E reference at (-23, -147), level 1.000000000000, warm-up 240 windows",
+   "Pd": "report",
+   "integrity": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -23,
+    "y": -147
+   },
+   "warmupTicks": 432000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 108000,
+   "maxWindows": 300,
+   "minWindows": 300,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "production-pack-red-compact",
+     "level": "1.000000000000",
+     "key": "production-pack-red-compact 1.000000000000 48a93fe1b64ef6b69fe9e666e6f5d9f8ce10246903e45f1a6505c5016df896a6 -23 -147",
+     "absX": -23,
+     "absY": -147,
+     "sha": "48a93fe1b64ef6b69fe9e666e6f5d9f8ce10246903e45f1a6505c5016df896a6",
+     "above": null,
+     "below": null,
+     "E": "n/a",
+     "P": "report",
+     "S4b": "pass"
+    }
+   ]
+  },
+  {
+   "id": "p1c-ref-production-1.000000-x-23y-222",
+   "group": "ref",
+   "role": "reference",
+   "gating": true,
+   "why": "E reference at (-23, -222), level 1.000000000000, warm-up 240 windows",
+   "Pd": "report",
+   "integrity": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -23,
+    "y": -222
+   },
+   "warmupTicks": 432000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 108000,
+   "maxWindows": 300,
+   "minWindows": 300,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "production-pack-red-compact",
+     "level": "1.000000000000",
+     "key": "production-pack-red-compact 1.000000000000 48a93fe1b64ef6b69fe9e666e6f5d9f8ce10246903e45f1a6505c5016df896a6 -23 -222",
+     "absX": -23,
+     "absY": -222,
+     "sha": "48a93fe1b64ef6b69fe9e666e6f5d9f8ce10246903e45f1a6505c5016df896a6",
+     "above": null,
+     "below": null,
+     "E": "n/a",
+     "P": "report",
+     "S4b": "pass"
+    }
+   ]
+  },
+  {
+   "id": "p1c-ref-production-1.000000-x-23y-44",
+   "group": "ref",
+   "role": "reference",
+   "gating": true,
+   "why": "E reference at (-23, -44), level 1.000000000000, warm-up 240 windows",
+   "Pd": "report",
+   "integrity": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -23,
+    "y": -44
+   },
+   "warmupTicks": 432000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 108000,
+   "maxWindows": 300,
+   "minWindows": 300,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "production-pack-red-compact",
+     "level": "1.000000000000",
+     "key": "production-pack-red-compact 1.000000000000 48a93fe1b64ef6b69fe9e666e6f5d9f8ce10246903e45f1a6505c5016df896a6 -23 -44",
+     "absX": -23,
+     "absY": -44,
+     "sha": "48a93fe1b64ef6b69fe9e666e6f5d9f8ce10246903e45f1a6505c5016df896a6",
+     "above": null,
+     "below": null,
+     "E": "n/a",
+     "P": "report",
+     "S4b": "pass"
+    }
+   ]
+  },
+  {
+   "id": "p1c-ref-production--advanced-circuit-0.500210-x-12y-18",
+   "group": "ref",
+   "role": "reference",
+   "gating": true,
+   "why": "E reference at (-12, -18), level 0.500209920000, warm-up 240 windows",
+   "Pd": "report",
+   "integrity": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -12,
+    "y": -18
+   },
+   "warmupTicks": 432000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 91800,
+   "maxWindows": 291,
+   "minWindows": 291,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "production-pack-red-compact--advanced-circuit",
+     "level": "0.500209920000",
+     "key": "production-pack-red-compact--advanced-circuit 0.500209920000 1251512bd6090dbe50b7011dc93d685bcfeb261ea35c91ed58ab710c927f1ddd -12 -18",
+     "absX": -12,
+     "absY": -18,
+     "sha": "1251512bd6090dbe50b7011dc93d685bcfeb261ea35c91ed58ab710c927f1ddd",
+     "above": null,
+     "below": null,
+     "E": "n/a",
+     "P": "report",
+     "S4b": "pass"
+    }
+   ]
+  },
+  {
+   "id": "p1c-ref-production--advanced-circuit-0.500210-x-12y-54",
+   "group": "ref",
+   "role": "reference",
+   "gating": true,
+   "why": "E reference at (-12, -54), level 0.500209920000, warm-up 240 windows",
+   "Pd": "report",
+   "integrity": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -12,
+    "y": -54
+   },
+   "warmupTicks": 432000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 91800,
+   "maxWindows": 291,
+   "minWindows": 291,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "production-pack-red-compact--advanced-circuit",
+     "level": "0.500209920000",
+     "key": "production-pack-red-compact--advanced-circuit 0.500209920000 1251512bd6090dbe50b7011dc93d685bcfeb261ea35c91ed58ab710c927f1ddd -12 -54",
+     "absX": -12,
+     "absY": -54,
+     "sha": "1251512bd6090dbe50b7011dc93d685bcfeb261ea35c91ed58ab710c927f1ddd",
+     "above": null,
+     "below": null,
+     "E": "n/a",
+     "P": "report",
+     "S4b": "pass"
+    }
+   ]
+  },
+  {
+   "id": "p1c-ref-production--advanced-circuit-1.000000-x-12y-18",
+   "group": "ref",
+   "role": "reference",
+   "gating": true,
+   "why": "E reference at (-12, -18), level 0.999999980000, warm-up 240 windows",
+   "Pd": "report",
+   "integrity": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -12,
+    "y": -18
+   },
+   "warmupTicks": 432000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 46800,
+   "maxWindows": 266,
+   "minWindows": 266,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "production-pack-red-compact--advanced-circuit",
+     "level": "0.999999980000",
+     "key": "production-pack-red-compact--advanced-circuit 0.999999980000 1251512bd6090dbe50b7011dc93d685bcfeb261ea35c91ed58ab710c927f1ddd -12 -18",
+     "absX": -12,
+     "absY": -18,
+     "sha": "1251512bd6090dbe50b7011dc93d685bcfeb261ea35c91ed58ab710c927f1ddd",
+     "above": null,
+     "below": null,
+     "E": "n/a",
+     "P": "report",
+     "S4b": "pass"
+    }
+   ]
+  },
+  {
+   "id": "p1c-ref-production--advanced-circuit-1.000000-x-12y-54",
+   "group": "ref",
+   "role": "reference",
+   "gating": true,
+   "why": "E reference at (-12, -54), level 0.999999980000, warm-up 240 windows",
+   "Pd": "report",
+   "integrity": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -12,
+    "y": -54
+   },
+   "warmupTicks": 432000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 46800,
+   "maxWindows": 266,
+   "minWindows": 266,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "production-pack-red-compact--advanced-circuit",
+     "level": "0.999999980000",
+     "key": "production-pack-red-compact--advanced-circuit 0.999999980000 1251512bd6090dbe50b7011dc93d685bcfeb261ea35c91ed58ab710c927f1ddd -12 -54",
+     "absX": -12,
+     "absY": -54,
+     "sha": "1251512bd6090dbe50b7011dc93d685bcfeb261ea35c91ed58ab710c927f1ddd",
+     "above": null,
+     "below": null,
+     "E": "n/a",
+     "P": "report",
+     "S4b": "pass"
+    }
+   ]
+  },
+  {
+   "id": "p1c-ref-production--advanced-circuit-1.000000-x-12y-90",
+   "group": "ref",
+   "role": "reference",
+   "gating": true,
+   "why": "E reference at (-12, -90), level 0.999999980000, warm-up 240 windows",
+   "Pd": "report",
+   "integrity": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -12,
+    "y": -90
+   },
+   "warmupTicks": 432000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 46800,
+   "maxWindows": 266,
+   "minWindows": 266,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "production-pack-red-compact--advanced-circuit",
+     "level": "0.999999980000",
+     "key": "production-pack-red-compact--advanced-circuit 0.999999980000 1251512bd6090dbe50b7011dc93d685bcfeb261ea35c91ed58ab710c927f1ddd -12 -90",
+     "absX": -12,
+     "absY": -90,
+     "sha": "1251512bd6090dbe50b7011dc93d685bcfeb261ea35c91ed58ab710c927f1ddd",
+     "above": null,
+     "below": null,
+     "E": "n/a",
+     "P": "report",
+     "S4b": "pass"
+    }
+   ]
+  },
+  {
+   "id": "p1c-ref-production--steel-plate-0.500168-x-21y-18",
+   "group": "ref",
+   "role": "reference",
+   "gating": true,
+   "why": "E reference at (-21, -18), level 0.500167920000, warm-up 240 windows",
+   "Pd": "report",
+   "integrity": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -21,
+    "y": -18
+   },
+   "warmupTicks": 432000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 73800,
+   "maxWindows": 281,
+   "minWindows": 281,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "production-pack-red-compact--steel-plate",
+     "level": "0.500167920000",
+     "key": "production-pack-red-compact--steel-plate 0.500167920000 b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558 -21 -18",
+     "absX": -21,
+     "absY": -18,
+     "sha": "b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558",
+     "above": null,
+     "below": null,
+     "E": "n/a",
+     "P": "report",
+     "S4b": "pass"
+    }
+   ]
+  },
+  {
+   "id": "p1c-ref-production--steel-plate-0.500168-x-21y-5",
+   "group": "ref",
+   "role": "reference",
+   "gating": true,
+   "why": "E reference at (-21, -5), level 0.500167920000, warm-up 240 windows",
+   "Pd": "report",
+   "integrity": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -21,
+    "y": -5
+   },
+   "warmupTicks": 432000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 73800,
+   "maxWindows": 281,
+   "minWindows": 281,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "production-pack-red-compact--steel-plate",
+     "level": "0.500167920000",
+     "key": "production-pack-red-compact--steel-plate 0.500167920000 b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558 -21 -5",
+     "absX": -21,
+     "absY": -5,
+     "sha": "b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558",
+     "above": null,
+     "below": null,
+     "E": "n/a",
+     "P": "report",
+     "S4b": "pass"
+    }
+   ]
+  },
+  {
+   "id": "p1c-ref-production--steel-plate-1.000000-x-21y-18",
+   "group": "ref",
+   "role": "reference",
+   "gating": true,
+   "why": "E reference at (-21, -18), level 0.999999840000, warm-up 240 windows",
+   "Pd": "report",
+   "integrity": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -21,
+    "y": -18
+   },
+   "warmupTicks": 432000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 37800,
+   "maxWindows": 261,
+   "minWindows": 261,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "production-pack-red-compact--steel-plate",
+     "level": "0.999999840000",
+     "key": "production-pack-red-compact--steel-plate 0.999999840000 b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558 -21 -18",
+     "absX": -21,
+     "absY": -18,
+     "sha": "b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558",
+     "above": null,
+     "below": null,
+     "E": "n/a",
+     "P": "report",
+     "S4b": "pass"
+    }
+   ]
+  },
+  {
+   "id": "p1c-ref-production--steel-plate-1.000000-x-21y-5",
+   "group": "ref",
+   "role": "reference",
+   "gating": true,
+   "why": "E reference at (-21, -5), level 0.999999840000, warm-up 240 windows",
+   "Pd": "report",
+   "integrity": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -21,
+    "y": -5
+   },
+   "warmupTicks": 432000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 37800,
+   "maxWindows": 261,
+   "minWindows": 261,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "production-pack-red-compact--steel-plate",
+     "level": "0.999999840000",
+     "key": "production-pack-red-compact--steel-plate 0.999999840000 b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558 -21 -5",
+     "absX": -21,
+     "absY": -5,
+     "sha": "b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558",
+     "above": null,
+     "below": null,
+     "E": "n/a",
+     "P": "report",
+     "S4b": "pass"
+    }
+   ]
+  },
+  {
+   "id": "p1c-ref-pu2-0.500250-x-15y-175",
+   "group": "ref",
+   "role": "reference",
+   "gating": true,
+   "why": "E reference at (-15, -175), level 0.500250000000, warm-up 240 windows",
+   "Pd": "report",
+   "integrity": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -15,
+    "y": -175
+   },
+   "warmupTicks": 432000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 108000,
+   "maxWindows": 300,
+   "minWindows": 300,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "pu2-red-compact-d1",
+     "level": "0.500250000000",
+     "key": "pu2-red-compact-d1 0.500250000000 35bdf8c921752f4922b4ad5ce3c925375ca6dbea5c73c4118e05021a36e1e9d6 -15 -175",
+     "absX": -15,
+     "absY": -175,
+     "sha": "35bdf8c921752f4922b4ad5ce3c925375ca6dbea5c73c4118e05021a36e1e9d6",
+     "above": null,
+     "below": null,
+     "E": "n/a",
+     "P": "report",
+     "S4b": "pass"
+    }
+   ]
+  },
+  {
+   "id": "p1c-ref-pu2-0.500250-x-15y-58",
+   "group": "ref",
+   "role": "reference",
+   "gating": true,
+   "why": "E reference at (-15, -58), level 0.500250000000, warm-up 240 windows",
+   "Pd": "report",
+   "integrity": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -15,
+    "y": -58
+   },
+   "warmupTicks": 432000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 108000,
+   "maxWindows": 300,
+   "minWindows": 300,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "pu2-red-compact-d1",
+     "level": "0.500250000000",
+     "key": "pu2-red-compact-d1 0.500250000000 35bdf8c921752f4922b4ad5ce3c925375ca6dbea5c73c4118e05021a36e1e9d6 -15 -58",
+     "absX": -15,
+     "absY": -58,
+     "sha": "35bdf8c921752f4922b4ad5ce3c925375ca6dbea5c73c4118e05021a36e1e9d6",
+     "above": null,
+     "below": null,
+     "E": "n/a",
+     "P": "report",
+     "S4b": "pass"
+    }
+   ]
+  },
+  {
+   "id": "p1c-ref-pu2-1.000000-x-15y-175",
+   "group": "ref",
+   "role": "reference",
+   "gating": true,
+   "why": "E reference at (-15, -175), level 1.000000000000, warm-up 240 windows",
+   "Pd": "report",
+   "integrity": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -15,
+    "y": -175
+   },
+   "warmupTicks": 432000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 54000,
+   "maxWindows": 270,
+   "minWindows": 270,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "pu2-red-compact-d1",
+     "level": "1.000000000000",
+     "key": "pu2-red-compact-d1 1.000000000000 35bdf8c921752f4922b4ad5ce3c925375ca6dbea5c73c4118e05021a36e1e9d6 -15 -175",
+     "absX": -15,
+     "absY": -175,
+     "sha": "35bdf8c921752f4922b4ad5ce3c925375ca6dbea5c73c4118e05021a36e1e9d6",
+     "above": null,
+     "below": null,
+     "E": "n/a",
+     "P": "report",
+     "S4b": "pass"
+    }
+   ]
+  },
+  {
+   "id": "p1c-ref-pu2-1.000000-x-15y-292",
+   "group": "ref",
+   "role": "reference",
+   "gating": true,
+   "why": "E reference at (-15, -292), level 1.000000000000, warm-up 240 windows",
+   "Pd": "report",
+   "integrity": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -15,
+    "y": -292
+   },
+   "warmupTicks": 432000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 54000,
+   "maxWindows": 270,
+   "minWindows": 270,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "pu2-red-compact-d1",
+     "level": "1.000000000000",
+     "key": "pu2-red-compact-d1 1.000000000000 35bdf8c921752f4922b4ad5ce3c925375ca6dbea5c73c4118e05021a36e1e9d6 -15 -292",
+     "absX": -15,
+     "absY": -292,
+     "sha": "35bdf8c921752f4922b4ad5ce3c925375ca6dbea5c73c4118e05021a36e1e9d6",
+     "above": null,
+     "below": null,
+     "E": "n/a",
+     "P": "report",
+     "S4b": "pass"
+    }
+   ]
+  },
+  {
+   "id": "p1c-ref-pu2-1.000000-x-15y-58",
+   "group": "ref",
+   "role": "reference",
+   "gating": true,
+   "why": "E reference at (-15, -58), level 1.000000000000, warm-up 330 windows (240 + 90 to cover the longest measurement it serves)",
+   "Pd": "report",
+   "integrity": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -15,
+    "y": -58
+   },
+   "warmupTicks": 594000,
+   "maxWarmupTicks": 594000,
+   "measureTicks": 54000,
+   "maxWindows": 360,
+   "minWindows": 360,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "pu2-red-compact-d1",
+     "level": "1.000000000000",
+     "key": "pu2-red-compact-d1 1.000000000000 35bdf8c921752f4922b4ad5ce3c925375ca6dbea5c73c4118e05021a36e1e9d6 -15 -58",
+     "absX": -15,
+     "absY": -58,
+     "sha": "35bdf8c921752f4922b4ad5ce3c925375ca6dbea5c73c4118e05021a36e1e9d6",
+     "above": null,
+     "below": null,
+     "E": "n/a",
+     "P": "report",
+     "S4b": "pass"
+    }
+   ]
+  },
+  {
+   "id": "p1c-ref-pu2--electronic-circuit-0.459375-x-12y-11",
+   "group": "ref",
+   "role": "reference",
+   "gating": true,
+   "why": "E reference at (-12, -11), level 0.459375000000, warm-up 280 windows (240 + 40 to cover the longest measurement it serves)",
+   "Pd": "report",
+   "integrity": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -12,
+    "y": -11
+   },
+   "warmupTicks": 504000,
+   "maxWarmupTicks": 504000,
+   "measureTicks": 36000,
+   "maxWindows": 300,
+   "minWindows": 300,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "pu2-red-compact-d1--electronic-circuit",
+     "level": "0.459375000000",
+     "key": "pu2-red-compact-d1--electronic-circuit 0.459375000000 a37e832816e9b891ee8538226b18edbe9faf80efbed8ac36f382565b2054e00b -12 -11",
+     "absX": -12,
+     "absY": -11,
+     "sha": "a37e832816e9b891ee8538226b18edbe9faf80efbed8ac36f382565b2054e00b",
+     "above": null,
+     "below": null,
+     "E": "n/a",
+     "P": "report",
+     "S4b": "pass"
+    }
+   ]
+  },
+  {
+   "id": "p1c-ref-pu2--electronic-circuit-0.500046-x-12y-11",
+   "group": "ref",
+   "role": "reference",
+   "gating": true,
+   "why": "E reference at (-12, -11), level 0.500045949375, warm-up 240 windows",
+   "Pd": "report",
+   "integrity": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -12,
+    "y": -11
+   },
+   "warmupTicks": 432000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 36000,
+   "maxWindows": 260,
+   "minWindows": 260,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "pu2-red-compact-d1--electronic-circuit",
+     "level": "0.500045949375",
+     "key": "pu2-red-compact-d1--electronic-circuit 0.500045949375 a37e832816e9b891ee8538226b18edbe9faf80efbed8ac36f382565b2054e00b -12 -11",
+     "absX": -12,
+     "absY": -11,
+     "sha": "a37e832816e9b891ee8538226b18edbe9faf80efbed8ac36f382565b2054e00b",
+     "above": null,
+     "below": null,
+     "E": "n/a",
+     "P": "report",
+     "S4b": "pass"
+    }
+   ]
+  },
+  {
+   "id": "p1c-ref-pu2--electronic-circuit-0.500046-x-12y-34",
+   "group": "ref",
+   "role": "reference",
+   "gating": true,
+   "why": "E reference at (-12, -34), level 0.500045949375, warm-up 240 windows",
+   "Pd": "report",
+   "integrity": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -12,
+    "y": -34
+   },
+   "warmupTicks": 432000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 36000,
+   "maxWindows": 260,
+   "minWindows": 260,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "pu2-red-compact-d1--electronic-circuit",
+     "level": "0.500045949375",
+     "key": "pu2-red-compact-d1--electronic-circuit 0.500045949375 a37e832816e9b891ee8538226b18edbe9faf80efbed8ac36f382565b2054e00b -12 -34",
+     "absX": -12,
+     "absY": -34,
+     "sha": "a37e832816e9b891ee8538226b18edbe9faf80efbed8ac36f382565b2054e00b",
+     "above": null,
+     "below": null,
+     "E": "n/a",
+     "P": "report",
+     "S4b": "pass"
+    }
+   ]
+  },
+  {
+   "id": "p1c-ref-pu2--electronic-circuit-1.000000-x-12y-11",
+   "group": "ref",
+   "role": "reference",
+   "gating": true,
+   "why": "E reference at (-12, -11), level 0.999999977812, warm-up 240 windows",
+   "Pd": "report",
+   "integrity": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -12,
+    "y": -11
+   },
+   "warmupTicks": 432000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 36000,
+   "maxWindows": 260,
+   "minWindows": 260,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "pu2-red-compact-d1--electronic-circuit",
+     "level": "0.999999977812",
+     "key": "pu2-red-compact-d1--electronic-circuit 0.999999977812 a37e832816e9b891ee8538226b18edbe9faf80efbed8ac36f382565b2054e00b -12 -11",
+     "absX": -12,
+     "absY": -11,
+     "sha": "a37e832816e9b891ee8538226b18edbe9faf80efbed8ac36f382565b2054e00b",
+     "above": null,
+     "below": null,
+     "E": "n/a",
+     "P": "report",
+     "S4b": "pass"
+    }
+   ]
+  },
+  {
+   "id": "p1c-ref-pu2--electronic-circuit-1.000000-x-12y-34",
+   "group": "ref",
+   "role": "reference",
+   "gating": true,
+   "why": "E reference at (-12, -34), level 0.999999977812, warm-up 240 windows",
+   "Pd": "report",
+   "integrity": "pass",
+   "Sgame": {
+    "networks": 1,
+    "unpowered": 0,
+    "S4game": "pass"
+   },
+   "offset": {
+    "x": -12,
+    "y": -34
+   },
+   "warmupTicks": 432000,
+   "maxWarmupTicks": 432000,
+   "measureTicks": 36000,
+   "maxWindows": 260,
+   "minWindows": 260,
+   "S": {
+    "S1": "pass",
+    "S2": "pass",
+    "S4a": "pass",
+    "kinds": []
+   },
+   "copies": [
+    {
+     "copy": 0,
+     "unit": "pu2-red-compact-d1--electronic-circuit",
+     "level": "0.999999977812",
+     "key": "pu2-red-compact-d1--electronic-circuit 0.999999977812 a37e832816e9b891ee8538226b18edbe9faf80efbed8ac36f382565b2054e00b -12 -34",
+     "absX": -12,
+     "absY": -34,
+     "sha": "a37e832816e9b891ee8538226b18edbe9faf80efbed8ac36f382565b2054e00b",
+     "above": null,
+     "below": null,
+     "E": "n/a",
+     "P": "report",
+     "S4b": "pass"
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "id": "p1c-ref-automation-0.500500-x-4y-29",
+   "key": "automation-pack-red-compact 0.500500000000 dee24330c186013694b70c6087943a054fe8a4be79d2d8f08cbd07ef7f08a368 -4 -29",
+   "serves": [
+    "p1c-v2-automation-pack-red-compact_x2-min-1.001-s10#0",
+    "p1c-c7a-wire-automation_x2-min#0",
+    "p1c-c9b-strong-automation_x2-min#0",
+    "p1c-c9bt-passive-automation_x2-min#0"
+   ]
+  },
+  {
+   "id": "p1c-ref-automation-0.500500-x-4y-9",
+   "key": "automation-pack-red-compact 0.500500000000 dee24330c186013694b70c6087943a054fe8a4be79d2d8f08cbd07ef7f08a368 -4 -9",
+   "serves": [
+    "p1c-v2-automation-pack-red-compact_x2-min-1.001-s10#1",
+    "p1c-c7a-wire-automation_x2-min#1",
+    "p1c-c9b-strong-automation_x2-min#1",
+    "p1c-c9bt-passive-automation_x2-min#1"
+   ]
+  },
+  {
+   "id": "p1c-ref-automation-1.000000-x-4y-29",
+   "key": "automation-pack-red-compact 1.000000000000 dee24330c186013694b70c6087943a054fe8a4be79d2d8f08cbd07ef7f08a368 -4 -29",
+   "serves": [
+    "p1c-v2-automation-pack-red-compact_x3-max-3-s20#1"
+   ]
+  },
+  {
+   "id": "p1c-ref-automation-1.000000-x-4y-49",
+   "key": "automation-pack-red-compact 1.000000000000 dee24330c186013694b70c6087943a054fe8a4be79d2d8f08cbd07ef7f08a368 -4 -49",
+   "serves": [
+    "p1c-v2-automation-pack-red-compact_x3-max-3-s20#0"
+   ]
+  },
+  {
+   "id": "p1c-ref-automation-1.000000-x-4y-9",
+   "key": "automation-pack-red-compact 1.000000000000 dee24330c186013694b70c6087943a054fe8a4be79d2d8f08cbd07ef7f08a368 -4 -9",
+   "serves": [
+    "p1c-v2-automation-pack-red-compact_x3-max-3-s20#2"
+   ]
+  },
+  {
+   "id": "p1c-ref-chemical-0.500500-x-14y-22",
+   "key": "chemical-pack-red-compact 0.500500000000 32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774 -14 -22",
+   "serves": [
+    "p1c-v2-chemical-pack-red-compact_x2-min-1.001-s22#1",
+    "p1c-c4b-fluid-chemical_x2-min#1",
+    "p1c-c4bt-passive-chemical_x2-min#1"
+   ]
+  },
+  {
+   "id": "p1c-ref-chemical-0.500500-x-14y-66",
+   "key": "chemical-pack-red-compact 0.500500000000 32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774 -14 -66",
+   "serves": [
+    "p1c-v2-chemical-pack-red-compact_x2-min-1.001-s22#0",
+    "p1c-c4b-fluid-chemical_x2-min#0",
+    "p1c-c4bt-passive-chemical_x2-min#0"
+   ]
+  },
+  {
+   "id": "p1c-ref-chemical-1.000000-x-14y-110",
+   "key": "chemical-pack-red-compact 1.000000000000 32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774 -14 -110",
+   "serves": [
+    "p1c-v2-chemical-pack-red-compact_x3-max-3-s44#0",
+    "p1c-c9a-starved-chemical_x3-max#0"
+   ]
+  },
+  {
+   "id": "p1c-ref-chemical-1.000000-x-14y-22",
+   "key": "chemical-pack-red-compact 1.000000000000 32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774 -14 -22",
+   "serves": [
+    "p1c-v2-chemical-pack-red-compact_x3-max-3-s44#2",
+    "p1c-v3-automation-pack-red-compact_x1_military-pack-red-compact_x1_chemical-pack-red-compact_x1-exact-1-1-1-s27#2",
+    "p1c-v3-automation-pack-red-compact_x2_chemical-pack-red-compact_x1-exact-2-1-s20#2",
+    "p1c-c9a-starved-chemical_x3-max#2"
+   ]
+  },
+  {
+   "id": "p1c-ref-chemical-1.000000-x-14y-62",
+   "key": "chemical-pack-red-compact 1.000000000000 32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774 -14 -62",
+   "serves": [
+    "p1c-c4a-contact-chemical-over-ac#0"
+   ]
+  },
+  {
+   "id": "p1c-ref-chemical-1.000000-x-14y-66",
+   "key": "chemical-pack-red-compact 1.000000000000 32f1297be25c4140b5f4416aa4be3b241039bbb37c9809ddbb2a877ab892c774 -14 -66",
+   "serves": [
+    "p1c-v2-chemical-pack-red-compact_x3-max-3-s44#1",
+    "p1c-c9a-starved-chemical_x3-max#1"
+   ]
+  },
+  {
+   "id": "p1c-ref-military-0.500500-x-7y-15",
+   "key": "military-pack-red-compact 0.500500000000 aa60f78476a5e890464ddb5865c621854b52ad44c9a7014956225cd40673bd93 -7 -15",
+   "serves": [
+    "p1c-v2-military-pack-red-compact_x2-min-1.001-s17#1"
+   ]
+  },
+  {
+   "id": "p1c-ref-military-0.500500-x-7y-49",
+   "key": "military-pack-red-compact 0.500500000000 aa60f78476a5e890464ddb5865c621854b52ad44c9a7014956225cd40673bd93 -7 -49",
+   "serves": [
+    "p1c-v2-military-pack-red-compact_x2-min-1.001-s17#0"
+   ]
+  },
+  {
+   "id": "p1c-ref-military-1.000000-x-7y-15",
+   "key": "military-pack-red-compact 1.000000000000 aa60f78476a5e890464ddb5865c621854b52ad44c9a7014956225cd40673bd93 -7 -15",
+   "serves": [
+    "p1c-v2-military-pack-red-compact_x3-max-3-s34#2",
+    "p1c-v3-automation-pack-red-compact_x1_military-pack-red-compact_x1-exact-1-1-s11#1"
+   ]
+  },
+  {
+   "id": "p1c-ref-military-1.000000-x-7y-49",
+   "key": "military-pack-red-compact 1.000000000000 aa60f78476a5e890464ddb5865c621854b52ad44c9a7014956225cd40673bd93 -7 -49",
+   "serves": [
+    "p1c-v2-military-pack-red-compact_x3-max-3-s34#1"
+   ]
+  },
+  {
+   "id": "p1c-ref-military-1.000000-x-7y-83",
+   "key": "military-pack-red-compact 1.000000000000 aa60f78476a5e890464ddb5865c621854b52ad44c9a7014956225cd40673bd93 -7 -83",
+   "serves": [
+    "p1c-v2-military-pack-red-compact_x3-max-3-s34#0"
+   ]
+  },
+  {
+   "id": "p1c-ref-production-0.500500-x-23y-133",
+   "key": "production-pack-red-compact 0.500500000000 48a93fe1b64ef6b69fe9e666e6f5d9f8ce10246903e45f1a6505c5016df896a6 -23 -133",
+   "serves": [
+    "p1c-v2-production-pack-red-compact_x2-min-1.001-s44#0"
+   ]
+  },
+  {
+   "id": "p1c-ref-production-0.500500-x-23y-44",
+   "key": "production-pack-red-compact 0.500500000000 48a93fe1b64ef6b69fe9e666e6f5d9f8ce10246903e45f1a6505c5016df896a6 -23 -44",
+   "serves": [
+    "p1c-v2-production-pack-red-compact_x2-min-1.001-s44#1"
+   ]
+  },
+  {
+   "id": "p1c-ref-production-0.750000-x-23y-44",
+   "key": "production-pack-red-compact 0.750000000000 48a93fe1b64ef6b69fe9e666e6f5d9f8ce10246903e45f1a6505c5016df896a6 -23 -44",
+   "serves": [
+    "p1c-v3-chemical-pack-red-compact_x1_production-pack-red-compact_x1-exact-0.75-0.75-s22#1"
+   ]
+  },
+  {
+   "id": "p1c-ref-production-1.000000-x-23y-133",
+   "key": "production-pack-red-compact 1.000000000000 48a93fe1b64ef6b69fe9e666e6f5d9f8ce10246903e45f1a6505c5016df896a6 -23 -133",
+   "serves": [
+    "p1c-v2-production-pack-red-compact_x3-max-3-s89#1"
+   ]
+  },
+  {
+   "id": "p1c-ref-production-1.000000-x-23y-147",
+   "key": "production-pack-red-compact 1.000000000000 48a93fe1b64ef6b69fe9e666e6f5d9f8ce10246903e45f1a6505c5016df896a6 -23 -147",
+   "serves": [
+    "p1c-v3-production-pack-red-compact_x1_pu2-red-compact-d1_x1-exact-1-2-s44#0"
+   ]
+  },
+  {
+   "id": "p1c-ref-production-1.000000-x-23y-222",
+   "key": "production-pack-red-compact 1.000000000000 48a93fe1b64ef6b69fe9e666e6f5d9f8ce10246903e45f1a6505c5016df896a6 -23 -222",
+   "serves": [
+    "p1c-v2-production-pack-red-compact_x3-max-3-s89#0"
+   ]
+  },
+  {
+   "id": "p1c-ref-production-1.000000-x-23y-44",
+   "key": "production-pack-red-compact 1.000000000000 48a93fe1b64ef6b69fe9e666e6f5d9f8ce10246903e45f1a6505c5016df896a6 -23 -44",
+   "serves": [
+    "p1c-v2-production-pack-red-compact_x3-max-3-s89#2"
+   ]
+  },
+  {
+   "id": "p1c-ref-production--advanced-circuit-0.500210-x-12y-18",
+   "key": "production-pack-red-compact--advanced-circuit 0.500209920000 1251512bd6090dbe50b7011dc93d685bcfeb261ea35c91ed58ab710c927f1ddd -12 -18",
+   "serves": [
+    "p1c-v2-production-pack-red-compact--advanced-circuit_x2-min-2.381952-s18#1"
+   ]
+  },
+  {
+   "id": "p1c-ref-production--advanced-circuit-0.500210-x-12y-54",
+   "key": "production-pack-red-compact--advanced-circuit 0.500209920000 1251512bd6090dbe50b7011dc93d685bcfeb261ea35c91ed58ab710c927f1ddd -12 -54",
+   "serves": [
+    "p1c-v2-production-pack-red-compact--advanced-circuit_x2-min-2.381952-s18#0"
+   ]
+  },
+  {
+   "id": "p1c-ref-production--advanced-circuit-1.000000-x-12y-18",
+   "key": "production-pack-red-compact--advanced-circuit 0.999999980000 1251512bd6090dbe50b7011dc93d685bcfeb261ea35c91ed58ab710c927f1ddd -12 -18",
+   "serves": [
+    "p1c-v2-production-pack-red-compact--advanced-circuit_x3-max-7.142857-s36#2"
+   ]
+  },
+  {
+   "id": "p1c-ref-production--advanced-circuit-1.000000-x-12y-54",
+   "key": "production-pack-red-compact--advanced-circuit 0.999999980000 1251512bd6090dbe50b7011dc93d685bcfeb261ea35c91ed58ab710c927f1ddd -12 -54",
+   "serves": [
+    "p1c-v2-production-pack-red-compact--advanced-circuit_x3-max-7.142857-s36#1"
+   ]
+  },
+  {
+   "id": "p1c-ref-production--advanced-circuit-1.000000-x-12y-90",
+   "key": "production-pack-red-compact--advanced-circuit 0.999999980000 1251512bd6090dbe50b7011dc93d685bcfeb261ea35c91ed58ab710c927f1ddd -12 -90",
+   "serves": [
+    "p1c-v2-production-pack-red-compact--advanced-circuit_x3-max-7.142857-s36#0"
+   ]
+  },
+  {
+   "id": "p1c-ref-production--steel-plate-0.500168-x-21y-18",
+   "key": "production-pack-red-compact--steel-plate 0.500167920000 b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558 -21 -18",
+   "serves": [
+    "p1c-v2-production-pack-red-compact--steel-plate_x2-min-2.97719-s7#0",
+    "p1c-c3-long-steel_x2-min#0",
+    "p1c-c3t-passive-steel_x2-min#0",
+    "p1c-c5-underground-steel_x2-min#0",
+    "p1c-c5t-passive-steel_x2-min#0",
+    "p1c-c8a-limited-steel_x2-min#0",
+    "p1c-c8t-passive-steel_x2-min#0",
+    "p1c-c8b-small-steel_x2-min#0"
+   ]
+  },
+  {
+   "id": "p1c-ref-production--steel-plate-0.500168-x-21y-5",
+   "key": "production-pack-red-compact--steel-plate 0.500167920000 b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558 -21 -5",
+   "serves": [
+    "p1c-v2-production-pack-red-compact--steel-plate_x2-min-2.97719-s7#1",
+    "p1c-c3-long-steel_x2-min#1",
+    "p1c-c3t-passive-steel_x2-min#1",
+    "p1c-c5-underground-steel_x2-min#1",
+    "p1c-c5t-passive-steel_x2-min#1",
+    "p1c-c8a-limited-steel_x2-min#1",
+    "p1c-c8t-passive-steel_x2-min#1",
+    "p1c-c8b-small-steel_x2-min#1"
+   ]
+  },
+  {
+   "id": "p1c-ref-production--steel-plate-1.000000-x-21y-18",
+   "key": "production-pack-red-compact--steel-plate 0.999999840000 b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558 -21 -18",
+   "serves": [
+    "p1c-v2-production-pack-red-compact--steel-plate_x2-max-5.95238-s7#0",
+    "p1c-c6-beacon-steel_x2-max#0"
+   ]
+  },
+  {
+   "id": "p1c-ref-production--steel-plate-1.000000-x-21y-5",
+   "key": "production-pack-red-compact--steel-plate 0.999999840000 b1e1523482dc538477dd8f8137836b9057803e4b2f641087a67c2e929e517558 -21 -5",
+   "serves": [
+    "p1c-v2-production-pack-red-compact--steel-plate_x2-max-5.95238-s7#1",
+    "p1c-c6-beacon-steel_x2-max#1"
+   ]
+  },
+  {
+   "id": "p1c-ref-pu2-0.500250-x-15y-175",
+   "key": "pu2-red-compact-d1 0.500250000000 35bdf8c921752f4922b4ad5ce3c925375ca6dbea5c73c4118e05021a36e1e9d6 -15 -175",
+   "serves": [
+    "p1c-v2-pu2-red-compact-d1_x2-min-2.001-s58#0"
+   ]
+  },
+  {
+   "id": "p1c-ref-pu2-0.500250-x-15y-58",
+   "key": "pu2-red-compact-d1 0.500250000000 35bdf8c921752f4922b4ad5ce3c925375ca6dbea5c73c4118e05021a36e1e9d6 -15 -58",
+   "serves": [
+    "p1c-v2-pu2-red-compact-d1_x2-min-2.001-s58#1"
+   ]
+  },
+  {
+   "id": "p1c-ref-pu2-1.000000-x-15y-175",
+   "key": "pu2-red-compact-d1 1.000000000000 35bdf8c921752f4922b4ad5ce3c925375ca6dbea5c73c4118e05021a36e1e9d6 -15 -175",
+   "serves": [
+    "p1c-v2-pu2-red-compact-d1_x3-max-6-s117#1"
+   ]
+  },
+  {
+   "id": "p1c-ref-pu2-1.000000-x-15y-292",
+   "key": "pu2-red-compact-d1 1.000000000000 35bdf8c921752f4922b4ad5ce3c925375ca6dbea5c73c4118e05021a36e1e9d6 -15 -292",
+   "serves": [
+    "p1c-v2-pu2-red-compact-d1_x3-max-6-s117#0"
+   ]
+  },
+  {
+   "id": "p1c-ref-pu2-1.000000-x-15y-58",
+   "key": "pu2-red-compact-d1 1.000000000000 35bdf8c921752f4922b4ad5ce3c925375ca6dbea5c73c4118e05021a36e1e9d6 -15 -58",
+   "serves": [
+    "p1c-v2-pu2-red-compact-d1_x3-max-6-s117#2",
+    "p1c-v3-military-pack-red-compact_x1_pu2-red-compact-d1_x1-exact-0.5-2-s15#1"
+   ]
+  },
+  {
+   "id": "p1c-ref-pu2--electronic-circuit-0.459375-x-12y-11",
+   "key": "pu2-red-compact-d1--electronic-circuit 0.459375000000 a37e832816e9b891ee8538226b18edbe9faf80efbed8ac36f382565b2054e00b -12 -11",
+   "serves": [
+    "p1c-v3-automation-pack-red-compact_x1_pu2-red-compact-d1--electronic-circuit_x1-exact-1-5-s9#1"
+   ]
+  },
+  {
+   "id": "p1c-ref-pu2--electronic-circuit-0.500046-x-12y-11",
+   "key": "pu2-red-compact-d1--electronic-circuit 0.500045949375 a37e832816e9b891ee8538226b18edbe9faf80efbed8ac36f382565b2054e00b -12 -11",
+   "serves": [
+    "p1c-v2-pu2-red-compact-d1--electronic-circuit_x2-min-10.885354-s11#1"
+   ]
+  },
+  {
+   "id": "p1c-ref-pu2--electronic-circuit-0.500046-x-12y-34",
+   "key": "pu2-red-compact-d1--electronic-circuit 0.500045949375 a37e832816e9b891ee8538226b18edbe9faf80efbed8ac36f382565b2054e00b -12 -34",
+   "serves": [
+    "p1c-v2-pu2-red-compact-d1--electronic-circuit_x2-min-10.885354-s11#0"
+   ]
+  },
+  {
+   "id": "p1c-ref-pu2--electronic-circuit-1.000000-x-12y-11",
+   "key": "pu2-red-compact-d1--electronic-circuit 0.999999977812 a37e832816e9b891ee8538226b18edbe9faf80efbed8ac36f382565b2054e00b -12 -11",
+   "serves": [
+    "p1c-v2-pu2-red-compact-d1--electronic-circuit_x2-max-21.768707-s11#1"
+   ]
+  },
+  {
+   "id": "p1c-ref-pu2--electronic-circuit-1.000000-x-12y-34",
+   "key": "pu2-red-compact-d1--electronic-circuit 0.999999977812 a37e832816e9b891ee8538226b18edbe9faf80efbed8ac36f382565b2054e00b -12 -34",
+   "serves": [
+    "p1c-v2-pu2-red-compact-d1--electronic-circuit_x2-max-21.768707-s11#0"
+   ]
+  }
+ ],
+ "notes": [
+  "E: PASS = identical to every valid reference in every window from game window 0 to the end of the subject, every port, every item and fluid (|a - b| < 0.01); FAIL = some valid reference differs (first window reported); NOT PROVEN (none | neighbour | short). A copy verdict joins its seam sides: FAIL if any side fails, PASS if every side passes.",
+  "Valid reference: a copy of another clean p1c run with no added entities and every copy fed at plan, the same stand hash, game version, window and sample ticks and planned supply, the same key, no neighbour on the tested side and at least as many windows as the subject.",
+  "\"any\" is not predicted: the other copy adjacent to a link, C4a/C4b copies outside requireAnyEFail, P of C4b (stored k3 was not settled) and S4-game of controls whose link changes which machines run (C6 is FAIL by design, C7a pass). requireAnyEFail: at least one of these copies must be E FAIL.",
+  "S4-game (secondary): every machine+recipe group of a run has the count, count-weighted mean speed and productivity of the groups of the units alone at the same place (else the same plan level and the same copy bytes) in this set. A run with a copy that has no such unit alone is predicted \"report\"; anywhere else an unjudged group is a mismatch.",
+  "References: P and P-d are gated or only recorded according to referenceP (REFERENCE_P in p1c.ts; owner decision B1, 2026-12-16: report). With report, only output shortfall and settling are recorded; integrity (build, import, modules, power, ports, foreign items, any other stand failure) is predicted pass and stops the campaign, as do raw data and S-game. Stacks keep their P rules. E failures on a copy outside the copies the S2 link touches are never allowed: such copies are predicted PASS.",
+  "The judge recomputes this file from the frozen matrix and stored data and requires it byte for byte; it pins the game version and build (factorio-current.log), requires every predicted copy and an output port per copy, and lists runs with several journal attempts.",
+  "Passive twins: S is reported only (owner Q8); E PASS on every copy and P pass are predicted.",
+  "V4 runs are recorded only. V3 keeps exact-SHA admission (owner Q7) but its predictions gate the campaign like any clean run.",
+  "S counts as a structural detection but never compensates an unmet E prediction (owner Q1); a control whose required copy is E PASS or NOT PROVEN is MISSED (owner Q2)."
+ ]
+}

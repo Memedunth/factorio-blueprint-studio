@@ -1,0 +1,19 @@
+{
+ "date": "2026-12-18",
+ "factorioVersion": "2.1.25",
+ "about": "Two published one-plane junctions on our stand, to see how our numbers compare with the community bench. The blueprints are not in the repository: no licence is stated for them.",
+ "conditions": "2-4 trains, nuclear fuel, all seven braking levels, 120 measured minutes, seed 1",
+ "unknownInThePublishedScores": ["braking research", "warm-up", "queue length", "length of the exit block", "seeds", "game version of every score"],
+ "junctions": [
+  {
+   "name": "Symmetrical Cross 4 Tile RHT", "author": "Avona", "source": "https://forums.factorio.com/viewtopic.php?t=100614", "size": "32x32", "signals": 36,
+   "published": { "set1": 51.73, "set2": 40.62, "set3": 43.57 }, "measured": { "set1": 45.95, "set2": 39.99, "set3": 44.5 },
+   "note": "Its 108 rails are exactly our right-hand cross with three diagonals, which we had derived before we saw it. The signals differ."
+  },
+  {
+   "name": "3-way 2-lane LHT", "author": "OzarkRanger", "source": "https://forums.factorio.com/viewtopic.php?t=100614", "size": "29x22",
+   "published": { "set1": 43.8, "set2": 29.27 }, "measured": { "set1": 40.4, "set2": 34.52, "set3": 36.89 },
+   "note": "The published set 2 for three-way junctions seems to be defined in another way."
+  }
+ ]
+}

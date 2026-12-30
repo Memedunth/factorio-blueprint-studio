@@ -1,0 +1,12 @@
+{
+ "scenario": "production-1.01-red-compact",
+ "order": [
+  "steel-plate#0",
+  "advanced-circuit#0",
+  "steel-plate#1",
+  "production-science-pack#0"
+ ],
+ "area": 4094,
+ "tracks": 2,
+ "mouth": 1
+}

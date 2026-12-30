@@ -1,0 +1,47 @@
+{
+ "scenario": "dense-flying-robot-frame1-yellow--g2-electronic-circuit",
+ "refine": 0,
+ "share": true,
+ "area": 168,
+ "joint": {
+  "belts": {
+   "0": [
+    [ 0, -1, 1, 0, 1 ]
+   ],
+   "1": [
+    [ 0, -1, 0, 0, 1, 2, 3, 4 ]
+   ],
+   "2": [
+    [ 1, -1, 0, 0, 1, 2, 3 ]
+   ],
+   "3": [
+    [ 1, -1, 2, 0, 1, 2 ]
+   ],
+   "4": [
+    [ 1, -1, 4, 0, 1, 2, 3 ]
+   ],
+   "6": [
+    [ 1, -1, 2, 0 ]
+   ]
+  },
+  "pipes": {}
+ },
+ "search": {
+  "seed": 1,
+  "rows": 2,
+  "steps": 24000,
+  "group": 4,
+  "seconds": 0
+ },
+ "placement": {
+  "rows": [
+   [ 0, 1, 2, 3, 4 ],
+   [ 6, 5 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0,
+  "gaps": [ 2, 1, 1, 0, 0, 1, 0 ]
+ }
+}

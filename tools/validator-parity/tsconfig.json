@@ -1,0 +1,37 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "lib": [
+      "ES2022",
+      "DOM"
+    ]
+  },
+  "references": [
+    {
+      "path": "../validators-wasm"
+    },
+    {
+      "path": "../../packages/ir"
+    },
+    {
+      "path": "../../packages/data"
+    },
+    {
+      "path": "../../packages/engine"
+    },
+    {
+      "path": "../engine-bench"
+    },
+    {
+      "path": "../ingame-verify"
+    },
+    {
+      "path": "../row-composer"
+    }
+  ],
+  "include": [
+    "src"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+ "scenario": "iron3.29-red-compact",
+ "share": true,
+ "orePorts": 1,
+ "search": {
+  "seed": 5,
+  "rows": 1,
+  "steps": 20000,
+  "group": 4,
+  "seconds": 0.4
+ },
+ "placement": {
+  "rows": [
+   [ 0, 1 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0
+ },
+ "choices": {
+  "0": "0Eb",
+  "1": "0Wb"
+ },
+ "refine": 0,
+ "area": 54
+}

@@ -1,0 +1,99 @@
+{
+ "scenario": "dense-copper-plate1-yellow",
+ "request": {
+  "itemId": "copper-plate",
+  "ratePerSecond": 1,
+  "options": "yellow"
+ },
+ "order": [
+  "whole#0"
+ ],
+ "area": 28,
+ "tracks": 0,
+ "mouth": 1,
+ "columns": {
+  "towers": [
+   [
+    {
+     "left": [],
+     "right": [
+      "whole#0"
+     ],
+     "seam": 0
+    }
+   ]
+  ]
+ },
+ "partition": {
+  "workshops": [
+   {
+    "id": "whole",
+    "copies": 1,
+    "shares": {},
+    "graph": {
+     "nodes": [
+      {
+       "id": "copper-plate",
+       "recipeId": "copper-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 1.6,
+       "ceilMachineCount": 2,
+       "inputs": [
+        {
+         "itemId": "copper-ore",
+         "isFluid": false,
+         "ratePerSec": 1
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.036
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "copper-plate",
+         "isFluid": false,
+         "ratePerSec": 1
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "copper-ore",
+       "ratePerSec": 1,
+       "isFluid": false
+      },
+      {
+       "itemId": "coal",
+       "ratePerSec": 0.036,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "copper-plate",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "copper-plate",
+       "ratePerSec": 1,
+       "isFluid": false
+      }
+     ]
+    }
+   }
+  ],
+  "links": []
+ },
+ "sha256": "42745ba3e8ec265e48c3e6d489ee68e6c46d2b14f0ce2aa366afc8500b53403a",
+ "stand": {
+  "itemId": "copper-plate",
+  "planned": 1,
+  "measured": 1.25,
+  "tolerance": 0.025,
+  "game": "2.1.28",
+  "warmupTicks": 432000,
+  "date": "2026-12-29",
+  "blueprintSha256": "42745ba3e8ec265e48c3e6d489ee68e6c46d2b14f0ce2aa366afc8500b53403a"
+ }
+}

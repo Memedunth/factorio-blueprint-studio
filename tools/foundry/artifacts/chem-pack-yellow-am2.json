@@ -1,0 +1,482 @@
+{
+  "id": "chem-pack-yellow-am2",
+  "signature": {
+    "machineId": "assembling-machine-2",
+    "machineDir": "N",
+    "recipeCategory": "crafting",
+    "solidInputs": 3,
+    "fluidInputs": 0,
+    "solidOutputs": 1,
+    "beltTier": "yellow",
+    "beaconsPerMachine": 0
+  },
+  "facts": {
+    "machine": {
+      "id": "assembling-machine-2",
+      "width": 3,
+      "height": 3
+    },
+    "belt": {
+      "tier": "yellow",
+      "id": "transport-belt",
+      "throughput": 15,
+      "splitterId": "splitter"
+    },
+    "arms": [
+      {
+        "id": "inserter",
+        "reach": 1,
+        "beltItemsPerSecond": 0.83,
+        "directItemsPerSecond": 0.83
+      },
+      {
+        "id": "long-handed-inserter",
+        "reach": 2,
+        "beltItemsPerSecond": 1.18,
+        "directItemsPerSecond": 1.2
+      },
+      {
+        "id": "fast-inserter",
+        "reach": 1,
+        "beltItemsPerSecond": 2.3,
+        "directItemsPerSecond": 2.5
+      }
+    ],
+    "pole": {
+      "id": "medium-electric-pole",
+      "width": 1,
+      "height": 1,
+      "supplyRadius": 3.5,
+      "wireReach": 9
+    },
+    "model": {
+      "mixedInserterEfficiency": 0.9,
+      "busyLaneShare": 0.63,
+      "busyLaneSwingRate": 1,
+      "busyLaneArmShare": 0.44
+    }
+  },
+  "probeRates": {
+    "inputs": [
+      0.09375,
+      0.0625,
+      0.03125
+    ],
+    "output": 0.0625
+  },
+  "extraMachines": 0,
+  "height": 14,
+  "machineRows": [
+    2,
+    9
+  ],
+  "period": {
+    "width": 6,
+    "machines": 2,
+    "gap": 0
+  },
+  "belts": [
+    {
+      "y": 0,
+      "dir": "W",
+      "content": {
+        "kind": "out"
+      }
+    },
+    {
+      "y": 6,
+      "dir": "E",
+      "content": {
+        "kind": "single",
+        "slot": "in0"
+      }
+    },
+    {
+      "y": 7,
+      "dir": "W",
+      "content": {
+        "kind": "pair",
+        "north": "in1",
+        "south": "in2"
+      }
+    },
+    {
+      "y": 13,
+      "dir": "W",
+      "content": {
+        "kind": "out"
+      }
+    }
+  ],
+  "pipes": [],
+  "body": [
+    {
+      "kind": "arm",
+      "prototypeId": "inserter",
+      "dx": 1,
+      "dy": 1,
+      "dir": "S",
+      "row": 0,
+      "slot": 0
+    },
+    {
+      "kind": "pole",
+      "prototypeId": "medium-electric-pole",
+      "dx": 2,
+      "dy": 1,
+      "dir": "N"
+    },
+    {
+      "kind": "arm",
+      "prototypeId": "inserter",
+      "dx": 4,
+      "dy": 1,
+      "dir": "S",
+      "row": 0,
+      "slot": 1
+    },
+    {
+      "kind": "machine",
+      "dx": 0,
+      "dy": 2,
+      "dir": "N",
+      "row": 0,
+      "slot": 0
+    },
+    {
+      "kind": "machine",
+      "dx": 3,
+      "dy": 2,
+      "dir": "N",
+      "row": 0,
+      "slot": 1
+    },
+    {
+      "kind": "arm",
+      "prototypeId": "fast-inserter",
+      "dx": 0,
+      "dy": 5,
+      "dir": "S",
+      "row": 0,
+      "slot": 0
+    },
+    {
+      "kind": "arm",
+      "prototypeId": "long-handed-inserter",
+      "dx": 2,
+      "dy": 5,
+      "dir": "S",
+      "row": 0,
+      "slot": 0
+    },
+    {
+      "kind": "arm",
+      "prototypeId": "fast-inserter",
+      "dx": 3,
+      "dy": 5,
+      "dir": "S",
+      "row": 0,
+      "slot": 1
+    },
+    {
+      "kind": "arm",
+      "prototypeId": "long-handed-inserter",
+      "dx": 5,
+      "dy": 5,
+      "dir": "S",
+      "row": 0,
+      "slot": 1
+    },
+    {
+      "kind": "arm",
+      "prototypeId": "long-handed-inserter",
+      "dx": 0,
+      "dy": 8,
+      "dir": "N",
+      "row": 1,
+      "slot": 0
+    },
+    {
+      "kind": "arm",
+      "prototypeId": "fast-inserter",
+      "dx": 1,
+      "dy": 8,
+      "dir": "N",
+      "row": 1,
+      "slot": 0
+    },
+    {
+      "kind": "pole",
+      "prototypeId": "medium-electric-pole",
+      "dx": 2,
+      "dy": 8,
+      "dir": "N"
+    },
+    {
+      "kind": "arm",
+      "prototypeId": "long-handed-inserter",
+      "dx": 3,
+      "dy": 8,
+      "dir": "N",
+      "row": 1,
+      "slot": 1
+    },
+    {
+      "kind": "arm",
+      "prototypeId": "fast-inserter",
+      "dx": 4,
+      "dy": 8,
+      "dir": "N",
+      "row": 1,
+      "slot": 1
+    },
+    {
+      "kind": "machine",
+      "dx": 0,
+      "dy": 9,
+      "dir": "N",
+      "row": 1,
+      "slot": 0
+    },
+    {
+      "kind": "machine",
+      "dx": 3,
+      "dy": 9,
+      "dir": "N",
+      "row": 1,
+      "slot": 1
+    },
+    {
+      "kind": "arm",
+      "prototypeId": "fast-inserter",
+      "dx": 0,
+      "dy": 12,
+      "dir": "N",
+      "row": 1,
+      "slot": 0
+    },
+    {
+      "kind": "pole",
+      "prototypeId": "medium-electric-pole",
+      "dx": 1,
+      "dy": 12,
+      "dir": "N"
+    },
+    {
+      "kind": "arm",
+      "prototypeId": "fast-inserter",
+      "dx": 3,
+      "dy": 12,
+      "dir": "N",
+      "row": 1,
+      "slot": 1
+    }
+  ],
+  "left": {
+    "width": 0,
+    "entities": []
+  },
+  "right": {
+    "width": 2,
+    "entities": [
+      {
+        "kind": "belt",
+        "dx": 1,
+        "dy": 6,
+        "dir": "W"
+      },
+      {
+        "kind": "belt",
+        "dx": 0,
+        "dy": 6,
+        "dir": "S"
+      },
+      {
+        "kind": "belt",
+        "dx": 1,
+        "dy": 8,
+        "dir": "W"
+      },
+      {
+        "kind": "belt",
+        "dx": 0,
+        "dy": 8,
+        "dir": "N"
+      },
+      {
+        "kind": "belt",
+        "dx": 0,
+        "dy": 7,
+        "dir": "W"
+      }
+    ]
+  },
+  "ports": [
+    {
+      "side": "left",
+      "y": 0,
+      "direction": "out",
+      "slot": "out",
+      "lanes": {
+        "left": null,
+        "right": "out"
+      },
+      "share": 1,
+      "rows": [
+        0
+      ]
+    },
+    {
+      "side": "left",
+      "y": 6,
+      "direction": "in",
+      "slot": "in0",
+      "lanes": {
+        "left": "in0",
+        "right": "in0"
+      },
+      "share": 1,
+      "rows": [
+        0,
+        1
+      ]
+    },
+    {
+      "side": "left",
+      "y": 13,
+      "direction": "out",
+      "slot": "out",
+      "lanes": {
+        "left": "out",
+        "right": null
+      },
+      "share": 1,
+      "rows": [
+        1
+      ]
+    },
+    {
+      "side": "right",
+      "y": 6,
+      "direction": "in",
+      "slot": "in1",
+      "lanes": {
+        "left": "in1",
+        "right": "in1"
+      },
+      "share": 1,
+      "rows": [
+        0,
+        1
+      ]
+    },
+    {
+      "side": "right",
+      "y": 8,
+      "direction": "in",
+      "slot": "in2",
+      "lanes": {
+        "left": "in2",
+        "right": "in2"
+      },
+      "share": 1,
+      "rows": [
+        0,
+        1
+      ]
+    }
+  ],
+  "objective": {
+    "probeMachines": 16,
+    "area": 364,
+    "width": 26,
+    "height": 14,
+    "tilesPerMachine": 22.75,
+    "bodyTilesPerMachine": 21,
+    "marginTiles": 28,
+    "entitiesPerMachine": 10.6875,
+    "polesPerMachine": 0.75,
+    "canonical": "BIMIBBIMIB|g0k2|Wo,Ein0,Win1/in2,Wo|dNN|ainserter@1,1S;pmedium-electric-pole@2,1N;ainserter@4,1S;m@0,2N;m@3,2N;afast-inserter@0,5S;along-handed-inserter@2,5S;afast-inserter@3,5S;along-handed-inserter@5,5S;along-handed-inserter@0,8N;afast-inserter@1,8N;pmedium-electric-pole@2,8N;along-handed-inserter@3,8N;afast-inserter@4,8N;m@0,9N;m@3,9N;afast-inserter@0,12N;pmedium-electric-pole@1,12N;afast-inserter@3,12N",
+    "ports": 5
+  },
+  "search": {
+    "complete": true,
+    "nodes": 471839,
+    "nodeLimit": 0,
+    "bestBoundTilesPerMachine": 22.75,
+    "candidates": 192,
+    "rejectedByValidation": 0,
+    "poleSubproblems": {
+      "calls": 0,
+      "nodes": 0,
+      "truncated": 0
+    }
+  },
+  "provenance": {
+    "tool": "tools/foundry",
+    "modelVersion": "cells-1",
+    "solver": "OR-Tools CP-SAT 9.15.6755",
+    "python": "3.13.18",
+    "catalogVersion": "vanilla-2.1.25-r3",
+    "status": "optimal",
+    "lowerBoundArea": 364,
+    "lowerBoundTilesPerMachine": 22.75,
+    "optimality": "area (the first criterion of CellObjective); the other criteria are the best among the evaluated candidates of the smallest area; inserter slots and poles of one structure count as equal in area",
+    "initialBoundArea": 364,
+    "referenceAreas": {
+      "currentStamp": 558,
+      "library": 364
+    },
+    "space": {
+      "gaps": [
+        0,
+        1
+      ],
+      "periods": [
+        1,
+        2
+      ],
+      "machineRows": [
+        1,
+        2
+      ],
+      "arms": [
+        "inserter",
+        "long-handed-inserter",
+        "fast-inserter"
+      ],
+      "inputArms": "any number (the search uses only the smallest)"
+    },
+    "seconds": 14.99,
+    "workers": 8,
+    "timeLimit": 120.0,
+    "bucketTime": 120.0,
+    "ties": true,
+    "search": {
+      "buckets": 1644,
+      "bucketsSolved": 2,
+      "bucketsPrunedByBound": 1136,
+      "bucketsInfeasible": 506,
+      "bucketsOpen": 0,
+      "bucketsOverBudget": 0,
+      "bucketsClosed": 2,
+      "solves": 702,
+      "branches": 471839,
+      "evaluations": 192,
+      "structureCuts": 192,
+      "nogoods": 0,
+      "modelErrors": 0,
+      "rejectedByEngine": 0,
+      "rejectedByValidation": 0,
+      "poleCuts": 0,
+      "lowerBoundViolations": 0,
+      "stackMismatches": 0,
+      "modelErrorDetails": [],
+      "solverSeconds": 20.714486675000007,
+      "engineCodes": {},
+      "screenSeconds": 1.67,
+      "oracleCalls": 201
+    },
+    "stand": "passed: Factorio 2.1.25, 2026-12-11, foundry-chem-pack-yellow, chemical-science-pack 0.996/1.000 (-0.4 %)"
+  }
+}

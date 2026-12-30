@@ -1,0 +1,41 @@
+name: Setup Rust
+description: Pinned Rust toolchain, cargo cache and (if needed) wasm-bindgen-cli for crates/
+
+inputs:
+  wasm-bindgen:
+    description: "'true' — install wasm-bindgen-cli"
+    default: 'false'
+
+runs:
+  using: composite
+  steps:
+    # The only place where CI versions are set. WASM_BINDGEN must match `wasm-bindgen = "=…"` in crates/*/Cargo.toml:
+    # a mismatch stops `npm run kernel:web`. The SHA-256 comes from the official .sha256sum file of the same release.
+    - shell: bash
+      run: |
+        {
+          echo 'RUST_VERSION=1.100.1'
+          echo 'WASM_BINDGEN=0.2.100'
+          echo 'WASM_BINDGEN_SHA256=63d6a38deb65bd7023c02bdf382ab66b0d2c0241c8582fd3413b5a808b8aeb5b'
+        } >> "$GITHUB_ENV"
+    - shell: bash
+      run: |
+        rustup toolchain install "$RUST_VERSION" --profile minimal --component rustfmt,clippy --target wasm32-unknown-unknown
+        rustup default "$RUST_VERSION"
+    # Dependencies and intermediate files. Key: Rust version, job (build sets differ) and Cargo.lock.
+    - uses: actions/cache@v6
+      with:
+        path: |
+          ~/.cargo/registry/index
+          ~/.cargo/registry/cache
+          target
+        key: cargo-${{ runner.os }}-${{ env.RUST_VERSION }}-${{ github.job }}-${{ hashFiles('Cargo.lock') }}
+    - if: inputs.wasm-bindgen == 'true'
+      shell: bash
+      run: |
+        name="wasm-bindgen-$WASM_BINDGEN-x86_64-unknown-linux-musl"
+        cd "$RUNNER_TEMP"
+        curl -fsSLO --retry 3 "https://github.com/rustwasm/wasm-bindgen/releases/download/$WASM_BINDGEN/$name.tar.gz"
+        echo "$WASM_BINDGEN_SHA256  $name.tar.gz" | sha256sum -c -
+        tar -xzf "$name.tar.gz"
+        echo "$RUNNER_TEMP/$name" >> "$GITHUB_PATH"

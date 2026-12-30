@@ -1,0 +1,33 @@
+{
+ "scenario": "research1-red-compact--utility-science-pack.utility-science-pack",
+ "share": true,
+ "orePorts": 1,
+ "search": {
+  "seed": 1,
+  "rows": 2,
+  "steps": 5000,
+  "group": 4,
+  "seconds": 0.3
+ },
+ "placement": {
+  "rows": [
+   [ 3, 4 ],
+   [ 0, 1, 2 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0
+ },
+ "choices": {
+  "0": "1Eb",
+  "1": "2Et",
+  "2": "2Et",
+  "3": "1Eb|1Wt",
+  "4": "0Eb",
+  "5": "0Eb",
+  "6": "1Wt"
+ },
+ "refine": 0,
+ "area": 270
+}

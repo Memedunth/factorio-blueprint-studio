@@ -1,0 +1,39 @@
+{
+ "scenario": "dense-low-density-structure1-plain-plates--low-density-structure",
+ "refine": 0,
+ "share": true,
+ "area": 324,
+ "joint": {
+  "belts": {
+   "0": [
+    [ 0, -1, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 ]
+   ],
+   "1": [
+    [ 1, -1, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 ]
+   ],
+   "2": [
+    [ 1, 1, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 ]
+   ],
+   "3": [
+    [ 0, 1, 2, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 ]
+   ]
+  },
+  "pipes": {}
+ },
+ "search": {
+  "seed": 1,
+  "rows": 1,
+  "steps": 24000,
+  "group": 4,
+  "seconds": 0
+ },
+ "placement": {
+  "rows": [
+   [ 6, 7, 8, 9, 10, 11, 0, 1, 2, 3, 4, 5 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0
+ }
+}

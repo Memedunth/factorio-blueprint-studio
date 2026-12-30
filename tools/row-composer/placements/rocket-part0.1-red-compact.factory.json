@@ -1,0 +1,14 @@
+{
+ "scenario": "rocket-part0.1-red-compact",
+ "order": [
+  "processing-unit.processing-unit#0",
+  "processing-unit.electronic-circuit#0",
+  "rocket-part#0",
+  "rocket-fuel#0",
+  "low-density-structure.low-density-structure#0",
+  "low-density-structure.copper-plate#0"
+ ],
+ "area": 4686,
+ "tracks": 2,
+ "mouth": 1
+}

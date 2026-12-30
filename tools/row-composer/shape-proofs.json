@@ -1,0 +1,1101 @@
+{
+ "0136110e384ecd1c": {
+  "sulfur": 3.033,
+  "plastic-bar": 0.542
+ },
+ "02bce4fb674d19d6": {
+  "electronic-circuit": 1
+ },
+ "03f87209cfa524aa": {
+  "steel-plate": 1.129
+ },
+ "04253e7b0ced8364": {
+  "iron-plate": 0.998
+ },
+ "044a998c313e24f9": {
+  "advanced-circuit": 1.05
+ },
+ "04809c772d5e9dfc": {
+  "chemical-science-pack": 1
+ },
+ "05f9b8fa19db1101": {
+  "advanced-circuit": 1.092
+ },
+ "0828d9e97eac76cb": {
+  "copper-plate": 1.726
+ },
+ "08c6a154af6924bf": {
+  "plastic-bar": 1
+ },
+ "08e5c3adb2cd7144": {
+  "military-science-pack": 1.093
+ },
+ "0b03723b83a81e55": {
+  "processing-unit": 1.132
+ },
+ "0b06ba45363a1a5c": {
+  "steel-plate": 1.144
+ },
+ "0b32062b98f60219": {
+  "production-science-pack": 1.029
+ },
+ "0c3390d7c10baa53": {
+  "chemical-science-pack": 1
+ },
+ "0d1e2067c3deb7af": {
+  "plastic-bar": 0.508,
+  "sulfur": 3.169
+ },
+ "0e26936e821d3341": {
+  "processing-unit": 1
+ },
+ "1098bab27fa21bd2": {
+  "advanced-circuit": 1.153
+ },
+ "13388c30ac38fb5b": {
+  "copper-plate": 1.037
+ },
+ "133e70fad59afb32": {},
+ "14a824badc6a46b1": {
+  "copper-plate": 1.164
+ },
+ "15df644f1a934aca": {
+  "copper-plate": 1.187
+ },
+ "165424cd2579f8d9": {
+  "grenade": 1
+ },
+ "16db07ad27d1ed07": {
+  "steel-plate": 1.164
+ },
+ "1762d798b2f6be70": {
+  "processing-unit": 1
+ },
+ "1796414da6e20b11": {
+  "processing-unit": 1.132
+ },
+ "193b91f9dc8a742d": {
+  "military-science-pack": 1.094
+ },
+ "194e6bd388d8950a": {
+  "steel-plate": 1.188
+ },
+ "19d1d53cde526caa": {
+  "advanced-circuit": 1.05
+ },
+ "1a94baaa05a62c65": {
+  "engine-unit": 1
+ },
+ "1aeb316275867ee8": {
+  "flying-robot-frame": 1.396,
+  "processing-unit": 1.286,
+  "plastic-bar": 1.599
+ },
+ "1b66d57698677de7": {
+  "electronic-circuit": 1
+ },
+ "1b900e55033fed31": {
+  "military-science-pack": 1.094
+ },
+ "1bf4c3b284c2011e": {
+  "utility-science-pack": 1.261
+ },
+ "1f2edebf38cd5f35": {
+  "advanced-circuit": 1.091
+ },
+ "1fa4d2ad91ca0fcc": {
+  "copper-plate": 1.164
+ },
+ "1fb9d874b701317f": {
+  "production-science-pack": 1.05
+ },
+ "20a598cb4038bdc7": {
+  "low-density-structure": 1.039
+ },
+ "20dfac9acf9a36c0": {
+  "copper-plate": 2.072
+ },
+ "2183cf7cc766a901": {
+  "iron-plate": 1
+ },
+ "21b35ed6dc093145": {
+  "chemical-science-pack": 1.034
+ },
+ "2322d8cf98660db3": {
+  "logistic-science-pack": 1.272
+ },
+ "237cf986316817e2": {
+  "advanced-circuit": 1
+ },
+ "2434036b76551b07": {
+  "engine-unit": 1.022
+ },
+ "249a63036b6b3bd8": {
+  "electronic-circuit": 1.035
+ },
+ "24cb0d97b88d8d3f": {
+  "steel-plate": 1.129
+ },
+ "24f30f6ec3a36458": {
+  "advanced-circuit": 1.103
+ },
+ "255d102521c7580a": {
+  "steel-plate": 1.053
+ },
+ "2598712b5ce1ecf8": {
+  "logistic-science-pack": 1
+ },
+ "263ffe9d492ef315": {
+  "steel-plate": 1.235
+ },
+ "26fcddde03a4900d": {
+  "military-science-pack": 1
+ },
+ "27316be1af74dfd2": {
+  "production-science-pack": 1.209
+ },
+ "275f8e2e83649937": {
+  "iron-plate": 4.692
+ },
+ "279c45ff5f42164f": {
+  "steel-plate": 1.064
+ },
+ "27bcc11381b2adf0": {
+  "steel-plate": 1.054
+ },
+ "280ba092db20ea32": {
+  "production-science-pack": 1.001
+ },
+ "28d35f009d3577df": {
+  "electronic-circuit": 1.214
+ },
+ "299f8c34a6c1454a": {
+  "production-science-pack": 1.196
+ },
+ "29f9f4b1a4a70d75": {
+  "piercing-rounds-magazine": 1
+ },
+ "2c5bb04e64977ebc": {
+  "electronic-circuit": 1.02
+ },
+ "2c60601aef12864e": {
+  "processing-unit": 1.099
+ },
+ "2ce29af5b74c0597": {
+  "processing-unit": 1.099
+ },
+ "2e0593b5f9b6dd34": {
+  "chemical-science-pack": 1.034
+ },
+ "2ec12f554ebd3891": {
+  "iron-plate": 1.118
+ },
+ "2f917cc27c7d728a": {
+  "low-density-structure": 1.038
+ },
+ "2fa0548cd958f81d": {
+  "low-density-structure": 1.009
+ },
+ "302815e9fd6d78bd": {
+  "iron-plate": 25,
+  "copper-plate": 1.25
+ },
+ "302fd55382e5cd87": {
+  "steel-plate": 1.064
+ },
+ "305729fbc6a040cb": {
+  "steel-plate": 1.088
+ },
+ "30922988371433c5": {
+  "steel-plate": 0.544,
+  "engine-unit": 2.737,
+  "iron-plate": 2.446,
+  "copper-plate": 1.726
+ },
+ "326e6c97d2ff2743": {
+  "steel-plate": 2.814,
+  "engine-unit": 0.186,
+  "iron-plate": 0,
+  "copper-plate": 1.726
+ },
+ "3492ce86046d3943": {
+  "production-science-pack": 1.199
+ },
+ "359e4e7d97fbed93": {
+  "iron-plate": 1.1
+ },
+ "366b5c578945cf43": {
+  "electronic-circuit": 1.094
+ },
+ "3825faf5a43cb05b": {
+  "iron-plate": 1.042
+ },
+ "386f14d7999b3622": {
+  "advanced-circuit": 1
+ },
+ "38d2fe4a9f5033fc": {
+  "copper-plate": 1.808
+ },
+ "3a312fe5395a0a8b": {
+  "electronic-circuit": 1
+ },
+ "3a81147a4e6964a1": {
+  "iron-plate": 25,
+  "copper-plate": 1.25
+ },
+ "3aaa744d7a17dc47": {
+  "electronic-circuit": 1.003
+ },
+ "3afd0e397225b2f1": {
+  "chemical-science-pack": 1.035
+ },
+ "3c6da040878c82d2": {
+  "military-science-pack": 1
+ },
+ "3c7e7fdb1f783436": {
+  "plastic-bar": 1.56
+ },
+ "3d65ca733913fa15": {
+  "advanced-circuit": 1.152
+ },
+ "3e1a81e95ba4da55": {
+  "logistic-science-pack": 1.061
+ },
+ "3ef207bcd83edac2": {
+  "steel-plate": 1.187,
+  "copper-plate": 1.187
+ },
+ "3f6917df9cf6c529": {
+  "military-science-pack": 1.003
+ },
+ "414856d80d1c9fb5": {
+  "utility-science-pack": 1.241
+ },
+ "4195c17202d78aa4": {
+  "steel-plate": 2.328
+ },
+ "419938eb6a4f29ad": {
+  "chemical-science-pack": 1.241
+ },
+ "4284a058e4b49d78": {
+  "engine-unit": 1.895
+ },
+ "42c47ee9388940dc": {
+  "plastic-bar": 0.504,
+  "sulfur": 3.186
+ },
+ "42e2b3f763962683": {
+  "advanced-circuit": 1.007
+ },
+ "435e4708b58b5987": {
+  "steel-plate": 1.064
+ },
+ "4367b5bcf147eb70": {
+  "military-science-pack": 1
+ },
+ "438874af6e38504f": {
+  "piercing-rounds-magazine": 1
+ },
+ "442c0f9d3e74677b": {
+  "automation-science-pack": 1.596
+ },
+ "44bbaf2b24e17d54": {
+  "copper-plate": 1.726,
+  "iron-plate": 3.015,
+  "steel-plate": 0.544,
+  "engine-unit": 2.737
+ },
+ "44ec38a38673f0f3": {
+  "automation-science-pack": 1.33
+ },
+ "4503f4698cf53326": {
+  "plastic-bar": 0.511,
+  "sulfur": 3.156
+ },
+ "4563487c8ef1b01e": {
+  "advanced-circuit": 1.091
+ },
+ "45e3c16e79aa1ce2": {
+  "processing-unit": 1.352
+ },
+ "45e4c8b050461e28": {
+  "low-density-structure": 1.111
+ },
+ "46684c0e82838c6d": {
+  "electronic-circuit": 1
+ },
+ "469c565ee3d209fd": {
+  "production-science-pack": 1.05
+ },
+ "469d631494be62ac": {
+  "automation-science-pack": 1.008
+ },
+ "46ae365aa2450e33": {
+  "steel-plate": 1.056
+ },
+ "46b0e9a35c9a7df3": {
+  "plastic-bar": 1.88
+ },
+ "4753c36b3613b6f1": {
+  "steel-plate": 1.164
+ },
+ "488e6e1ae310ac59": {
+  "chemical-science-pack": 1.241
+ },
+ "4a3f374300cb4275": {
+  "production-science-pack": 1.197
+ },
+ "4a6823f7e62a554a": {
+  "plastic-bar": 0.516,
+  "sulfur": 3.134
+ },
+ "4a6cbc0e007064a1": {
+  "production-science-pack": 1.332
+ },
+ "4ae4e07638bdb639": {
+  "logistic-science-pack": 1.003
+ },
+ "4b9eeb9140140a9b": {
+  "production-science-pack": 1.196
+ },
+ "4c3ab2a4aec5beb2": {
+  "steel-plate": 1.08
+ },
+ "4deaf7b9ff8cca9c": {
+  "steel-plate": 1.108
+ },
+ "4f869c78a81a5ece": {
+  "logistic-science-pack": 1.001
+ },
+ "5101006e58eb2023": {
+  "processing-unit": 1
+ },
+ "51536d2d4b67228a": {
+  "processing-unit": 1.486,
+  "flying-robot-frame": 1.676,
+  "plastic-bar": 1.941
+ },
+ "516e7d929889d97b": {
+  "production-science-pack": 1.318
+ },
+ "5245766378d87577": {
+  "plastic-bar": 1.557,
+  "processing-unit": 1.396,
+  "flying-robot-frame": 1.396
+ },
+ "52b7db41eb77d487": {
+  "iron-plate": 3.91
+ },
+ "53d7b36d4dcc82cb": {
+  "processing-unit": 1.1
+ },
+ "56587e7ada0c245d": {
+  "iron-plate": 1.042
+ },
+ "56922bfea2e648cd": {
+  "electronic-circuit": 1
+ },
+ "58223df0b2ff6dfb": {
+  "iron-plate": 1.003
+ },
+ "5a4c86d91d9a7dd0": {
+  "processing-unit": 1.086
+ },
+ "5afe02adad1bcb46": {
+  "iron-plate": 1
+ },
+ "5b2c298954884df7": {
+  "chemical-science-pack": 1.24
+ },
+ "5b7c17ff436ac590": {
+  "iron-plate": 1.118
+ },
+ "5c7c2c0d6a0a690c": {
+  "iron-plate": 4.692
+ },
+ "5ca176cb68cf2360": {
+  "advanced-circuit": 1.008
+ },
+ "5debcf85c0178492": {
+  "logistic-science-pack": 1.061
+ },
+ "5e4ea001aa1f9b72": {
+  "production-science-pack": 1.344
+ },
+ "5e8079ce85e6c976": {
+  "low-density-structure": 1.039
+ },
+ "5eab98c1f9e1c812": {},
+ "5f4416f9442774c8": {
+  "steel-plate": 1.94
+ },
+ "60331a81e280ccc9": {
+  "steel-plate": 1.12
+ },
+ "607ffb1cd79c649b": {
+  "electronic-circuit": 1.214
+ },
+ "616aa487363a3113": {
+  "utility-science-pack": 1.242
+ },
+ "625a79dbbe9186d3": {
+  "steel-plate": 1.054
+ },
+ "62897e433c363714": {
+  "logistic-science-pack": 1.061
+ },
+ "62f887a9d0813be3": {
+  "steel-plate": 1.116
+ },
+ "6332e76a7903351a": {
+  "iron-plate": 1.1
+ },
+ "63f26410333d3e93": {
+  "iron-plate": 1.042
+ },
+ "654987e3e994d067": {
+  "steel-plate": 1.164
+ },
+ "664d36cffff9f77b": {
+  "advanced-circuit": 1.164
+ },
+ "671649b7bce01fea": {
+  "electronic-circuit": 1.03
+ },
+ "686003b6502c5e67": {
+  "plastic-bar": 0.528,
+  "sulfur": 3.087
+ },
+ "68879fecb4ce18ee": {
+  "plastic-bar": 0.541,
+  "sulfur": 3.033
+ },
+ "6999e945fb5aa54a": {
+  "electronic-circuit": 1.061
+ },
+ "6b3a8e2a99fe6781": {
+  "engine-unit": 2.276
+ },
+ "6ba2d372f2353e87": {
+  "military-science-pack": 0.999
+ },
+ "6bceadead9161edf": {
+  "engine-unit": 1
+ },
+ "6bdf6da52c44ff59": {
+  "engine-unit": 2.503
+ },
+ "6c842bc1294c1be8": {
+  "utility-science-pack": 1.242
+ },
+ "6cd6575959242b8b": {
+  "steel-plate": 1.156
+ },
+ "6e2eb092963b2e6a": {
+  "copper-plate": 1.111
+ },
+ "6f1c31729aa15cf8": {
+  "plastic-bar": 0.527,
+  "sulfur": 3.092
+ },
+ "6f3e22cf73d72340": {
+  "plastic-bar": 0.508,
+  "sulfur": 3.169
+ },
+ "6f9d915e11550fd1": {
+  "rocket-fuel": 1.1
+ },
+ "6fa908c8f5c49165": {
+  "electronic-circuit": 1.003
+ },
+ "6fb4db8da5c5bb1a": {
+  "military-science-pack": 1.005
+ },
+ "6fdc61fca7ef29d2": {
+  "copper-plate": 1.726,
+  "engine-unit": 2.737,
+  "iron-plate": 3.016,
+  "steel-plate": 0.544
+ },
+ "6feb5e864c09e1b6": {
+  "rocket-fuel": 1.164
+ },
+ "70dc72991bd41c6c": {
+  "plastic-bar": 1
+ },
+ "7165b81255fb8144": {
+  "automation-science-pack": 1.008
+ },
+ "7186169130982619": {
+  "engine-unit": 1.17
+ },
+ "729cbd7b19abf5cf": {
+  "copper-plate": 1
+ },
+ "731626fbdb0e4bbf": {
+  "automation-science-pack": 1.059
+ },
+ "73fd8630a76331dd": {
+  "logistic-science-pack": 1.061
+ },
+ "77b83009e0d1a995": {
+  "steel-plate": 1.177
+ },
+ "7b5e95c1bbbf5c51": {
+  "automation-science-pack": 1.008
+ },
+ "7b81b2d05d611e13": {
+  "automation-science-pack": 1.153
+ },
+ "7c6a40b98662bb4c": {
+  "steel-plate": 1.151
+ },
+ "7d875c8716df3228": {
+  "advanced-circuit": 1.018
+ },
+ "7d9ce87cc5e4dde0": {
+  "steel-plate": 1.992
+ },
+ "7e06bc022aa0a1c8": {
+  "automation-science-pack": 1.008
+ },
+ "7e844a0c340ea752": {
+  "engine-unit": 2.186
+ },
+ "7eb2813f44ec162e": {
+  "logistic-science-pack": 1.274
+ },
+ "7f156e335d2ac324": {
+  "low-density-structure": 1.039
+ },
+ "804b64f0c326d6c4": {
+  "automation-science-pack": 1.33
+ },
+ "805f528343a79ace": {
+  "chemical-science-pack": 1.034
+ },
+ "80a778adc9e828dd": {
+  "iron-plate": 1.118
+ },
+ "80e5984a6af27911": {},
+ "823cc0b7c4cbb0ca": {
+  "copper-plate": 1.142,
+  "steel-plate": 1.234
+ },
+ "8242c02a6b728afc": {
+  "military-science-pack": 1
+ },
+ "8278e60a334064f8": {
+  "logistic-science-pack": 1.049
+ },
+ "83d3b8eb1dc5325c": {
+  "production-science-pack": 1.209
+ },
+ "843b3b2f59c0ec69": {
+  "military-science-pack": 1.003
+ },
+ "844600b1079c15c6": {
+  "low-density-structure": 1.039
+ },
+ "849a6a4f1dc812f8": {
+  "chemical-science-pack": 1.035
+ },
+ "84e446bfaa2c92f7": {
+  "advanced-circuit": 1
+ },
+ "853fc602894d35de": {
+  "processing-unit": 1.099
+ },
+ "8586afa0faba5c63": {
+  "plastic-bar": 1.56
+ },
+ "85fdb3ba3d43315f": {
+  "automation-science-pack": 1.33
+ },
+ "86428a3920636d42": {
+  "chemical-science-pack": 1.034
+ },
+ "868fe84ab260fdc6": {
+  "automation-science-pack": 1.05
+ },
+ "875bd29f5e8a75ed": {
+  "iron-plate": 1.003
+ },
+ "876dc4965ca0ce5c": {
+  "automation-science-pack": 1.596
+ },
+ "8791edcd01a51dee": {
+  "steel-plate": 1.163
+ },
+ "881a631ca0c092a0": {
+  "logistic-science-pack": 1.001
+ },
+ "8aa24cca6c548af8": {
+  "logistic-science-pack": 0.999
+ },
+ "8b03b721194face5": {
+  "flying-robot-frame": 1.676,
+  "plastic-bar": 1.869,
+  "processing-unit": 1.676
+ },
+ "8b6528219bfbb4a3": {
+  "advanced-circuit": 1.152
+ },
+ "8c19df782c30b73a": {
+  "military-science-pack": 0.992
+ },
+ "8cd97869c2be56dc": {
+  "processing-unit": 1.086
+ },
+ "8d04323c11727d08": {
+  "engine-unit": 1.088
+ },
+ "8d8a93a4f9629f51": {
+  "military-science-pack": 1.093
+ },
+ "8e3436a9599e2fd5": {
+  "engine-unit": 1
+ },
+ "8eb96c2bf6d7ae3a": {
+  "advanced-circuit": 1
+ },
+ "8f9d9c6e8367c80c": {
+  "chemical-science-pack": 1.035
+ },
+ "904cacad86891ad7": {
+  "flying-robot-frame": 1.396,
+  "plastic-bar": 1.557,
+  "processing-unit": 1.396
+ },
+ "90b49b135a0f6656": {
+  "iron-plate": 1.111
+ },
+ "91dacba8c91ea4a2": {
+  "production-science-pack": 1.051
+ },
+ "921dc50295d3f7fc": {
+  "electronic-circuit": 1
+ },
+ "92da2938162c19e3": {
+  "steel-plate": 1.065
+ },
+ "92f2ed7353099a0d": {
+  "military-science-pack": 1.005
+ },
+ "94f022fab278eb81": {
+  "rocket-fuel": 1
+ },
+ "957a98574946e151": {
+  "steel-plate": 1.064
+ },
+ "97a0b39bfd03c252": {
+  "electronic-circuit": 1.094
+ },
+ "989e0985aad9221d": {
+  "electronic-circuit": 1.214
+ },
+ "98e029dc4df376a4": {
+  "copper-plate": 1.088,
+  "steel-plate": 1.087
+ },
+ "990552cb55579f90": {
+  "steel-plate": 1.164
+ },
+ "99b20b00facc9d68": {
+  "iron-plate": 1
+ },
+ "9af3e057633ed649": {
+  "logistic-science-pack": 1
+ },
+ "9b7b640e1424c4aa": {
+  "processing-unit": 1.132
+ },
+ "9bfb11e6ea87a8ee": {
+  "engine-unit": 1.452
+ },
+ "9c0136f9b7b2df2f": {
+  "electronic-circuit": 1.214
+ },
+ "9d1f6ef81dd89018": {
+  "production-science-pack": 1.048
+ },
+ "9ee9060a8ff69cf9": {
+  "electronic-circuit": 1.035
+ },
+ "9f5cc9bc21c17351": {
+  "rocket-fuel": 1.081
+ },
+ "9ff96fd2ffe11ec3": {
+  "flying-robot-frame": 1.676,
+  "plastic-bar": 1.869,
+  "processing-unit": 1.676
+ },
+ "a048a3e13a2e29f4": {
+  "rocket-fuel": 1
+ },
+ "a1605fa452469aa0": {
+  "military-science-pack": 1
+ },
+ "a184aa86f447d481": {
+  "copper-plate": 1.297
+ },
+ "a20b5418669656db": {
+  "electronic-circuit": 1.003
+ },
+ "a2d964ec2391ffda": {
+  "steel-plate": 1.94
+ },
+ "a3c6d834e5c4902e": {
+  "chemical-science-pack": 1.034
+ },
+ "a4a62b08b6debc5d": {
+  "engine-unit": 1.089
+ },
+ "a4df87322f0ab3a1": {
+  "military-science-pack": 1.004
+ },
+ "a6b999d511dca518": {
+  "copper-plate": 1.726
+ },
+ "a9264dc4d3d8ba66": {
+  "military-science-pack": 1.094
+ },
+ "aab963a96d7c403b": {
+  "electronic-circuit": 1
+ },
+ "abd110bb64af98a6": {
+  "electronic-circuit": 1.064
+ },
+ "abd2c03894b6ce51": {
+  "military-science-pack": 1.049
+ },
+ "accd887c759456b2": {
+  "military-science-pack": 1.003
+ },
+ "ae4bad4cb674c1f2": {
+  "automation-science-pack": 1.411
+ },
+ "aee05701e38faa8d": {
+  "chemical-science-pack": 1.242
+ },
+ "aeed65dabd640672": {
+  "copper-plate": 1.111
+ },
+ "af11a4993660536e": {
+  "chemical-science-pack": 1.242
+ },
+ "af743787d7c79f9f": {
+  "logistic-science-pack": 1.001
+ },
+ "afe9eaf33f812ffb": {
+  "advanced-circuit": 1.164
+ },
+ "aff38cdc67a1f08e": {
+  "copper-plate": 1.132
+ },
+ "b0a46e1ca6b77d30": {
+  "low-density-structure": 1.164
+ },
+ "b24f9073b987833c": {
+  "production-science-pack": 1.039
+ },
+ "b26310c28b940aa2": {
+  "production-science-pack": 1.21
+ },
+ "b3865ca899dfe4bf": {
+  "iron-plate": 1.111
+ },
+ "b533b2340e8c4471": {
+  "steel-plate": 1.66
+ },
+ "b5eada69b1a6f010": {
+  "engine-unit": 1
+ },
+ "b64f1c49b4d25a1c": {
+  "logistic-science-pack": 1.21
+ },
+ "b681aa31c2a42e97": {
+  "processing-unit": 1
+ },
+ "b6c083ece0d4bb86": {
+  "copper-plate": 1.25,
+  "iron-plate": 25
+ },
+ "b7131d67f16831d4": {
+  "steel-plate": 1.234
+ },
+ "b7749f0d59de01da": {
+  "grenade": 1
+ },
+ "b7bb8c99ef7ae6c8": {
+  "copper-plate": 1.132
+ },
+ "b7fa23813a874d9f": {
+  "production-science-pack": 1.309
+ },
+ "b893147cbf05ad46": {
+  "copper-plate": 1.142
+ },
+ "b8bb3064ec6df294": {
+  "rocket-fuel": 1.099
+ },
+ "b8c8e813416711b5": {
+  "electronic-circuit": 1.04
+ },
+ "b946f33f736b7e6d": {
+  "processing-unit": 1.133
+ },
+ "baae928c11efb22d": {},
+ "baf77e2275f3eb23": {
+  "copper-plate": 1
+ },
+ "bb550501ca71027c": {
+  "advanced-circuit": 1.102
+ },
+ "bc515717ea6595db": {
+  "advanced-circuit": 1.102
+ },
+ "be2b0a1c74a08b79": {
+  "chemical-science-pack": 1.034
+ },
+ "be7cddbc9e4ff724": {
+  "logistic-science-pack": 1.061
+ },
+ "bf358ac74f8cd203": {
+  "iron-plate": 1.25
+ },
+ "bf99536ed6eea0d5": {
+  "iron-plate": 1.25
+ },
+ "bfac60afb01c8885": {
+  "processing-unit": 1
+ },
+ "c00ee7a59f0a47b0": {
+  "processing-unit": 1.235
+ },
+ "c01ad25c85d4c297": {
+  "military-science-pack": 1.094
+ },
+ "c10aa5ac4f146576": {
+  "plastic-bar": 0.938,
+  "processing-unit": 1.396,
+  "flying-robot-frame": 1.396
+ },
+ "c2d5dc260028a34d": {
+  "rocket-fuel": 1.099
+ },
+ "c2fefb66dac445fa": {
+  "chemical-science-pack": 1.242
+ },
+ "c4ea86fd571eea94": {
+  "steel-plate": 1.08
+ },
+ "c523ea0fe19f614b": {
+  "steel-plate": 2.328
+ },
+ "c74f512ea32ca175": {
+  "plastic-bar": 0.542,
+  "sulfur": 3.033
+ },
+ "c8308c3e7ce4e3c3": {
+  "rocket-fuel": 1.1
+ },
+ "c8806950a2811df6": {
+  "rocket-fuel": 1.1
+ },
+ "c9e4ead3ab409743": {
+  "steel-plate": 1.145
+ },
+ "ca84aeb2e8551afa": {
+  "steel-plate": 1.118
+ },
+ "cac353b4ad99d06f": {
+  "production-science-pack": 1
+ },
+ "cc2786f3b09c2c69": {
+  "electronic-circuit": 1
+ },
+ "cc34fb479e8412c4": {
+  "steel-plate": 1.088
+ },
+ "cd9819fc09454ebb": {
+  "advanced-circuit": 1
+ },
+ "cda2e22f7db37c00": {
+  "processing-unit": 1
+ },
+ "ceb41e281ff4d65e": {
+  "iron-plate": 1.111
+ },
+ "cf10f1bcdff7261d": {
+  "production-science-pack": 1.197
+ },
+ "d0f9496f6435e48c": {
+  "logistic-science-pack": 1
+ },
+ "d256427627bcbe20": {
+  "low-density-structure": 1.039
+ },
+ "d4c5af674b17dfa2": {
+  "production-science-pack": 1.209
+ },
+ "d7c37be39ed2d2b8": {
+  "plastic-bar": 1.88
+ },
+ "d807133aae0a8d8d": {
+  "processing-unit": 1.132
+ },
+ "d84bf488b2ca4b80": {
+  "logistic-science-pack": 1.059
+ },
+ "d8dfdb5692cb6744": {
+  "electronic-circuit": 1.064
+ },
+ "d9ad5e0254e8d4e2": {
+  "chemical-science-pack": 1.034
+ },
+ "ddf61794f08f40c9": {
+  "plastic-bar": 1.599,
+  "processing-unit": 1.286,
+  "flying-robot-frame": 1.396
+ },
+ "de2233a2e97f2519": {
+  "rocket-fuel": 1.084
+ },
+ "de8b22ebfdf6a67e": {
+  "steel-plate": 1.056
+ },
+ "df3e3ea3a347aaee": {
+  "copper-plate": 1.132
+ },
+ "df537ef52878bca2": {
+  "logistic-science-pack": 1.058
+ },
+ "dfb681276bd8ac0b": {
+  "copper-plate": 1.088,
+  "steel-plate": 1.087
+ },
+ "dfb9fc231c2a293e": {
+  "logistic-science-pack": 1.142
+ },
+ "dfed103ca17ac2ec": {
+  "utility-science-pack": 1.118
+ },
+ "e3630a15f9751682": {
+  "military-science-pack": 1.092
+ },
+ "e49ae433e970c821": {
+  "steel-plate": 0.544,
+  "engine-unit": 2.737,
+  "iron-plate": 2.446,
+  "copper-plate": 1.726
+ },
+ "e559b5900712e569": {
+  "advanced-circuit": 1.018
+ },
+ "e703d42dbfe940d7": {
+  "steel-plate": 1.056
+ },
+ "e91db7e5076586a4": {
+  "engine-unit": 2.625
+ },
+ "eb79074f47766142": {
+  "steel-plate": 1.127
+ },
+ "ebf832a235bbba5b": {
+  "automation-science-pack": 1.05
+ },
+ "ecb1b3647978fad6": {
+  "flying-robot-frame": 1.396,
+  "plastic-bar": 1.557,
+  "processing-unit": 1.396
+ },
+ "eeb64bb0e88b86c5": {
+  "production-science-pack": 1.21
+ },
+ "ef814019471b100c": {
+  "steel-plate": 1.108
+ },
+ "f065de79755bd92a": {
+  "iron-plate": 1.118
+ },
+ "f1bde9c37e1bbf3b": {
+  "electronic-circuit": 1.02
+ },
+ "f1cb67d868a67f20": {
+  "steel-plate": 1.056
+ },
+ "f23982e2273bb264": {
+  "processing-unit": 1.098
+ },
+ "f31dc37abeea5094": {
+  "advanced-circuit": 1.164
+ },
+ "f35eda7525f15471": {
+  "plastic-bar": 0.512,
+  "sulfur": 3.152
+ },
+ "f66e1938fc5eb5e9": {
+  "electronic-circuit": 1.02
+ },
+ "f6af051f63e6aafc": {
+  "steel-plate": 1.234
+ },
+ "f6fe95c67be38855": {
+  "processing-unit": 1.098
+ },
+ "f7171c10c7ed0502": {
+  "electronic-circuit": 1.011
+ },
+ "f78b158e9339ae98": {
+  "plastic-bar": 0.544,
+  "sulfur": 3.026
+ },
+ "f7e7b894b1f27a7a": {
+  "utility-science-pack": 1.117
+ },
+ "f8a1e677a8c578ec": {
+  "low-density-structure": 1.01
+ },
+ "f8d11753a8fd18c8": {
+  "processing-unit": 1.132
+ },
+ "f964ee4ac8f46253": {
+  "logistic-science-pack": 1
+ },
+ "fa2158a4ea242058": {
+  "steel-plate": 1.163
+ },
+ "fb1ef3834d8023ca": {
+  "electronic-circuit": 1.061
+ },
+ "fb83b564dc73b760": {
+  "electronic-circuit": 1.02
+ },
+ "fbf94360dec58c82": {
+  "steel-plate": 1.064
+ },
+ "fc36867e9714373b": {
+  "electronic-circuit": 1.094
+ },
+ "fd4a7a52b646d506": {
+  "engine-unit": 1
+ },
+ "fe264fe27cde85bb": {
+  "automation-science-pack": 1.05
+ },
+ "fe3d4a79611d231c": {
+  "rocket-fuel": 1.111
+ },
+ "fee8723fcfa23682": {
+  "iron-plate": 3.91
+ },
+ "ff7c4ce1cb205123": {
+  "plastic-bar": 1.88
+ },
+ "ff9f3c6bc1060e37": {
+  "plastic-bar": 1.557,
+  "processing-unit": 1.396,
+  "flying-robot-frame": 1.396
+ }
+}

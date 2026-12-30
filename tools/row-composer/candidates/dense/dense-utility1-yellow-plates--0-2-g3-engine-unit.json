@@ -1,0 +1,41 @@
+{
+ "scenario": "dense-utility1-yellow-plates--0-2-g3-engine-unit",
+ "refine": 0,
+ "share": true,
+ "area": 117,
+ "joint": {
+  "belts": {
+   "0": [
+    [ 1, -1, 0, 1, 0 ]
+   ],
+   "1": [
+    [ 1, -1, 0, 1 ],
+    [ 0, -1, 0, 0, 2, 3 ]
+   ],
+   "3": [
+    [ 0, -1, 0, 0, 1 ]
+   ],
+   "4": [
+    [ 1, -1, 0, 0, 1 ]
+   ]
+  },
+  "pipes": {}
+ },
+ "search": {
+  "seed": 1,
+  "rows": 1,
+  "steps": 40000,
+  "group": 4,
+  "seconds": 0
+ },
+ "placement": {
+  "rows": [
+   [ 2, 3, 0, 1 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0,
+  "gaps": [ 0, 1, 0, 0 ]
+ }
+}

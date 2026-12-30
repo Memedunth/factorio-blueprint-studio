@@ -1,0 +1,12 @@
+[workspace]
+members = ["crates/kernel", "crates/railway", "crates/rows", "crates/validators"]
+resolver = "2"
+
+[workspace.package]
+edition = "2021"
+license = "MIT"
+publish = false
+
+[profile.release]
+codegen-units = 1
+lto = true

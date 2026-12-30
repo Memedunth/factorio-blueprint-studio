@@ -1,0 +1,65 @@
+{
+ "scenario": "dense-research1-red--utility-science-pack.small",
+ "share": true,
+ "orePorts": 1,
+ "beacons": {
+  "needs": 4,
+  "least": true,
+  "single": [
+   "iron-gear-wheel",
+   "pipe",
+   "engine-unit"
+  ]
+ },
+ "placement": {
+  "rows": [
+   [ 4, 0 ],
+   [ 5, 2, 3, 1 ],
+   []
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0,
+  "gaps": [ 2, 0, 1, 0, 0, 0 ],
+  "beaconRows": [ 2 ]
+ },
+ "joint": {
+  "belts": {
+   "0": [
+    [ 0, -1, 1, 0 ]
+   ],
+   "1": [
+    [ 0, -1, 0, 0 ]
+   ],
+   "2": [
+    [ 1, -1, 2, 0 ]
+   ],
+   "3": [
+    [ 1, -1, 0, 0, 1, 2 ],
+    [ 0, -1, 0, 3 ]
+   ],
+   "4": [
+    [ 1, -1, 1, 0, 1, 2 ]
+   ],
+   "5": [
+    [ 2, -1, 4, 0, 1 ]
+   ],
+   "7": [
+    [ 1, -1, 0, 0 ]
+   ]
+  },
+  "pipes": {}
+ },
+ "refine": 0,
+ "area": 234,
+ "search": {
+  "seed": 1,
+  "rows": 3,
+  "steps": 150000,
+  "group": 4,
+  "seconds": 2.24,
+  "dropped": 25,
+  "start": "BMM:4:s"
+ }
+}

@@ -1,0 +1,21 @@
+node_modules/
+dist/
+dist-types/
+coverage/
+target/
+*.tsbuildinfo
+__pycache__/
+.env
+.env.local
+.DS_Store
+
+# Local results of the tools: game data, logs, reports
+.work/
+tools/catalog-gen/dumps/
+tools/own-sprites/out/
+
+# Built from crates/ by `npm run kernel:web`
+apps/web/wasm/
+
+# Textures from a local copy of Factorio: they belong to Wube Software and must not be committed
+apps/web/public/game-graphics/

@@ -1,0 +1,6149 @@
+{
+ "scenario": "dense-utility1-yellow",
+ "request": {
+  "itemId": "utility-science-pack",
+  "ratePerSecond": 1,
+  "options": "yellow"
+ },
+ "order": [
+  "g3-electric-engine-unit#0",
+  "g0-flying-robot-frame#0",
+  "g3-engine-unit#0",
+  "g0-utility-science-pack#0",
+  "g5-all#0",
+  "g0-copper-plate--utility-science-pack#0",
+  "g0-steel-plate--utility-science-pack#0",
+  "g2-iron-plate--processing-unit#0",
+  "g1-all#0",
+  "g3-electronic-circuit#0",
+  "g2-copper-cable#1",
+  "g2-copper-cable#0",
+  "g2-processing-unit#0",
+  "g2-advanced-circuit#0",
+  "g4-all#0",
+  "0-1-g3-electric-engine-unit#0",
+  "0-1-g0-flying-robot-frame#0",
+  "0-1-g3-engine-unit#0",
+  "0-1-g0-utility-science-pack#0",
+  "0-1-g5-all#0",
+  "0-1-g0-copper-plate--utility-science-pack#0",
+  "0-1-g0-steel-plate--utility-science-pack#0",
+  "0-1-g2-iron-plate--processing-unit#0",
+  "0-1-g1-all#0",
+  "0-1-g3-electronic-circuit#0",
+  "0-1-g2-copper-cable#1",
+  "0-1-g2-copper-cable#0",
+  "0-1-g2-processing-unit#0",
+  "0-1-g2-advanced-circuit#0",
+  "0-1-g4-all#0",
+  "0-2-g3-electric-engine-unit#0",
+  "0-2-g0-flying-robot-frame#0",
+  "0-2-g3-engine-unit#0",
+  "0-2-g0-utility-science-pack#0",
+  "0-2-g5-all#0",
+  "0-2-g0-copper-plate--utility-science-pack#0",
+  "0-2-g0-steel-plate--utility-science-pack#0",
+  "0-2-g2-iron-plate--processing-unit#0",
+  "0-2-g1-all#0",
+  "0-2-g3-electronic-circuit#0",
+  "0-2-g2-copper-cable#1",
+  "0-2-g2-copper-cable#0",
+  "0-2-g2-processing-unit#0",
+  "0-2-g2-advanced-circuit#0",
+  "0-2-g4-all#0"
+ ],
+ "area": 18437,
+ "tracks": 6,
+ "mouth": 1,
+ "columns": {
+  "towers": [
+   [
+    {
+     "left": [
+      "g3-electric-engine-unit#0",
+      {
+       "inner": "g0-flying-robot-frame#0",
+       "outer": "g3-engine-unit#0",
+       "pair": 0
+      },
+      "g0-utility-science-pack#0",
+      "g5-all#0",
+      "g0-copper-plate--utility-science-pack#0",
+      "g0-steel-plate--utility-science-pack#0",
+      "g2-iron-plate--processing-unit#0"
+     ],
+     "right": [
+      {
+       "inner": "g1-all#0",
+       "outer": "g3-electronic-circuit#0",
+       "pair": 0
+      },
+      "g2-copper-cable#1",
+      "g2-copper-cable#0",
+      "g2-processing-unit#0",
+      "g2-advanced-circuit#0",
+      "g4-all#0"
+     ],
+     "low": true,
+     "seam": 0
+    }
+   ],
+   [
+    {
+     "left": [
+      "0-1-g3-electric-engine-unit#0",
+      {
+       "inner": "0-1-g0-flying-robot-frame#0",
+       "outer": "0-1-g3-engine-unit#0",
+       "pair": 0
+      },
+      "0-1-g0-utility-science-pack#0",
+      "0-1-g5-all#0",
+      "0-1-g0-copper-plate--utility-science-pack#0",
+      "0-1-g0-steel-plate--utility-science-pack#0",
+      "0-1-g2-iron-plate--processing-unit#0"
+     ],
+     "right": [
+      {
+       "inner": "0-1-g1-all#0",
+       "outer": "0-1-g3-electronic-circuit#0",
+       "pair": 0
+      },
+      "0-1-g2-copper-cable#1",
+      "0-1-g2-copper-cable#0",
+      "0-1-g2-processing-unit#0",
+      "0-1-g2-advanced-circuit#0",
+      "0-1-g4-all#0"
+     ],
+     "low": true,
+     "seam": 0
+    }
+   ],
+   [
+    {
+     "left": [
+      "0-2-g3-electric-engine-unit#0",
+      {
+       "inner": "0-2-g0-flying-robot-frame#0",
+       "outer": "0-2-g3-engine-unit#0",
+       "pair": 0
+      },
+      "0-2-g0-utility-science-pack#0",
+      "0-2-g5-all#0",
+      "0-2-g0-copper-plate--utility-science-pack#0",
+      "0-2-g0-steel-plate--utility-science-pack#0",
+      "0-2-g2-iron-plate--processing-unit#0"
+     ],
+     "right": [
+      {
+       "inner": "0-2-g1-all#0",
+       "outer": "0-2-g3-electronic-circuit#0",
+       "pair": 0
+      },
+      "0-2-g2-copper-cable#1",
+      "0-2-g2-copper-cable#0",
+      "0-2-g2-processing-unit#0",
+      "0-2-g2-advanced-circuit#0",
+      "0-2-g4-all#0"
+     ],
+     "low": true,
+     "seam": 0
+    }
+   ]
+  ],
+  "bus": 2
+ },
+ "partition": {
+  "workshops": [
+   {
+    "id": "g0-flying-robot-frame",
+    "copies": 1,
+    "shares": {
+     "copper-cable": 1,
+     "copper-plate": 0.06976744186046512,
+     "electronic-circuit": 1,
+     "flying-robot-frame": 1,
+     "iron-plate": 0.21052631578947079,
+     "steel-plate": 0.14285714285714166
+    },
+    "graph": {
+     "nodes": [
+      {
+       "id": "iron-plate",
+       "recipeId": "iron-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 1.422222222222226,
+       "ceilMachineCount": 2,
+       "inputs": [
+        {
+         "itemId": "iron-ore",
+         "isFluid": false,
+         "ratePerSec": 0.8888888888889
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.03199999999999956
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.8888888888889
+        }
+       ]
+      },
+      {
+       "id": "steel-plate",
+       "recipeId": "steel-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 0.8888888888888972,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.5555555555555667
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.01999999999999983
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "steel-plate",
+         "isFluid": false,
+         "ratePerSec": 0.1111111111111086
+        }
+       ]
+      },
+      {
+       "id": "copper-plate",
+       "recipeId": "copper-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 0.7999999999999998,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "copper-ore",
+         "isFluid": false,
+         "ratePerSec": 0.49999999999999994
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.018
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "copper-plate",
+         "isFluid": false,
+         "ratePerSec": 0.49999999999999994
+        }
+       ]
+      },
+      {
+       "id": "copper-cable",
+       "recipeId": "copper-cable",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 0.3333333333333333,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "copper-plate",
+         "isFluid": false,
+         "ratePerSec": 0.5
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "copper-cable",
+         "isFluid": false,
+         "ratePerSec": 1
+        }
+       ]
+      },
+      {
+       "id": "electronic-circuit",
+       "recipeId": "electronic-circuit",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 0.22222222222222332,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.3333333333333333
+        },
+        {
+         "itemId": "copper-cable",
+         "isFluid": false,
+         "ratePerSec": 1
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "electronic-circuit",
+         "isFluid": false,
+         "ratePerSec": 0.3333333333333333
+        }
+       ]
+      },
+      {
+       "id": "flying-robot-frame",
+       "recipeId": "flying-robot-frame",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 2.9629629629629664,
+       "ceilMachineCount": 3,
+       "inputs": [
+        {
+         "itemId": "electric-engine-unit",
+         "isFluid": false,
+         "ratePerSec": 0.11111111111111
+        },
+        {
+         "itemId": "battery",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222332
+        },
+        {
+         "itemId": "steel-plate",
+         "isFluid": false,
+         "ratePerSec": 0.11111111111111
+        },
+        {
+         "itemId": "electronic-circuit",
+         "isFluid": false,
+         "ratePerSec": 0.3333333333333333
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "flying-robot-frame",
+         "isFluid": false,
+         "ratePerSec": 0.11111111111111
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "iron-ore",
+       "ratePerSec": 0.8888888888889,
+       "isFluid": false
+      },
+      {
+       "itemId": "coal",
+       "ratePerSec": 0.06999999999999938,
+       "isFluid": false
+      },
+      {
+       "itemId": "copper-ore",
+       "ratePerSec": 0.49999999999999994,
+       "isFluid": false
+      },
+      {
+       "itemId": "electric-engine-unit",
+       "ratePerSec": 0.11111111111111,
+       "isFluid": false
+      },
+      {
+       "itemId": "battery",
+       "ratePerSec": 0.22222222222222332,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "flying-robot-frame",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "flying-robot-frame",
+       "ratePerSec": 0.11111111111111,
+       "isFluid": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "g0-utility-science-pack",
+    "copies": 1,
+    "shares": {
+     "low-density-structure": 1,
+     "utility-science-pack": 1
+    },
+    "graph": {
+     "nodes": [
+      {
+       "id": "low-density-structure",
+       "recipeId": "low-density-structure",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 6.666666666666666,
+       "ceilMachineCount": 7,
+       "inputs": [
+        {
+         "itemId": "steel-plate",
+         "isFluid": false,
+         "ratePerSec": 0.6666666666666666
+        },
+        {
+         "itemId": "copper-plate",
+         "isFluid": false,
+         "ratePerSec": 6.666666666666666
+        },
+        {
+         "itemId": "plastic-bar",
+         "isFluid": false,
+         "ratePerSec": 1.6666666666666665
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "low-density-structure",
+         "isFluid": false,
+         "ratePerSec": 0.3333333333333333
+        }
+       ]
+      },
+      {
+       "id": "utility-science-pack",
+       "recipeId": "utility-science-pack",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 3.1111111111111,
+       "ceilMachineCount": 4,
+       "inputs": [
+        {
+         "itemId": "low-density-structure",
+         "isFluid": false,
+         "ratePerSec": 0.3333333333333333
+        },
+        {
+         "itemId": "processing-unit",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222332
+        },
+        {
+         "itemId": "flying-robot-frame",
+         "isFluid": false,
+         "ratePerSec": 0.11111111111111
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "utility-science-pack",
+         "isFluid": false,
+         "ratePerSec": 0.3333333333333333
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "steel-plate",
+       "ratePerSec": 0.6666666666666666,
+       "isFluid": false
+      },
+      {
+       "itemId": "copper-plate",
+       "ratePerSec": 6.666666666666666,
+       "isFluid": false
+      },
+      {
+       "itemId": "plastic-bar",
+       "ratePerSec": 1.6666666666666665,
+       "isFluid": false
+      },
+      {
+       "itemId": "processing-unit",
+       "ratePerSec": 0.22222222222222332,
+       "isFluid": false
+      },
+      {
+       "itemId": "flying-robot-frame",
+       "ratePerSec": 0.11111111111111,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "utility-science-pack",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "utility-science-pack",
+       "ratePerSec": 0.3333333333333333,
+       "isFluid": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "g0-copper-plate--utility-science-pack",
+    "copies": 1,
+    "shares": {
+     "copper-plate": 0.9302325581395349
+    },
+    "graph": {
+     "nodes": [
+      {
+       "id": "copper-plate",
+       "recipeId": "copper-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 10.666666666666664,
+       "ceilMachineCount": 11,
+       "inputs": [
+        {
+         "itemId": "copper-ore",
+         "isFluid": false,
+         "ratePerSec": 6.666666666666666
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.24
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "copper-plate",
+         "isFluid": false,
+         "ratePerSec": 6.666666666666666
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "copper-ore",
+       "ratePerSec": 6.666666666666666,
+       "isFluid": false
+      },
+      {
+       "itemId": "coal",
+       "ratePerSec": 0.24,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "copper-plate",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "copper-plate",
+       "ratePerSec": 6.666666666666666,
+       "isFluid": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "g0-steel-plate--utility-science-pack",
+    "copies": 1,
+    "shares": {
+     "iron-plate": 0.7894736842105293,
+     "steel-plate": 0.8571428571428584
+    },
+    "graph": {
+     "nodes": [
+      {
+       "id": "iron-plate",
+       "recipeId": "iron-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 5.333333333333441,
+       "ceilMachineCount": 6,
+       "inputs": [
+        {
+         "itemId": "iron-ore",
+         "isFluid": false,
+         "ratePerSec": 3.333333333333434
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.12000000000000045
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 3.333333333333434
+        }
+       ]
+      },
+      {
+       "id": "steel-plate",
+       "recipeId": "steel-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 5.333333333333436,
+       "ceilMachineCount": 6,
+       "inputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 3.3333333333334334
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.12000000000000016
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "steel-plate",
+         "isFluid": false,
+         "ratePerSec": 0.6666666666666582
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "iron-ore",
+       "ratePerSec": 3.333333333333434,
+       "isFluid": false
+      },
+      {
+       "itemId": "coal",
+       "ratePerSec": 0.2400000000000006,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "steel-plate",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "steel-plate",
+       "ratePerSec": 0.6666666666666582,
+       "isFluid": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "g1-all",
+    "copies": 1,
+    "shares": {},
+    "graph": {
+     "nodes": [
+      {
+       "id": "iron-plate",
+       "recipeId": "iron-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 0.49777777777776666,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "iron-ore",
+         "isFluid": false,
+         "ratePerSec": 0.31111111111111334
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.011199999999999998
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.31111111111111334
+        }
+       ]
+      },
+      {
+       "id": "sulfuric-acid",
+       "recipeId": "sulfuric-acid",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.08888888888888999,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "sulfur",
+         "isFluid": false,
+         "ratePerSec": 0.4444444444444333
+        },
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.08888888888888999
+        },
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 8.888888888889
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "sulfuric-acid",
+         "isFluid": true,
+         "ratePerSec": 4.444444444444333
+        }
+       ]
+      },
+      {
+       "id": "copper-plate",
+       "recipeId": "copper-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 0.3555555555555666,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "copper-ore",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222332
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.008
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "copper-plate",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222332
+        }
+       ]
+      },
+      {
+       "id": "battery",
+       "recipeId": "battery",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.8888888888888999,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "sulfuric-acid",
+         "isFluid": true,
+         "ratePerSec": 4.444444444444333
+        },
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222332
+        },
+        {
+         "itemId": "copper-plate",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222332
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "battery",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222332
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "iron-ore",
+       "ratePerSec": 0.31111111111111334,
+       "isFluid": false
+      },
+      {
+       "itemId": "coal",
+       "ratePerSec": 0.0192,
+       "isFluid": false
+      },
+      {
+       "itemId": "sulfur",
+       "ratePerSec": 0.4444444444444333,
+       "isFluid": false
+      },
+      {
+       "itemId": "water",
+       "ratePerSec": 8.888888888889,
+       "isFluid": true
+      },
+      {
+       "itemId": "copper-ore",
+       "ratePerSec": 0.22222222222222332,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "battery",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "battery",
+       "ratePerSec": 0.22222222222222332,
+       "isFluid": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "g2-copper-cable",
+    "copies": 2,
+    "shares": {
+     "copper-cable": 0.5,
+     "copper-plate": 0.5
+    },
+    "graph": {
+     "nodes": [
+      {
+       "id": "copper-plate",
+       "recipeId": "copper-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 7.111111111111166,
+       "ceilMachineCount": 8,
+       "inputs": [
+        {
+         "itemId": "copper-ore",
+         "isFluid": false,
+         "ratePerSec": 4.4444444444445
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.15999999999999998
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "copper-plate",
+         "isFluid": false,
+         "ratePerSec": 4.4444444444445
+        }
+       ]
+      },
+      {
+       "id": "copper-cable",
+       "recipeId": "copper-cable",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 2.9629629629629997,
+       "ceilMachineCount": 3,
+       "inputs": [
+        {
+         "itemId": "copper-plate",
+         "isFluid": false,
+         "ratePerSec": 4.4444444444445
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "copper-cable",
+         "isFluid": false,
+         "ratePerSec": 8.888888888889
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "copper-ore",
+       "ratePerSec": 4.4444444444445,
+       "isFluid": false
+      },
+      {
+       "itemId": "coal",
+       "ratePerSec": 0.15999999999999998,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "copper-cable",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "copper-cable",
+       "ratePerSec": 8.888888888889,
+       "isFluid": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "g2-advanced-circuit",
+    "copies": 1,
+    "shares": {
+     "advanced-circuit": 1,
+     "electronic-circuit": 0.16666666666667188,
+     "iron-plate": 0.16597510373444502
+    },
+    "graph": {
+     "nodes": [
+      {
+       "id": "iron-plate",
+       "recipeId": "iron-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 1.422222222222285,
+       "ceilMachineCount": 2,
+       "inputs": [
+        {
+         "itemId": "iron-ore",
+         "isFluid": false,
+         "ratePerSec": 0.888888888888935
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.032000000000001
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.888888888888935
+        }
+       ]
+      },
+      {
+       "id": "electronic-circuit",
+       "recipeId": "electronic-circuit",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 0.5925925925926295,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.8888888888889166
+        },
+        {
+         "itemId": "copper-cable",
+         "isFluid": false,
+         "ratePerSec": 2.66666666666675
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "electronic-circuit",
+         "isFluid": false,
+         "ratePerSec": 0.8888888888889166
+        }
+       ]
+      },
+      {
+       "id": "advanced-circuit",
+       "recipeId": "advanced-circuit",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 3.5555555555556664,
+       "ceilMachineCount": 4,
+       "inputs": [
+        {
+         "itemId": "electronic-circuit",
+         "isFluid": false,
+         "ratePerSec": 0.8888888888888999
+        },
+        {
+         "itemId": "plastic-bar",
+         "isFluid": false,
+         "ratePerSec": 0.8888888888888999
+        },
+        {
+         "itemId": "copper-cable",
+         "isFluid": false,
+         "ratePerSec": 1.7777777777777999
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "advanced-circuit",
+         "isFluid": false,
+         "ratePerSec": 0.4444444444444333
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "iron-ore",
+       "ratePerSec": 0.888888888888935,
+       "isFluid": false
+      },
+      {
+       "itemId": "coal",
+       "ratePerSec": 0.032000000000001,
+       "isFluid": false
+      },
+      {
+       "itemId": "copper-cable",
+       "ratePerSec": 4.4444444444445494,
+       "isFluid": false
+      },
+      {
+       "itemId": "plastic-bar",
+       "ratePerSec": 0.8888888888888999,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "advanced-circuit",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "advanced-circuit",
+       "ratePerSec": 0.4444444444444333,
+       "isFluid": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "g2-processing-unit",
+    "copies": 1,
+    "shares": {
+     "electronic-circuit": 0.8333333333333282,
+     "processing-unit": 1,
+     "sulfuric-acid": 1
+    },
+    "graph": {
+     "nodes": [
+      {
+       "id": "electronic-circuit",
+       "recipeId": "electronic-circuit",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 2.962962962963037,
+       "ceilMachineCount": 3,
+       "inputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 4.444444444444416
+        },
+        {
+         "itemId": "copper-cable",
+         "isFluid": false,
+         "ratePerSec": 13.33333333333325
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "electronic-circuit",
+         "isFluid": false,
+         "ratePerSec": 4.444444444444416
+        }
+       ]
+      },
+      {
+       "id": "sulfuric-acid",
+       "recipeId": "sulfuric-acid",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.02222222222222233,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "sulfur",
+         "isFluid": false,
+         "ratePerSec": 0.11111111111111
+        },
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.02222222222222233
+        },
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 2.222222222222233
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "sulfuric-acid",
+         "isFluid": true,
+         "ratePerSec": 1.1111111111111
+        }
+       ]
+      },
+      {
+       "id": "processing-unit",
+       "recipeId": "processing-unit",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 2.9629629629629664,
+       "ceilMachineCount": 3,
+       "inputs": [
+        {
+         "itemId": "electronic-circuit",
+         "isFluid": false,
+         "ratePerSec": 4.444444444444333
+        },
+        {
+         "itemId": "advanced-circuit",
+         "isFluid": false,
+         "ratePerSec": 0.4444444444444333
+        },
+        {
+         "itemId": "sulfuric-acid",
+         "isFluid": true,
+         "ratePerSec": 1.1111111111111
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "processing-unit",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222332
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "iron-plate",
+       "ratePerSec": 4.466666666666638,
+       "isFluid": false
+      },
+      {
+       "itemId": "copper-cable",
+       "ratePerSec": 13.33333333333325,
+       "isFluid": false
+      },
+      {
+       "itemId": "sulfur",
+       "ratePerSec": 0.11111111111111,
+       "isFluid": false
+      },
+      {
+       "itemId": "water",
+       "ratePerSec": 2.222222222222233,
+       "isFluid": true
+      },
+      {
+       "itemId": "advanced-circuit",
+       "ratePerSec": 0.4444444444444333,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "processing-unit",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "processing-unit",
+       "ratePerSec": 0.22222222222222332,
+       "isFluid": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "g2-iron-plate--processing-unit",
+    "copies": 1,
+    "shares": {
+     "iron-plate": 0.834024896265555
+    },
+    "graph": {
+     "nodes": [
+      {
+       "id": "iron-plate",
+       "recipeId": "iron-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 7.1466666666667145,
+       "ceilMachineCount": 8,
+       "inputs": [
+        {
+         "itemId": "iron-ore",
+         "isFluid": false,
+         "ratePerSec": 4.466666666666732
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.160799999999999
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 4.466666666666732
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "iron-ore",
+       "ratePerSec": 4.466666666666732,
+       "isFluid": false
+      },
+      {
+       "itemId": "coal",
+       "ratePerSec": 0.160799999999999,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "iron-plate",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "iron-plate",
+       "ratePerSec": 4.466666666666732,
+       "isFluid": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "g3-engine-unit",
+    "copies": 1,
+    "shares": {
+     "engine-unit": 1,
+     "iron-gear-wheel": 1,
+     "iron-plate": 0.8181818181818157,
+     "pipe": 1,
+     "steel-plate": 1
+    },
+    "graph": {
+     "nodes": [
+      {
+       "id": "iron-plate",
+       "recipeId": "iron-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 1.5999999999999768,
+       "ceilMachineCount": 2,
+       "inputs": [
+        {
+         "itemId": "iron-ore",
+         "isFluid": false,
+         "ratePerSec": 0.9999999999999787
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.035999999999999886
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.9999999999999787
+        }
+       ]
+      },
+      {
+       "id": "steel-plate",
+       "recipeId": "steel-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 0.8888888888888666,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.5555555555555333
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.019999999999999664
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "steel-plate",
+         "isFluid": false,
+         "ratePerSec": 0.11111111111111
+        }
+       ]
+      },
+      {
+       "id": "iron-gear-wheel",
+       "recipeId": "iron-gear-wheel",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 0.07407407407407332,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "iron-gear-wheel",
+         "isFluid": false,
+         "ratePerSec": 0.11111111111111
+        }
+       ]
+      },
+      {
+       "id": "pipe",
+       "recipeId": "pipe",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 0.14814814814814664,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "pipe",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222
+        }
+       ]
+      },
+      {
+       "id": "engine-unit",
+       "recipeId": "engine-unit",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 1.4814814814814667,
+       "ceilMachineCount": 2,
+       "inputs": [
+        {
+         "itemId": "steel-plate",
+         "isFluid": false,
+         "ratePerSec": 0.11111111111111
+        },
+        {
+         "itemId": "iron-gear-wheel",
+         "isFluid": false,
+         "ratePerSec": 0.11111111111111
+        },
+        {
+         "itemId": "pipe",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "engine-unit",
+         "isFluid": false,
+         "ratePerSec": 0.11111111111111
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "iron-ore",
+       "ratePerSec": 0.9999999999999787,
+       "isFluid": false
+      },
+      {
+       "itemId": "coal",
+       "ratePerSec": 0.05599999999999955,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "engine-unit",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "engine-unit",
+       "ratePerSec": 0.11111111111111,
+       "isFluid": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "g3-electric-engine-unit",
+    "copies": 1,
+    "shares": {
+     "advanced-oil-processing": 1,
+     "electric-engine-unit": 1,
+     "heavy-oil-cracking": 1,
+     "light-oil-cracking": 1,
+     "lubricant": 1,
+     "plastic-bar": 1,
+     "sulfur": 1
+    },
+    "graph": {
+     "nodes": [
+      {
+       "id": "advanced-oil-processing",
+       "recipeId": "advanced-oil-processing",
+       "machineId": "oil-refinery",
+       "exactMachineCount": 1.2393162393162331,
+       "ceilMachineCount": 2,
+       "inputs": [
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 12.393162393162331
+        },
+        {
+         "itemId": "crude-oil",
+         "isFluid": true,
+         "ratePerSec": 24.786324786324663
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "heavy-oil",
+         "isFluid": true,
+         "ratePerSec": 6.1965811965810005
+        },
+        {
+         "itemId": "light-oil",
+         "isFluid": true,
+         "ratePerSec": 11.153846153845999
+        },
+        {
+         "itemId": "petroleum-gas",
+         "isFluid": true,
+         "ratePerSec": 13.632478632478666
+        }
+       ]
+      },
+      {
+       "id": "lubricant",
+       "recipeId": "lubricant",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.16666666666666666,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "heavy-oil",
+         "isFluid": true,
+         "ratePerSec": 1.6666666666666665
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "lubricant",
+         "isFluid": true,
+         "ratePerSec": 1.6666666666666665
+        }
+       ]
+      },
+      {
+       "id": "electric-engine-unit",
+       "recipeId": "electric-engine-unit",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 1.4814814814814667,
+       "ceilMachineCount": 2,
+       "inputs": [
+        {
+         "itemId": "engine-unit",
+         "isFluid": false,
+         "ratePerSec": 0.11111111111111
+        },
+        {
+         "itemId": "lubricant",
+         "isFluid": true,
+         "ratePerSec": 1.6666666666666332
+        },
+        {
+         "itemId": "electronic-circuit",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "electric-engine-unit",
+         "isFluid": false,
+         "ratePerSec": 0.11111111111111
+        }
+       ]
+      },
+      {
+       "id": "heavy-oil-cracking",
+       "recipeId": "heavy-oil-cracking",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.22649572649572663,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 3.397435897436
+        },
+        {
+         "itemId": "heavy-oil",
+         "isFluid": true,
+         "ratePerSec": 4.529914529914667
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "light-oil",
+         "isFluid": true,
+         "ratePerSec": 3.397435897436
+        }
+       ]
+      },
+      {
+       "id": "light-oil-cracking",
+       "recipeId": "light-oil-cracking",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.9700854700854666,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 14.551282051281998
+        },
+        {
+         "itemId": "light-oil",
+         "isFluid": true,
+         "ratePerSec": 14.551282051281998
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "petroleum-gas",
+         "isFluid": true,
+         "ratePerSec": 9.700854700854666
+        }
+       ]
+      },
+      {
+       "id": "plastic-bar",
+       "recipeId": "plastic-bar",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.8333333333333333,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.8333333333333333
+        },
+        {
+         "itemId": "petroleum-gas",
+         "isFluid": true,
+         "ratePerSec": 16.666666666666664
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "plastic-bar",
+         "isFluid": false,
+         "ratePerSec": 1.6666666666666665
+        }
+       ]
+      },
+      {
+       "id": "sulfur",
+       "recipeId": "sulfur",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.22222222222221666,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 6.666666666666334
+        },
+        {
+         "itemId": "petroleum-gas",
+         "isFluid": true,
+         "ratePerSec": 6.666666666666334
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "sulfur",
+         "isFluid": false,
+         "ratePerSec": 0.4444444444444333
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "water",
+       "ratePerSec": 37.008547008546664,
+       "isFluid": true
+      },
+      {
+       "itemId": "crude-oil",
+       "ratePerSec": 24.786324786324663,
+       "isFluid": true
+      },
+      {
+       "itemId": "engine-unit",
+       "ratePerSec": 0.11111111111111,
+       "isFluid": false
+      },
+      {
+       "itemId": "electronic-circuit",
+       "ratePerSec": 0.22222222222222,
+       "isFluid": false
+      },
+      {
+       "itemId": "coal",
+       "ratePerSec": 0.8333333333333333,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "electric-engine-unit",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "electric-engine-unit",
+       "ratePerSec": 0.11111111111111,
+       "isFluid": false
+      },
+      {
+       "fromNodeId": "plastic-bar",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "plastic-bar",
+       "ratePerSec": 1.6666666666666665,
+       "isFluid": false
+      },
+      {
+       "fromNodeId": "sulfur",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "sulfur",
+       "ratePerSec": 0.4444444444444333,
+       "isFluid": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "g3-electronic-circuit",
+    "copies": 1,
+    "shares": {
+     "copper-cable": 1,
+     "copper-plate": 1,
+     "electronic-circuit": 1,
+     "iron-plate": 0.1818181818181843
+    },
+    "graph": {
+     "nodes": [
+      {
+       "id": "iron-plate",
+       "recipeId": "iron-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 0.3555555555555563,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "iron-ore",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222118
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.008000000000000108
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222118
+        }
+       ]
+      },
+      {
+       "id": "copper-plate",
+       "recipeId": "copper-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 0.5333333333333333,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "copper-ore",
+         "isFluid": false,
+         "ratePerSec": 0.33333333333333
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.011999999999999999
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "copper-plate",
+         "isFluid": false,
+         "ratePerSec": 0.33333333333333
+        }
+       ]
+      },
+      {
+       "id": "copper-cable",
+       "recipeId": "copper-cable",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 0.22222222222222,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "copper-plate",
+         "isFluid": false,
+         "ratePerSec": 0.33333333333333
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "copper-cable",
+         "isFluid": false,
+         "ratePerSec": 0.6666666666666666
+        }
+       ]
+      },
+      {
+       "id": "electronic-circuit",
+       "recipeId": "electronic-circuit",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 0.14814814814814664,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222
+        },
+        {
+         "itemId": "copper-cable",
+         "isFluid": false,
+         "ratePerSec": 0.6666666666666666
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "electronic-circuit",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "iron-ore",
+       "ratePerSec": 0.22222222222222118,
+       "isFluid": false
+      },
+      {
+       "itemId": "coal",
+       "ratePerSec": 0.020000000000000108,
+       "isFluid": false
+      },
+      {
+       "itemId": "copper-ore",
+       "ratePerSec": 0.33333333333333,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "electronic-circuit",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "electronic-circuit",
+       "ratePerSec": 0.22222222222222,
+       "isFluid": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "g4-all",
+    "copies": 1,
+    "shares": {},
+    "graph": {
+     "nodes": [
+      {
+       "id": "advanced-oil-processing",
+       "recipeId": "advanced-oil-processing",
+       "machineId": "oil-refinery",
+       "exactMachineCount": 0.4558404558404666,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 4.558404558404666
+        },
+        {
+         "itemId": "crude-oil",
+         "isFluid": true,
+         "ratePerSec": 9.116809116809332
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "heavy-oil",
+         "isFluid": true,
+         "ratePerSec": 2.2792022792023
+        },
+        {
+         "itemId": "light-oil",
+         "isFluid": true,
+         "ratePerSec": 4.102564102563999
+        },
+        {
+         "itemId": "petroleum-gas",
+         "isFluid": true,
+         "ratePerSec": 5.014245014245
+        }
+       ]
+      },
+      {
+       "id": "heavy-oil-cracking",
+       "recipeId": "heavy-oil-cracking",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.11396011396011665,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 1.709401709401733
+        },
+        {
+         "itemId": "heavy-oil",
+         "isFluid": true,
+         "ratePerSec": 2.2792022792023
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "light-oil",
+         "isFluid": true,
+         "ratePerSec": 1.709401709401733
+        }
+       ]
+      },
+      {
+       "id": "light-oil-cracking",
+       "recipeId": "light-oil-cracking",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.3874643874644,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 5.811965811965999
+        },
+        {
+         "itemId": "light-oil",
+         "isFluid": true,
+         "ratePerSec": 5.811965811965999
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "petroleum-gas",
+         "isFluid": true,
+         "ratePerSec": 3.8746438746439997
+        }
+       ]
+      },
+      {
+       "id": "plastic-bar",
+       "recipeId": "plastic-bar",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.4444444444444333,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.4444444444444333
+        },
+        {
+         "itemId": "petroleum-gas",
+         "isFluid": true,
+         "ratePerSec": 8.888888888889
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "plastic-bar",
+         "isFluid": false,
+         "ratePerSec": 0.8888888888888999
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "water",
+       "ratePerSec": 12.079772079772399,
+       "isFluid": true
+      },
+      {
+       "itemId": "crude-oil",
+       "ratePerSec": 9.116809116809332,
+       "isFluid": true
+      },
+      {
+       "itemId": "coal",
+       "ratePerSec": 0.4444444444444333,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "plastic-bar",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "plastic-bar",
+       "ratePerSec": 0.8888888888888999,
+       "isFluid": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "g5-all",
+    "copies": 1,
+    "shares": {},
+    "graph": {
+     "nodes": [
+      {
+       "id": "advanced-oil-processing",
+       "recipeId": "advanced-oil-processing",
+       "machineId": "oil-refinery",
+       "exactMachineCount": 0.08547008547008333,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 0.8547008547008332
+        },
+        {
+         "itemId": "crude-oil",
+         "isFluid": true,
+         "ratePerSec": 1.7094017094017
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "heavy-oil",
+         "isFluid": true,
+         "ratePerSec": 0.42735042735043327
+        },
+        {
+         "itemId": "light-oil",
+         "isFluid": true,
+         "ratePerSec": 0.7692307692307666
+        },
+        {
+         "itemId": "petroleum-gas",
+         "isFluid": true,
+         "ratePerSec": 0.9401709401709333
+        }
+       ]
+      },
+      {
+       "id": "heavy-oil-cracking",
+       "recipeId": "heavy-oil-cracking",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.021367521367521,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 0.32051282051281665
+        },
+        {
+         "itemId": "heavy-oil",
+         "isFluid": true,
+         "ratePerSec": 0.42735042735043327
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "light-oil",
+         "isFluid": true,
+         "ratePerSec": 0.32051282051281665
+        }
+       ]
+      },
+      {
+       "id": "light-oil-cracking",
+       "recipeId": "light-oil-cracking",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.07264957264957334,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 1.0897435897435666
+        },
+        {
+         "itemId": "light-oil",
+         "isFluid": true,
+         "ratePerSec": 1.0897435897435666
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "petroleum-gas",
+         "isFluid": true,
+         "ratePerSec": 0.7264957264957334
+        }
+       ]
+      },
+      {
+       "id": "sulfur",
+       "recipeId": "sulfur",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.05555555555555333,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 1.6666666666666332
+        },
+        {
+         "itemId": "petroleum-gas",
+         "isFluid": true,
+         "ratePerSec": 1.6666666666666332
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "sulfur",
+         "isFluid": false,
+         "ratePerSec": 0.11111111111111
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "water",
+       "ratePerSec": 3.9316239316238497,
+       "isFluid": true
+      },
+      {
+       "itemId": "crude-oil",
+       "ratePerSec": 1.7094017094017,
+       "isFluid": true
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "sulfur",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "sulfur",
+       "ratePerSec": 0.11111111111111,
+       "isFluid": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "0-1-g0-flying-robot-frame",
+    "copies": 1,
+    "shares": {
+     "copper-cable": 1,
+     "copper-plate": 0.06976744186046512,
+     "electronic-circuit": 1,
+     "flying-robot-frame": 1,
+     "iron-plate": 0.21052631578947079,
+     "steel-plate": 0.14285714285714166
+    },
+    "graph": {
+     "nodes": [
+      {
+       "id": "iron-plate",
+       "recipeId": "iron-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 1.422222222222226,
+       "ceilMachineCount": 2,
+       "inputs": [
+        {
+         "itemId": "iron-ore",
+         "isFluid": false,
+         "ratePerSec": 0.8888888888889
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.03199999999999956
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.8888888888889
+        }
+       ]
+      },
+      {
+       "id": "steel-plate",
+       "recipeId": "steel-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 0.8888888888888972,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.5555555555555667
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.01999999999999983
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "steel-plate",
+         "isFluid": false,
+         "ratePerSec": 0.1111111111111086
+        }
+       ]
+      },
+      {
+       "id": "copper-plate",
+       "recipeId": "copper-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 0.7999999999999998,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "copper-ore",
+         "isFluid": false,
+         "ratePerSec": 0.49999999999999994
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.018
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "copper-plate",
+         "isFluid": false,
+         "ratePerSec": 0.49999999999999994
+        }
+       ]
+      },
+      {
+       "id": "copper-cable",
+       "recipeId": "copper-cable",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 0.3333333333333333,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "copper-plate",
+         "isFluid": false,
+         "ratePerSec": 0.5
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "copper-cable",
+         "isFluid": false,
+         "ratePerSec": 1
+        }
+       ]
+      },
+      {
+       "id": "electronic-circuit",
+       "recipeId": "electronic-circuit",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 0.22222222222222332,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.3333333333333333
+        },
+        {
+         "itemId": "copper-cable",
+         "isFluid": false,
+         "ratePerSec": 1
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "electronic-circuit",
+         "isFluid": false,
+         "ratePerSec": 0.3333333333333333
+        }
+       ]
+      },
+      {
+       "id": "flying-robot-frame",
+       "recipeId": "flying-robot-frame",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 2.9629629629629664,
+       "ceilMachineCount": 3,
+       "inputs": [
+        {
+         "itemId": "electric-engine-unit",
+         "isFluid": false,
+         "ratePerSec": 0.11111111111111
+        },
+        {
+         "itemId": "battery",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222332
+        },
+        {
+         "itemId": "steel-plate",
+         "isFluid": false,
+         "ratePerSec": 0.11111111111111
+        },
+        {
+         "itemId": "electronic-circuit",
+         "isFluid": false,
+         "ratePerSec": 0.3333333333333333
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "flying-robot-frame",
+         "isFluid": false,
+         "ratePerSec": 0.11111111111111
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "iron-ore",
+       "ratePerSec": 0.8888888888889,
+       "isFluid": false
+      },
+      {
+       "itemId": "coal",
+       "ratePerSec": 0.06999999999999938,
+       "isFluid": false
+      },
+      {
+       "itemId": "copper-ore",
+       "ratePerSec": 0.49999999999999994,
+       "isFluid": false
+      },
+      {
+       "itemId": "electric-engine-unit",
+       "ratePerSec": 0.11111111111111,
+       "isFluid": false
+      },
+      {
+       "itemId": "battery",
+       "ratePerSec": 0.22222222222222332,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "flying-robot-frame",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "flying-robot-frame",
+       "ratePerSec": 0.11111111111111,
+       "isFluid": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "0-1-g0-utility-science-pack",
+    "copies": 1,
+    "shares": {
+     "low-density-structure": 1,
+     "utility-science-pack": 1
+    },
+    "graph": {
+     "nodes": [
+      {
+       "id": "low-density-structure",
+       "recipeId": "low-density-structure",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 6.666666666666666,
+       "ceilMachineCount": 7,
+       "inputs": [
+        {
+         "itemId": "steel-plate",
+         "isFluid": false,
+         "ratePerSec": 0.6666666666666666
+        },
+        {
+         "itemId": "copper-plate",
+         "isFluid": false,
+         "ratePerSec": 6.666666666666666
+        },
+        {
+         "itemId": "plastic-bar",
+         "isFluid": false,
+         "ratePerSec": 1.6666666666666665
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "low-density-structure",
+         "isFluid": false,
+         "ratePerSec": 0.3333333333333333
+        }
+       ]
+      },
+      {
+       "id": "utility-science-pack",
+       "recipeId": "utility-science-pack",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 3.1111111111111,
+       "ceilMachineCount": 4,
+       "inputs": [
+        {
+         "itemId": "low-density-structure",
+         "isFluid": false,
+         "ratePerSec": 0.3333333333333333
+        },
+        {
+         "itemId": "processing-unit",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222332
+        },
+        {
+         "itemId": "flying-robot-frame",
+         "isFluid": false,
+         "ratePerSec": 0.11111111111111
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "utility-science-pack",
+         "isFluid": false,
+         "ratePerSec": 0.3333333333333333
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "steel-plate",
+       "ratePerSec": 0.6666666666666666,
+       "isFluid": false
+      },
+      {
+       "itemId": "copper-plate",
+       "ratePerSec": 6.666666666666666,
+       "isFluid": false
+      },
+      {
+       "itemId": "plastic-bar",
+       "ratePerSec": 1.6666666666666665,
+       "isFluid": false
+      },
+      {
+       "itemId": "processing-unit",
+       "ratePerSec": 0.22222222222222332,
+       "isFluid": false
+      },
+      {
+       "itemId": "flying-robot-frame",
+       "ratePerSec": 0.11111111111111,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "utility-science-pack",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "utility-science-pack",
+       "ratePerSec": 0.3333333333333333,
+       "isFluid": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "0-1-g0-copper-plate--utility-science-pack",
+    "copies": 1,
+    "shares": {
+     "copper-plate": 0.9302325581395349
+    },
+    "graph": {
+     "nodes": [
+      {
+       "id": "copper-plate",
+       "recipeId": "copper-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 10.666666666666664,
+       "ceilMachineCount": 11,
+       "inputs": [
+        {
+         "itemId": "copper-ore",
+         "isFluid": false,
+         "ratePerSec": 6.666666666666666
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.24
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "copper-plate",
+         "isFluid": false,
+         "ratePerSec": 6.666666666666666
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "copper-ore",
+       "ratePerSec": 6.666666666666666,
+       "isFluid": false
+      },
+      {
+       "itemId": "coal",
+       "ratePerSec": 0.24,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "copper-plate",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "copper-plate",
+       "ratePerSec": 6.666666666666666,
+       "isFluid": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "0-1-g0-steel-plate--utility-science-pack",
+    "copies": 1,
+    "shares": {
+     "iron-plate": 0.7894736842105293,
+     "steel-plate": 0.8571428571428584
+    },
+    "graph": {
+     "nodes": [
+      {
+       "id": "iron-plate",
+       "recipeId": "iron-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 5.333333333333441,
+       "ceilMachineCount": 6,
+       "inputs": [
+        {
+         "itemId": "iron-ore",
+         "isFluid": false,
+         "ratePerSec": 3.333333333333434
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.12000000000000045
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 3.333333333333434
+        }
+       ]
+      },
+      {
+       "id": "steel-plate",
+       "recipeId": "steel-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 5.333333333333436,
+       "ceilMachineCount": 6,
+       "inputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 3.3333333333334334
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.12000000000000016
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "steel-plate",
+         "isFluid": false,
+         "ratePerSec": 0.6666666666666582
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "iron-ore",
+       "ratePerSec": 3.333333333333434,
+       "isFluid": false
+      },
+      {
+       "itemId": "coal",
+       "ratePerSec": 0.2400000000000006,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "steel-plate",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "steel-plate",
+       "ratePerSec": 0.6666666666666582,
+       "isFluid": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "0-1-g1-all",
+    "copies": 1,
+    "shares": {},
+    "graph": {
+     "nodes": [
+      {
+       "id": "iron-plate",
+       "recipeId": "iron-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 0.49777777777776666,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "iron-ore",
+         "isFluid": false,
+         "ratePerSec": 0.31111111111111334
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.011199999999999998
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.31111111111111334
+        }
+       ]
+      },
+      {
+       "id": "sulfuric-acid",
+       "recipeId": "sulfuric-acid",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.08888888888888999,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "sulfur",
+         "isFluid": false,
+         "ratePerSec": 0.4444444444444333
+        },
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.08888888888888999
+        },
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 8.888888888889
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "sulfuric-acid",
+         "isFluid": true,
+         "ratePerSec": 4.444444444444333
+        }
+       ]
+      },
+      {
+       "id": "copper-plate",
+       "recipeId": "copper-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 0.3555555555555666,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "copper-ore",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222332
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.008
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "copper-plate",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222332
+        }
+       ]
+      },
+      {
+       "id": "battery",
+       "recipeId": "battery",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.8888888888888999,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "sulfuric-acid",
+         "isFluid": true,
+         "ratePerSec": 4.444444444444333
+        },
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222332
+        },
+        {
+         "itemId": "copper-plate",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222332
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "battery",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222332
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "iron-ore",
+       "ratePerSec": 0.31111111111111334,
+       "isFluid": false
+      },
+      {
+       "itemId": "coal",
+       "ratePerSec": 0.0192,
+       "isFluid": false
+      },
+      {
+       "itemId": "sulfur",
+       "ratePerSec": 0.4444444444444333,
+       "isFluid": false
+      },
+      {
+       "itemId": "water",
+       "ratePerSec": 8.888888888889,
+       "isFluid": true
+      },
+      {
+       "itemId": "copper-ore",
+       "ratePerSec": 0.22222222222222332,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "battery",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "battery",
+       "ratePerSec": 0.22222222222222332,
+       "isFluid": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "0-1-g2-copper-cable",
+    "copies": 2,
+    "shares": {
+     "copper-cable": 0.5,
+     "copper-plate": 0.5
+    },
+    "graph": {
+     "nodes": [
+      {
+       "id": "copper-plate",
+       "recipeId": "copper-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 7.111111111111166,
+       "ceilMachineCount": 8,
+       "inputs": [
+        {
+         "itemId": "copper-ore",
+         "isFluid": false,
+         "ratePerSec": 4.4444444444445
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.15999999999999998
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "copper-plate",
+         "isFluid": false,
+         "ratePerSec": 4.4444444444445
+        }
+       ]
+      },
+      {
+       "id": "copper-cable",
+       "recipeId": "copper-cable",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 2.9629629629629997,
+       "ceilMachineCount": 3,
+       "inputs": [
+        {
+         "itemId": "copper-plate",
+         "isFluid": false,
+         "ratePerSec": 4.4444444444445
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "copper-cable",
+         "isFluid": false,
+         "ratePerSec": 8.888888888889
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "copper-ore",
+       "ratePerSec": 4.4444444444445,
+       "isFluid": false
+      },
+      {
+       "itemId": "coal",
+       "ratePerSec": 0.15999999999999998,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "copper-cable",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "copper-cable",
+       "ratePerSec": 8.888888888889,
+       "isFluid": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "0-1-g2-advanced-circuit",
+    "copies": 1,
+    "shares": {
+     "advanced-circuit": 1,
+     "electronic-circuit": 0.16666666666667188,
+     "iron-plate": 0.16597510373444502
+    },
+    "graph": {
+     "nodes": [
+      {
+       "id": "iron-plate",
+       "recipeId": "iron-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 1.422222222222285,
+       "ceilMachineCount": 2,
+       "inputs": [
+        {
+         "itemId": "iron-ore",
+         "isFluid": false,
+         "ratePerSec": 0.888888888888935
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.032000000000001
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.888888888888935
+        }
+       ]
+      },
+      {
+       "id": "electronic-circuit",
+       "recipeId": "electronic-circuit",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 0.5925925925926295,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.8888888888889166
+        },
+        {
+         "itemId": "copper-cable",
+         "isFluid": false,
+         "ratePerSec": 2.66666666666675
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "electronic-circuit",
+         "isFluid": false,
+         "ratePerSec": 0.8888888888889166
+        }
+       ]
+      },
+      {
+       "id": "advanced-circuit",
+       "recipeId": "advanced-circuit",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 3.5555555555556664,
+       "ceilMachineCount": 4,
+       "inputs": [
+        {
+         "itemId": "electronic-circuit",
+         "isFluid": false,
+         "ratePerSec": 0.8888888888888999
+        },
+        {
+         "itemId": "plastic-bar",
+         "isFluid": false,
+         "ratePerSec": 0.8888888888888999
+        },
+        {
+         "itemId": "copper-cable",
+         "isFluid": false,
+         "ratePerSec": 1.7777777777777999
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "advanced-circuit",
+         "isFluid": false,
+         "ratePerSec": 0.4444444444444333
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "iron-ore",
+       "ratePerSec": 0.888888888888935,
+       "isFluid": false
+      },
+      {
+       "itemId": "coal",
+       "ratePerSec": 0.032000000000001,
+       "isFluid": false
+      },
+      {
+       "itemId": "copper-cable",
+       "ratePerSec": 4.4444444444445494,
+       "isFluid": false
+      },
+      {
+       "itemId": "plastic-bar",
+       "ratePerSec": 0.8888888888888999,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "advanced-circuit",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "advanced-circuit",
+       "ratePerSec": 0.4444444444444333,
+       "isFluid": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "0-1-g2-processing-unit",
+    "copies": 1,
+    "shares": {
+     "electronic-circuit": 0.8333333333333282,
+     "processing-unit": 1,
+     "sulfuric-acid": 1
+    },
+    "graph": {
+     "nodes": [
+      {
+       "id": "electronic-circuit",
+       "recipeId": "electronic-circuit",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 2.962962962963037,
+       "ceilMachineCount": 3,
+       "inputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 4.444444444444416
+        },
+        {
+         "itemId": "copper-cable",
+         "isFluid": false,
+         "ratePerSec": 13.33333333333325
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "electronic-circuit",
+         "isFluid": false,
+         "ratePerSec": 4.444444444444416
+        }
+       ]
+      },
+      {
+       "id": "sulfuric-acid",
+       "recipeId": "sulfuric-acid",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.02222222222222233,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "sulfur",
+         "isFluid": false,
+         "ratePerSec": 0.11111111111111
+        },
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.02222222222222233
+        },
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 2.222222222222233
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "sulfuric-acid",
+         "isFluid": true,
+         "ratePerSec": 1.1111111111111
+        }
+       ]
+      },
+      {
+       "id": "processing-unit",
+       "recipeId": "processing-unit",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 2.9629629629629664,
+       "ceilMachineCount": 3,
+       "inputs": [
+        {
+         "itemId": "electronic-circuit",
+         "isFluid": false,
+         "ratePerSec": 4.444444444444333
+        },
+        {
+         "itemId": "advanced-circuit",
+         "isFluid": false,
+         "ratePerSec": 0.4444444444444333
+        },
+        {
+         "itemId": "sulfuric-acid",
+         "isFluid": true,
+         "ratePerSec": 1.1111111111111
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "processing-unit",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222332
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "iron-plate",
+       "ratePerSec": 4.466666666666638,
+       "isFluid": false
+      },
+      {
+       "itemId": "copper-cable",
+       "ratePerSec": 13.33333333333325,
+       "isFluid": false
+      },
+      {
+       "itemId": "sulfur",
+       "ratePerSec": 0.11111111111111,
+       "isFluid": false
+      },
+      {
+       "itemId": "water",
+       "ratePerSec": 2.222222222222233,
+       "isFluid": true
+      },
+      {
+       "itemId": "advanced-circuit",
+       "ratePerSec": 0.4444444444444333,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "processing-unit",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "processing-unit",
+       "ratePerSec": 0.22222222222222332,
+       "isFluid": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "0-1-g2-iron-plate--processing-unit",
+    "copies": 1,
+    "shares": {
+     "iron-plate": 0.834024896265555
+    },
+    "graph": {
+     "nodes": [
+      {
+       "id": "iron-plate",
+       "recipeId": "iron-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 7.1466666666667145,
+       "ceilMachineCount": 8,
+       "inputs": [
+        {
+         "itemId": "iron-ore",
+         "isFluid": false,
+         "ratePerSec": 4.466666666666732
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.160799999999999
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 4.466666666666732
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "iron-ore",
+       "ratePerSec": 4.466666666666732,
+       "isFluid": false
+      },
+      {
+       "itemId": "coal",
+       "ratePerSec": 0.160799999999999,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "iron-plate",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "iron-plate",
+       "ratePerSec": 4.466666666666732,
+       "isFluid": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "0-1-g3-engine-unit",
+    "copies": 1,
+    "shares": {
+     "engine-unit": 1,
+     "iron-gear-wheel": 1,
+     "iron-plate": 0.8181818181818157,
+     "pipe": 1,
+     "steel-plate": 1
+    },
+    "graph": {
+     "nodes": [
+      {
+       "id": "iron-plate",
+       "recipeId": "iron-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 1.5999999999999768,
+       "ceilMachineCount": 2,
+       "inputs": [
+        {
+         "itemId": "iron-ore",
+         "isFluid": false,
+         "ratePerSec": 0.9999999999999787
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.035999999999999886
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.9999999999999787
+        }
+       ]
+      },
+      {
+       "id": "steel-plate",
+       "recipeId": "steel-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 0.8888888888888666,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.5555555555555333
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.019999999999999664
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "steel-plate",
+         "isFluid": false,
+         "ratePerSec": 0.11111111111111
+        }
+       ]
+      },
+      {
+       "id": "iron-gear-wheel",
+       "recipeId": "iron-gear-wheel",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 0.07407407407407332,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "iron-gear-wheel",
+         "isFluid": false,
+         "ratePerSec": 0.11111111111111
+        }
+       ]
+      },
+      {
+       "id": "pipe",
+       "recipeId": "pipe",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 0.14814814814814664,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "pipe",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222
+        }
+       ]
+      },
+      {
+       "id": "engine-unit",
+       "recipeId": "engine-unit",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 1.4814814814814667,
+       "ceilMachineCount": 2,
+       "inputs": [
+        {
+         "itemId": "steel-plate",
+         "isFluid": false,
+         "ratePerSec": 0.11111111111111
+        },
+        {
+         "itemId": "iron-gear-wheel",
+         "isFluid": false,
+         "ratePerSec": 0.11111111111111
+        },
+        {
+         "itemId": "pipe",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "engine-unit",
+         "isFluid": false,
+         "ratePerSec": 0.11111111111111
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "iron-ore",
+       "ratePerSec": 0.9999999999999787,
+       "isFluid": false
+      },
+      {
+       "itemId": "coal",
+       "ratePerSec": 0.05599999999999955,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "engine-unit",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "engine-unit",
+       "ratePerSec": 0.11111111111111,
+       "isFluid": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "0-1-g3-electric-engine-unit",
+    "copies": 1,
+    "shares": {
+     "advanced-oil-processing": 1,
+     "electric-engine-unit": 1,
+     "heavy-oil-cracking": 1,
+     "light-oil-cracking": 1,
+     "lubricant": 1,
+     "plastic-bar": 1,
+     "sulfur": 1
+    },
+    "graph": {
+     "nodes": [
+      {
+       "id": "advanced-oil-processing",
+       "recipeId": "advanced-oil-processing",
+       "machineId": "oil-refinery",
+       "exactMachineCount": 1.2393162393162331,
+       "ceilMachineCount": 2,
+       "inputs": [
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 12.393162393162331
+        },
+        {
+         "itemId": "crude-oil",
+         "isFluid": true,
+         "ratePerSec": 24.786324786324663
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "heavy-oil",
+         "isFluid": true,
+         "ratePerSec": 6.1965811965810005
+        },
+        {
+         "itemId": "light-oil",
+         "isFluid": true,
+         "ratePerSec": 11.153846153845999
+        },
+        {
+         "itemId": "petroleum-gas",
+         "isFluid": true,
+         "ratePerSec": 13.632478632478666
+        }
+       ]
+      },
+      {
+       "id": "lubricant",
+       "recipeId": "lubricant",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.16666666666666666,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "heavy-oil",
+         "isFluid": true,
+         "ratePerSec": 1.6666666666666665
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "lubricant",
+         "isFluid": true,
+         "ratePerSec": 1.6666666666666665
+        }
+       ]
+      },
+      {
+       "id": "electric-engine-unit",
+       "recipeId": "electric-engine-unit",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 1.4814814814814667,
+       "ceilMachineCount": 2,
+       "inputs": [
+        {
+         "itemId": "engine-unit",
+         "isFluid": false,
+         "ratePerSec": 0.11111111111111
+        },
+        {
+         "itemId": "lubricant",
+         "isFluid": true,
+         "ratePerSec": 1.6666666666666332
+        },
+        {
+         "itemId": "electronic-circuit",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "electric-engine-unit",
+         "isFluid": false,
+         "ratePerSec": 0.11111111111111
+        }
+       ]
+      },
+      {
+       "id": "heavy-oil-cracking",
+       "recipeId": "heavy-oil-cracking",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.22649572649572663,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 3.397435897436
+        },
+        {
+         "itemId": "heavy-oil",
+         "isFluid": true,
+         "ratePerSec": 4.529914529914667
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "light-oil",
+         "isFluid": true,
+         "ratePerSec": 3.397435897436
+        }
+       ]
+      },
+      {
+       "id": "light-oil-cracking",
+       "recipeId": "light-oil-cracking",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.9700854700854666,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 14.551282051281998
+        },
+        {
+         "itemId": "light-oil",
+         "isFluid": true,
+         "ratePerSec": 14.551282051281998
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "petroleum-gas",
+         "isFluid": true,
+         "ratePerSec": 9.700854700854666
+        }
+       ]
+      },
+      {
+       "id": "plastic-bar",
+       "recipeId": "plastic-bar",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.8333333333333333,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.8333333333333333
+        },
+        {
+         "itemId": "petroleum-gas",
+         "isFluid": true,
+         "ratePerSec": 16.666666666666664
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "plastic-bar",
+         "isFluid": false,
+         "ratePerSec": 1.6666666666666665
+        }
+       ]
+      },
+      {
+       "id": "sulfur",
+       "recipeId": "sulfur",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.22222222222221666,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 6.666666666666334
+        },
+        {
+         "itemId": "petroleum-gas",
+         "isFluid": true,
+         "ratePerSec": 6.666666666666334
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "sulfur",
+         "isFluid": false,
+         "ratePerSec": 0.4444444444444333
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "water",
+       "ratePerSec": 37.008547008546664,
+       "isFluid": true
+      },
+      {
+       "itemId": "crude-oil",
+       "ratePerSec": 24.786324786324663,
+       "isFluid": true
+      },
+      {
+       "itemId": "engine-unit",
+       "ratePerSec": 0.11111111111111,
+       "isFluid": false
+      },
+      {
+       "itemId": "electronic-circuit",
+       "ratePerSec": 0.22222222222222,
+       "isFluid": false
+      },
+      {
+       "itemId": "coal",
+       "ratePerSec": 0.8333333333333333,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "electric-engine-unit",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "electric-engine-unit",
+       "ratePerSec": 0.11111111111111,
+       "isFluid": false
+      },
+      {
+       "fromNodeId": "plastic-bar",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "plastic-bar",
+       "ratePerSec": 1.6666666666666665,
+       "isFluid": false
+      },
+      {
+       "fromNodeId": "sulfur",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "sulfur",
+       "ratePerSec": 0.4444444444444333,
+       "isFluid": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "0-1-g3-electronic-circuit",
+    "copies": 1,
+    "shares": {
+     "copper-cable": 1,
+     "copper-plate": 1,
+     "electronic-circuit": 1,
+     "iron-plate": 0.1818181818181843
+    },
+    "graph": {
+     "nodes": [
+      {
+       "id": "iron-plate",
+       "recipeId": "iron-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 0.3555555555555563,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "iron-ore",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222118
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.008000000000000108
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222118
+        }
+       ]
+      },
+      {
+       "id": "copper-plate",
+       "recipeId": "copper-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 0.5333333333333333,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "copper-ore",
+         "isFluid": false,
+         "ratePerSec": 0.33333333333333
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.011999999999999999
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "copper-plate",
+         "isFluid": false,
+         "ratePerSec": 0.33333333333333
+        }
+       ]
+      },
+      {
+       "id": "copper-cable",
+       "recipeId": "copper-cable",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 0.22222222222222,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "copper-plate",
+         "isFluid": false,
+         "ratePerSec": 0.33333333333333
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "copper-cable",
+         "isFluid": false,
+         "ratePerSec": 0.6666666666666666
+        }
+       ]
+      },
+      {
+       "id": "electronic-circuit",
+       "recipeId": "electronic-circuit",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 0.14814814814814664,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222
+        },
+        {
+         "itemId": "copper-cable",
+         "isFluid": false,
+         "ratePerSec": 0.6666666666666666
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "electronic-circuit",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "iron-ore",
+       "ratePerSec": 0.22222222222222118,
+       "isFluid": false
+      },
+      {
+       "itemId": "coal",
+       "ratePerSec": 0.020000000000000108,
+       "isFluid": false
+      },
+      {
+       "itemId": "copper-ore",
+       "ratePerSec": 0.33333333333333,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "electronic-circuit",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "electronic-circuit",
+       "ratePerSec": 0.22222222222222,
+       "isFluid": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "0-1-g4-all",
+    "copies": 1,
+    "shares": {},
+    "graph": {
+     "nodes": [
+      {
+       "id": "advanced-oil-processing",
+       "recipeId": "advanced-oil-processing",
+       "machineId": "oil-refinery",
+       "exactMachineCount": 0.4558404558404666,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 4.558404558404666
+        },
+        {
+         "itemId": "crude-oil",
+         "isFluid": true,
+         "ratePerSec": 9.116809116809332
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "heavy-oil",
+         "isFluid": true,
+         "ratePerSec": 2.2792022792023
+        },
+        {
+         "itemId": "light-oil",
+         "isFluid": true,
+         "ratePerSec": 4.102564102563999
+        },
+        {
+         "itemId": "petroleum-gas",
+         "isFluid": true,
+         "ratePerSec": 5.014245014245
+        }
+       ]
+      },
+      {
+       "id": "heavy-oil-cracking",
+       "recipeId": "heavy-oil-cracking",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.11396011396011665,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 1.709401709401733
+        },
+        {
+         "itemId": "heavy-oil",
+         "isFluid": true,
+         "ratePerSec": 2.2792022792023
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "light-oil",
+         "isFluid": true,
+         "ratePerSec": 1.709401709401733
+        }
+       ]
+      },
+      {
+       "id": "light-oil-cracking",
+       "recipeId": "light-oil-cracking",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.3874643874644,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 5.811965811965999
+        },
+        {
+         "itemId": "light-oil",
+         "isFluid": true,
+         "ratePerSec": 5.811965811965999
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "petroleum-gas",
+         "isFluid": true,
+         "ratePerSec": 3.8746438746439997
+        }
+       ]
+      },
+      {
+       "id": "plastic-bar",
+       "recipeId": "plastic-bar",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.4444444444444333,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.4444444444444333
+        },
+        {
+         "itemId": "petroleum-gas",
+         "isFluid": true,
+         "ratePerSec": 8.888888888889
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "plastic-bar",
+         "isFluid": false,
+         "ratePerSec": 0.8888888888888999
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "water",
+       "ratePerSec": 12.079772079772399,
+       "isFluid": true
+      },
+      {
+       "itemId": "crude-oil",
+       "ratePerSec": 9.116809116809332,
+       "isFluid": true
+      },
+      {
+       "itemId": "coal",
+       "ratePerSec": 0.4444444444444333,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "plastic-bar",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "plastic-bar",
+       "ratePerSec": 0.8888888888888999,
+       "isFluid": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "0-1-g5-all",
+    "copies": 1,
+    "shares": {},
+    "graph": {
+     "nodes": [
+      {
+       "id": "advanced-oil-processing",
+       "recipeId": "advanced-oil-processing",
+       "machineId": "oil-refinery",
+       "exactMachineCount": 0.08547008547008333,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 0.8547008547008332
+        },
+        {
+         "itemId": "crude-oil",
+         "isFluid": true,
+         "ratePerSec": 1.7094017094017
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "heavy-oil",
+         "isFluid": true,
+         "ratePerSec": 0.42735042735043327
+        },
+        {
+         "itemId": "light-oil",
+         "isFluid": true,
+         "ratePerSec": 0.7692307692307666
+        },
+        {
+         "itemId": "petroleum-gas",
+         "isFluid": true,
+         "ratePerSec": 0.9401709401709333
+        }
+       ]
+      },
+      {
+       "id": "heavy-oil-cracking",
+       "recipeId": "heavy-oil-cracking",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.021367521367521,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 0.32051282051281665
+        },
+        {
+         "itemId": "heavy-oil",
+         "isFluid": true,
+         "ratePerSec": 0.42735042735043327
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "light-oil",
+         "isFluid": true,
+         "ratePerSec": 0.32051282051281665
+        }
+       ]
+      },
+      {
+       "id": "light-oil-cracking",
+       "recipeId": "light-oil-cracking",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.07264957264957334,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 1.0897435897435666
+        },
+        {
+         "itemId": "light-oil",
+         "isFluid": true,
+         "ratePerSec": 1.0897435897435666
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "petroleum-gas",
+         "isFluid": true,
+         "ratePerSec": 0.7264957264957334
+        }
+       ]
+      },
+      {
+       "id": "sulfur",
+       "recipeId": "sulfur",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.05555555555555333,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 1.6666666666666332
+        },
+        {
+         "itemId": "petroleum-gas",
+         "isFluid": true,
+         "ratePerSec": 1.6666666666666332
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "sulfur",
+         "isFluid": false,
+         "ratePerSec": 0.11111111111111
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "water",
+       "ratePerSec": 3.9316239316238497,
+       "isFluid": true
+      },
+      {
+       "itemId": "crude-oil",
+       "ratePerSec": 1.7094017094017,
+       "isFluid": true
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "sulfur",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "sulfur",
+       "ratePerSec": 0.11111111111111,
+       "isFluid": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "0-2-g0-flying-robot-frame",
+    "copies": 1,
+    "shares": {
+     "copper-cable": 1,
+     "copper-plate": 0.06976744186046512,
+     "electronic-circuit": 1,
+     "flying-robot-frame": 1,
+     "iron-plate": 0.21052631578947079,
+     "steel-plate": 0.14285714285714166
+    },
+    "graph": {
+     "nodes": [
+      {
+       "id": "iron-plate",
+       "recipeId": "iron-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 1.422222222222226,
+       "ceilMachineCount": 2,
+       "inputs": [
+        {
+         "itemId": "iron-ore",
+         "isFluid": false,
+         "ratePerSec": 0.8888888888889
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.03199999999999956
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.8888888888889
+        }
+       ]
+      },
+      {
+       "id": "steel-plate",
+       "recipeId": "steel-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 0.8888888888888972,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.5555555555555667
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.01999999999999983
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "steel-plate",
+         "isFluid": false,
+         "ratePerSec": 0.1111111111111086
+        }
+       ]
+      },
+      {
+       "id": "copper-plate",
+       "recipeId": "copper-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 0.7999999999999998,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "copper-ore",
+         "isFluid": false,
+         "ratePerSec": 0.49999999999999994
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.018
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "copper-plate",
+         "isFluid": false,
+         "ratePerSec": 0.49999999999999994
+        }
+       ]
+      },
+      {
+       "id": "copper-cable",
+       "recipeId": "copper-cable",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 0.3333333333333333,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "copper-plate",
+         "isFluid": false,
+         "ratePerSec": 0.5
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "copper-cable",
+         "isFluid": false,
+         "ratePerSec": 1
+        }
+       ]
+      },
+      {
+       "id": "electronic-circuit",
+       "recipeId": "electronic-circuit",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 0.22222222222222332,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.3333333333333333
+        },
+        {
+         "itemId": "copper-cable",
+         "isFluid": false,
+         "ratePerSec": 1
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "electronic-circuit",
+         "isFluid": false,
+         "ratePerSec": 0.3333333333333333
+        }
+       ]
+      },
+      {
+       "id": "flying-robot-frame",
+       "recipeId": "flying-robot-frame",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 2.9629629629629664,
+       "ceilMachineCount": 3,
+       "inputs": [
+        {
+         "itemId": "electric-engine-unit",
+         "isFluid": false,
+         "ratePerSec": 0.11111111111111
+        },
+        {
+         "itemId": "battery",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222332
+        },
+        {
+         "itemId": "steel-plate",
+         "isFluid": false,
+         "ratePerSec": 0.11111111111111
+        },
+        {
+         "itemId": "electronic-circuit",
+         "isFluid": false,
+         "ratePerSec": 0.3333333333333333
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "flying-robot-frame",
+         "isFluid": false,
+         "ratePerSec": 0.11111111111111
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "iron-ore",
+       "ratePerSec": 0.8888888888889,
+       "isFluid": false
+      },
+      {
+       "itemId": "coal",
+       "ratePerSec": 0.06999999999999938,
+       "isFluid": false
+      },
+      {
+       "itemId": "copper-ore",
+       "ratePerSec": 0.49999999999999994,
+       "isFluid": false
+      },
+      {
+       "itemId": "electric-engine-unit",
+       "ratePerSec": 0.11111111111111,
+       "isFluid": false
+      },
+      {
+       "itemId": "battery",
+       "ratePerSec": 0.22222222222222332,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "flying-robot-frame",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "flying-robot-frame",
+       "ratePerSec": 0.11111111111111,
+       "isFluid": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "0-2-g0-utility-science-pack",
+    "copies": 1,
+    "shares": {
+     "low-density-structure": 1,
+     "utility-science-pack": 1
+    },
+    "graph": {
+     "nodes": [
+      {
+       "id": "low-density-structure",
+       "recipeId": "low-density-structure",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 6.666666666666666,
+       "ceilMachineCount": 7,
+       "inputs": [
+        {
+         "itemId": "steel-plate",
+         "isFluid": false,
+         "ratePerSec": 0.6666666666666666
+        },
+        {
+         "itemId": "copper-plate",
+         "isFluid": false,
+         "ratePerSec": 6.666666666666666
+        },
+        {
+         "itemId": "plastic-bar",
+         "isFluid": false,
+         "ratePerSec": 1.6666666666666665
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "low-density-structure",
+         "isFluid": false,
+         "ratePerSec": 0.3333333333333333
+        }
+       ]
+      },
+      {
+       "id": "utility-science-pack",
+       "recipeId": "utility-science-pack",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 3.1111111111111,
+       "ceilMachineCount": 4,
+       "inputs": [
+        {
+         "itemId": "low-density-structure",
+         "isFluid": false,
+         "ratePerSec": 0.3333333333333333
+        },
+        {
+         "itemId": "processing-unit",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222332
+        },
+        {
+         "itemId": "flying-robot-frame",
+         "isFluid": false,
+         "ratePerSec": 0.11111111111111
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "utility-science-pack",
+         "isFluid": false,
+         "ratePerSec": 0.3333333333333333
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "steel-plate",
+       "ratePerSec": 0.6666666666666666,
+       "isFluid": false
+      },
+      {
+       "itemId": "copper-plate",
+       "ratePerSec": 6.666666666666666,
+       "isFluid": false
+      },
+      {
+       "itemId": "plastic-bar",
+       "ratePerSec": 1.6666666666666665,
+       "isFluid": false
+      },
+      {
+       "itemId": "processing-unit",
+       "ratePerSec": 0.22222222222222332,
+       "isFluid": false
+      },
+      {
+       "itemId": "flying-robot-frame",
+       "ratePerSec": 0.11111111111111,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "utility-science-pack",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "utility-science-pack",
+       "ratePerSec": 0.3333333333333333,
+       "isFluid": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "0-2-g0-copper-plate--utility-science-pack",
+    "copies": 1,
+    "shares": {
+     "copper-plate": 0.9302325581395349
+    },
+    "graph": {
+     "nodes": [
+      {
+       "id": "copper-plate",
+       "recipeId": "copper-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 10.666666666666664,
+       "ceilMachineCount": 11,
+       "inputs": [
+        {
+         "itemId": "copper-ore",
+         "isFluid": false,
+         "ratePerSec": 6.666666666666666
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.24
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "copper-plate",
+         "isFluid": false,
+         "ratePerSec": 6.666666666666666
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "copper-ore",
+       "ratePerSec": 6.666666666666666,
+       "isFluid": false
+      },
+      {
+       "itemId": "coal",
+       "ratePerSec": 0.24,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "copper-plate",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "copper-plate",
+       "ratePerSec": 6.666666666666666,
+       "isFluid": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "0-2-g0-steel-plate--utility-science-pack",
+    "copies": 1,
+    "shares": {
+     "iron-plate": 0.7894736842105293,
+     "steel-plate": 0.8571428571428584
+    },
+    "graph": {
+     "nodes": [
+      {
+       "id": "iron-plate",
+       "recipeId": "iron-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 5.333333333333441,
+       "ceilMachineCount": 6,
+       "inputs": [
+        {
+         "itemId": "iron-ore",
+         "isFluid": false,
+         "ratePerSec": 3.333333333333434
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.12000000000000045
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 3.333333333333434
+        }
+       ]
+      },
+      {
+       "id": "steel-plate",
+       "recipeId": "steel-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 5.333333333333436,
+       "ceilMachineCount": 6,
+       "inputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 3.3333333333334334
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.12000000000000016
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "steel-plate",
+         "isFluid": false,
+         "ratePerSec": 0.6666666666666582
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "iron-ore",
+       "ratePerSec": 3.333333333333434,
+       "isFluid": false
+      },
+      {
+       "itemId": "coal",
+       "ratePerSec": 0.2400000000000006,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "steel-plate",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "steel-plate",
+       "ratePerSec": 0.6666666666666582,
+       "isFluid": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "0-2-g1-all",
+    "copies": 1,
+    "shares": {},
+    "graph": {
+     "nodes": [
+      {
+       "id": "iron-plate",
+       "recipeId": "iron-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 0.49777777777776666,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "iron-ore",
+         "isFluid": false,
+         "ratePerSec": 0.31111111111111334
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.011199999999999998
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.31111111111111334
+        }
+       ]
+      },
+      {
+       "id": "sulfuric-acid",
+       "recipeId": "sulfuric-acid",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.08888888888888999,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "sulfur",
+         "isFluid": false,
+         "ratePerSec": 0.4444444444444333
+        },
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.08888888888888999
+        },
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 8.888888888889
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "sulfuric-acid",
+         "isFluid": true,
+         "ratePerSec": 4.444444444444333
+        }
+       ]
+      },
+      {
+       "id": "copper-plate",
+       "recipeId": "copper-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 0.3555555555555666,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "copper-ore",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222332
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.008
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "copper-plate",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222332
+        }
+       ]
+      },
+      {
+       "id": "battery",
+       "recipeId": "battery",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.8888888888888999,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "sulfuric-acid",
+         "isFluid": true,
+         "ratePerSec": 4.444444444444333
+        },
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222332
+        },
+        {
+         "itemId": "copper-plate",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222332
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "battery",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222332
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "iron-ore",
+       "ratePerSec": 0.31111111111111334,
+       "isFluid": false
+      },
+      {
+       "itemId": "coal",
+       "ratePerSec": 0.0192,
+       "isFluid": false
+      },
+      {
+       "itemId": "sulfur",
+       "ratePerSec": 0.4444444444444333,
+       "isFluid": false
+      },
+      {
+       "itemId": "water",
+       "ratePerSec": 8.888888888889,
+       "isFluid": true
+      },
+      {
+       "itemId": "copper-ore",
+       "ratePerSec": 0.22222222222222332,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "battery",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "battery",
+       "ratePerSec": 0.22222222222222332,
+       "isFluid": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "0-2-g2-copper-cable",
+    "copies": 2,
+    "shares": {
+     "copper-cable": 0.5,
+     "copper-plate": 0.5
+    },
+    "graph": {
+     "nodes": [
+      {
+       "id": "copper-plate",
+       "recipeId": "copper-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 7.111111111111166,
+       "ceilMachineCount": 8,
+       "inputs": [
+        {
+         "itemId": "copper-ore",
+         "isFluid": false,
+         "ratePerSec": 4.4444444444445
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.15999999999999998
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "copper-plate",
+         "isFluid": false,
+         "ratePerSec": 4.4444444444445
+        }
+       ]
+      },
+      {
+       "id": "copper-cable",
+       "recipeId": "copper-cable",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 2.9629629629629997,
+       "ceilMachineCount": 3,
+       "inputs": [
+        {
+         "itemId": "copper-plate",
+         "isFluid": false,
+         "ratePerSec": 4.4444444444445
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "copper-cable",
+         "isFluid": false,
+         "ratePerSec": 8.888888888889
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "copper-ore",
+       "ratePerSec": 4.4444444444445,
+       "isFluid": false
+      },
+      {
+       "itemId": "coal",
+       "ratePerSec": 0.15999999999999998,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "copper-cable",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "copper-cable",
+       "ratePerSec": 8.888888888889,
+       "isFluid": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "0-2-g2-advanced-circuit",
+    "copies": 1,
+    "shares": {
+     "advanced-circuit": 1,
+     "electronic-circuit": 0.16666666666667188,
+     "iron-plate": 0.16597510373444502
+    },
+    "graph": {
+     "nodes": [
+      {
+       "id": "iron-plate",
+       "recipeId": "iron-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 1.422222222222285,
+       "ceilMachineCount": 2,
+       "inputs": [
+        {
+         "itemId": "iron-ore",
+         "isFluid": false,
+         "ratePerSec": 0.888888888888935
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.032000000000001
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.888888888888935
+        }
+       ]
+      },
+      {
+       "id": "electronic-circuit",
+       "recipeId": "electronic-circuit",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 0.5925925925926295,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.8888888888889166
+        },
+        {
+         "itemId": "copper-cable",
+         "isFluid": false,
+         "ratePerSec": 2.66666666666675
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "electronic-circuit",
+         "isFluid": false,
+         "ratePerSec": 0.8888888888889166
+        }
+       ]
+      },
+      {
+       "id": "advanced-circuit",
+       "recipeId": "advanced-circuit",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 3.5555555555556664,
+       "ceilMachineCount": 4,
+       "inputs": [
+        {
+         "itemId": "electronic-circuit",
+         "isFluid": false,
+         "ratePerSec": 0.8888888888888999
+        },
+        {
+         "itemId": "plastic-bar",
+         "isFluid": false,
+         "ratePerSec": 0.8888888888888999
+        },
+        {
+         "itemId": "copper-cable",
+         "isFluid": false,
+         "ratePerSec": 1.7777777777777999
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "advanced-circuit",
+         "isFluid": false,
+         "ratePerSec": 0.4444444444444333
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "iron-ore",
+       "ratePerSec": 0.888888888888935,
+       "isFluid": false
+      },
+      {
+       "itemId": "coal",
+       "ratePerSec": 0.032000000000001,
+       "isFluid": false
+      },
+      {
+       "itemId": "copper-cable",
+       "ratePerSec": 4.4444444444445494,
+       "isFluid": false
+      },
+      {
+       "itemId": "plastic-bar",
+       "ratePerSec": 0.8888888888888999,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "advanced-circuit",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "advanced-circuit",
+       "ratePerSec": 0.4444444444444333,
+       "isFluid": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "0-2-g2-processing-unit",
+    "copies": 1,
+    "shares": {
+     "electronic-circuit": 0.8333333333333282,
+     "processing-unit": 1,
+     "sulfuric-acid": 1
+    },
+    "graph": {
+     "nodes": [
+      {
+       "id": "electronic-circuit",
+       "recipeId": "electronic-circuit",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 2.962962962963037,
+       "ceilMachineCount": 3,
+       "inputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 4.444444444444416
+        },
+        {
+         "itemId": "copper-cable",
+         "isFluid": false,
+         "ratePerSec": 13.33333333333325
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "electronic-circuit",
+         "isFluid": false,
+         "ratePerSec": 4.444444444444416
+        }
+       ]
+      },
+      {
+       "id": "sulfuric-acid",
+       "recipeId": "sulfuric-acid",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.02222222222222233,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "sulfur",
+         "isFluid": false,
+         "ratePerSec": 0.11111111111111
+        },
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.02222222222222233
+        },
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 2.222222222222233
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "sulfuric-acid",
+         "isFluid": true,
+         "ratePerSec": 1.1111111111111
+        }
+       ]
+      },
+      {
+       "id": "processing-unit",
+       "recipeId": "processing-unit",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 2.9629629629629664,
+       "ceilMachineCount": 3,
+       "inputs": [
+        {
+         "itemId": "electronic-circuit",
+         "isFluid": false,
+         "ratePerSec": 4.444444444444333
+        },
+        {
+         "itemId": "advanced-circuit",
+         "isFluid": false,
+         "ratePerSec": 0.4444444444444333
+        },
+        {
+         "itemId": "sulfuric-acid",
+         "isFluid": true,
+         "ratePerSec": 1.1111111111111
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "processing-unit",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222332
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "iron-plate",
+       "ratePerSec": 4.466666666666638,
+       "isFluid": false
+      },
+      {
+       "itemId": "copper-cable",
+       "ratePerSec": 13.33333333333325,
+       "isFluid": false
+      },
+      {
+       "itemId": "sulfur",
+       "ratePerSec": 0.11111111111111,
+       "isFluid": false
+      },
+      {
+       "itemId": "water",
+       "ratePerSec": 2.222222222222233,
+       "isFluid": true
+      },
+      {
+       "itemId": "advanced-circuit",
+       "ratePerSec": 0.4444444444444333,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "processing-unit",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "processing-unit",
+       "ratePerSec": 0.22222222222222332,
+       "isFluid": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "0-2-g2-iron-plate--processing-unit",
+    "copies": 1,
+    "shares": {
+     "iron-plate": 0.834024896265555
+    },
+    "graph": {
+     "nodes": [
+      {
+       "id": "iron-plate",
+       "recipeId": "iron-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 7.1466666666667145,
+       "ceilMachineCount": 8,
+       "inputs": [
+        {
+         "itemId": "iron-ore",
+         "isFluid": false,
+         "ratePerSec": 4.466666666666732
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.160799999999999
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 4.466666666666732
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "iron-ore",
+       "ratePerSec": 4.466666666666732,
+       "isFluid": false
+      },
+      {
+       "itemId": "coal",
+       "ratePerSec": 0.160799999999999,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "iron-plate",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "iron-plate",
+       "ratePerSec": 4.466666666666732,
+       "isFluid": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "0-2-g3-engine-unit",
+    "copies": 1,
+    "shares": {
+     "engine-unit": 1,
+     "iron-gear-wheel": 1,
+     "iron-plate": 0.8181818181818157,
+     "pipe": 1,
+     "steel-plate": 1
+    },
+    "graph": {
+     "nodes": [
+      {
+       "id": "iron-plate",
+       "recipeId": "iron-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 1.5999999999999768,
+       "ceilMachineCount": 2,
+       "inputs": [
+        {
+         "itemId": "iron-ore",
+         "isFluid": false,
+         "ratePerSec": 0.9999999999999787
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.035999999999999886
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.9999999999999787
+        }
+       ]
+      },
+      {
+       "id": "steel-plate",
+       "recipeId": "steel-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 0.8888888888888666,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.5555555555555333
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.019999999999999664
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "steel-plate",
+         "isFluid": false,
+         "ratePerSec": 0.11111111111111
+        }
+       ]
+      },
+      {
+       "id": "iron-gear-wheel",
+       "recipeId": "iron-gear-wheel",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 0.07407407407407332,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "iron-gear-wheel",
+         "isFluid": false,
+         "ratePerSec": 0.11111111111111
+        }
+       ]
+      },
+      {
+       "id": "pipe",
+       "recipeId": "pipe",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 0.14814814814814664,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "pipe",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222
+        }
+       ]
+      },
+      {
+       "id": "engine-unit",
+       "recipeId": "engine-unit",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 1.4814814814814667,
+       "ceilMachineCount": 2,
+       "inputs": [
+        {
+         "itemId": "steel-plate",
+         "isFluid": false,
+         "ratePerSec": 0.11111111111111
+        },
+        {
+         "itemId": "iron-gear-wheel",
+         "isFluid": false,
+         "ratePerSec": 0.11111111111111
+        },
+        {
+         "itemId": "pipe",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "engine-unit",
+         "isFluid": false,
+         "ratePerSec": 0.11111111111111
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "iron-ore",
+       "ratePerSec": 0.9999999999999787,
+       "isFluid": false
+      },
+      {
+       "itemId": "coal",
+       "ratePerSec": 0.05599999999999955,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "engine-unit",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "engine-unit",
+       "ratePerSec": 0.11111111111111,
+       "isFluid": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "0-2-g3-electric-engine-unit",
+    "copies": 1,
+    "shares": {
+     "advanced-oil-processing": 1,
+     "electric-engine-unit": 1,
+     "heavy-oil-cracking": 1,
+     "light-oil-cracking": 1,
+     "lubricant": 1,
+     "plastic-bar": 1,
+     "sulfur": 1
+    },
+    "graph": {
+     "nodes": [
+      {
+       "id": "advanced-oil-processing",
+       "recipeId": "advanced-oil-processing",
+       "machineId": "oil-refinery",
+       "exactMachineCount": 1.2393162393162331,
+       "ceilMachineCount": 2,
+       "inputs": [
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 12.393162393162331
+        },
+        {
+         "itemId": "crude-oil",
+         "isFluid": true,
+         "ratePerSec": 24.786324786324663
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "heavy-oil",
+         "isFluid": true,
+         "ratePerSec": 6.1965811965810005
+        },
+        {
+         "itemId": "light-oil",
+         "isFluid": true,
+         "ratePerSec": 11.153846153845999
+        },
+        {
+         "itemId": "petroleum-gas",
+         "isFluid": true,
+         "ratePerSec": 13.632478632478666
+        }
+       ]
+      },
+      {
+       "id": "lubricant",
+       "recipeId": "lubricant",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.16666666666666666,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "heavy-oil",
+         "isFluid": true,
+         "ratePerSec": 1.6666666666666665
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "lubricant",
+         "isFluid": true,
+         "ratePerSec": 1.6666666666666665
+        }
+       ]
+      },
+      {
+       "id": "electric-engine-unit",
+       "recipeId": "electric-engine-unit",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 1.4814814814814667,
+       "ceilMachineCount": 2,
+       "inputs": [
+        {
+         "itemId": "engine-unit",
+         "isFluid": false,
+         "ratePerSec": 0.11111111111111
+        },
+        {
+         "itemId": "lubricant",
+         "isFluid": true,
+         "ratePerSec": 1.6666666666666332
+        },
+        {
+         "itemId": "electronic-circuit",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "electric-engine-unit",
+         "isFluid": false,
+         "ratePerSec": 0.11111111111111
+        }
+       ]
+      },
+      {
+       "id": "heavy-oil-cracking",
+       "recipeId": "heavy-oil-cracking",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.22649572649572663,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 3.397435897436
+        },
+        {
+         "itemId": "heavy-oil",
+         "isFluid": true,
+         "ratePerSec": 4.529914529914667
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "light-oil",
+         "isFluid": true,
+         "ratePerSec": 3.397435897436
+        }
+       ]
+      },
+      {
+       "id": "light-oil-cracking",
+       "recipeId": "light-oil-cracking",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.9700854700854666,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 14.551282051281998
+        },
+        {
+         "itemId": "light-oil",
+         "isFluid": true,
+         "ratePerSec": 14.551282051281998
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "petroleum-gas",
+         "isFluid": true,
+         "ratePerSec": 9.700854700854666
+        }
+       ]
+      },
+      {
+       "id": "plastic-bar",
+       "recipeId": "plastic-bar",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.8333333333333333,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.8333333333333333
+        },
+        {
+         "itemId": "petroleum-gas",
+         "isFluid": true,
+         "ratePerSec": 16.666666666666664
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "plastic-bar",
+         "isFluid": false,
+         "ratePerSec": 1.6666666666666665
+        }
+       ]
+      },
+      {
+       "id": "sulfur",
+       "recipeId": "sulfur",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.22222222222221666,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 6.666666666666334
+        },
+        {
+         "itemId": "petroleum-gas",
+         "isFluid": true,
+         "ratePerSec": 6.666666666666334
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "sulfur",
+         "isFluid": false,
+         "ratePerSec": 0.4444444444444333
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "water",
+       "ratePerSec": 37.008547008546664,
+       "isFluid": true
+      },
+      {
+       "itemId": "crude-oil",
+       "ratePerSec": 24.786324786324663,
+       "isFluid": true
+      },
+      {
+       "itemId": "engine-unit",
+       "ratePerSec": 0.11111111111111,
+       "isFluid": false
+      },
+      {
+       "itemId": "electronic-circuit",
+       "ratePerSec": 0.22222222222222,
+       "isFluid": false
+      },
+      {
+       "itemId": "coal",
+       "ratePerSec": 0.8333333333333333,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "electric-engine-unit",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "electric-engine-unit",
+       "ratePerSec": 0.11111111111111,
+       "isFluid": false
+      },
+      {
+       "fromNodeId": "plastic-bar",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "plastic-bar",
+       "ratePerSec": 1.6666666666666665,
+       "isFluid": false
+      },
+      {
+       "fromNodeId": "sulfur",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "sulfur",
+       "ratePerSec": 0.4444444444444333,
+       "isFluid": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "0-2-g3-electronic-circuit",
+    "copies": 1,
+    "shares": {
+     "copper-cable": 1,
+     "copper-plate": 1,
+     "electronic-circuit": 1,
+     "iron-plate": 0.1818181818181843
+    },
+    "graph": {
+     "nodes": [
+      {
+       "id": "iron-plate",
+       "recipeId": "iron-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 0.3555555555555563,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "iron-ore",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222118
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.008000000000000108
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222118
+        }
+       ]
+      },
+      {
+       "id": "copper-plate",
+       "recipeId": "copper-plate",
+       "machineId": "steel-furnace",
+       "exactMachineCount": 0.5333333333333333,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "copper-ore",
+         "isFluid": false,
+         "ratePerSec": 0.33333333333333
+        },
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.011999999999999999
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "copper-plate",
+         "isFluid": false,
+         "ratePerSec": 0.33333333333333
+        }
+       ]
+      },
+      {
+       "id": "copper-cable",
+       "recipeId": "copper-cable",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 0.22222222222222,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "copper-plate",
+         "isFluid": false,
+         "ratePerSec": 0.33333333333333
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "copper-cable",
+         "isFluid": false,
+         "ratePerSec": 0.6666666666666666
+        }
+       ]
+      },
+      {
+       "id": "electronic-circuit",
+       "recipeId": "electronic-circuit",
+       "machineId": "assembling-machine-2",
+       "exactMachineCount": 0.14814814814814664,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222
+        },
+        {
+         "itemId": "copper-cable",
+         "isFluid": false,
+         "ratePerSec": 0.6666666666666666
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "electronic-circuit",
+         "isFluid": false,
+         "ratePerSec": 0.22222222222222
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "iron-ore",
+       "ratePerSec": 0.22222222222222118,
+       "isFluid": false
+      },
+      {
+       "itemId": "coal",
+       "ratePerSec": 0.020000000000000108,
+       "isFluid": false
+      },
+      {
+       "itemId": "copper-ore",
+       "ratePerSec": 0.33333333333333,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "electronic-circuit",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "electronic-circuit",
+       "ratePerSec": 0.22222222222222,
+       "isFluid": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "0-2-g4-all",
+    "copies": 1,
+    "shares": {},
+    "graph": {
+     "nodes": [
+      {
+       "id": "advanced-oil-processing",
+       "recipeId": "advanced-oil-processing",
+       "machineId": "oil-refinery",
+       "exactMachineCount": 0.4558404558404666,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 4.558404558404666
+        },
+        {
+         "itemId": "crude-oil",
+         "isFluid": true,
+         "ratePerSec": 9.116809116809332
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "heavy-oil",
+         "isFluid": true,
+         "ratePerSec": 2.2792022792023
+        },
+        {
+         "itemId": "light-oil",
+         "isFluid": true,
+         "ratePerSec": 4.102564102563999
+        },
+        {
+         "itemId": "petroleum-gas",
+         "isFluid": true,
+         "ratePerSec": 5.014245014245
+        }
+       ]
+      },
+      {
+       "id": "heavy-oil-cracking",
+       "recipeId": "heavy-oil-cracking",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.11396011396011665,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 1.709401709401733
+        },
+        {
+         "itemId": "heavy-oil",
+         "isFluid": true,
+         "ratePerSec": 2.2792022792023
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "light-oil",
+         "isFluid": true,
+         "ratePerSec": 1.709401709401733
+        }
+       ]
+      },
+      {
+       "id": "light-oil-cracking",
+       "recipeId": "light-oil-cracking",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.3874643874644,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 5.811965811965999
+        },
+        {
+         "itemId": "light-oil",
+         "isFluid": true,
+         "ratePerSec": 5.811965811965999
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "petroleum-gas",
+         "isFluid": true,
+         "ratePerSec": 3.8746438746439997
+        }
+       ]
+      },
+      {
+       "id": "plastic-bar",
+       "recipeId": "plastic-bar",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.4444444444444333,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.4444444444444333
+        },
+        {
+         "itemId": "petroleum-gas",
+         "isFluid": true,
+         "ratePerSec": 8.888888888889
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "plastic-bar",
+         "isFluid": false,
+         "ratePerSec": 0.8888888888888999
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "water",
+       "ratePerSec": 12.079772079772399,
+       "isFluid": true
+      },
+      {
+       "itemId": "crude-oil",
+       "ratePerSec": 9.116809116809332,
+       "isFluid": true
+      },
+      {
+       "itemId": "coal",
+       "ratePerSec": 0.4444444444444333,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "plastic-bar",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "plastic-bar",
+       "ratePerSec": 0.8888888888888999,
+       "isFluid": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "0-2-g5-all",
+    "copies": 1,
+    "shares": {},
+    "graph": {
+     "nodes": [
+      {
+       "id": "advanced-oil-processing",
+       "recipeId": "advanced-oil-processing",
+       "machineId": "oil-refinery",
+       "exactMachineCount": 0.08547008547008333,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 0.8547008547008332
+        },
+        {
+         "itemId": "crude-oil",
+         "isFluid": true,
+         "ratePerSec": 1.7094017094017
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "heavy-oil",
+         "isFluid": true,
+         "ratePerSec": 0.42735042735043327
+        },
+        {
+         "itemId": "light-oil",
+         "isFluid": true,
+         "ratePerSec": 0.7692307692307666
+        },
+        {
+         "itemId": "petroleum-gas",
+         "isFluid": true,
+         "ratePerSec": 0.9401709401709333
+        }
+       ]
+      },
+      {
+       "id": "heavy-oil-cracking",
+       "recipeId": "heavy-oil-cracking",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.021367521367521,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 0.32051282051281665
+        },
+        {
+         "itemId": "heavy-oil",
+         "isFluid": true,
+         "ratePerSec": 0.42735042735043327
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "light-oil",
+         "isFluid": true,
+         "ratePerSec": 0.32051282051281665
+        }
+       ]
+      },
+      {
+       "id": "light-oil-cracking",
+       "recipeId": "light-oil-cracking",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.07264957264957334,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 1.0897435897435666
+        },
+        {
+         "itemId": "light-oil",
+         "isFluid": true,
+         "ratePerSec": 1.0897435897435666
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "petroleum-gas",
+         "isFluid": true,
+         "ratePerSec": 0.7264957264957334
+        }
+       ]
+      },
+      {
+       "id": "sulfur",
+       "recipeId": "sulfur",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.05555555555555333,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 1.6666666666666332
+        },
+        {
+         "itemId": "petroleum-gas",
+         "isFluid": true,
+         "ratePerSec": 1.6666666666666332
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "sulfur",
+         "isFluid": false,
+         "ratePerSec": 0.11111111111111
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "water",
+       "ratePerSec": 3.9316239316238497,
+       "isFluid": true
+      },
+      {
+       "itemId": "crude-oil",
+       "ratePerSec": 1.7094017094017,
+       "isFluid": true
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "sulfur",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "sulfur",
+       "ratePerSec": 0.11111111111111,
+       "isFluid": false
+      }
+     ]
+    }
+   }
+  ],
+  "links": [
+   {
+    "itemId": "flying-robot-frame",
+    "from": "g0-flying-robot-frame",
+    "to": "g0-utility-science-pack",
+    "belts": 1,
+    "rate": 0.11111111111111
+   },
+   {
+    "itemId": "copper-plate",
+    "from": "g0-copper-plate--utility-science-pack",
+    "to": "g0-utility-science-pack",
+    "belts": 1,
+    "rate": 6.666666666666666
+   },
+   {
+    "itemId": "steel-plate",
+    "from": "g0-steel-plate--utility-science-pack",
+    "to": "g0-utility-science-pack",
+    "belts": 1,
+    "rate": 0.6666666666666666
+   },
+   {
+    "itemId": "advanced-circuit",
+    "from": "g2-advanced-circuit",
+    "to": "g2-processing-unit",
+    "belts": 1,
+    "rate": 0.4444444444444333
+   },
+   {
+    "itemId": "copper-cable",
+    "from": "g2-copper-cable",
+    "to": "g2-advanced-circuit",
+    "belts": 2,
+    "rate": 2.2222222222222747,
+    "merge": true
+   },
+   {
+    "itemId": "copper-cable",
+    "from": "g2-copper-cable",
+    "to": "g2-processing-unit",
+    "belts": 2,
+    "rate": 6.666666666666625
+   },
+   {
+    "itemId": "iron-plate",
+    "from": "g2-iron-plate--processing-unit",
+    "to": "g2-processing-unit",
+    "belts": 1,
+    "rate": 4.466666666666638
+   },
+   {
+    "itemId": "electronic-circuit",
+    "from": "g3-electronic-circuit",
+    "to": "g3-electric-engine-unit",
+    "belts": 1,
+    "rate": 0.22222222222222
+   },
+   {
+    "itemId": "engine-unit",
+    "from": "g3-engine-unit",
+    "to": "g3-electric-engine-unit",
+    "belts": 1,
+    "rate": 0.11111111111111
+   },
+   {
+    "itemId": "electric-engine-unit",
+    "from": "g3-electric-engine-unit",
+    "to": "g0-flying-robot-frame",
+    "belts": 1,
+    "rate": 0.11111111111111
+   },
+   {
+    "itemId": "battery",
+    "from": "g1-all",
+    "to": "g0-flying-robot-frame",
+    "belts": 1,
+    "rate": 0.22222222222222332
+   },
+   {
+    "itemId": "plastic-bar",
+    "from": "g3-electric-engine-unit",
+    "to": "g0-utility-science-pack",
+    "belts": 1,
+    "rate": 1.6666666666666665
+   },
+   {
+    "itemId": "processing-unit",
+    "from": "g2-processing-unit",
+    "to": "g0-utility-science-pack",
+    "belts": 1,
+    "rate": 0.22222222222222332
+   },
+   {
+    "itemId": "sulfur",
+    "from": "g3-electric-engine-unit",
+    "to": "g1-all",
+    "belts": 1,
+    "rate": 0.4444444444444333
+   },
+   {
+    "itemId": "plastic-bar",
+    "from": "g4-all",
+    "to": "g2-advanced-circuit",
+    "belts": 1,
+    "rate": 0.8888888888888999
+   },
+   {
+    "itemId": "sulfur",
+    "from": "g5-all",
+    "to": "g2-processing-unit",
+    "belts": 1,
+    "rate": 0.11111111111111
+   },
+   {
+    "itemId": "flying-robot-frame",
+    "from": "0-1-g0-flying-robot-frame",
+    "to": "0-1-g0-utility-science-pack",
+    "belts": 1,
+    "rate": 0.11111111111111
+   },
+   {
+    "itemId": "copper-plate",
+    "from": "0-1-g0-copper-plate--utility-science-pack",
+    "to": "0-1-g0-utility-science-pack",
+    "belts": 1,
+    "rate": 6.666666666666666
+   },
+   {
+    "itemId": "steel-plate",
+    "from": "0-1-g0-steel-plate--utility-science-pack",
+    "to": "0-1-g0-utility-science-pack",
+    "belts": 1,
+    "rate": 0.6666666666666666
+   },
+   {
+    "itemId": "advanced-circuit",
+    "from": "0-1-g2-advanced-circuit",
+    "to": "0-1-g2-processing-unit",
+    "belts": 1,
+    "rate": 0.4444444444444333
+   },
+   {
+    "itemId": "copper-cable",
+    "from": "0-1-g2-copper-cable",
+    "to": "0-1-g2-advanced-circuit",
+    "belts": 2,
+    "rate": 2.2222222222222747,
+    "merge": true
+   },
+   {
+    "itemId": "copper-cable",
+    "from": "0-1-g2-copper-cable",
+    "to": "0-1-g2-processing-unit",
+    "belts": 2,
+    "rate": 6.666666666666625
+   },
+   {
+    "itemId": "iron-plate",
+    "from": "0-1-g2-iron-plate--processing-unit",
+    "to": "0-1-g2-processing-unit",
+    "belts": 1,
+    "rate": 4.466666666666638
+   },
+   {
+    "itemId": "electronic-circuit",
+    "from": "0-1-g3-electronic-circuit",
+    "to": "0-1-g3-electric-engine-unit",
+    "belts": 1,
+    "rate": 0.22222222222222
+   },
+   {
+    "itemId": "engine-unit",
+    "from": "0-1-g3-engine-unit",
+    "to": "0-1-g3-electric-engine-unit",
+    "belts": 1,
+    "rate": 0.11111111111111
+   },
+   {
+    "itemId": "electric-engine-unit",
+    "from": "0-1-g3-electric-engine-unit",
+    "to": "0-1-g0-flying-robot-frame",
+    "belts": 1,
+    "rate": 0.11111111111111
+   },
+   {
+    "itemId": "battery",
+    "from": "0-1-g1-all",
+    "to": "0-1-g0-flying-robot-frame",
+    "belts": 1,
+    "rate": 0.22222222222222332
+   },
+   {
+    "itemId": "plastic-bar",
+    "from": "0-1-g3-electric-engine-unit",
+    "to": "0-1-g0-utility-science-pack",
+    "belts": 1,
+    "rate": 1.6666666666666665
+   },
+   {
+    "itemId": "processing-unit",
+    "from": "0-1-g2-processing-unit",
+    "to": "0-1-g0-utility-science-pack",
+    "belts": 1,
+    "rate": 0.22222222222222332
+   },
+   {
+    "itemId": "sulfur",
+    "from": "0-1-g3-electric-engine-unit",
+    "to": "0-1-g1-all",
+    "belts": 1,
+    "rate": 0.4444444444444333
+   },
+   {
+    "itemId": "plastic-bar",
+    "from": "0-1-g4-all",
+    "to": "0-1-g2-advanced-circuit",
+    "belts": 1,
+    "rate": 0.8888888888888999
+   },
+   {
+    "itemId": "sulfur",
+    "from": "0-1-g5-all",
+    "to": "0-1-g2-processing-unit",
+    "belts": 1,
+    "rate": 0.11111111111111
+   },
+   {
+    "itemId": "flying-robot-frame",
+    "from": "0-2-g0-flying-robot-frame",
+    "to": "0-2-g0-utility-science-pack",
+    "belts": 1,
+    "rate": 0.11111111111111
+   },
+   {
+    "itemId": "copper-plate",
+    "from": "0-2-g0-copper-plate--utility-science-pack",
+    "to": "0-2-g0-utility-science-pack",
+    "belts": 1,
+    "rate": 6.666666666666666
+   },
+   {
+    "itemId": "steel-plate",
+    "from": "0-2-g0-steel-plate--utility-science-pack",
+    "to": "0-2-g0-utility-science-pack",
+    "belts": 1,
+    "rate": 0.6666666666666666
+   },
+   {
+    "itemId": "advanced-circuit",
+    "from": "0-2-g2-advanced-circuit",
+    "to": "0-2-g2-processing-unit",
+    "belts": 1,
+    "rate": 0.4444444444444333
+   },
+   {
+    "itemId": "copper-cable",
+    "from": "0-2-g2-copper-cable",
+    "to": "0-2-g2-advanced-circuit",
+    "belts": 2,
+    "rate": 2.2222222222222747,
+    "merge": true
+   },
+   {
+    "itemId": "copper-cable",
+    "from": "0-2-g2-copper-cable",
+    "to": "0-2-g2-processing-unit",
+    "belts": 2,
+    "rate": 6.666666666666625
+   },
+   {
+    "itemId": "iron-plate",
+    "from": "0-2-g2-iron-plate--processing-unit",
+    "to": "0-2-g2-processing-unit",
+    "belts": 1,
+    "rate": 4.466666666666638
+   },
+   {
+    "itemId": "electronic-circuit",
+    "from": "0-2-g3-electronic-circuit",
+    "to": "0-2-g3-electric-engine-unit",
+    "belts": 1,
+    "rate": 0.22222222222222
+   },
+   {
+    "itemId": "engine-unit",
+    "from": "0-2-g3-engine-unit",
+    "to": "0-2-g3-electric-engine-unit",
+    "belts": 1,
+    "rate": 0.11111111111111
+   },
+   {
+    "itemId": "electric-engine-unit",
+    "from": "0-2-g3-electric-engine-unit",
+    "to": "0-2-g0-flying-robot-frame",
+    "belts": 1,
+    "rate": 0.11111111111111
+   },
+   {
+    "itemId": "battery",
+    "from": "0-2-g1-all",
+    "to": "0-2-g0-flying-robot-frame",
+    "belts": 1,
+    "rate": 0.22222222222222332
+   },
+   {
+    "itemId": "plastic-bar",
+    "from": "0-2-g3-electric-engine-unit",
+    "to": "0-2-g0-utility-science-pack",
+    "belts": 1,
+    "rate": 1.6666666666666665
+   },
+   {
+    "itemId": "processing-unit",
+    "from": "0-2-g2-processing-unit",
+    "to": "0-2-g0-utility-science-pack",
+    "belts": 1,
+    "rate": 0.22222222222222332
+   },
+   {
+    "itemId": "sulfur",
+    "from": "0-2-g3-electric-engine-unit",
+    "to": "0-2-g1-all",
+    "belts": 1,
+    "rate": 0.4444444444444333
+   },
+   {
+    "itemId": "plastic-bar",
+    "from": "0-2-g4-all",
+    "to": "0-2-g2-advanced-circuit",
+    "belts": 1,
+    "rate": 0.8888888888888999
+   },
+   {
+    "itemId": "sulfur",
+    "from": "0-2-g5-all",
+    "to": "0-2-g2-processing-unit",
+    "belts": 1,
+    "rate": 0.11111111111111
+   }
+  ]
+ },
+ "sha256": "9058a29b8801da44b2f2d738dc5ab4dcf124ef7151ac5101fc87d7c0eef69252",
+ "stand": {
+  "itemId": "utility-science-pack",
+  "planned": 1,
+  "measured": 1.035,
+  "tolerance": 0.025,
+  "game": "2.1.28",
+  "warmupTicks": 2160000,
+  "date": "2026-12-29",
+  "blueprintSha256": "9058a29b8801da44b2f2d738dc5ab4dcf124ef7151ac5101fc87d7c0eef69252"
+ }
+}

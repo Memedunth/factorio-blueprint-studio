@@ -1,0 +1,57 @@
+{
+ "scenario": "dense-battery1-red--battery",
+ "refine": 0,
+ "share": true,
+ "area": 220,
+ "joint": {
+  "belts": {
+   "0": [
+    [ 1, -1, 0, 0 ]
+   ],
+   "1": [
+    [ 0, -1, 0, 0, 1, 2 ]
+   ],
+   "2": [
+    [ 0, 1, 4, 0 ]
+   ],
+   "5": [
+    [ 3, -1, 0, 0 ]
+   ],
+   "6": [
+    [ 2, 1, 0, 0 ],
+    [ 1, 1, 0, 1 ]
+   ],
+   "7": [
+    [ 0, 1, 3, 0 ]
+   ]
+  },
+  "pipes": {
+   "3": [ 3, 0, 4, 0 ],
+   "4": [ 0, 2, 1, 3 ]
+  }
+ },
+ "beacons": {
+  "needs": 3,
+  "least": true
+ },
+ "search": {
+  "seed": 1,
+  "rows": 2,
+  "steps": 8000,
+  "group": 4,
+  "seconds": 0
+ },
+ "placement": {
+  "rows": [
+   [ 1, 3, 0 ],
+   [],
+   [ 2 ]
+  ],
+  "flipped": [ 1 ],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0,
+  "gaps": [ 1, 0, 0, 1 ],
+  "beaconRows": [ 1 ]
+ }
+}

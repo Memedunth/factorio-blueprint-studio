@@ -1,0 +1,36 @@
+{
+ "scenario": "research1-red-compact--logistic-science-pack",
+ "share": true,
+ "orePorts": 1,
+ "search": {
+  "seed": 1,
+  "rows": 3,
+  "steps": 8000,
+  "group": 4,
+  "seconds": 1.6
+ },
+ "placement": {
+  "rows": [
+   [ 0, 4, 5 ],
+   [ 1, 2, 9, 8 ],
+   [ 7, 6, 3 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0
+ },
+ "choices": {
+  "0": "0Eb",
+  "1": "0Eb",
+  "2": "1Eb",
+  "3": "2Etb|1Wt",
+  "4": "3Wt",
+  "5": "0Eb",
+  "6": "1Et|2E|3Wt",
+  "7": "3Et|2Etb",
+  "9": "1Wb"
+ },
+ "refine": 0,
+ "area": 450
+}

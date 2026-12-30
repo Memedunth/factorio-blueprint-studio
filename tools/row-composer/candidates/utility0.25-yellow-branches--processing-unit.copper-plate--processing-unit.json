@@ -1,0 +1,38 @@
+{
+ "scenario": "utility0.25-yellow-branches--processing-unit.copper-plate--processing-unit",
+ "share": true,
+ "orePorts": 1,
+ "search": {
+  "seed": 1,
+  "rows": 1,
+  "steps": 60000,
+  "group": 4,
+  "seconds": 0.21,
+  "dropped": 25
+ },
+ "placement": {
+  "rows": [
+   [ 0, 1 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0
+ },
+ "joint": {
+  "belts": {
+   "0": [
+    [ 1, 1, 2, 0, 1 ]
+   ],
+   "1": [
+    [ 0, 1, 2, 0, 1 ]
+   ],
+   "2": [
+    [ 0, -1, 0, 0, 1 ]
+   ]
+  },
+  "pipes": {}
+ },
+ "refine": 0,
+ "area": 28
+}

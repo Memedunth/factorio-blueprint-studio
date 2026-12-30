@@ -1,0 +1,51 @@
+{
+ "scenario": "utility0.25-yellow-branches--flying-robot-frame.engine-unit",
+ "share": true,
+ "orePorts": 1,
+ "search": {
+  "seed": 1,
+  "rows": 3,
+  "steps": 60000,
+  "group": 4,
+  "seconds": 0.54,
+  "dropped": 25
+ },
+ "placement": {
+  "rows": [
+   [ 2, 1, 0 ],
+   [ 4, 3 ],
+   [ 6, 5 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0,
+  "gaps": [ 0, 0, 1, 0, 0, 0, 0 ]
+ },
+ "joint": {
+  "belts": {
+   "0": [
+    [ 0, -1, 0, 0, 1 ]
+   ],
+   "1": [
+    [ 0, -1, 0, 0, 1, 2 ]
+   ],
+   "2": [
+    [ 1, -1, 1, 0, 1, 2, 3, 4 ]
+   ],
+   "3": [
+    [ 1, 1, 2, 0 ],
+    [ 2, -1, 4, 2, 3, 1 ]
+   ],
+   "5": [
+    [ 2, 1, 1, 0, 1, 2 ]
+   ],
+   "6": [
+    [ 3, -1, 1, 0, 1 ]
+   ]
+  },
+  "pipes": {}
+ },
+ "refine": 0,
+ "area": 147
+}

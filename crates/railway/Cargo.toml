@@ -1,0 +1,20 @@
+[package]
+name = "fbs-railway"
+version = "0.1.0"
+description = "Railway traffic kernel of Factorio Blueprint Studio: flow model, deadlock search and signal search"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+# Bindings for the wasm32 build; the native build and the tests do not need them.
+wasm = ["dep:wasm-bindgen"]
+
+[dependencies]
+wasm-bindgen = { version = "=0.2.100", optional = true }
+
+[dev-dependencies]
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }

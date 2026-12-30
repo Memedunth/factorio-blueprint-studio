@@ -1,0 +1,49 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`cracking whose cracked fluid is a raw fluid of the surface > Fulgora heavy-oil-cracking at 0.1 light oil/s > ASCII 1`] = `
+"ooooo.
+....o.
+ooo.o.
+..o.o.
+..CCC.
+..CCCP
+..CCC.
+..o...
+..oooo"
+`;
+
+exports[`cracking whose cracked fluid is a raw fluid of the surface > Fulgora heavy-oil-cracking at 1 light oil/s > ASCII 1`] = `
+"ooooo.
+....o.
+ooo.o.
+..o.o.
+..CCC.
+..CCCP
+..CCC.
+..o...
+..oooo"
+`;
+
+exports[`cracking whose cracked fluid is a raw fluid of the surface > Fulgora heavy-oil-cracking at 3.17 light oil/s > ASCII 1`] = `
+"ooooo.
+....o.
+ooo.o.
+..o.o.
+..CCC.
+..CCCP
+..CCC.
+..o...
+..oooo"
+`;
+
+exports[`cracking whose cracked fluid is a raw fluid of the surface > Fulgora heavy-oil-cracking at 30 light oil/s > ASCII 1`] = `
+"ooooooooo.
+....o...o.
+ooo→o←o.o.
+..o.o.o.o.
+..CCC.CCC.
+..CCCPCCC.
+..CCC.CCC.
+..o...o...
+..oooooooo"
+`;

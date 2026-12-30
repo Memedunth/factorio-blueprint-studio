@@ -1,0 +1,38 @@
+{
+ "set": "inserter-filter",
+ "factorioVersion": "2.1.25",
+ "blueprintOffset": {
+  "x": 0,
+  "y": 0
+ },
+ "entities": [
+  {
+   "entityNumber": 1,
+   "name": "bulk-inserter",
+   "type": "inserter",
+   "position": {
+    "x": 0.5,
+    "y": 0.5
+   },
+   "direction": 0,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     0.3515625,
+     0.3515625
+    ],
+    [
+     0.6484375,
+     0.6484375
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  }
+ ]
+}

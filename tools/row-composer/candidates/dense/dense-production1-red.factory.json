@@ -1,0 +1,104 @@
+{
+ "scenario": "dense-production1-red",
+ "request": {
+  "itemId": "production-science-pack",
+  "ratePerSecond": 1,
+  "options": "red"
+ },
+ "order": [
+  "steel-plate#0",
+  "steel-plate#1",
+  "production-science-pack#0",
+  "advanced-circuit#0"
+ ],
+ "area": 2496,
+ "tracks": 1,
+ "mouth": 1,
+ "columns": {
+  "towers": [
+   [
+    {
+     "left": [],
+     "right": [
+      "steel-plate#0",
+      "steel-plate#1",
+      "production-science-pack#0",
+      "advanced-circuit#0"
+     ],
+     "seam": 0
+    }
+   ]
+  ]
+ },
+ "partition": {
+  "workshops": [
+   {
+    "id": "steel-plate",
+    "copies": 2,
+    "shares": {
+     "iron-plate": 0.42241379310344795,
+     "steel-plate": 0.5
+    }
+   },
+   {
+    "id": "advanced-circuit",
+    "copies": 1,
+    "shares": {
+     "advanced-circuit": 1,
+     "advanced-oil-processing": 1,
+     "copper-cable": 0.846715328467153,
+     "copper-plate": 0.8467153284671529,
+     "electronic-circuit": 0.7407407407407399,
+     "heavy-oil-cracking": 1,
+     "iron-plate": 0.08275862068965606,
+     "light-oil-cracking": 1,
+     "plastic-bar": 1
+    }
+   },
+   {
+    "id": "production-science-pack",
+    "copies": 1,
+    "shares": {
+     "copper-cable": 0.153284671532847,
+     "copper-plate": 0.153284671532847,
+     "electric-furnace": 1,
+     "electronic-circuit": 0.2592592592592601,
+     "iron-plate": 0.0724137931034481,
+     "iron-stick": 1,
+     "production-science-pack": 1,
+     "productivity-module": 1,
+     "rail": 1,
+     "stone-brick": 1
+    }
+   }
+  ],
+  "links": [
+   {
+    "itemId": "advanced-circuit",
+    "from": "advanced-circuit",
+    "to": "production-science-pack",
+    "belts": 1,
+    "rate": 2.3809523809524
+   },
+   {
+    "itemId": "steel-plate",
+    "from": "steel-plate",
+    "to": "production-science-pack",
+    "belts": 2,
+    "rate": 2.9761904761905003,
+    "merge": true
+   }
+  ]
+ },
+ "sha256": "d5899a2e51c55a283d82eea80c820d1b7f561d99ca9dec233103f401861b01c4",
+ "stand": {
+  "itemId": "production-science-pack",
+  "planned": 1,
+  "measured": 1.035,
+  "tolerance": 0.025,
+  "game": "2.1.28",
+  "warmupTicks": 1440000,
+  "date": "2026-12-29",
+  "blueprintSha256": "d5899a2e51c55a283d82eea80c820d1b7f561d99ca9dec233103f401861b01c4"
+ }
+}

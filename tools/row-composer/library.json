@@ -1,0 +1,512 @@
+[
+ {
+  "scenario": "ac0.5-yellow-compact",
+  "kind": "whole",
+  "sha256": "0ef1e685066ecc1ee58efd45025bafbd54a15b55370075b3948747429167333b",
+  "stand": {
+   "itemId": "advanced-circuit",
+   "planned": 0.5,
+   "measured": 0.5,
+   "tolerance": 0.025,
+   "game": "2.1.25",
+   "warmupTicks": 216000,
+   "date": "2026-12-16",
+   "blueprintSha256": "0ef1e685066ecc1ee58efd45025bafbd54a15b55370075b3948747429167333b"
+  }
+ },
+ {
+  "scenario": "automation-1.32-red-compact",
+  "kind": "whole",
+  "sha256": "c9147f3c65a574e2e96e96e8f4adcd55128c2df3e0884a9d03ea6416050ba9dc",
+  "stand": {
+   "itemId": "automation-science-pack",
+   "planned": 1.32,
+   "measured": 1.32,
+   "tolerance": 0.025,
+   "game": "2.1.25",
+   "warmupTicks": 73800,
+   "date": "2026-12-16",
+   "blueprintSha256": "c9147f3c65a574e2e96e96e8f4adcd55128c2df3e0884a9d03ea6416050ba9dc"
+  }
+ },
+ {
+  "scenario": "automation-pack-red-compact",
+  "kind": "whole",
+  "sha256": "5e66a0fcff3628533ab03f4b602e7b2399f2abab2660dc78e788125fbd8c8eca",
+  "stand": {
+   "itemId": "automation-science-pack",
+   "planned": 1,
+   "measured": 1,
+   "tolerance": 0.025,
+   "game": "2.1.25",
+   "warmupTicks": 73800,
+   "date": "2026-12-16",
+   "blueprintSha256": "5e66a0fcff3628533ab03f4b602e7b2399f2abab2660dc78e788125fbd8c8eca"
+  }
+ },
+ {
+  "scenario": "chemical-pack-red-compact",
+  "kind": "whole",
+  "sha256": "55003edfe598da1c7261ba77a8f5010158166f52578772cf6c666f2af9e74253",
+  "stand": {
+   "itemId": "chemical-science-pack",
+   "planned": 1,
+   "measured": 0.999,
+   "tolerance": 0.025,
+   "game": "2.1.25",
+   "warmupTicks": 216000,
+   "date": "2026-12-16",
+   "blueprintSha256": "55003edfe598da1c7261ba77a8f5010158166f52578772cf6c666f2af9e74253"
+  }
+ },
+ {
+  "scenario": "ec2.5-yellow-compact",
+  "kind": "whole",
+  "sha256": "e29b4d1d510123985271a02d7559de665735492b6a4006493bac14e0ae122660",
+  "stand": {
+   "itemId": "electronic-circuit",
+   "planned": 2.5,
+   "measured": 2.5,
+   "tolerance": 0.025,
+   "game": "2.1.25",
+   "warmupTicks": 108000,
+   "date": "2026-12-16",
+   "blueprintSha256": "e29b4d1d510123985271a02d7559de665735492b6a4006493bac14e0ae122660"
+  }
+ },
+ {
+  "scenario": "ec4.3-red-compact",
+  "kind": "whole",
+  "sha256": "4bc6a1215e69c7e376506db3108772ee3466d5b0972cc4b261d6c1a02ea9cfc6",
+  "stand": {
+   "itemId": "electronic-circuit",
+   "planned": 4.3,
+   "measured": 4.3,
+   "tolerance": 0.025,
+   "game": "2.1.25",
+   "warmupTicks": 73800,
+   "date": "2026-12-16",
+   "blueprintSha256": "4bc6a1215e69c7e376506db3108772ee3466d5b0972cc4b261d6c1a02ea9cfc6"
+  }
+ },
+ {
+  "scenario": "iron15-red-compact",
+  "kind": "whole",
+  "sha256": "2666b085e72d2ed001f770efdabb3da9ad66c971722beae5148d10deb1411bb7",
+  "stand": {
+   "itemId": "iron-plate",
+   "planned": 15,
+   "measured": 14.998,
+   "tolerance": 0.025,
+   "game": "2.1.25",
+   "warmupTicks": 73800,
+   "date": "2026-12-16",
+   "blueprintSha256": "2666b085e72d2ed001f770efdabb3da9ad66c971722beae5148d10deb1411bb7"
+  }
+ },
+ {
+  "scenario": "iron15-yellow-compact",
+  "kind": "whole",
+  "sha256": "a780e4264f1fa0c08ad108052e284b2dab4f082f04a299bfc165c80e15dda327",
+  "stand": {
+   "itemId": "iron-plate",
+   "planned": 15,
+   "measured": 15,
+   "tolerance": 0.025,
+   "game": "2.1.25",
+   "warmupTicks": 115200,
+   "date": "2026-12-16",
+   "blueprintSha256": "a780e4264f1fa0c08ad108052e284b2dab4f082f04a299bfc165c80e15dda327"
+  }
+ },
+ {
+  "scenario": "iron3.29-red-compact",
+  "kind": "whole",
+  "sha256": "1091e8adf6367ad9788b43dad85218728b4c8018d5f9bd5ed48d7ac510dedc31",
+  "stand": {
+   "itemId": "iron-plate",
+   "planned": 3.29,
+   "measured": 3.29,
+   "tolerance": 0.025,
+   "game": "2.1.25",
+   "warmupTicks": 72000,
+   "date": "2026-12-16",
+   "blueprintSha256": "1091e8adf6367ad9788b43dad85218728b4c8018d5f9bd5ed48d7ac510dedc31"
+  }
+ },
+ {
+  "scenario": "logistic-1.06-red-compact",
+  "kind": "whole",
+  "sha256": "6d8ab931ba1df56e755fcac429f56ee87c5adc773fb72bc75b58672ceecfbe2b",
+  "stand": {
+   "itemId": "logistic-science-pack",
+   "planned": 1.06,
+   "measured": 1.06,
+   "tolerance": 0.025,
+   "game": "2.1.25",
+   "warmupTicks": 99000,
+   "date": "2026-12-16",
+   "blueprintSha256": "6d8ab931ba1df56e755fcac429f56ee87c5adc773fb72bc75b58672ceecfbe2b"
+  }
+ },
+ {
+  "scenario": "logistic-pack-red-compact",
+  "kind": "whole",
+  "sha256": "f984b6127dcd3b11a4a8a891eedb6900bbd93fe55b06871eb0ae9827a96e16ef",
+  "stand": {
+   "itemId": "logistic-science-pack",
+   "planned": 1,
+   "measured": 0.999,
+   "tolerance": 0.025,
+   "game": "2.1.25",
+   "warmupTicks": 93600,
+   "date": "2026-12-16",
+   "blueprintSha256": "f984b6127dcd3b11a4a8a891eedb6900bbd93fe55b06871eb0ae9827a96e16ef"
+  }
+ },
+ {
+  "scenario": "military-1.09-red-compact",
+  "kind": "whole",
+  "sha256": "c249c8676cc05329a5bce8fe8be5b835432a9b330947de871e5b5cbb9cd71386",
+  "stand": {
+   "itemId": "military-science-pack",
+   "planned": 1.09,
+   "measured": 1.089,
+   "tolerance": 0.025,
+   "game": "2.1.25",
+   "warmupTicks": 131400,
+   "date": "2026-12-16",
+   "blueprintSha256": "c249c8676cc05329a5bce8fe8be5b835432a9b330947de871e5b5cbb9cd71386"
+  }
+ },
+ {
+  "scenario": "military-pack-red-compact",
+  "kind": "whole",
+  "sha256": "dba922aea282bd72e82f5adf666171c6d044ec4a2456e82ff5f8f579e2b1c854",
+  "stand": {
+   "itemId": "military-science-pack",
+   "planned": 1,
+   "measured": 1.001,
+   "tolerance": 0.025,
+   "game": "2.1.25",
+   "warmupTicks": 95400,
+   "date": "2026-12-16",
+   "blueprintSha256": "dba922aea282bd72e82f5adf666171c6d044ec4a2456e82ff5f8f579e2b1c854"
+  }
+ },
+ {
+  "scenario": "plastic6-yellow-compact",
+  "kind": "whole",
+  "sha256": "23e3961b34d9603460909fea8974f2e45c1300653e3a00467b121a2a37560fbc",
+  "stand": {
+   "itemId": "plastic-bar",
+   "planned": 6,
+   "measured": 6,
+   "tolerance": 0.025,
+   "game": "2.1.25",
+   "warmupTicks": 216000,
+   "date": "2026-12-16",
+   "blueprintSha256": "23e3961b34d9603460909fea8974f2e45c1300653e3a00467b121a2a37560fbc"
+  }
+ },
+ {
+  "scenario": "production-pack-red-compact",
+  "kind": "stack",
+  "sha256": "8f740e4e59411b5675b09c45fa43c48b7748f5111c77b5b49f6fc14321451337",
+  "stand": {
+   "itemId": "production-science-pack",
+   "planned": 1,
+   "measured": 0.982,
+   "tolerance": 0.025,
+   "game": "2.1.25",
+   "warmupTicks": 252000,
+   "date": "2026-12-16",
+   "blueprintSha256": "8f740e4e59411b5675b09c45fa43c48b7748f5111c77b5b49f6fc14321451337"
+  }
+ },
+ {
+  "scenario": "pu2-red-compact-d1",
+  "kind": "stack",
+  "sha256": "0a3b4e8593993e1b67461deecce8451647f325bf6fa3fc8bcc30f06b1b8eb54f",
+  "stand": {
+   "itemId": "processing-unit",
+   "planned": 2,
+   "measured": 2,
+   "tolerance": 0.025,
+   "game": "2.1.25",
+   "warmupTicks": 219600,
+   "date": "2026-12-16",
+   "blueprintSha256": "0a3b4e8593993e1b67461deecce8451647f325bf6fa3fc8bcc30f06b1b8eb54f"
+  }
+ },
+ {
+  "scenario": "steel0.75-red-compact",
+  "kind": "whole",
+  "sha256": "6543c5caee64784f7bb4687204f03b394b67643fd71df6162013f2a19858951d",
+  "stand": {
+   "itemId": "steel-plate",
+   "planned": 0.75,
+   "measured": 0.75,
+   "tolerance": 0.025,
+   "game": "2.1.25",
+   "warmupTicks": 73800,
+   "date": "2026-12-16",
+   "blueprintSha256": "6543c5caee64784f7bb4687204f03b394b67643fd71df6162013f2a19858951d"
+  }
+ },
+ {
+  "scenario": "lds-red-compact",
+  "kind": "whole",
+  "sha256": "33d08afe827ad05120398d8e9037c90e516935e93d18d064586e08b055b29afb",
+  "stand": {
+   "itemId": "low-density-structure",
+   "planned": 1,
+   "measured": 1,
+   "tolerance": 0.025,
+   "game": "2.1.25",
+   "warmupTicks": 216000,
+   "date": "2026-12-17",
+   "blueprintSha256": "33d08afe827ad05120398d8e9037c90e516935e93d18d064586e08b055b29afb"
+  }
+ },
+ {
+  "scenario": "rocket-fuel-red-compact",
+  "kind": "whole",
+  "sha256": "0e00b3f98ae38cc3faf518260a841441920f3520cb53fc8028932dc577c6ad21",
+  "stand": {
+   "itemId": "rocket-fuel",
+   "planned": 1,
+   "measured": 1,
+   "tolerance": 0.025,
+   "game": "2.1.25",
+   "warmupTicks": 216000,
+   "date": "2026-12-17",
+   "blueprintSha256": "0e00b3f98ae38cc3faf518260a841441920f3520cb53fc8028932dc577c6ad21"
+  }
+ },
+ {
+  "scenario": "utility-pack-red-compact",
+  "kind": "stack",
+  "sha256": "b10237492f71821be34df14219fda4f84e282faf48c8b4716acc56cb08045711",
+  "stand": {
+   "itemId": "utility-science-pack",
+   "planned": 1,
+   "measured": 1,
+   "tolerance": 0.025,
+   "game": "2.1.25",
+   "warmupTicks": 216000,
+   "date": "2026-12-17",
+   "blueprintSha256": "b10237492f71821be34df14219fda4f84e282faf48c8b4716acc56cb08045711"
+  }
+ },
+ {
+  "scenario": "research1-red-compact",
+  "kind": "stack",
+  "sha256": "9f5955596eafabc17437698ca63b4e3f2f734d09ab4383dd4ceb1a3ff8618936",
+  "stand": {
+   "itemId": "research",
+   "planned": 1,
+   "measured": 0.983592,
+   "tolerance": 0.025,
+   "game": "2.1.25",
+   "warmupTicks": 219600,
+   "date": "2026-12-17",
+   "blueprintSha256": "9f5955596eafabc17437698ca63b4e3f2f734d09ab4383dd4ceb1a3ff8618936"
+  }
+ },
+ {
+  "scenario": "rocket-part0.1-red-compact",
+  "kind": "stack",
+  "sha256": "3ccc0b1d2125c3aa53c8d13e9048f61bf907f69a5d29db36cfb104dd5a0fe3a7",
+  "stand": {
+   "itemId": "rocket-part",
+   "planned": 0.1,
+   "measured": 0.098333,
+   "tolerance": 0.025,
+   "game": "2.1.25",
+   "warmupTicks": 216000,
+   "date": "2026-12-17",
+   "blueprintSha256": "3ccc0b1d2125c3aa53c8d13e9048f61bf907f69a5d29db36cfb104dd5a0fe3a7"
+  }
+ },
+ {
+  "scenario": "automation-pack-yellow-compact",
+  "kind": "whole",
+  "sha256": "2a5441875dc8ecd17b67a235d61391bb172294eac8544274f1e2ac4d6dfd8169",
+  "stand": {
+   "itemId": "automation-science-pack",
+   "planned": 1,
+   "measured": 0.999444,
+   "tolerance": 0.025,
+   "game": "2.1.25",
+   "warmupTicks": 153000,
+   "date": "2026-12-18",
+   "blueprintSha256": "2a5441875dc8ecd17b67a235d61391bb172294eac8544274f1e2ac4d6dfd8169"
+  }
+ },
+ {
+  "scenario": "logistic-pack-yellow-compact",
+  "kind": "stack",
+  "sha256": "1d3d2a2bf0cac32b3e5917d1a09686815e5456720095e325474823406eb481c1",
+  "stand": {
+   "itemId": "logistic-science-pack",
+   "planned": 1,
+   "measured": 1,
+   "tolerance": 0.025,
+   "game": "2.1.25",
+   "warmupTicks": 115200,
+   "date": "2026-12-18",
+   "blueprintSha256": "1d3d2a2bf0cac32b3e5917d1a09686815e5456720095e325474823406eb481c1"
+  }
+ },
+ {
+  "scenario": "chemical0.5-yellow-compact",
+  "kind": "stack",
+  "sha256": "a65a8e603fc3cf064dcd79c3b376268c277426c42e02cc7a44546eb7ecd1c1c3",
+  "stand": {
+   "itemId": "chemical-science-pack",
+   "planned": 0.5,
+   "measured": 0.500833,
+   "tolerance": 0.025,
+   "game": "2.1.25",
+   "warmupTicks": 219600,
+   "date": "2026-12-18",
+   "blueprintSha256": "a65a8e603fc3cf064dcd79c3b376268c277426c42e02cc7a44546eb7ecd1c1c3"
+  }
+ },
+ {
+  "scenario": "production0.25-yellow-compact",
+  "kind": "stack",
+  "sha256": "99b36cb5bc62fb3581aa0f8c3ca92a9b2fdd742824398495b3dc6097d04e9217",
+  "stand": {
+   "itemId": "production-science-pack",
+   "planned": 0.25,
+   "measured": 0.250417,
+   "tolerance": 0.025,
+   "game": "2.1.25",
+   "warmupTicks": 223200,
+   "date": "2026-12-18",
+   "blueprintSha256": "99b36cb5bc62fb3581aa0f8c3ca92a9b2fdd742824398495b3dc6097d04e9217"
+  }
+ },
+ {
+  "scenario": "lds0.5-yellow-compact",
+  "kind": "stack",
+  "sha256": "1eec86b3529afaae46adfa5994ca735540f7ba2505159e585bf00b2ca3141745",
+  "stand": {
+   "itemId": "low-density-structure",
+   "planned": 0.5,
+   "measured": 0.5,
+   "tolerance": 0.025,
+   "game": "2.1.25",
+   "warmupTicks": 216000,
+   "date": "2026-12-18",
+   "blueprintSha256": "1eec86b3529afaae46adfa5994ca735540f7ba2505159e585bf00b2ca3141745"
+  }
+ },
+ {
+  "scenario": "rocket-fuel0.5-yellow-compact",
+  "kind": "whole",
+  "sha256": "630980e5f0cb0a4847757cc089684230b39659d3f5060628c583bdfe9dc6e69c",
+  "stand": {
+   "itemId": "rocket-fuel",
+   "planned": 0.5,
+   "measured": 0.5,
+   "tolerance": 0.025,
+   "game": "2.1.25",
+   "warmupTicks": 216000,
+   "date": "2026-12-18",
+   "blueprintSha256": "630980e5f0cb0a4847757cc089684230b39659d3f5060628c583bdfe9dc6e69c"
+  }
+ },
+ {
+  "scenario": "ec3-yellow-compact",
+  "kind": "whole",
+  "sha256": "a7bad1708a34bc55d5cf27cc5d90432e63bfc964e135cf5e48cd558061db7ae8",
+  "stand": {
+   "itemId": "electronic-circuit",
+   "planned": 3,
+   "measured": 3,
+   "tolerance": 0.025,
+   "game": "2.1.25",
+   "warmupTicks": 115200,
+   "date": "2026-12-18",
+   "blueprintSha256": "a7bad1708a34bc55d5cf27cc5d90432e63bfc964e135cf5e48cd558061db7ae8"
+  }
+ },
+ {
+  "scenario": "ec3.75-yellow-compact",
+  "kind": "whole",
+  "sha256": "5b363d0bd49f30ce793c4ba2fdeae3f1c3f89e39d668c480bc22d471d3f4d0e3",
+  "stand": {
+   "itemId": "electronic-circuit",
+   "planned": 3.75,
+   "measured": 3.75,
+   "tolerance": 0.025,
+   "game": "2.1.25",
+   "warmupTicks": 111600,
+   "date": "2026-12-18",
+   "blueprintSha256": "5b363d0bd49f30ce793c4ba2fdeae3f1c3f89e39d668c480bc22d471d3f4d0e3"
+  }
+ },
+ {
+  "scenario": "military-pack-yellow-compact",
+  "kind": "stack",
+  "sha256": "b97c7acc7162d6101326c8257709519892df980c4cd052f1927fe00b9d22f683",
+  "stand": {
+   "itemId": "military-science-pack",
+   "planned": 1,
+   "measured": 1,
+   "tolerance": 0.025,
+   "game": "2.1.25",
+   "warmupTicks": 142200,
+   "date": "2026-12-18",
+   "blueprintSha256": "b97c7acc7162d6101326c8257709519892df980c4cd052f1927fe00b9d22f683"
+  }
+ },
+ {
+  "scenario": "pu0.25-yellow-compact",
+  "kind": "stack",
+  "sha256": "10bc09563ead7b206c91e5afda8b7bb804ea34b97d2303bc1604b468486d184a",
+  "stand": {
+   "itemId": "processing-unit",
+   "planned": 0.25,
+   "measured": 0.25,
+   "tolerance": 0.025,
+   "game": "2.1.25",
+   "warmupTicks": 216000,
+   "date": "2026-12-18",
+   "blueprintSha256": "10bc09563ead7b206c91e5afda8b7bb804ea34b97d2303bc1604b468486d184a"
+  }
+ },
+ {
+  "scenario": "production-1.01-red-compact",
+  "kind": "stack",
+  "sha256": "175686cfa224dbe1a97388899ee68f8bc1e9ab83528d7182c9d29078d5915503",
+  "stand": {
+   "itemId": "production-science-pack",
+   "planned": 1.01,
+   "measured": 1.019,
+   "tolerance": 0.025,
+   "game": "2.1.25",
+   "warmupTicks": 217800,
+   "date": "2026-12-18",
+   "blueprintSha256": "175686cfa224dbe1a97388899ee68f8bc1e9ab83528d7182c9d29078d5915503"
+  }
+ },
+ {
+  "scenario": "pu2.06-red-compact-d1",
+  "kind": "stack",
+  "sha256": "84a5175b1285bc541d85dea6fab681ce42b495fd04a9887f48321b19a2232a2f",
+  "stand": {
+   "itemId": "processing-unit",
+   "planned": 2.06,
+   "measured": 2.057,
+   "tolerance": 0.025,
+   "game": "2.1.25",
+   "warmupTicks": 216000,
+   "date": "2026-12-18",
+   "blueprintSha256": "84a5175b1285bc541d85dea6fab681ce42b495fd04a9887f48321b19a2232a2f"
+  }
+ }
+]

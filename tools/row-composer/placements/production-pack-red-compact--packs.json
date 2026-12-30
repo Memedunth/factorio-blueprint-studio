@@ -1,0 +1,24 @@
+{
+ "scenario": "production-pack-red-compact--packs",
+ "share": true,
+ "orePorts": 1,
+ "search": {
+  "seed": 5,
+  "rows": 2,
+  "steps": 60000,
+  "group": 1,
+  "seconds": 20.2
+ },
+ "placement": {
+  "rows": [
+   [ 0, 1, 2, 3 ],
+   [ 7, 6, 8, 4, 5 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0
+ },
+ "refine": 4,
+ "area": 408
+}

@@ -1,0 +1,288 @@
+{
+ "scenario": "dense-plastic-bar1-red",
+ "request": {
+  "itemId": "plastic-bar",
+  "ratePerSecond": 1,
+  "options": "red"
+ },
+ "order": [
+  "whole#0"
+ ],
+ "area": 198,
+ "tracks": 0,
+ "mouth": 1,
+ "columns": {
+  "towers": [
+   [
+    {
+     "left": [],
+     "right": [
+      "whole#0"
+     ],
+     "seam": 0
+    }
+   ]
+  ]
+ },
+ "partition": {
+  "workshops": [
+   {
+    "id": "whole",
+    "copies": 1,
+    "shares": {},
+    "graph": {
+     "nodes": [
+      {
+       "id": "advanced-oil-processing",
+       "recipeId": "advanced-oil-processing",
+       "machineId": "oil-refinery",
+       "exactMachineCount": 0.12536023438603,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 2.5698848049136
+        },
+        {
+         "itemId": "crude-oil",
+         "isFluid": true,
+         "ratePerSec": 5.1397696098272
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "heavy-oil",
+         "isFluid": true,
+         "ratePerSec": 1.6704251231939
+        },
+        {
+         "itemId": "light-oil",
+         "isFluid": true,
+         "ratePerSec": 3.0067652217489
+        },
+        {
+         "itemId": "petroleum-gas",
+         "isFluid": true,
+         "ratePerSec": 3.6749352710265
+        }
+       ],
+       "items": [
+        {
+         "id": {
+          "name": "productivity-module-3"
+         },
+         "items": {
+          "in_inventory": [
+           {
+            "inventory": 4,
+            "stack": 0
+           },
+           {
+            "inventory": 4,
+            "stack": 1
+           },
+           {
+            "inventory": 4,
+            "stack": 2
+           }
+          ]
+         }
+        }
+       ],
+       "beaconCount": 1
+      },
+      {
+       "id": "heavy-oil-cracking",
+       "recipeId": "heavy-oil-cracking",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.04074207617546,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 1.2528188423954
+        },
+        {
+         "itemId": "heavy-oil",
+         "isFluid": true,
+         "ratePerSec": 1.6704251231939
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "light-oil",
+         "isFluid": true,
+         "ratePerSec": 1.628664495114
+        }
+       ],
+       "items": [
+        {
+         "id": {
+          "name": "productivity-module-3"
+         },
+         "items": {
+          "in_inventory": [
+           {
+            "inventory": 4,
+            "stack": 0
+           },
+           {
+            "inventory": 4,
+            "stack": 1
+           },
+           {
+            "inventory": 4,
+            "stack": 2
+           }
+          ]
+         }
+        }
+       ],
+       "beaconCount": 1
+      },
+      {
+       "id": "light-oil-cracking",
+       "recipeId": "light-oil-cracking",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.1507456818492,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 4.6354297168629
+        },
+        {
+         "itemId": "light-oil",
+         "isFluid": true,
+         "ratePerSec": 4.6354297168629
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "petroleum-gas",
+         "isFluid": true,
+         "ratePerSec": 4.0173724212812
+        }
+       ],
+       "items": [
+        {
+         "id": {
+          "name": "productivity-module-3"
+         },
+         "items": {
+          "in_inventory": [
+           {
+            "inventory": 4,
+            "stack": 0
+           },
+           {
+            "inventory": 4,
+            "stack": 1
+           },
+           {
+            "inventory": 4,
+            "stack": 2
+           }
+          ]
+         }
+        }
+       ],
+       "beaconCount": 1
+      },
+      {
+       "id": "plastic-bar",
+       "recipeId": "plastic-bar",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.10834236186349,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "coal",
+         "isFluid": false,
+         "ratePerSec": 0.38461538461538
+        },
+        {
+         "itemId": "petroleum-gas",
+         "isFluid": true,
+         "ratePerSec": 7.6923076923077
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "plastic-bar",
+         "isFluid": false,
+         "ratePerSec": 1
+        }
+       ],
+       "items": [
+        {
+         "id": {
+          "name": "productivity-module-3"
+         },
+         "items": {
+          "in_inventory": [
+           {
+            "inventory": 4,
+            "stack": 0
+           },
+           {
+            "inventory": 4,
+            "stack": 1
+           },
+           {
+            "inventory": 4,
+            "stack": 2
+           }
+          ]
+         }
+        }
+       ],
+       "beaconCount": 4
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "water",
+       "ratePerSec": 8.4581333641719,
+       "isFluid": true
+      },
+      {
+       "itemId": "crude-oil",
+       "ratePerSec": 5.1397696098272,
+       "isFluid": true
+      },
+      {
+       "itemId": "coal",
+       "ratePerSec": 0.38461538461538,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "plastic-bar",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "plastic-bar",
+       "ratePerSec": 1,
+       "isFluid": false
+      }
+     ]
+    }
+   }
+  ],
+  "links": []
+ },
+ "sha256": "98c1366785776f447cab102c2a5474d284d0ff4391a9985c9abaaa5f98b909e7",
+ "stand": {
+  "itemId": "plastic-bar",
+  "planned": 1,
+  "measured": 2.5,
+  "tolerance": 0.025,
+  "game": "2.1.28",
+  "warmupTicks": 432000,
+  "date": "2026-12-29",
+  "blueprintSha256": "98c1366785776f447cab102c2a5474d284d0ff4391a9985c9abaaa5f98b909e7"
+ }
+}

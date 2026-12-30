@@ -1,0 +1,29 @@
+{
+ "scenario": "production-1.01-red-compact--steel-plate",
+ "share": true,
+ "orePorts": 1,
+ "search": {
+  "seed": 1,
+  "rows": 2,
+  "steps": 60000,
+  "group": 3,
+  "seconds": 27
+ },
+ "placement": {
+  "rows": [
+   [ 11, 12, 13, 14, 15, 4, 0, 1, 2 ],
+   [ 16, 17, 8, 9, 10, 5, 6, 7, 3 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0
+ },
+ "choices": {
+  "0": "1Wtb",
+  "1": "1Wtb",
+  "2": "1Wtb"
+ },
+ "refine": 0,
+ "area": 420
+}

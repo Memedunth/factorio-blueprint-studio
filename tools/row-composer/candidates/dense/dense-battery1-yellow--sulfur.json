@@ -1,0 +1,38 @@
+{
+ "scenario": "dense-battery1-yellow--sulfur",
+ "refine": 0,
+ "share": true,
+ "area": 280,
+ "joint": {
+  "belts": {
+   "5": [
+    [ 2, -1, 0, 0 ]
+   ]
+  },
+  "pipes": {
+   "0": [ 0, 0, 1 ],
+   "1": [ 2, 0, 1 ],
+   "2": [ 0, 4, 0 ],
+   "3": [ 0, 2, 0 ],
+   "4": [ 0, 2, 2 ]
+  }
+ },
+ "search": {
+  "seed": 1,
+  "rows": 2,
+  "steps": 8000,
+  "group": 4,
+  "seconds": 0
+ },
+ "placement": {
+  "rows": [
+   [ 0, 1 ],
+   [ 3, 5, 4, 2 ]
+  ],
+  "flipped": [ 0, 1 ],
+  "swapped": [],
+  "padLeft": 1,
+  "padRight": 0,
+  "gaps": [ 0, 2, 1, 0, 0, 0 ]
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "scenario": "chemical-pack-red-compact--engine-unit",
+ "share": true,
+ "orePorts": 1,
+ "search": {
+  "seed": 1,
+  "rows": 2,
+  "steps": 20000,
+  "group": 4,
+  "seconds": 6.4
+ },
+ "placement": {
+  "rows": [
+   [ 7, 8, 9, 6, 5 ],
+   [ 0, 1, 2, 3, 4 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0
+ },
+ "choices": {
+  "0": "2Et",
+  "1": "1Etb",
+  "2": "1Wtb",
+  "4": "0Wb",
+  "5": "0Wb"
+ },
+ "refine": 0,
+ "area": 360
+}

@@ -1,0 +1,349 @@
+[
+ {
+  "id": "site-iron30-default",
+  "intent": {
+   "layoutMode": "compact-factory",
+   "targets": [
+    {
+     "itemId": "iron-plate",
+     "ratePerSecond": 30
+    }
+   ],
+   "options": {
+    "gameVersion": "vanilla-2.0",
+    "beltTier": "yellow",
+    "preferredMachines": [
+     "assembling-machine-2",
+     "steel-furnace"
+    ],
+    "outputMode": "blueprint-book",
+    "optimizationProfile": "compact",
+    "modulePreset": "none"
+   }
+  }
+ },
+ {
+  "id": "site-iron30-red",
+  "intent": {
+   "layoutMode": "compact-factory",
+   "targets": [
+    {
+     "itemId": "iron-plate",
+     "ratePerSecond": 30
+    }
+   ],
+   "options": {
+    "gameVersion": "vanilla-2.0",
+    "beltTier": "red",
+    "preferredMachines": [
+     "assembling-machine-3",
+     "electric-furnace"
+    ],
+    "outputMode": "blueprint-book",
+    "optimizationProfile": "compact",
+    "modulePreset": "beaconed-t3",
+    "beaconDensity": "auto"
+   }
+  }
+ },
+ {
+  "id": "site-spm60-default",
+  "intent": {
+   "layoutMode": "compact-factory",
+   "targets": [
+    {
+     "itemId": "automation-science-pack",
+     "ratePerSecond": 1
+    },
+    {
+     "itemId": "logistic-science-pack",
+     "ratePerSecond": 1
+    },
+    {
+     "itemId": "military-science-pack",
+     "ratePerSecond": 1
+    },
+    {
+     "itemId": "chemical-science-pack",
+     "ratePerSecond": 1
+    },
+    {
+     "itemId": "production-science-pack",
+     "ratePerSecond": 1
+    },
+    {
+     "itemId": "utility-science-pack",
+     "ratePerSecond": 1
+    }
+   ],
+   "options": {
+    "gameVersion": "vanilla-2.0",
+    "beltTier": "yellow",
+    "preferredMachines": [
+     "assembling-machine-2",
+     "steel-furnace"
+    ],
+    "outputMode": "blueprint-book",
+    "optimizationProfile": "compact",
+    "modulePreset": "none"
+   }
+  }
+ },
+ {
+  "id": "site-spm60-red",
+  "intent": {
+   "layoutMode": "compact-factory",
+   "targets": [
+    {
+     "itemId": "automation-science-pack",
+     "ratePerSecond": 1
+    },
+    {
+     "itemId": "logistic-science-pack",
+     "ratePerSecond": 1
+    },
+    {
+     "itemId": "military-science-pack",
+     "ratePerSecond": 1
+    },
+    {
+     "itemId": "chemical-science-pack",
+     "ratePerSecond": 1
+    },
+    {
+     "itemId": "production-science-pack",
+     "ratePerSecond": 1
+    },
+    {
+     "itemId": "utility-science-pack",
+     "ratePerSecond": 1
+    }
+   ],
+   "options": {
+    "gameVersion": "vanilla-2.0",
+    "beltTier": "red",
+    "preferredMachines": [
+     "assembling-machine-3",
+     "electric-furnace"
+    ],
+    "outputMode": "blueprint-book",
+    "optimizationProfile": "compact",
+    "modulePreset": "beaconed-t3",
+    "beaconDensity": "auto"
+   }
+  }
+ },
+ {
+  "id": "site-spm60-labs-default",
+  "intent": {
+   "layoutMode": "compact-factory",
+   "targets": [
+    {
+     "itemId": "research",
+     "ratePerSecond": 1
+    }
+   ],
+   "options": {
+    "gameVersion": "vanilla-2.0",
+    "beltTier": "yellow",
+    "preferredMachines": [
+     "assembling-machine-2",
+     "steel-furnace"
+    ],
+    "outputMode": "blueprint-book",
+    "optimizationProfile": "compact",
+    "modulePreset": "none"
+   }
+  }
+ },
+ {
+  "id": "site-spm60-labs-red",
+  "intent": {
+   "layoutMode": "compact-factory",
+   "targets": [
+    {
+     "itemId": "research",
+     "ratePerSecond": 1
+    }
+   ],
+   "options": {
+    "gameVersion": "vanilla-2.0",
+    "beltTier": "red",
+    "preferredMachines": [
+     "assembling-machine-3",
+     "electric-furnace"
+    ],
+    "outputMode": "blueprint-book",
+    "optimizationProfile": "compact",
+    "modulePreset": "beaconed-t3",
+    "beaconDensity": "auto"
+   }
+  }
+ },
+ {
+  "id": "site-spm60-labs-silo-default",
+  "intent": {
+   "layoutMode": "compact-factory",
+   "targets": [
+    {
+     "itemId": "research",
+     "ratePerSecond": 1
+    },
+    {
+     "itemId": "rocket-part",
+     "ratePerSecond": 0.1
+    }
+   ],
+   "options": {
+    "gameVersion": "vanilla-2.0",
+    "beltTier": "yellow",
+    "preferredMachines": [
+     "assembling-machine-2",
+     "steel-furnace"
+    ],
+    "outputMode": "blueprint-book",
+    "optimizationProfile": "compact",
+    "modulePreset": "none"
+   }
+  }
+ },
+ {
+  "id": "site-spm60-labs-silo-red",
+  "intent": {
+   "layoutMode": "compact-factory",
+   "targets": [
+    {
+     "itemId": "research",
+     "ratePerSecond": 1
+    },
+    {
+     "itemId": "rocket-part",
+     "ratePerSecond": 0.1
+    }
+   ],
+   "options": {
+    "gameVersion": "vanilla-2.0",
+    "beltTier": "red",
+    "preferredMachines": [
+     "assembling-machine-3",
+     "electric-furnace"
+    ],
+    "outputMode": "blueprint-book",
+    "optimizationProfile": "compact",
+    "modulePreset": "beaconed-t3",
+    "beaconDensity": "auto"
+   }
+  }
+ },
+ {
+  "id": "site-spm60-rocket-default",
+  "intent": {
+   "layoutMode": "compact-factory",
+   "targets": [
+    {
+     "itemId": "automation-science-pack",
+     "ratePerSecond": 1
+    },
+    {
+     "itemId": "logistic-science-pack",
+     "ratePerSecond": 1
+    },
+    {
+     "itemId": "military-science-pack",
+     "ratePerSecond": 1
+    },
+    {
+     "itemId": "chemical-science-pack",
+     "ratePerSecond": 1
+    },
+    {
+     "itemId": "production-science-pack",
+     "ratePerSecond": 1
+    },
+    {
+     "itemId": "utility-science-pack",
+     "ratePerSecond": 1
+    },
+    {
+     "itemId": "processing-unit",
+     "ratePerSecond": 1
+    },
+    {
+     "itemId": "low-density-structure",
+     "ratePerSecond": 1
+    },
+    {
+     "itemId": "rocket-fuel",
+     "ratePerSecond": 1
+    }
+   ],
+   "options": {
+    "gameVersion": "vanilla-2.0",
+    "beltTier": "yellow",
+    "preferredMachines": [
+     "assembling-machine-2",
+     "steel-furnace"
+    ],
+    "outputMode": "blueprint-book",
+    "optimizationProfile": "compact",
+    "modulePreset": "none"
+   }
+  }
+ },
+ {
+  "id": "site-spm60-rocket-red",
+  "intent": {
+   "layoutMode": "compact-factory",
+   "targets": [
+    {
+     "itemId": "automation-science-pack",
+     "ratePerSecond": 1
+    },
+    {
+     "itemId": "logistic-science-pack",
+     "ratePerSecond": 1
+    },
+    {
+     "itemId": "military-science-pack",
+     "ratePerSecond": 1
+    },
+    {
+     "itemId": "chemical-science-pack",
+     "ratePerSecond": 1
+    },
+    {
+     "itemId": "production-science-pack",
+     "ratePerSecond": 1
+    },
+    {
+     "itemId": "utility-science-pack",
+     "ratePerSecond": 1
+    },
+    {
+     "itemId": "processing-unit",
+     "ratePerSecond": 1
+    },
+    {
+     "itemId": "low-density-structure",
+     "ratePerSecond": 1
+    },
+    {
+     "itemId": "rocket-fuel",
+     "ratePerSecond": 1
+    }
+   ],
+   "options": {
+    "gameVersion": "vanilla-2.0",
+    "beltTier": "red",
+    "preferredMachines": [
+     "assembling-machine-3",
+     "electric-furnace"
+    ],
+    "outputMode": "blueprint-book",
+    "optimizationProfile": "compact",
+    "modulePreset": "beaconed-t3",
+    "beaconDensity": "auto"
+   }
+  }
+ }
+]

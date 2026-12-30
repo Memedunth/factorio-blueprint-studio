@@ -1,0 +1,28 @@
+{
+ "scenario": "iron15-red-compact",
+ "share": true,
+ "orePorts": 1,
+ "search": {
+  "seed": 1,
+  "rows": 2,
+  "steps": 15000,
+  "group": 4,
+  "seconds": 0
+ },
+ "placement": {
+  "rows": [
+   [ 1, 8, 0, 7, 2 ],
+   [ 9, 4, 5, 3, 6 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0
+ },
+ "area": 240,
+ "choices": {
+  "0": "1Etb",
+  "1": "1Wtb"
+ },
+ "refine": 0
+}

@@ -1,0 +1,33 @@
+{
+ "scenario": "production0.25-yellow-compact--electronic-circuit--advanced-circuit",
+ "share": true,
+ "orePorts": 1,
+ "search": {
+  "seed": 1,
+  "rows": 2,
+  "steps": 25000,
+  "group": 4,
+  "seconds": 2.5
+ },
+ "placement": {
+  "rows": [
+   [ 7, 8, 9, 10 ],
+   [ 3, 4, 5, 6, 0, 1, 2 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 1,
+  "padRight": 1
+ },
+ "choices": {
+  "0": "2Wt",
+  "1": "2Et",
+  "2": "1Eb|1Wt",
+  "3": "1Eb",
+  "4": "1Wb|1Et",
+  "5": "0Eb",
+  "6": "0Wb"
+ },
+ "refine": 0,
+ "area": 272
+}

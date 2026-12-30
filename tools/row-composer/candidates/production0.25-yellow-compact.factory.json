@@ -1,0 +1,15 @@
+{
+ "scenario": "production0.25-yellow-compact",
+ "order": [
+  "steel-plate#0",
+  "steel-plate#1",
+  "steel-plate#2",
+  "production-science-pack#0",
+  "electronic-circuit--production-science-pack#0",
+  "electronic-circuit--advanced-circuit#0",
+  "advanced-circuit#0"
+ ],
+ "area": 3294,
+ "tracks": 3,
+ "mouth": 1
+}

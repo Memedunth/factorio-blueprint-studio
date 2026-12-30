@@ -1,0 +1,46 @@
+{
+ "scenario": "production-pack-red-compact--electronics",
+ "share": true,
+ "orePorts": 1,
+ "search": {
+  "seed": 86,
+  "rows": 5,
+  "steps": 70000,
+  "group": 4,
+  "seconds": 58.8
+ },
+ "placement": {
+  "rows": [
+   [ 8, 9 ],
+   [ 10, 1, 2, 0 ],
+   [ 11, 7, 3, 4, 5, 6 ],
+   [ 15, 16, 12, 13, 14, 17 ],
+   [ 18, 19 ]
+  ],
+  "flipped": [ 0, 1, 4, 5, 6, 7, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20 ],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 1
+ },
+ "choices": {
+  "0": "2Wb|2Et",
+  "1": "1Eb",
+  "2": "2Et|3E|4Wtb",
+  "3": "1Wb",
+  "4": "2Wb",
+  "6": "0",
+  "7": "0",
+  "8": "0",
+  "9": "0",
+  "10": "0",
+  "11": "3Et",
+  "12": "2Eb|3Et|3Wb",
+  "13": "4Et|5Wt",
+  "14": "3Wb",
+  "15": "4Wt",
+  "16": "3Eb",
+  "17": "5Wt"
+ },
+ "refine": 0,
+ "area": 1204
+}

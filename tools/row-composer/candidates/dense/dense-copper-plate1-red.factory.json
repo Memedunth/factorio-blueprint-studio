@@ -1,0 +1,109 @@
+{
+ "scenario": "dense-copper-plate1-red",
+ "request": {
+  "itemId": "copper-plate",
+  "ratePerSecond": 1,
+  "options": "red"
+ },
+ "order": [
+  "whole#0"
+ ],
+ "area": 36,
+ "tracks": 0,
+ "mouth": 1,
+ "columns": {
+  "towers": [
+   [
+    {
+     "left": [],
+     "right": [
+      "whole#0"
+     ],
+     "seam": 0
+    }
+   ]
+  ]
+ },
+ "partition": {
+  "workshops": [
+   {
+    "id": "whole",
+    "copies": 1,
+    "shares": {},
+    "graph": {
+     "nodes": [
+      {
+       "id": "copper-plate",
+       "recipeId": "copper-plate",
+       "machineId": "electric-furnace",
+       "exactMachineCount": 0.26976133159104,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "copper-ore",
+         "isFluid": false,
+         "ratePerSec": 0.83333333333333
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "copper-plate",
+         "isFluid": false,
+         "ratePerSec": 1
+        }
+       ],
+       "items": [
+        {
+         "id": {
+          "name": "productivity-module-3"
+         },
+         "items": {
+          "in_inventory": [
+           {
+            "inventory": 4,
+            "stack": 0
+           },
+           {
+            "inventory": 4,
+            "stack": 1
+           }
+          ]
+         }
+        }
+       ],
+       "beaconCount": 8
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "copper-ore",
+       "ratePerSec": 0.83333333333333,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "copper-plate",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "copper-plate",
+       "ratePerSec": 1,
+       "isFluid": false
+      }
+     ]
+    }
+   }
+  ],
+  "links": []
+ },
+ "sha256": "9f126700ceeec9d861421897cc5930ce48c1050b523ac5d8ef958a25860e01f0",
+ "stand": {
+  "itemId": "copper-plate",
+  "planned": 1,
+  "measured": 1.65,
+  "tolerance": 0.025,
+  "game": "2.1.28",
+  "warmupTicks": 432000,
+  "date": "2026-12-29",
+  "blueprintSha256": "9f126700ceeec9d861421897cc5930ce48c1050b523ac5d8ef958a25860e01f0"
+ }
+}

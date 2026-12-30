@@ -1,0 +1,98 @@
+/* Form: one scroll, "Generate" always at the bottom */
+.parameters { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 12px 16px 0; background: var(--panel); scroll-padding-bottom: 84px; }
+.parameters form { flex: 1 0 auto; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.form-end { position: sticky; z-index: 5; bottom: -1px; margin: auto -16px 0; padding: 11px 16px 13px; border-top: 1px solid var(--line); background: var(--panel); }
+.form-end .primary { width: 100%; }
+/* Factory kind: five buttons, 2 + 3 */
+.kind-switch { grid-auto-flow: row; grid-template-columns: repeat(6, 1fr); }
+.kind-switch label { grid-column: span 2; min-height: 36px; }
+.kind-switch label:nth-child(-n + 2) { grid-column: span 3; }
+
+/* "Label - field" row */
+.field-row { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: 8px; min-height: var(--control-h); }
+.field-row.number { grid-template-columns: minmax(0, 1fr) 88px; }
+.field-row.wide { grid-template-columns: minmax(0, 1fr) 120px; }
+.field-row > :is(span:first-child, legend + span) { color: var(--muted); }
+/* Label above the field, where a row is too narrow. */
+:where(label:not([class])) { display: grid; gap: 4px; color: var(--muted); }
+.fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.more { padding-top: 4px; border-top: 1px solid var(--line); }
+
+/* Targets */
+.targets { display: grid; gap: 6px; }
+.targets legend { margin-bottom: 6px; }
+.target-row { display: grid; grid-template-columns: minmax(0, 1fr) 122px; gap: 6px; }
+.target-row:has(> .icon-button) { grid-template-columns: minmax(0, 1fr) 122px 24px; }
+.target-row > .icon-button { width: 24px; }
+.target-rate { display: grid; grid-template-columns: minmax(0, 1fr) 56px; }
+.target-rate input { border-right: 0; border-radius: var(--radius) 0 0 var(--radius); appearance: textfield; }
+.target-rate select { padding: 0 2px 0 6px; border-radius: 0 var(--radius) var(--radius) 0; color: var(--muted); }
+.target-adds { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.target-adds details[open] { flex: 0 0 100%; }
+
+/* Item picker. The list is as wide as the whole row, not as the field itself. */
+.target-row, .target-item { position: relative; }
+:is(.target-row, .target-item) > .item-picker { position: static; }
+.item-picker { position: relative; flex: 1; min-width: 0; }
+.item-picker-wrap { position: relative; }
+.item-picker-icon { position: absolute; top: calc((var(--control-h) - 26px) / 2); left: 7px; pointer-events: none; }
+.item-picker-wrap input { padding-left: 38px; text-overflow: ellipsis; }
+.item-options {
+  position: absolute;
+  z-index: 20;
+  top: calc(var(--control-h) + 4px);
+  inset-inline: 0;
+  max-height: min(340px, 50dvh);
+  overflow-y: auto;
+  padding: 4px;
+  border-radius: var(--radius);
+  background: var(--raised);
+  box-shadow: var(--sheet);
+}
+.item-options li { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 2px 8px; border-radius: var(--radius-small); cursor: pointer; }
+.item-options li small { color: var(--muted); }
+.item-options li[aria-selected="true"] { background: var(--hover); box-shadow: inset 0 0 0 1px var(--control); }
+.item-options li.is-current { font-weight: 600; }
+.item-options .item-empty { color: var(--muted); cursor: default; }
+.item-option-text { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; min-width: 0; }
+.item-options--grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 2px; padding-bottom: 0; }
+.item-options--grid li[role="option"] { justify-content: center; padding: 3px; }
+.item-options--grid li.is-current { box-shadow: inset 0 -2px var(--accent); }
+.item-options--grid li.is-off-surface { opacity: .45; }
+.item-options--grid .item-grid-name { position: sticky; bottom: 0; grid-column: 1 / -1; margin-inline: -4px; padding: 6px 12px; border-top: 1px solid var(--line); border-radius: 0; background: var(--raised); cursor: default; }
+
+/* Science, FactorioLab, recipes */
+.science-options, .research-level, .machine-options, .recipe-options, .recipe-choice, .kind-form, .supplied-items, .game-data { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.science-options, .research-level, .recipe-choice { gap: 0; }
+/* `gap` has no effect on the group label. */
+.fold-body legend { margin-bottom: 8px; }
+.fold-body > .machine-options > legend { margin-top: 8px; }
+.supplied-items legend, .recipe-choice legend, .science-options legend { margin-bottom: 4px; color: var(--muted); font-weight: 400; }
+.check-option:has(> small) { flex-wrap: wrap; gap: 0 8px; }
+.check-option > small { flex: 0 0 100%; padding-left: 26px; color: var(--muted); }
+.check-option > .off-surface { flex: none; padding-left: 0; }
+.target-adds summary { display: flex; align-items: center; }
+.target-adds .secondary { justify-self: start; }
+.flab-row, .target-item { display: flex; gap: 8px; }
+.flab-row input { flex: 1; }
+.target-item > .icon-button { flex: none; }
+.flab-dropped { padding-left: 18px; list-style: disc; }
+.forbidden-recipes, .forbid-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.forbidden-recipes li { display: flex; align-items: center; }
+.forbid-row label { flex: 1; min-width: 0; }
+.constraint-detail { display: block; color: var(--muted); }
+
+@media (min-width: 861px) and (min-height: 540px) { .parameters { overflow-y: auto; overscroll-behavior-y: contain; } }
+@media (max-width: 860px) {
+  .parameters { padding: 12px 16px 16px; }
+  .kind-switch label { min-height: 44px; }
+  .form-end { position: fixed; z-index: 50; bottom: 0; left: 0; width: 44%; height: var(--bar-h); margin: 0; padding: 12px 4px 12px 12px; }
+  .target-row { grid-template-columns: minmax(0, 1fr) 128px; }
+  .target-row:has(> .icon-button) { grid-template-columns: minmax(0, 1fr) 128px 32px; }
+  .target-row > .icon-button { width: 32px; }
+  .target-rate { grid-template-columns: minmax(0, 1fr) 60px; }
+}
+@media (max-width: 374px) {
+  .target-row, .target-row:has(> .icon-button) { grid-template-columns: minmax(0, 1fr) 32px; }
+  .target-row > .target-rate { grid-row: 2; grid-column: 1 / -1; }
+}

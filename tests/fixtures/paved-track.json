@@ -1,0 +1,3425 @@
+{
+ "factorioVersion": "2.1.28",
+ "exportString": "0eNqV2d9u2jAchuF78XFS4f82tzJVUwCPWQshSky1quLel9CulVqm+T1CwOfPP8gTH8CL2PWXNE55KGL7IuahG9tybo9TPqzPf4utVo14Xh+ujeh287m/lNSuuTEPR7Et0yU1YjzPueTz0E6p70p+Sp9K3K1DbZaOvD8Ps9h+WzbLx6Hr18TQnZLYiqnLvVgjwyEti+T1sRFpKEtzel1xe/L8fbicdmlaAs3flXNZ1h5/lvZW8THP2/bytr1cqg95SvvXd8y1+dKoWGP8f6OubdS1MxrWWDGj/Wg8dX3f9t1pvFP3YF8lPNjrnRJXO5at/aD+vXGXj23ql+yU9+147tO/Wu9OFthkFV9YrG30tZ9VblhlxZCy+vaI1VMqVlkzZfUNIqvvYmlg55c5l4On5P7t1Pm0ZnNbsh5lb3ssB9p+SiWJdZS750RlWJGwJmFDwpaEHQl7Eg4kHNFFYZcQXcPNO9JqHZLokESHJDok0SGJDkl0SKJDEh0S6ZBIhyQ6FNGhiA5FdCiiQxEdiuhQRIciOhTRoZAOhXQookMTHZro0ESHJjo00aGJDk10aKJDEx0a6dBIhyY6DNFhiA5DdBiiwxAdhugwRIchOgzRYZAOg3QYosMSHZbosESHJTos0WGJDkt0WKLDEh0W6bBIhyU6HNHhiA5HdDiiwxEdjuhwRIcjOhzR4ZAOh3Q4osMTHZ7o8ESHJzo80eGJDk90eKLDEx0e6fBIhyc6AtERiI5AdASiIxAdgegIREcgOgLREZCOgHQEoiMSHZHoiERHJDoi0RGJjkh0RKIjEh0R6YhIx930YyNySaf1B/v3P5Ua0Xe71C+v/djN7Vy6Y5KhHbundGjL1O1/LYmnNM23HaxT0RplN0pppzbX6x8Rm5hq",
+ "entities": [
+  {
+   "entity_number": 1,
+   "name": "straight-rail",
+   "position": {
+    "x": 1,
+    "y": 1
+   },
+   "direction": 4
+  },
+  {
+   "entity_number": 2,
+   "name": "straight-rail",
+   "position": {
+    "x": 1,
+    "y": 9
+   },
+   "direction": 4
+  },
+  {
+   "entity_number": 3,
+   "name": "straight-rail",
+   "position": {
+    "x": 3,
+    "y": 1
+   },
+   "direction": 4
+  },
+  {
+   "entity_number": 4,
+   "name": "straight-rail",
+   "position": {
+    "x": 3,
+    "y": 9
+   },
+   "direction": 4
+  },
+  {
+   "entity_number": 5,
+   "name": "small-lamp",
+   "position": {
+    "x": 3.5,
+    "y": 3.5
+   }
+  },
+  {
+   "entity_number": 6,
+   "name": "straight-rail",
+   "position": {
+    "x": 5,
+    "y": 1
+   },
+   "direction": 4
+  },
+  {
+   "entity_number": 7,
+   "name": "big-electric-pole",
+   "position": {
+    "x": 5,
+    "y": 5
+   }
+  },
+  {
+   "entity_number": 8,
+   "name": "straight-rail",
+   "position": {
+    "x": 5,
+    "y": 9
+   },
+   "direction": 4
+  },
+  {
+   "entity_number": 9,
+   "name": "straight-rail",
+   "position": {
+    "x": 7,
+    "y": 1
+   },
+   "direction": 4
+  },
+  {
+   "entity_number": 10,
+   "name": "straight-rail",
+   "position": {
+    "x": 7,
+    "y": 9
+   },
+   "direction": 4
+  },
+  {
+   "entity_number": 11,
+   "name": "straight-rail",
+   "position": {
+    "x": 9,
+    "y": 1
+   },
+   "direction": 4
+  },
+  {
+   "entity_number": 12,
+   "name": "straight-rail",
+   "position": {
+    "x": 9,
+    "y": 9
+   },
+   "direction": 4
+  },
+  {
+   "entity_number": 13,
+   "name": "straight-rail",
+   "position": {
+    "x": 11,
+    "y": 1
+   },
+   "direction": 4
+  },
+  {
+   "entity_number": 14,
+   "name": "straight-rail",
+   "position": {
+    "x": 11,
+    "y": 9
+   },
+   "direction": 4
+  }
+ ],
+ "tiles": [
+  {
+   "position": {
+    "x": 0,
+    "y": 0
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 1,
+    "y": 0
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 2,
+    "y": 0
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 3,
+    "y": 0
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 4,
+    "y": 0
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 5,
+    "y": 0
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 6,
+    "y": 0
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 7,
+    "y": 0
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 8,
+    "y": 0
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 9,
+    "y": 0
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 10,
+    "y": 0
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 11,
+    "y": 0
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 0,
+    "y": 1
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 1,
+    "y": 1
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 2,
+    "y": 1
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 3,
+    "y": 1
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 4,
+    "y": 1
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 5,
+    "y": 1
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 6,
+    "y": 1
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 7,
+    "y": 1
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 8,
+    "y": 1
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 9,
+    "y": 1
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 10,
+    "y": 1
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 11,
+    "y": 1
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 0,
+    "y": 2
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 1,
+    "y": 2
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 2,
+    "y": 2
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 3,
+    "y": 2
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 4,
+    "y": 2
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 5,
+    "y": 2
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 6,
+    "y": 2
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 7,
+    "y": 2
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 8,
+    "y": 2
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 9,
+    "y": 2
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 10,
+    "y": 2
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 11,
+    "y": 2
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 0,
+    "y": 3
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 1,
+    "y": 3
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 2,
+    "y": 3
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 3,
+    "y": 3
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 4,
+    "y": 3
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 5,
+    "y": 3
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 6,
+    "y": 3
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 7,
+    "y": 3
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 8,
+    "y": 3
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 9,
+    "y": 3
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 10,
+    "y": 3
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 11,
+    "y": 3
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 0,
+    "y": 4
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 1,
+    "y": 4
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 2,
+    "y": 4
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 3,
+    "y": 4
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 4,
+    "y": 4
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 5,
+    "y": 4
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 6,
+    "y": 4
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 7,
+    "y": 4
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 8,
+    "y": 4
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 9,
+    "y": 4
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 10,
+    "y": 4
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 11,
+    "y": 4
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 0,
+    "y": 5
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 1,
+    "y": 5
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 2,
+    "y": 5
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 3,
+    "y": 5
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 4,
+    "y": 5
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 5,
+    "y": 5
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 6,
+    "y": 5
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 7,
+    "y": 5
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 8,
+    "y": 5
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 9,
+    "y": 5
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 10,
+    "y": 5
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 11,
+    "y": 5
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 0,
+    "y": 6
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 1,
+    "y": 6
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 2,
+    "y": 6
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 3,
+    "y": 6
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 4,
+    "y": 6
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 5,
+    "y": 6
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 6,
+    "y": 6
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 7,
+    "y": 6
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 8,
+    "y": 6
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 9,
+    "y": 6
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 10,
+    "y": 6
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 11,
+    "y": 6
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 0,
+    "y": 7
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 1,
+    "y": 7
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 2,
+    "y": 7
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 3,
+    "y": 7
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 4,
+    "y": 7
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 5,
+    "y": 7
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 6,
+    "y": 7
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 7,
+    "y": 7
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 8,
+    "y": 7
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 9,
+    "y": 7
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 10,
+    "y": 7
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 11,
+    "y": 7
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 0,
+    "y": 8
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 1,
+    "y": 8
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 2,
+    "y": 8
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 3,
+    "y": 8
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 4,
+    "y": 8
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 5,
+    "y": 8
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 6,
+    "y": 8
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 7,
+    "y": 8
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 8,
+    "y": 8
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 9,
+    "y": 8
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 10,
+    "y": 8
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 11,
+    "y": 8
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 0,
+    "y": 9
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 1,
+    "y": 9
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 2,
+    "y": 9
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 3,
+    "y": 9
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 4,
+    "y": 9
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 5,
+    "y": 9
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 6,
+    "y": 9
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 7,
+    "y": 9
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 8,
+    "y": 9
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 9,
+    "y": 9
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 10,
+    "y": 9
+   },
+   "name": "concrete"
+  },
+  {
+   "position": {
+    "x": 11,
+    "y": 9
+   },
+   "name": "concrete"
+  }
+ ],
+ "snap": {
+  "y": 32,
+  "x": 32
+ },
+ "relative": {
+  "y": 20,
+  "x": 6
+ },
+ "lampNetwork": true,
+ "builds": [
+  {
+   "position": [
+    40,
+    40
+   ],
+   "ghosts": [
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 38.5,
+     "y": 20.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 39.5,
+     "y": 20.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 40.5,
+     "y": 20.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 41.5,
+     "y": 20.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 42.5,
+     "y": 20.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 43.5,
+     "y": 20.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 44.5,
+     "y": 20.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 45.5,
+     "y": 20.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 46.5,
+     "y": 20.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 47.5,
+     "y": 20.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 48.5,
+     "y": 20.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 49.5,
+     "y": 20.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 38.5,
+     "y": 21.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 39.5,
+     "y": 21.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 40.5,
+     "y": 21.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 41.5,
+     "y": 21.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 42.5,
+     "y": 21.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 43.5,
+     "y": 21.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 44.5,
+     "y": 21.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 45.5,
+     "y": 21.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 46.5,
+     "y": 21.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 47.5,
+     "y": 21.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 48.5,
+     "y": 21.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 49.5,
+     "y": 21.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 38.5,
+     "y": 22.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 39.5,
+     "y": 22.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 40.5,
+     "y": 22.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 41.5,
+     "y": 22.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 42.5,
+     "y": 22.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 43.5,
+     "y": 22.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 44.5,
+     "y": 22.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 45.5,
+     "y": 22.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 46.5,
+     "y": 22.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 47.5,
+     "y": 22.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 48.5,
+     "y": 22.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 49.5,
+     "y": 22.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 38.5,
+     "y": 23.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 39.5,
+     "y": 23.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 40.5,
+     "y": 23.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 41.5,
+     "y": 23.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 42.5,
+     "y": 23.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 43.5,
+     "y": 23.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 44.5,
+     "y": 23.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 45.5,
+     "y": 23.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 46.5,
+     "y": 23.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 47.5,
+     "y": 23.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 48.5,
+     "y": 23.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 49.5,
+     "y": 23.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 38.5,
+     "y": 24.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 39.5,
+     "y": 24.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 40.5,
+     "y": 24.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 41.5,
+     "y": 24.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 42.5,
+     "y": 24.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 43.5,
+     "y": 24.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 44.5,
+     "y": 24.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 45.5,
+     "y": 24.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 46.5,
+     "y": 24.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 47.5,
+     "y": 24.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 48.5,
+     "y": 24.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 49.5,
+     "y": 24.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 38.5,
+     "y": 25.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 39.5,
+     "y": 25.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 40.5,
+     "y": 25.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 41.5,
+     "y": 25.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 42.5,
+     "y": 25.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 43.5,
+     "y": 25.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 44.5,
+     "y": 25.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 45.5,
+     "y": 25.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 46.5,
+     "y": 25.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 47.5,
+     "y": 25.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 48.5,
+     "y": 25.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 49.5,
+     "y": 25.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 38.5,
+     "y": 26.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 39.5,
+     "y": 26.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 40.5,
+     "y": 26.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 41.5,
+     "y": 26.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 42.5,
+     "y": 26.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 43.5,
+     "y": 26.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 44.5,
+     "y": 26.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 45.5,
+     "y": 26.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 46.5,
+     "y": 26.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 47.5,
+     "y": 26.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 48.5,
+     "y": 26.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 49.5,
+     "y": 26.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 38.5,
+     "y": 27.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 39.5,
+     "y": 27.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 40.5,
+     "y": 27.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 41.5,
+     "y": 27.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 42.5,
+     "y": 27.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 43.5,
+     "y": 27.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 44.5,
+     "y": 27.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 45.5,
+     "y": 27.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 46.5,
+     "y": 27.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 47.5,
+     "y": 27.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 48.5,
+     "y": 27.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 49.5,
+     "y": 27.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 38.5,
+     "y": 28.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 39.5,
+     "y": 28.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 40.5,
+     "y": 28.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 41.5,
+     "y": 28.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 42.5,
+     "y": 28.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 43.5,
+     "y": 28.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 44.5,
+     "y": 28.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 45.5,
+     "y": 28.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 46.5,
+     "y": 28.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 47.5,
+     "y": 28.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 48.5,
+     "y": 28.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 49.5,
+     "y": 28.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 38.5,
+     "y": 29.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 39.5,
+     "y": 29.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 40.5,
+     "y": 29.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 41.5,
+     "y": 29.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 42.5,
+     "y": 29.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 43.5,
+     "y": 29.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 44.5,
+     "y": 29.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 45.5,
+     "y": 29.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 46.5,
+     "y": 29.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 47.5,
+     "y": 29.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 48.5,
+     "y": 29.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 49.5,
+     "y": 29.5
+    },
+    {
+     "type": "entity-ghost",
+     "name": "straight-rail",
+     "x": 39,
+     "y": 21
+    },
+    {
+     "type": "entity-ghost",
+     "name": "straight-rail",
+     "x": 39,
+     "y": 29
+    },
+    {
+     "type": "entity-ghost",
+     "name": "straight-rail",
+     "x": 41,
+     "y": 21
+    },
+    {
+     "type": "entity-ghost",
+     "name": "straight-rail",
+     "x": 41,
+     "y": 29
+    },
+    {
+     "type": "entity-ghost",
+     "name": "small-lamp",
+     "x": 41.5,
+     "y": 23.5
+    },
+    {
+     "type": "entity-ghost",
+     "name": "straight-rail",
+     "x": 43,
+     "y": 21
+    },
+    {
+     "type": "entity-ghost",
+     "name": "big-electric-pole",
+     "x": 43,
+     "y": 25
+    },
+    {
+     "type": "entity-ghost",
+     "name": "straight-rail",
+     "x": 43,
+     "y": 29
+    },
+    {
+     "type": "entity-ghost",
+     "name": "straight-rail",
+     "x": 45,
+     "y": 21
+    },
+    {
+     "type": "entity-ghost",
+     "name": "straight-rail",
+     "x": 45,
+     "y": 29
+    },
+    {
+     "type": "entity-ghost",
+     "name": "straight-rail",
+     "x": 47,
+     "y": 21
+    },
+    {
+     "type": "entity-ghost",
+     "name": "straight-rail",
+     "x": 47,
+     "y": 29
+    },
+    {
+     "type": "entity-ghost",
+     "name": "straight-rail",
+     "x": 49,
+     "y": 21
+    },
+    {
+     "type": "entity-ghost",
+     "name": "straight-rail",
+     "x": 49,
+     "y": 29
+    }
+   ],
+   "tileGhosts": 120,
+   "concrete": 120
+  },
+  {
+   "position": [
+    71,
+    45
+   ],
+   "ghosts": [
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 70.5,
+     "y": 20.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 71.5,
+     "y": 20.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 72.5,
+     "y": 20.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 73.5,
+     "y": 20.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 74.5,
+     "y": 20.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 75.5,
+     "y": 20.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 76.5,
+     "y": 20.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 77.5,
+     "y": 20.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 78.5,
+     "y": 20.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 79.5,
+     "y": 20.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 80.5,
+     "y": 20.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 81.5,
+     "y": 20.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 70.5,
+     "y": 21.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 71.5,
+     "y": 21.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 72.5,
+     "y": 21.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 73.5,
+     "y": 21.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 74.5,
+     "y": 21.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 75.5,
+     "y": 21.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 76.5,
+     "y": 21.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 77.5,
+     "y": 21.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 78.5,
+     "y": 21.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 79.5,
+     "y": 21.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 80.5,
+     "y": 21.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 81.5,
+     "y": 21.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 70.5,
+     "y": 22.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 71.5,
+     "y": 22.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 72.5,
+     "y": 22.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 73.5,
+     "y": 22.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 74.5,
+     "y": 22.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 75.5,
+     "y": 22.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 76.5,
+     "y": 22.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 77.5,
+     "y": 22.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 78.5,
+     "y": 22.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 79.5,
+     "y": 22.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 80.5,
+     "y": 22.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 81.5,
+     "y": 22.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 70.5,
+     "y": 23.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 71.5,
+     "y": 23.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 72.5,
+     "y": 23.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 73.5,
+     "y": 23.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 74.5,
+     "y": 23.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 75.5,
+     "y": 23.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 76.5,
+     "y": 23.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 77.5,
+     "y": 23.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 78.5,
+     "y": 23.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 79.5,
+     "y": 23.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 80.5,
+     "y": 23.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 81.5,
+     "y": 23.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 70.5,
+     "y": 24.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 71.5,
+     "y": 24.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 72.5,
+     "y": 24.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 73.5,
+     "y": 24.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 74.5,
+     "y": 24.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 75.5,
+     "y": 24.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 76.5,
+     "y": 24.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 77.5,
+     "y": 24.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 78.5,
+     "y": 24.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 79.5,
+     "y": 24.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 80.5,
+     "y": 24.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 81.5,
+     "y": 24.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 70.5,
+     "y": 25.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 71.5,
+     "y": 25.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 72.5,
+     "y": 25.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 73.5,
+     "y": 25.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 74.5,
+     "y": 25.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 75.5,
+     "y": 25.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 76.5,
+     "y": 25.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 77.5,
+     "y": 25.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 78.5,
+     "y": 25.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 79.5,
+     "y": 25.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 80.5,
+     "y": 25.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 81.5,
+     "y": 25.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 70.5,
+     "y": 26.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 71.5,
+     "y": 26.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 72.5,
+     "y": 26.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 73.5,
+     "y": 26.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 74.5,
+     "y": 26.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 75.5,
+     "y": 26.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 76.5,
+     "y": 26.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 77.5,
+     "y": 26.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 78.5,
+     "y": 26.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 79.5,
+     "y": 26.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 80.5,
+     "y": 26.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 81.5,
+     "y": 26.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 70.5,
+     "y": 27.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 71.5,
+     "y": 27.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 72.5,
+     "y": 27.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 73.5,
+     "y": 27.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 74.5,
+     "y": 27.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 75.5,
+     "y": 27.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 76.5,
+     "y": 27.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 77.5,
+     "y": 27.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 78.5,
+     "y": 27.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 79.5,
+     "y": 27.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 80.5,
+     "y": 27.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 81.5,
+     "y": 27.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 70.5,
+     "y": 28.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 71.5,
+     "y": 28.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 72.5,
+     "y": 28.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 73.5,
+     "y": 28.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 74.5,
+     "y": 28.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 75.5,
+     "y": 28.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 76.5,
+     "y": 28.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 77.5,
+     "y": 28.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 78.5,
+     "y": 28.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 79.5,
+     "y": 28.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 80.5,
+     "y": 28.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 81.5,
+     "y": 28.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 70.5,
+     "y": 29.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 71.5,
+     "y": 29.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 72.5,
+     "y": 29.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 73.5,
+     "y": 29.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 74.5,
+     "y": 29.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 75.5,
+     "y": 29.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 76.5,
+     "y": 29.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 77.5,
+     "y": 29.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 78.5,
+     "y": 29.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 79.5,
+     "y": 29.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 80.5,
+     "y": 29.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": 81.5,
+     "y": 29.5
+    },
+    {
+     "type": "entity-ghost",
+     "name": "straight-rail",
+     "x": 71,
+     "y": 21
+    },
+    {
+     "type": "entity-ghost",
+     "name": "straight-rail",
+     "x": 71,
+     "y": 29
+    },
+    {
+     "type": "entity-ghost",
+     "name": "straight-rail",
+     "x": 73,
+     "y": 21
+    },
+    {
+     "type": "entity-ghost",
+     "name": "straight-rail",
+     "x": 73,
+     "y": 29
+    },
+    {
+     "type": "entity-ghost",
+     "name": "small-lamp",
+     "x": 73.5,
+     "y": 23.5
+    },
+    {
+     "type": "entity-ghost",
+     "name": "straight-rail",
+     "x": 75,
+     "y": 21
+    },
+    {
+     "type": "entity-ghost",
+     "name": "big-electric-pole",
+     "x": 75,
+     "y": 25
+    },
+    {
+     "type": "entity-ghost",
+     "name": "straight-rail",
+     "x": 75,
+     "y": 29
+    },
+    {
+     "type": "entity-ghost",
+     "name": "straight-rail",
+     "x": 77,
+     "y": 21
+    },
+    {
+     "type": "entity-ghost",
+     "name": "straight-rail",
+     "x": 77,
+     "y": 29
+    },
+    {
+     "type": "entity-ghost",
+     "name": "straight-rail",
+     "x": 79,
+     "y": 21
+    },
+    {
+     "type": "entity-ghost",
+     "name": "straight-rail",
+     "x": 79,
+     "y": 29
+    },
+    {
+     "type": "entity-ghost",
+     "name": "straight-rail",
+     "x": 81,
+     "y": 21
+    },
+    {
+     "type": "entity-ghost",
+     "name": "straight-rail",
+     "x": 81,
+     "y": 29
+    }
+   ],
+   "tileGhosts": 120,
+   "concrete": 120
+  },
+  {
+   "position": [
+    -30,
+    100
+   ],
+   "ghosts": [
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -57.5,
+     "y": 84.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -56.5,
+     "y": 84.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -55.5,
+     "y": 84.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -54.5,
+     "y": 84.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -53.5,
+     "y": 84.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -52.5,
+     "y": 84.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -51.5,
+     "y": 84.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -50.5,
+     "y": 84.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -49.5,
+     "y": 84.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -48.5,
+     "y": 84.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -47.5,
+     "y": 84.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -46.5,
+     "y": 84.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -57.5,
+     "y": 85.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -56.5,
+     "y": 85.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -55.5,
+     "y": 85.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -54.5,
+     "y": 85.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -53.5,
+     "y": 85.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -52.5,
+     "y": 85.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -51.5,
+     "y": 85.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -50.5,
+     "y": 85.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -49.5,
+     "y": 85.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -48.5,
+     "y": 85.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -47.5,
+     "y": 85.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -46.5,
+     "y": 85.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -57.5,
+     "y": 86.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -56.5,
+     "y": 86.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -55.5,
+     "y": 86.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -54.5,
+     "y": 86.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -53.5,
+     "y": 86.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -52.5,
+     "y": 86.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -51.5,
+     "y": 86.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -50.5,
+     "y": 86.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -49.5,
+     "y": 86.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -48.5,
+     "y": 86.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -47.5,
+     "y": 86.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -46.5,
+     "y": 86.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -57.5,
+     "y": 87.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -56.5,
+     "y": 87.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -55.5,
+     "y": 87.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -54.5,
+     "y": 87.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -53.5,
+     "y": 87.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -52.5,
+     "y": 87.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -51.5,
+     "y": 87.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -50.5,
+     "y": 87.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -49.5,
+     "y": 87.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -48.5,
+     "y": 87.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -47.5,
+     "y": 87.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -46.5,
+     "y": 87.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -57.5,
+     "y": 88.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -56.5,
+     "y": 88.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -55.5,
+     "y": 88.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -54.5,
+     "y": 88.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -53.5,
+     "y": 88.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -52.5,
+     "y": 88.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -51.5,
+     "y": 88.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -50.5,
+     "y": 88.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -49.5,
+     "y": 88.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -48.5,
+     "y": 88.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -47.5,
+     "y": 88.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -46.5,
+     "y": 88.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -57.5,
+     "y": 89.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -56.5,
+     "y": 89.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -55.5,
+     "y": 89.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -54.5,
+     "y": 89.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -53.5,
+     "y": 89.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -52.5,
+     "y": 89.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -51.5,
+     "y": 89.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -50.5,
+     "y": 89.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -49.5,
+     "y": 89.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -48.5,
+     "y": 89.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -47.5,
+     "y": 89.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -46.5,
+     "y": 89.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -57.5,
+     "y": 90.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -56.5,
+     "y": 90.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -55.5,
+     "y": 90.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -54.5,
+     "y": 90.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -53.5,
+     "y": 90.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -52.5,
+     "y": 90.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -51.5,
+     "y": 90.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -50.5,
+     "y": 90.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -49.5,
+     "y": 90.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -48.5,
+     "y": 90.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -47.5,
+     "y": 90.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -46.5,
+     "y": 90.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -57.5,
+     "y": 91.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -56.5,
+     "y": 91.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -55.5,
+     "y": 91.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -54.5,
+     "y": 91.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -53.5,
+     "y": 91.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -52.5,
+     "y": 91.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -51.5,
+     "y": 91.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -50.5,
+     "y": 91.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -49.5,
+     "y": 91.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -48.5,
+     "y": 91.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -47.5,
+     "y": 91.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -46.5,
+     "y": 91.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -57.5,
+     "y": 92.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -56.5,
+     "y": 92.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -55.5,
+     "y": 92.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -54.5,
+     "y": 92.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -53.5,
+     "y": 92.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -52.5,
+     "y": 92.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -51.5,
+     "y": 92.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -50.5,
+     "y": 92.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -49.5,
+     "y": 92.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -48.5,
+     "y": 92.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -47.5,
+     "y": 92.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -46.5,
+     "y": 92.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -57.5,
+     "y": 93.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -56.5,
+     "y": 93.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -55.5,
+     "y": 93.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -54.5,
+     "y": 93.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -53.5,
+     "y": 93.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -52.5,
+     "y": 93.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -51.5,
+     "y": 93.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -50.5,
+     "y": 93.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -49.5,
+     "y": 93.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -48.5,
+     "y": 93.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -47.5,
+     "y": 93.5
+    },
+    {
+     "type": "tile-ghost",
+     "name": "concrete",
+     "x": -46.5,
+     "y": 93.5
+    },
+    {
+     "type": "entity-ghost",
+     "name": "straight-rail",
+     "x": -57,
+     "y": 85
+    },
+    {
+     "type": "entity-ghost",
+     "name": "straight-rail",
+     "x": -57,
+     "y": 93
+    },
+    {
+     "type": "entity-ghost",
+     "name": "straight-rail",
+     "x": -55,
+     "y": 85
+    },
+    {
+     "type": "entity-ghost",
+     "name": "straight-rail",
+     "x": -55,
+     "y": 93
+    },
+    {
+     "type": "entity-ghost",
+     "name": "small-lamp",
+     "x": -54.5,
+     "y": 87.5
+    },
+    {
+     "type": "entity-ghost",
+     "name": "straight-rail",
+     "x": -53,
+     "y": 85
+    },
+    {
+     "type": "entity-ghost",
+     "name": "big-electric-pole",
+     "x": -53,
+     "y": 89
+    },
+    {
+     "type": "entity-ghost",
+     "name": "straight-rail",
+     "x": -53,
+     "y": 93
+    },
+    {
+     "type": "entity-ghost",
+     "name": "straight-rail",
+     "x": -51,
+     "y": 85
+    },
+    {
+     "type": "entity-ghost",
+     "name": "straight-rail",
+     "x": -51,
+     "y": 93
+    },
+    {
+     "type": "entity-ghost",
+     "name": "straight-rail",
+     "x": -49,
+     "y": 85
+    },
+    {
+     "type": "entity-ghost",
+     "name": "straight-rail",
+     "x": -49,
+     "y": 93
+    },
+    {
+     "type": "entity-ghost",
+     "name": "straight-rail",
+     "x": -47,
+     "y": 85
+    },
+    {
+     "type": "entity-ghost",
+     "name": "straight-rail",
+     "x": -47,
+     "y": 93
+    }
+   ],
+   "tileGhosts": 120,
+   "concrete": 120
+  }
+ ]
+}

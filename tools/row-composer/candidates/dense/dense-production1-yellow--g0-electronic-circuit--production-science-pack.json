@@ -1,0 +1,48 @@
+{
+ "scenario": "dense-production1-yellow--g0-electronic-circuit--production-science-pack",
+ "refine": 0,
+ "share": true,
+ "area": 91,
+ "joint": {
+  "belts": {
+   "0": [
+    [ 0, -1, 0, 0 ]
+   ],
+   "1": [
+    [ 1, -1, 0, 0, 1 ]
+   ],
+   "2": [
+    [ 1, -1, 0, 1 ],
+    [ 1, -1, 0, 2, 0 ]
+   ],
+   "3": [
+    [ 0, -1, 0, 0 ]
+   ],
+   "4": [
+    [ 1, 1, 1, 1, 0 ]
+   ],
+   "6": [
+    [ 1, -1, 0, 0 ]
+   ]
+  },
+  "pipes": {}
+ },
+ "search": {
+  "seed": 1,
+  "rows": 2,
+  "steps": 8000,
+  "group": 4,
+  "seconds": 0
+ },
+ "placement": {
+  "rows": [
+   [ 0, 1 ],
+   [ 3, 2 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0,
+  "gaps": [ 1, 1, 1, 0 ]
+ }
+}

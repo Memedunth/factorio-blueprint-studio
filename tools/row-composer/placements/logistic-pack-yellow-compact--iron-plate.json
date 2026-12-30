@@ -1,0 +1,28 @@
+{
+ "scenario": "logistic-pack-yellow-compact--iron-plate",
+ "share": true,
+ "orePorts": 1,
+ "search": {
+  "seed": 1,
+  "rows": 1,
+  "steps": 30000,
+  "group": 4,
+  "seconds": 1.1
+ },
+ "placement": {
+  "rows": [
+   [ 0, 1, 2, 3, 4, 5, 6, 7, 8 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0
+ },
+ "choices": {
+  "0": "0Wb",
+  "1": "0Wb",
+  "2": "1Wt"
+ },
+ "refine": 0,
+ "area": 126
+}

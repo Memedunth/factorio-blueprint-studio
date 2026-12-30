@@ -1,0 +1,40 @@
+{
+ "scenario": "dense-iron-gear-wheel1-yellow--whole",
+ "refine": 0,
+ "share": true,
+ "area": 96,
+ "joint": {
+  "belts": {
+   "0": [
+    [ 0, -1, 2, 0, 1, 2, 3 ]
+   ],
+   "1": [
+    [ 1, -1, 0, 0, 1, 2, 3 ]
+   ],
+   "2": [
+    [ 1, -1, 1, 0, 1, 2, 3, 4 ]
+   ],
+   "3": [
+    [ 1, -1, 1, 0 ]
+   ]
+  },
+  "pipes": {}
+ },
+ "search": {
+  "seed": 1,
+  "rows": 2,
+  "steps": 8000,
+  "group": 4,
+  "seconds": 0
+ },
+ "placement": {
+  "rows": [
+   [ 0, 1, 2, 3 ],
+   [ 4 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0
+ }
+}

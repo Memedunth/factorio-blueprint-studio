@@ -1,0 +1,61 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`fields the codec does not understand yet > matches the snapshot of unknown and round-trip-lost fields 1`] = `
+{
+  "energy": {
+    "blueprintFields": {},
+    "entities": {
+      "accumulator": {},
+      "boiler": {},
+      "heat-exchanger": {},
+      "heat-pipe": {},
+      "medium-electric-pole": {},
+      "nuclear-reactor": {},
+      "offshore-pump": {},
+      "solar-panel": {},
+      "steam-engine": {},
+      "steam-turbine": {},
+    },
+  },
+  "mining": {
+    "blueprintFields": {},
+    "entities": {
+      "burner-mining-drill": {},
+      "electric-mining-drill": {},
+      "pumpjack": {},
+    },
+  },
+  "rails": {
+    "blueprintFields": {},
+    "entities": {
+      "curved-rail-a": {},
+      "curved-rail-b": {},
+      "half-diagonal-rail": {},
+      "straight-rail": {},
+    },
+  },
+  "robots": {
+    "blueprintFields": {},
+    "entities": {
+      "active-provider-chest": {},
+      "buffer-chest": {},
+      "passive-provider-chest": {},
+      "requester-chest": {},
+      "roboport": {},
+      "storage-chest": {},
+    },
+  },
+  "train": {
+    "blueprintFields": {},
+    "entities": {
+      "cargo-wagon": {},
+      "fluid-wagon": {},
+      "locomotive": {},
+      "rail-chain-signal": {},
+      "rail-signal": {},
+      "straight-rail": {},
+      "train-stop": {},
+    },
+  },
+}
+`;

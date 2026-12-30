@@ -1,0 +1,37 @@
+{
+ "scenario": "dense-utility1-yellow--0-2-g5-all",
+ "refine": 0,
+ "share": true,
+ "area": 204,
+ "joint": {
+  "belts": {
+   "5": [
+    [ 1, -1, 0, 0 ]
+   ]
+  },
+  "pipes": {
+   "0": [ 3, 1 ],
+   "1": [ 1, 4 ],
+   "2": [ 0, 0 ],
+   "3": [ 0, 0 ],
+   "4": [ 0, 1 ]
+  }
+ },
+ "search": {
+  "seed": 1,
+  "rows": 1,
+  "steps": 24000,
+  "group": 4,
+  "seconds": 0
+ },
+ "placement": {
+  "rows": [
+   [ 3, 0, 1, 2 ]
+  ],
+  "flipped": [ 1, 2, 3 ],
+  "swapped": [],
+  "padLeft": 1,
+  "padRight": 0,
+  "gaps": [ 1, 0, 1, 0 ]
+ }
+}

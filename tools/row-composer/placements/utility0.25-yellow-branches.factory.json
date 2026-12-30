@@ -1,0 +1,23 @@
+{
+ "scenario": "utility0.25-yellow-branches",
+ "order": [
+  "processing-unit.copper-plate--electronic-circuit#0",
+  "processing-unit.electronic-circuit#0",
+  "processing-unit.iron-plate--electronic-circuit#0",
+  "processing-unit.plastic-bar#0",
+  "processing-unit.copper-plate--processing-unit#0",
+  "processing-unit.processing-unit#0",
+  "processing-unit.iron-plate--processing-unit#0",
+  "low-density-structure.copper-plate#0",
+  "low-density-structure.steel-plate#0",
+  "low-density-structure.low-density-structure#0",
+  "utility-science-pack#0",
+  "flying-robot-frame.flying-robot-frame#0",
+  "flying-robot-frame.battery#0",
+  "flying-robot-frame.electric-engine-unit#0",
+  "flying-robot-frame.engine-unit#0"
+ ],
+ "area": 6072,
+ "tracks": 4,
+ "mouth": 1
+}

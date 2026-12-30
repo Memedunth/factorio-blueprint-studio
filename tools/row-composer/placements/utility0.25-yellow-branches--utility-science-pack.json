@@ -1,0 +1,41 @@
+{
+ "scenario": "utility0.25-yellow-branches--utility-science-pack",
+ "share": true,
+ "orePorts": 1,
+ "search": {
+  "seed": 1,
+  "rows": 1,
+  "steps": 500,
+  "group": 4,
+  "dropped": 10,
+  "seconds": 0
+ },
+ "placement": {
+  "rows": [
+   [ 0, 1, 2 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 1,
+  "padRight": 1
+ },
+ "joint": {
+  "belts": {
+   "0": [
+    [ 1, 1, 0, 0, 1, 2 ]
+   ],
+   "1": [
+    [ 0, 1, 0, 0, 1, 2 ]
+   ],
+   "2": [
+    [ 0, 1, 0, 0, 1, 2 ]
+   ],
+   "3": [
+    [ 1, 1, 0, 0, 1, 2 ]
+   ]
+  },
+  "pipes": {}
+ },
+ "refine": 0,
+ "area": 99
+}

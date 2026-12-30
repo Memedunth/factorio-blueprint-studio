@@ -1,0 +1,92 @@
+{
+ "scenario": "dense-research1-red--chemical-science-pack.chemical-science-pack",
+ "share": true,
+ "orePorts": 1,
+ "beacons": {
+  "needs": 3,
+  "least": true,
+  "single": [
+   "copper-cable",
+   "electronic-circuit",
+   "advanced-oil-processing",
+   "heavy-oil-cracking",
+   "light-oil-cracking",
+   "plastic-bar",
+   "sulfur"
+  ]
+ },
+ "placement": {
+  "rows": [
+   [ 0, 1 ],
+   [],
+   [ 2, 8, 9, 3 ],
+   [],
+   [ 11, 12, 10, 7 ],
+   [ 6, 5, 4 ],
+   []
+  ],
+  "flipped": [ 0, 1, 2, 3, 7, 8, 9, 10, 12 ],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 1,
+  "gaps": [ 0, 2, 0, 2, 1, 2, 1, 2, 1, 0, 0, 1, 0 ],
+  "beaconRows": [ 1, 3, 6 ]
+ },
+ "joint": {
+  "belts": {
+   "0": [
+    [ 0, 1, 3, 0 ]
+   ],
+   "1": [
+    [ 1, 1, 0, 0 ],
+    [ 2, -1, 3, 1 ]
+   ],
+   "2": [
+    [ 0, -1, 0, 0 ]
+   ],
+   "3": [
+    [ 1, 1, 3, 0 ],
+    [ 2, 1, 0, 1 ]
+   ],
+   "4": [
+    [ 3, 1, 0, 0, 1, 2, 3 ]
+   ],
+   "5": [
+    [ 5, 1, 0, 1 ],
+    [ 3, -1, 4, 0, 2, 3 ]
+   ],
+   "11": [
+    [ 5, -1, 0, 0 ]
+   ],
+   "14": [
+    [ 2, 1, 0, 0, 1 ],
+    [ 4, -1, 0, 2, 3, 4 ]
+   ],
+   "15": [
+    [ 5, 1, 0, 0, 1 ]
+   ],
+   "16": [
+    [ 5, -1, 0, 0, 1 ]
+   ]
+  },
+  "pipes": {
+   "6": [ 0, 0, 0, 3, 2, 4, 0, 1 ],
+   "7": [ 3, 3, 4, 3, 3, 0, 3, 2 ],
+   "8": [ 0, 3, 1, 1, 4, 1, 2, 3 ],
+   "9": [ 0, 1, 3, 2, 4, 3, 1, 1 ],
+   "10": [ 0, 1, 4, 4, 2, 1, 1, 4 ]
+  }
+ },
+ "refine": 0,
+ "area": 720,
+ "search": {
+  "seed": 5400,
+  "rows": 5,
+  "steps": 200000,
+  "group": 4,
+  "seconds": 6.71,
+  "dropped": 25,
+  "start": "MBMMM:3:s+chemical-science-pack+advanced-circuit",
+  "refined": 1
+ }
+}

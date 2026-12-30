@@ -1,0 +1,208 @@
+{
+ "scenario": "dense-rocket-fuel1.5-plain-plates",
+ "request": {
+  "itemId": "rocket-fuel",
+  "ratePerSecond": 1.5,
+  "options": "plain",
+  "supplied": "plates"
+ },
+ "order": [
+  "whole#0",
+  "whole#1",
+  "whole#2"
+ ],
+ "area": 1760,
+ "tracks": 0,
+ "mouth": 1,
+ "columns": {
+  "towers": [
+   [
+    {
+     "left": [],
+     "right": [
+      "whole#0",
+      "whole#1",
+      "whole#2"
+     ],
+     "seam": 0
+    }
+   ]
+  ]
+ },
+ "partition": {
+  "workshops": [
+   {
+    "id": "whole",
+    "copies": 3,
+    "shares": {},
+    "graph": {
+     "nodes": [
+      {
+       "id": "advanced-oil-processing",
+       "recipeId": "advanced-oil-processing",
+       "machineId": "oil-refinery",
+       "exactMachineCount": 3.013698630137,
+       "ceilMachineCount": 4,
+       "inputs": [
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 30.13698630137
+        },
+        {
+         "itemId": "crude-oil",
+         "isFluid": true,
+         "ratePerSec": 60.27397260274
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "heavy-oil",
+         "isFluid": true,
+         "ratePerSec": 15.068493150685
+        },
+        {
+         "itemId": "light-oil",
+         "isFluid": true,
+         "ratePerSec": 27.123287671233
+        },
+        {
+         "itemId": "petroleum-gas",
+         "isFluid": true,
+         "ratePerSec": 33.150684931507
+        }
+       ]
+      },
+      {
+       "id": "heavy-oil-cracking",
+       "recipeId": "heavy-oil-cracking",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.7534246575342333,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 11.301369863013665
+        },
+        {
+         "itemId": "heavy-oil",
+         "isFluid": true,
+         "ratePerSec": 15.068493150685
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "light-oil",
+         "isFluid": true,
+         "ratePerSec": 11.301369863013665
+        }
+       ]
+      },
+      {
+       "id": "solid-fuel-from-light-oil",
+       "recipeId": "solid-fuel-from-light-oil",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 3.3424657534246665,
+       "ceilMachineCount": 4,
+       "inputs": [
+        {
+         "itemId": "light-oil",
+         "isFluid": true,
+         "ratePerSec": 33.42465753424666
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "solid-fuel",
+         "isFluid": false,
+         "ratePerSec": 3.3424657534246665
+        }
+       ]
+      },
+      {
+       "id": "solid-fuel-from-petroleum-gas",
+       "recipeId": "solid-fuel-from-petroleum-gas",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 1.657534246575333,
+       "ceilMachineCount": 2,
+       "inputs": [
+        {
+         "itemId": "petroleum-gas",
+         "isFluid": true,
+         "ratePerSec": 33.150684931507
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "solid-fuel",
+         "isFluid": false,
+         "ratePerSec": 1.657534246575333
+        }
+       ]
+      },
+      {
+       "id": "rocket-fuel",
+       "recipeId": "rocket-fuel",
+       "machineId": "assembling-machine-3",
+       "exactMachineCount": 6,
+       "ceilMachineCount": 6,
+       "inputs": [
+        {
+         "itemId": "solid-fuel",
+         "isFluid": false,
+         "ratePerSec": 5
+        },
+        {
+         "itemId": "light-oil",
+         "isFluid": true,
+         "ratePerSec": 5
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "rocket-fuel",
+         "isFluid": false,
+         "ratePerSec": 0.5
+        }
+       ]
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "water",
+       "ratePerSec": 41.43835616438366,
+       "isFluid": true
+      },
+      {
+       "itemId": "crude-oil",
+       "ratePerSec": 60.27397260274,
+       "isFluid": true
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "rocket-fuel",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "rocket-fuel",
+       "ratePerSec": 0.5,
+       "isFluid": false
+      }
+     ]
+    }
+   }
+  ],
+  "links": []
+ },
+ "sha256": "e90c33f24ce972f5b3e1bc8692bb095c2b06d130fd51174afd944e3af507b103",
+ "stand": {
+  "itemId": "rocket-fuel",
+  "planned": 1.5,
+  "measured": 1.5,
+  "tolerance": 0.025,
+  "game": "2.1.28",
+  "warmupTicks": 432000,
+  "date": "2026-12-30",
+  "blueprintSha256": "e90c33f24ce972f5b3e1bc8692bb095c2b06d130fd51174afd944e3af507b103"
+ }
+}

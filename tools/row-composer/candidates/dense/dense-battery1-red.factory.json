@@ -1,0 +1,536 @@
+{
+ "scenario": "dense-battery1-red",
+ "request": {
+  "itemId": "battery",
+  "ratePerSecond": 1,
+  "options": "red"
+ },
+ "order": [
+  "battery#0",
+  "sulfur#0"
+ ],
+ "area": 500,
+ "tracks": 1,
+ "mouth": 1,
+ "columns": {
+  "towers": [
+   [
+    {
+     "left": [
+      "battery#0"
+     ],
+     "right": [
+      "sulfur#0"
+     ],
+     "seam": 0
+    }
+   ]
+  ]
+ },
+ "partition": {
+  "workshops": [
+   {
+    "id": "sulfur",
+    "copies": 1,
+    "shares": {
+     "advanced-oil-processing": 1,
+     "heavy-oil-cracking": 1,
+     "light-oil-cracking": 1,
+     "sulfur": 1
+    },
+    "graph": {
+     "nodes": [
+      {
+       "id": "advanced-oil-processing",
+       "recipeId": "advanced-oil-processing",
+       "machineId": "oil-refinery",
+       "exactMachineCount": 0.22253296044857,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 4.5619256891958
+        },
+        {
+         "itemId": "crude-oil",
+         "isFluid": true,
+         "ratePerSec": 9.1238513783915
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "heavy-oil",
+         "isFluid": true,
+         "ratePerSec": 2.9652516979773
+        },
+        {
+         "itemId": "light-oil",
+         "isFluid": true,
+         "ratePerSec": 5.3374530563591
+        },
+        {
+         "itemId": "petroleum-gas",
+         "isFluid": true,
+         "ratePerSec": 6.52355373555
+        }
+       ],
+       "items": [
+        {
+         "id": {
+          "name": "productivity-module-3"
+         },
+         "items": {
+          "in_inventory": [
+           {
+            "inventory": 4,
+            "stack": 0
+           },
+           {
+            "inventory": 4,
+            "stack": 1
+           },
+           {
+            "inventory": 4,
+            "stack": 2
+           }
+          ]
+         }
+        }
+       ],
+       "beaconCount": 1
+      },
+      {
+       "id": "heavy-oil-cracking",
+       "recipeId": "heavy-oil-cracking",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.072323212145787,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 2.2239387734829
+        },
+        {
+         "itemId": "heavy-oil",
+         "isFluid": true,
+         "ratePerSec": 2.9652516979773
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "light-oil",
+         "isFluid": true,
+         "ratePerSec": 2.8911204055278
+        }
+       ],
+       "items": [
+        {
+         "id": {
+          "name": "productivity-module-3"
+         },
+         "items": {
+          "in_inventory": [
+           {
+            "inventory": 4,
+            "stack": 0
+           },
+           {
+            "inventory": 4,
+            "stack": 1
+           },
+           {
+            "inventory": 4,
+            "stack": 2
+           }
+          ]
+         }
+        }
+       ],
+       "beaconCount": 1
+      },
+      {
+       "id": "light-oil-cracking",
+       "recipeId": "light-oil-cracking",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.26759588493941,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 8.2285734618869
+        },
+        {
+         "itemId": "light-oil",
+         "isFluid": true,
+         "ratePerSec": 8.2285734618869
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "petroleum-gas",
+         "isFluid": true,
+         "ratePerSec": 7.1314303336353
+        }
+       ],
+       "items": [
+        {
+         "id": {
+          "name": "productivity-module-3"
+         },
+         "items": {
+          "in_inventory": [
+           {
+            "inventory": 4,
+            "stack": 0
+           },
+           {
+            "inventory": 4,
+            "stack": 1
+           },
+           {
+            "inventory": 4,
+            "stack": 2
+           }
+          ]
+         }
+        }
+       ],
+       "beaconCount": 1
+      },
+      {
+       "id": "sulfur",
+       "recipeId": "sulfur",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.22203226128757,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 13.654984069185
+        },
+        {
+         "itemId": "petroleum-gas",
+         "isFluid": true,
+         "ratePerSec": 13.654984069185
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "sulfur",
+         "isFluid": false,
+         "ratePerSec": 1.1834319526627
+        }
+       ],
+       "items": [
+        {
+         "id": {
+          "name": "productivity-module-3"
+         },
+         "items": {
+          "in_inventory": [
+           {
+            "inventory": 4,
+            "stack": 0
+           },
+           {
+            "inventory": 4,
+            "stack": 1
+           },
+           {
+            "inventory": 4,
+            "stack": 2
+           }
+          ]
+         }
+        }
+       ],
+       "beaconCount": 1
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "water",
+       "ratePerSec": 28.6694219937506,
+       "isFluid": true
+      },
+      {
+       "itemId": "crude-oil",
+       "ratePerSec": 9.1238513783915,
+       "isFluid": true
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "sulfur",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "sulfur",
+       "ratePerSec": 1.1834319526627,
+       "isFluid": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "battery",
+    "copies": 1,
+    "shares": {
+     "battery": 1,
+     "copper-plate": 1,
+     "iron-plate": 1,
+     "sulfuric-acid": 1
+    },
+    "graph": {
+     "nodes": [
+      {
+       "id": "iron-plate",
+       "recipeId": "iron-plate",
+       "machineId": "electric-furnace",
+       "exactMachineCount": 0.27135755248802,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "iron-ore",
+         "isFluid": false,
+         "ratePerSec": 0.83826429980276
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 1.0059171597633
+        }
+       ],
+       "items": [
+        {
+         "id": {
+          "name": "productivity-module-3"
+         },
+         "items": {
+          "in_inventory": [
+           {
+            "inventory": 4,
+            "stack": 0
+           },
+           {
+            "inventory": 4,
+            "stack": 1
+           }
+          ]
+         }
+        }
+       ],
+       "beaconCount": 8
+      },
+      {
+       "id": "sulfuric-acid",
+       "recipeId": "sulfuric-acid",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.11545677586953,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "sulfur",
+         "isFluid": false,
+         "ratePerSec": 1.1834319526627
+        },
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.23668639053254
+        },
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 23.668639053254
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "sulfuric-acid",
+         "isFluid": true,
+         "ratePerSec": 15.384615384615
+        }
+       ],
+       "items": [
+        {
+         "id": {
+          "name": "productivity-module-3"
+         },
+         "items": {
+          "in_inventory": [
+           {
+            "inventory": 4,
+            "stack": 0
+           },
+           {
+            "inventory": 4,
+            "stack": 1
+           },
+           {
+            "inventory": 4,
+            "stack": 2
+           }
+          ]
+         }
+        }
+       ],
+       "beaconCount": 1
+      },
+      {
+       "id": "copper-plate",
+       "recipeId": "copper-plate",
+       "machineId": "electric-furnace",
+       "exactMachineCount": 0.20750871660849,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "copper-ore",
+         "isFluid": false,
+         "ratePerSec": 0.64102564102564
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "copper-plate",
+         "isFluid": false,
+         "ratePerSec": 0.76923076923077
+        }
+       ],
+       "items": [
+        {
+         "id": {
+          "name": "productivity-module-3"
+         },
+         "items": {
+          "in_inventory": [
+           {
+            "inventory": 4,
+            "stack": 0
+           },
+           {
+            "inventory": 4,
+            "stack": 1
+           }
+          ]
+         }
+        }
+       ],
+       "beaconCount": 8
+      },
+      {
+       "id": "battery",
+       "recipeId": "battery",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.86673889490791,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "sulfuric-acid",
+         "isFluid": true,
+         "ratePerSec": 15.384615384615
+        },
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.76923076923077
+        },
+        {
+         "itemId": "copper-plate",
+         "isFluid": false,
+         "ratePerSec": 0.76923076923077
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "battery",
+         "isFluid": false,
+         "ratePerSec": 1
+        }
+       ],
+       "items": [
+        {
+         "id": {
+          "name": "productivity-module-3"
+         },
+         "items": {
+          "in_inventory": [
+           {
+            "inventory": 4,
+            "stack": 0
+           },
+           {
+            "inventory": 4,
+            "stack": 1
+           },
+           {
+            "inventory": 4,
+            "stack": 2
+           }
+          ]
+         }
+        }
+       ],
+       "beaconCount": 4
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "iron-ore",
+       "ratePerSec": 0.83826429980276,
+       "isFluid": false
+      },
+      {
+       "itemId": "sulfur",
+       "ratePerSec": 1.1834319526627,
+       "isFluid": false
+      },
+      {
+       "itemId": "water",
+       "ratePerSec": 23.668639053254,
+       "isFluid": true
+      },
+      {
+       "itemId": "copper-ore",
+       "ratePerSec": 0.64102564102564,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "battery",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "battery",
+       "ratePerSec": 1,
+       "isFluid": false
+      }
+     ]
+    }
+   }
+  ],
+  "links": [
+   {
+    "itemId": "sulfur",
+    "from": "sulfur",
+    "to": "battery",
+    "belts": 1,
+    "rate": 1.1834319526627
+   }
+  ]
+ },
+ "sha256": "d045309e403ae8d01e48b1057c9c93d710fcd10b877c2a4abded34deeaea2844",
+ "stand": {
+  "itemId": "battery",
+  "planned": 1,
+  "measured": 1.0233,
+  "tolerance": 0.025,
+  "game": "2.1.28",
+  "warmupTicks": 1440000,
+  "date": "2026-12-29",
+  "blueprintSha256": "d045309e403ae8d01e48b1057c9c93d710fcd10b877c2a4abded34deeaea2844"
+ }
+}

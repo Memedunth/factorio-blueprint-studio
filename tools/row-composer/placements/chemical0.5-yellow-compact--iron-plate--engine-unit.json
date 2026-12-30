@@ -1,0 +1,38 @@
+{
+ "scenario": "chemical0.5-yellow-compact--iron-plate--engine-unit",
+ "share": true,
+ "orePorts": 1,
+ "search": {
+  "seed": 1,
+  "rows": 1,
+  "steps": 20000,
+  "group": 4,
+  "seconds": 7.5,
+  "dropped": 8
+ },
+ "placement": {
+  "rows": [
+   [ 0, 1, 2, 3, 4, 5, 6, 7 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0
+ },
+ "joint": {
+  "belts": {
+   "0": [
+    [ 1, -1, 0, 0, 1, 2, 3, 4, 5, 6, 7 ]
+   ],
+   "1": [
+    [ 0, 1, 0, 0, 1, 2, 3, 4, 5, 6, 7 ]
+   ],
+   "2": [
+    [ 1, -1, 0, 4, 5, 6, 7, 0, 1, 2, 3 ]
+   ]
+  },
+  "pipes": {}
+ },
+ "refine": 0,
+ "area": 112
+}

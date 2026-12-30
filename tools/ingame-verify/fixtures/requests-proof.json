@@ -1,0 +1,23 @@
+[
+  {
+    "id": "iron-plate-30", "gameVersion": "vanilla",
+    "intent": {
+      "targetItem": "iron-plate", "targetRate": 30,
+      "options": { "gameVersion": "vanilla-2.0", "beltTier": "yellow", "furnaceTier": "steel", "assemblerTier": 2, "outputMode": "blueprint-book" }
+    }
+  },
+  { "id": "electronic-circuit-15-compact", "gameVersion": "vanilla", "intent": { "item": "electronic-circuit", "ratePerSecond": 15, "layout": "compact-factory", "belt": "yellow" } },
+  { "id": "electronic-circuit-45-main-bus", "gameVersion": "vanilla", "intent": { "item": "electronic-circuit", "ratePerSecond": 45, "layout": "main-bus", "belt": "yellow" } },
+  {
+    "id": "vulcanus-metallurgic-compact-0.1", "gameVersion": "space-age", "surface": "vulcanus",
+    "intent": { "item": "metallurgic-science-pack", "ratePerSecond": 0.1, "layout": "compact-factory", "belt": "red" }
+  },
+  {
+    "id": "agricultural-bus-0.1", "gameVersion": "space-age", "surface": "gleba",
+    "intent": { "item": "agricultural-science-pack", "ratePerSecond": 0.1, "layout": "main-bus", "belt": "red" }
+  },
+  {
+    "id": "gleba-lubricant-bus-0.1", "gameVersion": "space-age", "surface": "gleba",
+    "intent": { "item": "lubricant", "ratePerSecond": 0.1, "layout": "main-bus", "belt": "red" }
+  }
+]

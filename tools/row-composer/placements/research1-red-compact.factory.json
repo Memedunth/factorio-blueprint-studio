@@ -1,0 +1,29 @@
+{
+ "scenario": "research1-red-compact",
+ "order": [
+  "utility-science-pack.iron-plate--flying-robot-frame#0",
+  "utility-science-pack.copper-plate--flying-robot-frame#0",
+  "utility-science-pack.steel-plate--flying-robot-frame#0",
+  "utility-science-pack.engine-unit#0",
+  "utility-science-pack.electronic-circuit#0",
+  "utility-science-pack.flying-robot-frame#0",
+  "utility-science-pack.utility-science-pack#0",
+  "utility-science-pack.copper-plate--utility-science-pack#0",
+  "utility-science-pack.steel-plate--utility-science-pack#0",
+  "automation-science-pack#0",
+  "logistic-science-pack#0",
+  "research#0",
+  "military-science-pack#0",
+  "chemical-science-pack.chemical-science-pack#0",
+  "chemical-science-pack.engine-unit#0",
+  "production-science-pack.production-science-pack#0",
+  "production-science-pack.copper-plate#0",
+  "production-science-pack.plastic-bar#0",
+  "production-science-pack.iron-plate--production-science-pack#0",
+  "production-science-pack.steel-plate#0",
+  "production-science-pack.iron-plate--steel-plate#0"
+ ],
+ "area": 24412,
+ "tracks": 5,
+ "mouth": 1
+}

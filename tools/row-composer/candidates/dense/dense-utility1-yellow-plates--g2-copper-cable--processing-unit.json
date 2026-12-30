@@ -1,0 +1,36 @@
+{
+ "scenario": "dense-utility1-yellow-plates--g2-copper-cable--processing-unit",
+ "refine": 0,
+ "share": true,
+ "area": 160,
+ "joint": {
+  "belts": {
+   "0": [
+    [ 1, -1, 4, 4, 5, 2, 3, 0, 1 ]
+   ],
+   "1": [
+    [ 0, -1, 0, 0, 1, 2 ]
+   ],
+   "2": [
+    [ 0, -1, 0, 2, 0, 1 ]
+   ]
+  },
+  "pipes": {}
+ },
+ "search": {
+  "seed": 1,
+  "rows": 1,
+  "steps": 40000,
+  "group": 4,
+  "seconds": 0
+ },
+ "placement": {
+  "rows": [
+   [ 5, 4, 2, 3, 0, 1 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 1,
+  "padRight": 1
+ }
+}

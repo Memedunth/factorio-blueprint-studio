@@ -1,0 +1,36 @@
+{
+ "scenario": "dense-electric-engine-unit1-yellow--iron-plate--engine-unit",
+ "refine": 0,
+ "share": true,
+ "area": 98,
+ "joint": {
+  "belts": {
+   "0": [
+    [ 0, -1, 2, 0, 1, 2, 3, 4, 5, 6 ]
+   ],
+   "1": [
+    [ 1, -1, 0, 0, 1, 2, 3, 4, 5, 6 ]
+   ],
+   "2": [
+    [ 0, -1, 0, 0, 1, 2, 3, 4, 5, 6 ]
+   ]
+  },
+  "pipes": {}
+ },
+ "search": {
+  "seed": 1,
+  "rows": 1,
+  "steps": 24000,
+  "group": 4,
+  "seconds": 0
+ },
+ "placement": {
+  "rows": [
+   [ 0, 1, 2, 3, 4, 5, 6 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0
+ }
+}

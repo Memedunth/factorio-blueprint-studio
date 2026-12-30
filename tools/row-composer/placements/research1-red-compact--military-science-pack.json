@@ -1,0 +1,37 @@
+{
+ "scenario": "research1-red-compact--military-science-pack",
+ "share": true,
+ "orePorts": 1,
+ "search": {
+  "seed": 2,
+  "rows": 2,
+  "steps": 12000,
+  "group": 4,
+  "seconds": 6.8
+ },
+ "placement": {
+  "rows": [
+   [ 9, 10, 11, 3, 5, 0 ],
+   [ 7, 8, 1, 2, 6, 4 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0
+ },
+ "choices": {
+  "0": "0Wb",
+  "2": "2Et",
+  "3": "1Etb",
+  "4": "0Eb",
+  "5": "1Wtb|0Wb",
+  "6": "1Wtb",
+  "7": "2Wt",
+  "9": "2Et",
+  "10": "1Wtb",
+  "11": "0Eb",
+  "12": "0Wb"
+ },
+ "refine": 0,
+ "area": 432
+}

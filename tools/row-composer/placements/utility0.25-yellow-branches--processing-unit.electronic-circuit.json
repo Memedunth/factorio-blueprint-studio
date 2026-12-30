@@ -1,0 +1,53 @@
+{
+ "scenario": "utility0.25-yellow-branches--processing-unit.electronic-circuit",
+ "share": true,
+ "orePorts": 1,
+ "search": {
+  "seed": 1,
+  "rows": 3,
+  "steps": 9000,
+  "group": 4,
+  "dropped": 10,
+  "seconds": 0
+ },
+ "placement": {
+  "rows": [
+   [ 5, 4, 0 ],
+   [ 3, 2, 1 ],
+   [ 8, 6, 7 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 1,
+  "padRight": 1,
+  "gaps": [ 1, 0, 0, 1, 0, 0, 1, 2, 0 ]
+ },
+ "joint": {
+  "belts": {
+   "0": [
+    [ 1, 1, 0, 0, 1, 4, 5, 2, 3 ]
+   ],
+   "1": [
+    [ 1, 1, 4, 0, 1 ],
+    [ 2, -1, 2, 2 ]
+   ],
+   "2": [
+    [ 3, 1, 0, 0, 1, 2 ]
+   ],
+   "3": [
+    [ 3, -1, 0, 0, 1, 2 ]
+   ],
+   "4": [
+    [ 2, 1, 2, 0, 1 ],
+    [ 2, -1, 4, 2 ]
+   ],
+   "5": [
+    [ 1, -1, 2, 0, 1 ],
+    [ 2, 1, 0, 2 ]
+   ]
+  },
+  "pipes": {}
+ },
+ "refine": 0,
+ "area": 280
+}

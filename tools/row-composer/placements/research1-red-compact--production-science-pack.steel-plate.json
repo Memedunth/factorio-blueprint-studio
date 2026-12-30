@@ -1,0 +1,29 @@
+{
+ "scenario": "research1-red-compact--production-science-pack.steel-plate",
+ "share": true,
+ "orePorts": 1,
+ "search": {
+  "seed": 1,
+  "rows": 2,
+  "steps": 8000,
+  "group": 4,
+  "seconds": 0.6
+ },
+ "placement": {
+  "rows": [
+   [ 1, 3, 5, 7, 9, 11, 13, 15 ],
+   [ 8, 10, 12, 14, 0, 2, 4, 6 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0
+ },
+ "choices": {
+  "0": "1Eb",
+  "1": "1Wtb",
+  "2": "1Et"
+ },
+ "refine": 0,
+ "area": 396
+}

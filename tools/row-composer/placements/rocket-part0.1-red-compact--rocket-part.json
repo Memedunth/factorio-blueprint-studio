@@ -1,0 +1,28 @@
+{
+ "scenario": "rocket-part0.1-red-compact--rocket-part",
+ "share": true,
+ "orePorts": 1,
+ "search": {
+  "seed": 1,
+  "rows": 1,
+  "steps": 1000,
+  "group": 4,
+  "seconds": 0.1
+ },
+ "placement": {
+  "rows": [
+   [ 0 ]
+  ],
+  "flipped": [ 0 ],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0
+ },
+ "choices": {
+  "0": "0Eb",
+  "1": "0Eb",
+  "2": "1Et"
+ },
+ "refine": 0,
+ "area": 168
+}

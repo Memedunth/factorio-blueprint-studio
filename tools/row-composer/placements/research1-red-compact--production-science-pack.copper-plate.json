@@ -1,0 +1,28 @@
+{
+ "scenario": "research1-red-compact--production-science-pack.copper-plate",
+ "share": true,
+ "orePorts": 1,
+ "search": {
+  "seed": 1,
+  "rows": 2,
+  "steps": 3000,
+  "group": 4,
+  "seconds": 0
+ },
+ "placement": {
+  "rows": [
+   [ 1, 0 ],
+   [ 3, 2 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0
+ },
+ "choices": {
+  "0": "1Etb",
+  "1": "1Wtb"
+ },
+ "refine": 0,
+ "area": 90
+}

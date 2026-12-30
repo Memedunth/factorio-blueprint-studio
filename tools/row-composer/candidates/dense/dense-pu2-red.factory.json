@@ -1,0 +1,83 @@
+{
+ "scenario": "dense-pu2-red",
+ "request": {
+  "itemId": "processing-unit",
+  "ratePerSecond": 2,
+  "options": "red"
+ },
+ "order": [
+  "processing-unit#0",
+  "electronic-circuit#1",
+  "electronic-circuit#0"
+ ],
+ "area": 2470,
+ "tracks": 1,
+ "mouth": 1,
+ "columns": {
+  "towers": [
+   [
+    {
+     "left": [
+      "processing-unit#0"
+     ],
+     "right": [
+      "electronic-circuit#1",
+      "electronic-circuit#0"
+     ],
+     "seam": 8
+    }
+   ]
+  ]
+ },
+ "partition": {
+  "workshops": [
+   {
+    "id": "electronic-circuit",
+    "copies": 2,
+    "shares": {
+     "copper-cable": 0.4477611940298508,
+     "copper-plate": 0.4477611940298508,
+     "electronic-circuit": 0.5,
+     "iron-plate": 0.49765527801703513
+    }
+   },
+   {
+    "id": "processing-unit",
+    "copies": 1,
+    "shares": {
+     "advanced-circuit": 1,
+     "advanced-oil-processing": 1,
+     "copper-cable": 0.10447761194029852,
+     "copper-plate": 0.10447761194029852,
+     "heavy-oil-cracking": 1,
+     "iron-plate": 0.00468944396592973,
+     "light-oil-cracking": 1,
+     "plastic-bar": 1,
+     "processing-unit": 1,
+     "sulfur": 1,
+     "sulfuric-acid": 1
+    }
+   }
+  ],
+  "links": [
+   {
+    "itemId": "electronic-circuit",
+    "from": "electronic-circuit",
+    "to": "processing-unit",
+    "belts": 2,
+    "rate": 16.3265306122451
+   }
+  ]
+ },
+ "sha256": "dd37ad11f4a7937c05d74632903784c47e271f93848023972fb53cfa192824e6",
+ "stand": {
+  "itemId": "processing-unit",
+  "planned": 2,
+  "measured": 2.1617,
+  "tolerance": 0.025,
+  "game": "2.1.28",
+  "warmupTicks": 100800,
+  "date": "2026-12-29",
+  "blueprintSha256": "dd37ad11f4a7937c05d74632903784c47e271f93848023972fb53cfa192824e6"
+ }
+}

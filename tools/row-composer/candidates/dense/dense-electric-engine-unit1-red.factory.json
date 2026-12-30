@@ -1,0 +1,748 @@
+{
+ "scenario": "dense-electric-engine-unit1-red",
+ "request": {
+  "itemId": "electric-engine-unit",
+  "ratePerSecond": 1,
+  "options": "red"
+ },
+ "order": [
+  "electric-engine-unit#0",
+  "engine-unit#0",
+  "electronic-circuit#0"
+ ],
+ "area": 874,
+ "tracks": 3,
+ "mouth": 1,
+ "columns": {
+  "towers": [
+   [
+    {
+     "left": [
+      "electric-engine-unit#0"
+     ],
+     "right": [
+      "engine-unit#0",
+      "electronic-circuit#0"
+     ],
+     "seam": 0
+    }
+   ]
+  ]
+ },
+ "partition": {
+  "workshops": [
+   {
+    "id": "engine-unit",
+    "copies": 1,
+    "shares": {
+     "engine-unit": 1,
+     "iron-gear-wheel": 1,
+     "iron-plate": 0.7915632754342457,
+     "pipe": 1,
+     "steel-plate": 1
+    },
+    "graph": {
+     "nodes": [
+      {
+       "id": "iron-plate",
+       "recipeId": "iron-plate",
+       "machineId": "electric-furnace",
+       "exactMachineCount": 1.0453579297562983,
+       "ceilMachineCount": 2,
+       "inputs": [
+        {
+         "itemId": "iron-ore",
+         "isFluid": false,
+         "ratePerSec": 3.2292678976352813
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 3.8751214771623057
+        }
+       ],
+       "items": [
+        {
+         "id": {
+          "name": "productivity-module-3"
+         },
+         "items": {
+          "in_inventory": [
+           {
+            "inventory": 4,
+            "stack": 0
+           },
+           {
+            "inventory": 4,
+            "stack": 1
+           }
+          ]
+         }
+        }
+       ],
+       "beaconCount": 8
+      },
+      {
+       "id": "steel-plate",
+       "recipeId": "steel-plate",
+       "machineId": "electric-furnace",
+       "exactMachineCount": 0.68816666222203,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 2.1258503401361
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "steel-plate",
+         "isFluid": false,
+         "ratePerSec": 0.51020408163265
+        }
+       ],
+       "items": [
+        {
+         "id": {
+          "name": "productivity-module-3"
+         },
+         "items": {
+          "in_inventory": [
+           {
+            "inventory": 4,
+            "stack": 0
+           },
+           {
+            "inventory": 4,
+            "stack": 1
+           }
+          ]
+         }
+        }
+       ],
+       "beaconCount": 8
+      },
+      {
+       "id": "iron-gear-wheel",
+       "recipeId": "iron-gear-wheel",
+       "machineId": "assembling-machine-3",
+       "exactMachineCount": 0.076722418290625,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 0.72886297376093
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "iron-gear-wheel",
+         "isFluid": false,
+         "ratePerSec": 0.51020408163265
+        }
+       ],
+       "items": [
+        {
+         "id": {
+          "name": "productivity-module-3"
+         },
+         "items": {
+          "in_inventory": [
+           {
+            "inventory": 4,
+            "stack": 0
+           },
+           {
+            "inventory": 4,
+            "stack": 1
+           },
+           {
+            "inventory": 4,
+            "stack": 2
+           },
+           {
+            "inventory": 4,
+            "stack": 3
+           }
+          ]
+         }
+        }
+       ],
+       "beaconCount": 1
+      },
+      {
+       "id": "pipe",
+       "recipeId": "pipe",
+       "machineId": "assembling-machine-3",
+       "exactMachineCount": 0.077854518298182,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 1.0204081632653
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "pipe",
+         "isFluid": false,
+         "ratePerSec": 1.0204081632653
+        }
+       ],
+       "beaconCount": 8
+      },
+      {
+       "id": "engine-unit",
+       "recipeId": "engine-unit",
+       "machineId": "assembling-machine-3",
+       "exactMachineCount": 1.2004801920768,
+       "ceilMachineCount": 2,
+       "inputs": [
+        {
+         "itemId": "steel-plate",
+         "isFluid": false,
+         "ratePerSec": 0.51020408163265
+        },
+        {
+         "itemId": "iron-gear-wheel",
+         "isFluid": false,
+         "ratePerSec": 0.51020408163265
+        },
+        {
+         "itemId": "pipe",
+         "isFluid": false,
+         "ratePerSec": 1.0204081632653
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "engine-unit",
+         "isFluid": false,
+         "ratePerSec": 0.71428571428571
+        }
+       ],
+       "items": [
+        {
+         "id": {
+          "name": "productivity-module-3"
+         },
+         "items": {
+          "in_inventory": [
+           {
+            "inventory": 4,
+            "stack": 0
+           },
+           {
+            "inventory": 4,
+            "stack": 1
+           },
+           {
+            "inventory": 4,
+            "stack": 2
+           },
+           {
+            "inventory": 4,
+            "stack": 3
+           }
+          ]
+         }
+        }
+       ],
+       "beaconCount": 4
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "iron-ore",
+       "ratePerSec": 3.2292678976352813,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "engine-unit",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "engine-unit",
+       "ratePerSec": 0.71428571428571,
+       "isFluid": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "electric-engine-unit",
+    "copies": 1,
+    "shares": {
+     "advanced-oil-processing": 1,
+     "electric-engine-unit": 1,
+     "lubricant": 1
+    },
+    "graph": {
+     "nodes": [
+      {
+       "id": "advanced-oil-processing",
+       "recipeId": "advanced-oil-processing",
+       "machineId": "oil-refinery",
+       "exactMachineCount": 0.61851844215822,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "water",
+         "isFluid": true,
+         "ratePerSec": 12.679628064243
+        },
+        {
+         "itemId": "crude-oil",
+         "isFluid": true,
+         "ratePerSec": 25.359256128487
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "heavy-oil",
+         "isFluid": true,
+         "ratePerSec": 8.2417582417582
+        },
+        {
+         "itemId": "light-oil",
+         "isFluid": true,
+         "ratePerSec": 14.835164835165
+        },
+        {
+         "itemId": "petroleum-gas",
+         "isFluid": true,
+         "ratePerSec": 18.131868131868
+        }
+       ],
+       "items": [
+        {
+         "id": {
+          "name": "productivity-module-3"
+         },
+         "items": {
+          "in_inventory": [
+           {
+            "inventory": 4,
+            "stack": 0
+           },
+           {
+            "inventory": 4,
+            "stack": 1
+           },
+           {
+            "inventory": 4,
+            "stack": 2
+           }
+          ]
+         }
+        }
+       ],
+       "beaconCount": 1
+      },
+      {
+       "id": "lubricant",
+       "recipeId": "lubricant",
+       "machineId": "chemical-plant",
+       "exactMachineCount": 0.40203698740284,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "heavy-oil",
+         "isFluid": true,
+         "ratePerSec": 8.2417582417582
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "lubricant",
+         "isFluid": true,
+         "ratePerSec": 10.714285714286
+        }
+       ],
+       "items": [
+        {
+         "id": {
+          "name": "productivity-module-3"
+         },
+         "items": {
+          "in_inventory": [
+           {
+            "inventory": 4,
+            "stack": 0
+           },
+           {
+            "inventory": 4,
+            "stack": 1
+           },
+           {
+            "inventory": 4,
+            "stack": 2
+           }
+          ]
+         }
+        }
+       ],
+       "beaconCount": 1
+      },
+      {
+       "id": "electric-engine-unit",
+       "recipeId": "electric-engine-unit",
+       "machineId": "assembling-machine-3",
+       "exactMachineCount": 1.6806722689076,
+       "ceilMachineCount": 2,
+       "inputs": [
+        {
+         "itemId": "engine-unit",
+         "isFluid": false,
+         "ratePerSec": 0.71428571428571
+        },
+        {
+         "itemId": "lubricant",
+         "isFluid": true,
+         "ratePerSec": 10.714285714286
+        },
+        {
+         "itemId": "electronic-circuit",
+         "isFluid": false,
+         "ratePerSec": 1.4285714285714
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "electric-engine-unit",
+         "isFluid": false,
+         "ratePerSec": 1
+        }
+       ],
+       "items": [
+        {
+         "id": {
+          "name": "productivity-module-3"
+         },
+         "items": {
+          "in_inventory": [
+           {
+            "inventory": 4,
+            "stack": 0
+           },
+           {
+            "inventory": 4,
+            "stack": 1
+           },
+           {
+            "inventory": 4,
+            "stack": 2
+           },
+           {
+            "inventory": 4,
+            "stack": 3
+           }
+          ]
+         }
+        }
+       ],
+       "beaconCount": 4
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "water",
+       "ratePerSec": 12.679628064243,
+       "isFluid": true
+      },
+      {
+       "itemId": "crude-oil",
+       "ratePerSec": 25.359256128487,
+       "isFluid": true
+      },
+      {
+       "itemId": "engine-unit",
+       "ratePerSec": 0.71428571428571,
+       "isFluid": false
+      },
+      {
+       "itemId": "electronic-circuit",
+       "ratePerSec": 1.4285714285714,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "advanced-oil-processing",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "light-oil",
+       "ratePerSec": 14.835164835165,
+       "isFluid": true
+      },
+      {
+       "fromNodeId": "advanced-oil-processing",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "petroleum-gas",
+       "ratePerSec": 18.131868131868,
+       "isFluid": true
+      },
+      {
+       "fromNodeId": "electric-engine-unit",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "electric-engine-unit",
+       "ratePerSec": 1,
+       "isFluid": false
+      }
+     ]
+    }
+   },
+   {
+    "id": "electronic-circuit",
+    "copies": 1,
+    "shares": {
+     "copper-cable": 1,
+     "copper-plate": 1,
+     "electronic-circuit": 1,
+     "iron-plate": 0.20843672456575427
+    },
+    "graph": {
+     "nodes": [
+      {
+       "id": "iron-plate",
+       "recipeId": "iron-plate",
+       "machineId": "electric-furnace",
+       "exactMachineCount": 0.2752666648888016,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "iron-ore",
+         "isFluid": false,
+         "ratePerSec": 0.8503401360544184
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 1.0204081632652937
+        }
+       ],
+       "items": [
+        {
+         "id": {
+          "name": "productivity-module-3"
+         },
+         "items": {
+          "in_inventory": [
+           {
+            "inventory": 4,
+            "stack": 0
+           },
+           {
+            "inventory": 4,
+            "stack": 1
+           }
+          ]
+         }
+        }
+       ],
+       "beaconCount": 8
+      },
+      {
+       "id": "copper-plate",
+       "recipeId": "copper-plate",
+       "machineId": "electric-furnace",
+       "exactMachineCount": 0.29492856952373,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "copper-ore",
+         "isFluid": false,
+         "ratePerSec": 0.91107871720117
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "copper-plate",
+         "isFluid": false,
+         "ratePerSec": 1.0932944606414
+        }
+       ],
+       "items": [
+        {
+         "id": {
+          "name": "productivity-module-3"
+         },
+         "items": {
+          "in_inventory": [
+           {
+            "inventory": 4,
+            "stack": 0
+           },
+           {
+            "inventory": 4,
+            "stack": 1
+           }
+          ]
+         }
+        }
+       ],
+       "beaconCount": 8
+      },
+      {
+       "id": "copper-cable",
+       "recipeId": "copper-cable",
+       "machineId": "assembling-machine-3",
+       "exactMachineCount": 0.23016725487187,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "copper-plate",
+         "isFluid": false,
+         "ratePerSec": 1.0932944606414
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "copper-cable",
+         "isFluid": false,
+         "ratePerSec": 3.0612244897959
+        }
+       ],
+       "items": [
+        {
+         "id": {
+          "name": "productivity-module-3"
+         },
+         "items": {
+          "in_inventory": [
+           {
+            "inventory": 4,
+            "stack": 0
+           },
+           {
+            "inventory": 4,
+            "stack": 1
+           },
+           {
+            "inventory": 4,
+            "stack": 2
+           },
+           {
+            "inventory": 4,
+            "stack": 3
+           }
+          ]
+         }
+        }
+       ],
+       "beaconCount": 1
+      },
+      {
+       "id": "electronic-circuit",
+       "recipeId": "electronic-circuit",
+       "machineId": "assembling-machine-3",
+       "exactMachineCount": 0.21482277121375,
+       "ceilMachineCount": 1,
+       "inputs": [
+        {
+         "itemId": "iron-plate",
+         "isFluid": false,
+         "ratePerSec": 1.0204081632653
+        },
+        {
+         "itemId": "copper-cable",
+         "isFluid": false,
+         "ratePerSec": 3.0612244897959
+        }
+       ],
+       "outputs": [
+        {
+         "itemId": "electronic-circuit",
+         "isFluid": false,
+         "ratePerSec": 1.4285714285714
+        }
+       ],
+       "items": [
+        {
+         "id": {
+          "name": "productivity-module-3"
+         },
+         "items": {
+          "in_inventory": [
+           {
+            "inventory": 4,
+            "stack": 0
+           },
+           {
+            "inventory": 4,
+            "stack": 1
+           },
+           {
+            "inventory": 4,
+            "stack": 2
+           },
+           {
+            "inventory": 4,
+            "stack": 3
+           }
+          ]
+         }
+        }
+       ],
+       "beaconCount": 1
+      }
+     ],
+     "rawInputs": [
+      {
+       "itemId": "iron-ore",
+       "ratePerSec": 0.8503401360544184,
+       "isFluid": false
+      },
+      {
+       "itemId": "copper-ore",
+       "ratePerSec": 0.91107871720117,
+       "isFluid": false
+      }
+     ],
+     "edges": [
+      {
+       "fromNodeId": "electronic-circuit",
+       "toNodeId": "FINAL_OUTPUT",
+       "itemId": "electronic-circuit",
+       "ratePerSec": 1.4285714285714,
+       "isFluid": false
+      }
+     ]
+    }
+   }
+  ],
+  "links": [
+   {
+    "itemId": "electronic-circuit",
+    "from": "electronic-circuit",
+    "to": "electric-engine-unit",
+    "belts": 1,
+    "rate": 1.4285714285714
+   },
+   {
+    "itemId": "engine-unit",
+    "from": "engine-unit",
+    "to": "electric-engine-unit",
+    "belts": 1,
+    "rate": 0.71428571428571
+   }
+  ]
+ },
+ "sha256": "6824be1a738a6b165468d5ef85ca0c5e28df37643eb197d2c8aaa079fa936e5c",
+ "stand": {
+  "itemId": "electric-engine-unit",
+  "planned": 1,
+  "measured": 1.09,
+  "tolerance": 0.025,
+  "game": "2.1.28",
+  "warmupTicks": 1440000,
+  "date": "2026-12-29",
+  "blueprintSha256": "6824be1a738a6b165468d5ef85ca0c5e28df37643eb197d2c8aaa079fa936e5c"
+ }
+}

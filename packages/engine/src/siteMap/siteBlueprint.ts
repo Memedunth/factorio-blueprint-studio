@@ -1,0 +1,123 @@
+import { decodeBlueprintJson } from '../codec/blueprintCodec.js';
+
+/**
+ * Blueprints a player pastes on the map page. They hold anything the game or a mod can build, so they stay as the game
+ * wrote them: the page only moves, turns and joins them, and never drops a field it does not know.
+ */
+export interface SiteEntityDTO {
+  readonly entity_number: number;
+  readonly name: string;
+  readonly position: { readonly x: number; readonly y: number };
+  readonly direction?: number;
+  /** Cars, tanks and rolling stock: a share of a full turn. */
+  readonly orientation?: number;
+  readonly [field: string]: unknown;
+}
+
+export interface SiteTileDTO {
+  readonly name: string;
+  /** Its integer top left corner. */
+  readonly position: { readonly x: number; readonly y: number };
+}
+
+interface Point { readonly x: number; readonly y: number }
+
+export interface SiteBlueprintDTO {
+  readonly label?: string;
+  readonly version: number;
+  readonly entities?: readonly SiteEntityDTO[];
+  readonly tiles?: readonly SiteTileDTO[];
+  readonly wires?: ReadonlyArray<readonly [number, number, number, number]>;
+  readonly schedules?: ReadonlyArray<{ readonly locomotives?: readonly number[]; readonly [field: string]: unknown }>;
+  readonly stock_connections?: ReadonlyArray<{ readonly stock: number; readonly front?: number; readonly back?: number }>;
+  readonly 'snap-to-grid'?: Point;
+  readonly 'absolute-snapping'?: boolean;
+  readonly 'position-relative-to-grid'?: Point;
+  readonly [field: string]: unknown;
+}
+
+export interface SiteBlueprint {
+  /** Its label, after the labels of the books that hold it. */
+  readonly label: string;
+  readonly blueprint: SiteBlueprintDTO;
+}
+
+export type SiteBlueprintProblem = 'unreadable' | 'nothing-to-place' | 'old-version';
+
+export class SiteBlueprintError extends Error {
+  constructor(readonly problem: SiteBlueprintProblem) {
+    super(`Blueprint string: ${problem}`);
+    this.name = 'SiteBlueprintError';
+  }
+}
+
+const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
+const isPoint = (value: unknown): value is Point => isObject(value) && Number.isFinite(value.x) && Number.isFinite(value.y);
+
+/** Major version of the game that wrote a blueprint: the highest of its four 16-bit fields. */
+const majorVersion = (version: unknown) => typeof version === 'number' ? Math.floor(version / 2 ** 48) : 0;
+
+function isReadable({ entities, tiles }: Record<string, unknown>): boolean {
+  const lists = [entities, tiles].map((list) => list === undefined || list === null ? [] : list);
+  return lists.every((list) => Array.isArray(list) && list.every((entry) => isObject(entry) && typeof entry.name === 'string' && isPoint(entry.position)));
+}
+
+/**
+ * Every blueprint of a string or a book, in the order of the pages; planners and empty pages are skipped. Before 2.0
+ * directions and rails were written differently, and only the game converts them.
+ */
+export function readSiteBlueprints(text: string): SiteBlueprint[] {
+  let root: unknown;
+  try {
+    root = decodeBlueprintJson(text.replace(/\s+/g, ''));
+  } catch {
+    throw new SiteBlueprintError('unreadable');
+  }
+  const found: SiteBlueprint[] = [];
+  let old = 0;
+  const visit = (value: unknown, path: readonly string[]): void => {
+    if (!isObject(value)) return;
+    if (isObject(value.blueprint_book)) {
+      const { label, blueprints } = value.blueprint_book;
+      const here = typeof label === 'string' && label ? [...path, label] : path;
+      if (Array.isArray(blueprints)) for (const page of blueprints) visit(page, here);
+      return;
+    }
+    if (!isObject(value.blueprint)) return;
+    const { blueprint } = value;
+    if (!isReadable(blueprint)) throw new SiteBlueprintError('unreadable');
+    const read = blueprint as SiteBlueprintDTO;
+    if (!read.entities?.length && !read.tiles?.length) return;
+    if (majorVersion(read.version) < 2) old++;
+    else found.push({ label: [...path, ...(read.label ? [read.label] : [])].join(' / '), blueprint: read });
+  };
+  visit(root, []);
+  if (!found.length) throw new SiteBlueprintError(old ? 'old-version' : 'nothing-to-place');
+  return found;
+}
+
+const turn = ({ x, y }: Point): Point => ({ x: y === 0 ? 0 : -y, y: x });
+const modulo = (value: number, size: number) => ((value % size) + size) % size;
+
+/** A quarter turn clockwise about (0, 0), as the game turns a blueprint in hand. */
+function quarterTurn(blueprint: SiteBlueprintDTO): SiteBlueprintDTO {
+  const { entities, tiles, 'snap-to-grid': snap, 'position-relative-to-grid': relative } = blueprint;
+  return {
+    ...blueprint,
+    ...(entities && { entities: entities.map((entity) => ({
+      ...entity, position: turn(entity.position),
+      ...(entity.orientation !== undefined ? { orientation: (entity.orientation + 0.25) % 1 } : { direction: ((entity.direction ?? 0) + 4) % 16 })
+    })) }),
+    // A tile is named by its top left corner, which a turn makes its top right one.
+    ...(tiles && { tiles: tiles.map((tile) => ({ ...tile, position: { x: -tile.position.y - 1, y: tile.position.x } })) }),
+    ...(snap && { 'snap-to-grid': { x: snap.y, y: snap.x } }),
+    ...(snap && relative && { 'position-relative-to-grid': { x: modulo(-relative.y, snap.y), y: relative.x } })
+  };
+}
+
+/** The blueprint turned clockwise by quarter turns. Rails that look the same both ways are named by `siteLayout`. */
+export function turnSiteBlueprint(blueprint: SiteBlueprintDTO, quarterTurns: number): SiteBlueprintDTO {
+  let turned = blueprint;
+  for (let done = 0; done < modulo(quarterTurns, 4); done++) turned = quarterTurn(turned);
+  return turned;
+}

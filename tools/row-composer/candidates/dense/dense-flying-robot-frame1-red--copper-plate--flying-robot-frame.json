@@ -1,0 +1,33 @@
+{
+ "scenario": "dense-flying-robot-frame1-red--copper-plate--flying-robot-frame",
+ "refine": 0,
+ "share": true,
+ "area": 36,
+ "joint": {
+  "belts": {
+   "0": [
+    [ 1, -1, 0, 0 ]
+   ],
+   "1": [
+    [ 1, -1, 1, 0 ]
+   ]
+  },
+  "pipes": {}
+ },
+ "search": {
+  "seed": 1,
+  "rows": 1,
+  "steps": 14000,
+  "group": 4,
+  "seconds": 0
+ },
+ "placement": {
+  "rows": [
+   [ 0 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0
+ }
+}

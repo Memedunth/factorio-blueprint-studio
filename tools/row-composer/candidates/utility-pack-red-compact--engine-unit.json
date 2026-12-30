@@ -1,0 +1,46 @@
+{
+ "scenario": "utility-pack-red-compact--engine-unit",
+ "share": true,
+ "orePorts": 1,
+ "search": {
+  "seed": 10,
+  "rows": 2,
+  "steps": 80000,
+  "group": 4,
+  "seconds": 0.54,
+  "dropped": 25
+ },
+ "placement": {
+  "rows": [
+   [ 4, 1, 0 ],
+   [ 3, 2 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0
+ },
+ "joint": {
+  "belts": {
+   "0": [
+    [ 0, -1, 0, 0 ]
+   ],
+   "1": [
+    [ 1, -1, 1, 1, 2, 0, 3 ]
+   ],
+   "2": [
+    [ 1, -1, 0, 0, 1 ],
+    [ 0, -1, 0, 2 ]
+   ],
+   "4": [
+    [ 1, 1, 2, 0, 1 ]
+   ],
+   "5": [
+    [ 0, -1, 4, 0 ]
+   ]
+  },
+  "pipes": {}
+ },
+ "refine": 0,
+ "area": 195
+}

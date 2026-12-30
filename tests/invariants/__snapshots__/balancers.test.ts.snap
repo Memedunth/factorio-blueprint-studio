@@ -1,0 +1,17 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`belt balancers > 1-2-tu: layout 1`] = `
+"
+^^
+SS
+^.
+"
+`;
+
+exports[`belt balancers > 2-1-tu: layout 1`] = `
+"
+^.
+SS
+^^
+"
+`;

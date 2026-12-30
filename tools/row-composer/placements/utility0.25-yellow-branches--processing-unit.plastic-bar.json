@@ -1,0 +1,46 @@
+{
+ "scenario": "utility0.25-yellow-branches--processing-unit.plastic-bar",
+ "share": true,
+ "orePorts": 1,
+ "search": {
+  "seed": 1,
+  "rows": 2,
+  "steps": 3500,
+  "group": 4,
+  "dropped": 10,
+  "seconds": 0
+ },
+ "placement": {
+  "rows": [
+   [ 2, 0 ],
+   [ 4, 3, 1 ]
+  ],
+  "flipped": [ 0 ],
+  "swapped": [],
+  "padLeft": 1,
+  "padRight": 0,
+  "gaps": [ 0, 1, 1, 0, 0 ]
+ },
+ "joint": {
+  "belts": {
+   "5": [
+    [ 1, -1, 0, 0 ]
+   ],
+   "6": [
+    [ 2, -1, 0, 0 ]
+   ],
+   "7": [
+    [ 1, -1, 4, 0 ]
+   ]
+  },
+  "pipes": {
+   "0": [ 0, 0, 4 ],
+   "1": [ 0, 4, 1 ],
+   "2": [ 0, 3, 4 ],
+   "3": [ 0, 0, 0 ],
+   "4": [ 0, 3, 0 ]
+  }
+ },
+ "refine": 0,
+ "area": 220
+}

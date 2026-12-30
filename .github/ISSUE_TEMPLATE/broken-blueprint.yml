@@ -1,0 +1,40 @@
+name: Blueprint does not work
+description: A generated blueprint gives less than promised, jams, or cannot be pasted
+labels: [bug, blueprint]
+body:
+  - type: markdown
+    attributes:
+      value: Large factories fill their belts for a long time. Please wait until the warm-up time shown on the site has passed.
+  - type: textarea
+    id: request
+    attributes:
+      label: Link or blueprint string
+      description: Press "Link" on the site and paste the link here. It holds the whole request. If you have no link, paste the blueprint string.
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: Which machine stops, which belt is empty or full, after how many minutes? What rate did you measure?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Factorio version
+      placeholder: 2.1.28
+    validations:
+      required: true
+  - type: dropdown
+    id: dlc
+    attributes:
+      label: Space Age
+      options: ['Off', 'On']
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshot and mods
+      description: Drag a screenshot here. List mods, if any.

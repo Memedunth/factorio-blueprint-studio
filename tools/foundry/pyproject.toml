@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools==75.6.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fbs-foundry"
+version = "0.1.0"
+description = "Factorio Blueprint Studio foundry: offline cell search with OR-Tools CP-SAT"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+# The solver version is pinned (every artifact records it); the full dependency set is `requirements.lock`.
+dependencies = ["ortools==9.15.6755"]
+
+[project.optional-dependencies]
+test = ["pytest==8.3.4"]
+
+[tool.setuptools]
+packages = ["foundry"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

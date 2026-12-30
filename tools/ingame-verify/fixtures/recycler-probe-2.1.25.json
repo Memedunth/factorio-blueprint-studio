@@ -1,0 +1,3496 @@
+{
+ "source": "npx vite-node tools/ingame-verify/src/spaceAge.ts -- recycler",
+ "game": "Factorio 2.1.25 + space-age, quality, recycler, elevated-rails; stand mod fbs-neutral-planets",
+ "planet": "fulgora",
+ "ticks": 36000,
+ "sampleTicks": 60,
+ "recipe": "scrap-recycling (selected by the furnace from scrap in crafter_input)",
+ "cells": [
+  {
+   "variant": "ground",
+   "dir": "N",
+   "position": {
+    "x": 0,
+    "y": 0
+   },
+   "dropPosition": {
+    "x": -0.34765625,
+    "y": -2.296875
+   },
+   "dropVector": {
+    "x": -0.34765625,
+    "y": -2.296875
+   },
+   "dropTile": {
+    "x": 0,
+    "y": -1
+   },
+   "crafts": 575,
+   "statuses": {
+    "no_ingredients": 1,
+    "working": 230,
+    "waiting_for_space_in_destination": 369
+   },
+   "collected": {},
+   "inserters": [],
+   "output": {
+    "concrete": 33,
+    "stone": 27,
+    "ice": 31,
+    "steel-plate": 27,
+    "solid-fuel": 39,
+    "battery": 19,
+    "iron-gear-wheel": 100,
+    "copper-cable": 18,
+    "advanced-circuit": 18,
+    "processing-unit": 14,
+    "low-density-structure": 6,
+    "holmium-ore": 4
+   },
+   "ground": [
+    {
+     "item": "iron-gear-wheel",
+     "at": "-0.34765625,-2.296875",
+     "tick": 120
+    }
+   ],
+   "rows": [
+    {
+     "tick": 1800,
+     "crafts": 72,
+     "status": "working",
+     "output": {
+      "concrete": 3,
+      "stone": 3,
+      "ice": 6,
+      "steel-plate": 2,
+      "solid-fuel": 4,
+      "battery": 5,
+      "iron-gear-wheel": 12,
+      "copper-cable": 2,
+      "advanced-circuit": 3,
+      "processing-unit": 3,
+      "low-density-structure": 2,
+      "holmium-ore": 2
+     }
+    },
+    {
+     "tick": 3600,
+     "crafts": 147,
+     "status": "working",
+     "output": {
+      "concrete": 12,
+      "stone": 5,
+      "ice": 10,
+      "steel-plate": 4,
+      "solid-fuel": 8,
+      "battery": 6,
+      "iron-gear-wheel": 27,
+      "copper-cable": 5,
+      "advanced-circuit": 4,
+      "processing-unit": 4,
+      "low-density-structure": 2,
+      "holmium-ore": 3
+     }
+    },
+    {
+     "tick": 5400,
+     "crafts": 222,
+     "status": "working",
+     "output": {
+      "concrete": 17,
+      "stone": 13,
+      "ice": 11,
+      "steel-plate": 10,
+      "solid-fuel": 12,
+      "battery": 7,
+      "iron-gear-wheel": 38,
+      "copper-cable": 8,
+      "advanced-circuit": 7,
+      "processing-unit": 6,
+      "low-density-structure": 3,
+      "holmium-ore": 3
+     }
+    },
+    {
+     "tick": 7200,
+     "crafts": 297,
+     "status": "working",
+     "output": {
+      "concrete": 20,
+      "stone": 17,
+      "ice": 17,
+      "steel-plate": 12,
+      "solid-fuel": 20,
+      "battery": 11,
+      "iron-gear-wheel": 48,
+      "copper-cable": 8,
+      "advanced-circuit": 11,
+      "processing-unit": 8,
+      "low-density-structure": 4,
+      "holmium-ore": 3
+     }
+    },
+    {
+     "tick": 9000,
+     "crafts": 372,
+     "status": "working",
+     "output": {
+      "concrete": 21,
+      "stone": 22,
+      "ice": 23,
+      "steel-plate": 19,
+      "solid-fuel": 26,
+      "battery": 12,
+      "iron-gear-wheel": 63,
+      "copper-cable": 14,
+      "advanced-circuit": 11,
+      "processing-unit": 9,
+      "low-density-structure": 5,
+      "holmium-ore": 3
+     }
+    },
+    {
+     "tick": 10800,
+     "crafts": 447,
+     "status": "working",
+     "output": {
+      "concrete": 24,
+      "stone": 26,
+      "ice": 26,
+      "steel-plate": 21,
+      "solid-fuel": 29,
+      "battery": 14,
+      "iron-gear-wheel": 79,
+      "copper-cable": 16,
+      "advanced-circuit": 13,
+      "processing-unit": 10,
+      "low-density-structure": 5,
+      "holmium-ore": 4
+     }
+    },
+    {
+     "tick": 12600,
+     "crafts": 522,
+     "status": "working",
+     "output": {
+      "concrete": 28,
+      "stone": 27,
+      "ice": 30,
+      "steel-plate": 23,
+      "solid-fuel": 35,
+      "battery": 17,
+      "iron-gear-wheel": 92,
+      "copper-cable": 18,
+      "advanced-circuit": 15,
+      "processing-unit": 13,
+      "low-density-structure": 5,
+      "holmium-ore": 4
+     }
+    },
+    {
+     "tick": 14400,
+     "crafts": 575,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 33,
+      "stone": 27,
+      "ice": 31,
+      "steel-plate": 27,
+      "solid-fuel": 39,
+      "battery": 19,
+      "iron-gear-wheel": 100,
+      "copper-cable": 18,
+      "advanced-circuit": 18,
+      "processing-unit": 14,
+      "low-density-structure": 6,
+      "holmium-ore": 4
+     }
+    },
+    {
+     "tick": 16200,
+     "crafts": 575,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 33,
+      "stone": 27,
+      "ice": 31,
+      "steel-plate": 27,
+      "solid-fuel": 39,
+      "battery": 19,
+      "iron-gear-wheel": 100,
+      "copper-cable": 18,
+      "advanced-circuit": 18,
+      "processing-unit": 14,
+      "low-density-structure": 6,
+      "holmium-ore": 4
+     }
+    },
+    {
+     "tick": 18000,
+     "crafts": 575,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 33,
+      "stone": 27,
+      "ice": 31,
+      "steel-plate": 27,
+      "solid-fuel": 39,
+      "battery": 19,
+      "iron-gear-wheel": 100,
+      "copper-cable": 18,
+      "advanced-circuit": 18,
+      "processing-unit": 14,
+      "low-density-structure": 6,
+      "holmium-ore": 4
+     }
+    },
+    {
+     "tick": 19800,
+     "crafts": 575,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 33,
+      "stone": 27,
+      "ice": 31,
+      "steel-plate": 27,
+      "solid-fuel": 39,
+      "battery": 19,
+      "iron-gear-wheel": 100,
+      "copper-cable": 18,
+      "advanced-circuit": 18,
+      "processing-unit": 14,
+      "low-density-structure": 6,
+      "holmium-ore": 4
+     }
+    },
+    {
+     "tick": 21600,
+     "crafts": 575,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 33,
+      "stone": 27,
+      "ice": 31,
+      "steel-plate": 27,
+      "solid-fuel": 39,
+      "battery": 19,
+      "iron-gear-wheel": 100,
+      "copper-cable": 18,
+      "advanced-circuit": 18,
+      "processing-unit": 14,
+      "low-density-structure": 6,
+      "holmium-ore": 4
+     }
+    },
+    {
+     "tick": 23400,
+     "crafts": 575,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 33,
+      "stone": 27,
+      "ice": 31,
+      "steel-plate": 27,
+      "solid-fuel": 39,
+      "battery": 19,
+      "iron-gear-wheel": 100,
+      "copper-cable": 18,
+      "advanced-circuit": 18,
+      "processing-unit": 14,
+      "low-density-structure": 6,
+      "holmium-ore": 4
+     }
+    },
+    {
+     "tick": 25200,
+     "crafts": 575,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 33,
+      "stone": 27,
+      "ice": 31,
+      "steel-plate": 27,
+      "solid-fuel": 39,
+      "battery": 19,
+      "iron-gear-wheel": 100,
+      "copper-cable": 18,
+      "advanced-circuit": 18,
+      "processing-unit": 14,
+      "low-density-structure": 6,
+      "holmium-ore": 4
+     }
+    },
+    {
+     "tick": 27000,
+     "crafts": 575,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 33,
+      "stone": 27,
+      "ice": 31,
+      "steel-plate": 27,
+      "solid-fuel": 39,
+      "battery": 19,
+      "iron-gear-wheel": 100,
+      "copper-cable": 18,
+      "advanced-circuit": 18,
+      "processing-unit": 14,
+      "low-density-structure": 6,
+      "holmium-ore": 4
+     }
+    },
+    {
+     "tick": 28800,
+     "crafts": 575,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 33,
+      "stone": 27,
+      "ice": 31,
+      "steel-plate": 27,
+      "solid-fuel": 39,
+      "battery": 19,
+      "iron-gear-wheel": 100,
+      "copper-cable": 18,
+      "advanced-circuit": 18,
+      "processing-unit": 14,
+      "low-density-structure": 6,
+      "holmium-ore": 4
+     }
+    },
+    {
+     "tick": 30600,
+     "crafts": 575,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 33,
+      "stone": 27,
+      "ice": 31,
+      "steel-plate": 27,
+      "solid-fuel": 39,
+      "battery": 19,
+      "iron-gear-wheel": 100,
+      "copper-cable": 18,
+      "advanced-circuit": 18,
+      "processing-unit": 14,
+      "low-density-structure": 6,
+      "holmium-ore": 4
+     }
+    },
+    {
+     "tick": 32400,
+     "crafts": 575,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 33,
+      "stone": 27,
+      "ice": 31,
+      "steel-plate": 27,
+      "solid-fuel": 39,
+      "battery": 19,
+      "iron-gear-wheel": 100,
+      "copper-cable": 18,
+      "advanced-circuit": 18,
+      "processing-unit": 14,
+      "low-density-structure": 6,
+      "holmium-ore": 4
+     }
+    },
+    {
+     "tick": 34200,
+     "crafts": 575,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 33,
+      "stone": 27,
+      "ice": 31,
+      "steel-plate": 27,
+      "solid-fuel": 39,
+      "battery": 19,
+      "iron-gear-wheel": 100,
+      "copper-cable": 18,
+      "advanced-circuit": 18,
+      "processing-unit": 14,
+      "low-density-structure": 6,
+      "holmium-ore": 4
+     }
+    },
+    {
+     "tick": 36000,
+     "crafts": 575,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 33,
+      "stone": 27,
+      "ice": 31,
+      "steel-plate": 27,
+      "solid-fuel": 39,
+      "battery": 19,
+      "iron-gear-wheel": 100,
+      "copper-cable": 18,
+      "advanced-circuit": 18,
+      "processing-unit": 14,
+      "low-density-structure": 6,
+      "holmium-ore": 4
+     }
+    }
+   ]
+  },
+  {
+   "variant": "ground",
+   "dir": "E",
+   "position": {
+    "x": 24,
+    "y": 0
+   },
+   "dropPosition": {
+    "x": 26.296875,
+    "y": -0.34765625
+   },
+   "dropVector": {
+    "x": 2.296875,
+    "y": -0.34765625
+   },
+   "dropTile": {
+    "x": 4,
+    "y": 0
+   },
+   "crafts": 490,
+   "statuses": {
+    "no_ingredients": 1,
+    "working": 196,
+    "waiting_for_space_in_destination": 403
+   },
+   "collected": {},
+   "inserters": [],
+   "output": {
+    "concrete": 30,
+    "stone": 23,
+    "ice": 31,
+    "steel-plate": 23,
+    "solid-fuel": 41,
+    "battery": 10,
+    "iron-gear-wheel": 100,
+    "copper-cable": 16,
+    "advanced-circuit": 16,
+    "processing-unit": 7,
+    "low-density-structure": 2,
+    "holmium-ore": 3
+   },
+   "ground": [
+    {
+     "item": "iron-gear-wheel",
+     "at": "26.296875,-0.34765625",
+     "tick": 120
+    }
+   ],
+   "rows": [
+    {
+     "tick": 1800,
+     "crafts": 72,
+     "status": "working",
+     "output": {
+      "concrete": 4,
+      "ice": 5,
+      "steel-plate": 4,
+      "solid-fuel": 7,
+      "battery": 2,
+      "iron-gear-wheel": 11,
+      "copper-cable": 3,
+      "low-density-structure": 1
+     }
+    },
+    {
+     "tick": 3600,
+     "crafts": 147,
+     "status": "working",
+     "output": {
+      "concrete": 8,
+      "stone": 2,
+      "ice": 9,
+      "steel-plate": 6,
+      "solid-fuel": 16,
+      "battery": 4,
+      "iron-gear-wheel": 29,
+      "copper-cable": 6,
+      "advanced-circuit": 2,
+      "processing-unit": 3,
+      "low-density-structure": 1
+     }
+    },
+    {
+     "tick": 5400,
+     "crafts": 222,
+     "status": "working",
+     "output": {
+      "concrete": 14,
+      "stone": 7,
+      "ice": 15,
+      "steel-plate": 12,
+      "solid-fuel": 21,
+      "battery": 6,
+      "iron-gear-wheel": 44,
+      "copper-cable": 7,
+      "advanced-circuit": 5,
+      "processing-unit": 4,
+      "low-density-structure": 1,
+      "holmium-ore": 1
+     }
+    },
+    {
+     "tick": 7200,
+     "crafts": 297,
+     "status": "working",
+     "output": {
+      "concrete": 24,
+      "stone": 13,
+      "ice": 20,
+      "steel-plate": 17,
+      "solid-fuel": 27,
+      "battery": 8,
+      "iron-gear-wheel": 58,
+      "copper-cable": 10,
+      "advanced-circuit": 10,
+      "processing-unit": 5,
+      "low-density-structure": 1,
+      "holmium-ore": 2
+     }
+    },
+    {
+     "tick": 9000,
+     "crafts": 372,
+     "status": "working",
+     "output": {
+      "concrete": 27,
+      "stone": 18,
+      "ice": 24,
+      "steel-plate": 19,
+      "solid-fuel": 31,
+      "battery": 9,
+      "iron-gear-wheel": 74,
+      "copper-cable": 13,
+      "advanced-circuit": 15,
+      "processing-unit": 5,
+      "low-density-structure": 2,
+      "holmium-ore": 2
+     }
+    },
+    {
+     "tick": 10800,
+     "crafts": 447,
+     "status": "working",
+     "output": {
+      "concrete": 30,
+      "stone": 21,
+      "ice": 29,
+      "steel-plate": 23,
+      "solid-fuel": 37,
+      "battery": 9,
+      "iron-gear-wheel": 90,
+      "copper-cable": 15,
+      "advanced-circuit": 16,
+      "processing-unit": 6,
+      "low-density-structure": 2,
+      "holmium-ore": 2
+     }
+    },
+    {
+     "tick": 12600,
+     "crafts": 490,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 30,
+      "stone": 23,
+      "ice": 31,
+      "steel-plate": 23,
+      "solid-fuel": 41,
+      "battery": 10,
+      "iron-gear-wheel": 100,
+      "copper-cable": 16,
+      "advanced-circuit": 16,
+      "processing-unit": 7,
+      "low-density-structure": 2,
+      "holmium-ore": 3
+     }
+    },
+    {
+     "tick": 14400,
+     "crafts": 490,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 30,
+      "stone": 23,
+      "ice": 31,
+      "steel-plate": 23,
+      "solid-fuel": 41,
+      "battery": 10,
+      "iron-gear-wheel": 100,
+      "copper-cable": 16,
+      "advanced-circuit": 16,
+      "processing-unit": 7,
+      "low-density-structure": 2,
+      "holmium-ore": 3
+     }
+    },
+    {
+     "tick": 16200,
+     "crafts": 490,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 30,
+      "stone": 23,
+      "ice": 31,
+      "steel-plate": 23,
+      "solid-fuel": 41,
+      "battery": 10,
+      "iron-gear-wheel": 100,
+      "copper-cable": 16,
+      "advanced-circuit": 16,
+      "processing-unit": 7,
+      "low-density-structure": 2,
+      "holmium-ore": 3
+     }
+    },
+    {
+     "tick": 18000,
+     "crafts": 490,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 30,
+      "stone": 23,
+      "ice": 31,
+      "steel-plate": 23,
+      "solid-fuel": 41,
+      "battery": 10,
+      "iron-gear-wheel": 100,
+      "copper-cable": 16,
+      "advanced-circuit": 16,
+      "processing-unit": 7,
+      "low-density-structure": 2,
+      "holmium-ore": 3
+     }
+    },
+    {
+     "tick": 19800,
+     "crafts": 490,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 30,
+      "stone": 23,
+      "ice": 31,
+      "steel-plate": 23,
+      "solid-fuel": 41,
+      "battery": 10,
+      "iron-gear-wheel": 100,
+      "copper-cable": 16,
+      "advanced-circuit": 16,
+      "processing-unit": 7,
+      "low-density-structure": 2,
+      "holmium-ore": 3
+     }
+    },
+    {
+     "tick": 21600,
+     "crafts": 490,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 30,
+      "stone": 23,
+      "ice": 31,
+      "steel-plate": 23,
+      "solid-fuel": 41,
+      "battery": 10,
+      "iron-gear-wheel": 100,
+      "copper-cable": 16,
+      "advanced-circuit": 16,
+      "processing-unit": 7,
+      "low-density-structure": 2,
+      "holmium-ore": 3
+     }
+    },
+    {
+     "tick": 23400,
+     "crafts": 490,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 30,
+      "stone": 23,
+      "ice": 31,
+      "steel-plate": 23,
+      "solid-fuel": 41,
+      "battery": 10,
+      "iron-gear-wheel": 100,
+      "copper-cable": 16,
+      "advanced-circuit": 16,
+      "processing-unit": 7,
+      "low-density-structure": 2,
+      "holmium-ore": 3
+     }
+    },
+    {
+     "tick": 25200,
+     "crafts": 490,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 30,
+      "stone": 23,
+      "ice": 31,
+      "steel-plate": 23,
+      "solid-fuel": 41,
+      "battery": 10,
+      "iron-gear-wheel": 100,
+      "copper-cable": 16,
+      "advanced-circuit": 16,
+      "processing-unit": 7,
+      "low-density-structure": 2,
+      "holmium-ore": 3
+     }
+    },
+    {
+     "tick": 27000,
+     "crafts": 490,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 30,
+      "stone": 23,
+      "ice": 31,
+      "steel-plate": 23,
+      "solid-fuel": 41,
+      "battery": 10,
+      "iron-gear-wheel": 100,
+      "copper-cable": 16,
+      "advanced-circuit": 16,
+      "processing-unit": 7,
+      "low-density-structure": 2,
+      "holmium-ore": 3
+     }
+    },
+    {
+     "tick": 28800,
+     "crafts": 490,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 30,
+      "stone": 23,
+      "ice": 31,
+      "steel-plate": 23,
+      "solid-fuel": 41,
+      "battery": 10,
+      "iron-gear-wheel": 100,
+      "copper-cable": 16,
+      "advanced-circuit": 16,
+      "processing-unit": 7,
+      "low-density-structure": 2,
+      "holmium-ore": 3
+     }
+    },
+    {
+     "tick": 30600,
+     "crafts": 490,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 30,
+      "stone": 23,
+      "ice": 31,
+      "steel-plate": 23,
+      "solid-fuel": 41,
+      "battery": 10,
+      "iron-gear-wheel": 100,
+      "copper-cable": 16,
+      "advanced-circuit": 16,
+      "processing-unit": 7,
+      "low-density-structure": 2,
+      "holmium-ore": 3
+     }
+    },
+    {
+     "tick": 32400,
+     "crafts": 490,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 30,
+      "stone": 23,
+      "ice": 31,
+      "steel-plate": 23,
+      "solid-fuel": 41,
+      "battery": 10,
+      "iron-gear-wheel": 100,
+      "copper-cable": 16,
+      "advanced-circuit": 16,
+      "processing-unit": 7,
+      "low-density-structure": 2,
+      "holmium-ore": 3
+     }
+    },
+    {
+     "tick": 34200,
+     "crafts": 490,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 30,
+      "stone": 23,
+      "ice": 31,
+      "steel-plate": 23,
+      "solid-fuel": 41,
+      "battery": 10,
+      "iron-gear-wheel": 100,
+      "copper-cable": 16,
+      "advanced-circuit": 16,
+      "processing-unit": 7,
+      "low-density-structure": 2,
+      "holmium-ore": 3
+     }
+    },
+    {
+     "tick": 36000,
+     "crafts": 490,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 30,
+      "stone": 23,
+      "ice": 31,
+      "steel-plate": 23,
+      "solid-fuel": 41,
+      "battery": 10,
+      "iron-gear-wheel": 100,
+      "copper-cable": 16,
+      "advanced-circuit": 16,
+      "processing-unit": 7,
+      "low-density-structure": 2,
+      "holmium-ore": 3
+     }
+    }
+   ]
+  },
+  {
+   "variant": "ground",
+   "dir": "S",
+   "position": {
+    "x": 48,
+    "y": 0
+   },
+   "dropPosition": {
+    "x": 48.34765625,
+    "y": 2.296875
+   },
+   "dropVector": {
+    "x": 0.34765625,
+    "y": 2.296875
+   },
+   "dropTile": {
+    "x": 1,
+    "y": 4
+   },
+   "crafts": 501,
+   "statuses": {
+    "no_ingredients": 1,
+    "working": 200,
+    "waiting_for_space_in_destination": 399
+   },
+   "collected": {},
+   "inserters": [],
+   "output": {
+    "concrete": 35,
+    "stone": 18,
+    "ice": 19,
+    "steel-plate": 23,
+    "solid-fuel": 43,
+    "battery": 24,
+    "iron-gear-wheel": 100,
+    "copper-cable": 15,
+    "advanced-circuit": 12,
+    "processing-unit": 7,
+    "low-density-structure": 6,
+    "holmium-ore": 3
+   },
+   "ground": [
+    {
+     "item": "iron-gear-wheel",
+     "at": "48.34765625,2.296875",
+     "tick": 120
+    }
+   ],
+   "rows": [
+    {
+     "tick": 1800,
+     "crafts": 72,
+     "status": "working",
+     "output": {
+      "concrete": 5,
+      "stone": 3,
+      "ice": 3,
+      "steel-plate": 4,
+      "solid-fuel": 7,
+      "battery": 5,
+      "iron-gear-wheel": 10,
+      "copper-cable": 1,
+      "advanced-circuit": 3,
+      "holmium-ore": 1
+     }
+    },
+    {
+     "tick": 3600,
+     "crafts": 147,
+     "status": "working",
+     "output": {
+      "concrete": 11,
+      "stone": 7,
+      "ice": 5,
+      "steel-plate": 9,
+      "solid-fuel": 11,
+      "battery": 9,
+      "iron-gear-wheel": 20,
+      "copper-cable": 6,
+      "advanced-circuit": 5,
+      "processing-unit": 1,
+      "low-density-structure": 2,
+      "holmium-ore": 1
+     }
+    },
+    {
+     "tick": 5400,
+     "crafts": 222,
+     "status": "working",
+     "output": {
+      "concrete": 14,
+      "stone": 10,
+      "ice": 10,
+      "steel-plate": 12,
+      "solid-fuel": 19,
+      "battery": 9,
+      "iron-gear-wheel": 33,
+      "copper-cable": 9,
+      "advanced-circuit": 7,
+      "processing-unit": 1,
+      "low-density-structure": 3,
+      "holmium-ore": 1
+     }
+    },
+    {
+     "tick": 7200,
+     "crafts": 297,
+     "status": "working",
+     "output": {
+      "concrete": 20,
+      "stone": 14,
+      "ice": 10,
+      "steel-plate": 14,
+      "solid-fuel": 27,
+      "battery": 13,
+      "iron-gear-wheel": 50,
+      "copper-cable": 9,
+      "advanced-circuit": 9,
+      "processing-unit": 1,
+      "low-density-structure": 3,
+      "holmium-ore": 1
+     }
+    },
+    {
+     "tick": 9000,
+     "crafts": 372,
+     "status": "working",
+     "output": {
+      "concrete": 26,
+      "stone": 15,
+      "ice": 16,
+      "steel-plate": 19,
+      "solid-fuel": 30,
+      "battery": 17,
+      "iron-gear-wheel": 67,
+      "copper-cable": 12,
+      "advanced-circuit": 9,
+      "processing-unit": 5,
+      "low-density-structure": 3,
+      "holmium-ore": 1
+     }
+    },
+    {
+     "tick": 10800,
+     "crafts": 447,
+     "status": "working",
+     "output": {
+      "concrete": 30,
+      "stone": 17,
+      "ice": 19,
+      "steel-plate": 22,
+      "solid-fuel": 36,
+      "battery": 23,
+      "iron-gear-wheel": 85,
+      "copper-cable": 12,
+      "advanced-circuit": 12,
+      "processing-unit": 6,
+      "low-density-structure": 5,
+      "holmium-ore": 2
+     }
+    },
+    {
+     "tick": 12600,
+     "crafts": 501,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 35,
+      "stone": 18,
+      "ice": 19,
+      "steel-plate": 23,
+      "solid-fuel": 43,
+      "battery": 24,
+      "iron-gear-wheel": 100,
+      "copper-cable": 15,
+      "advanced-circuit": 12,
+      "processing-unit": 7,
+      "low-density-structure": 6,
+      "holmium-ore": 3
+     }
+    },
+    {
+     "tick": 14400,
+     "crafts": 501,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 35,
+      "stone": 18,
+      "ice": 19,
+      "steel-plate": 23,
+      "solid-fuel": 43,
+      "battery": 24,
+      "iron-gear-wheel": 100,
+      "copper-cable": 15,
+      "advanced-circuit": 12,
+      "processing-unit": 7,
+      "low-density-structure": 6,
+      "holmium-ore": 3
+     }
+    },
+    {
+     "tick": 16200,
+     "crafts": 501,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 35,
+      "stone": 18,
+      "ice": 19,
+      "steel-plate": 23,
+      "solid-fuel": 43,
+      "battery": 24,
+      "iron-gear-wheel": 100,
+      "copper-cable": 15,
+      "advanced-circuit": 12,
+      "processing-unit": 7,
+      "low-density-structure": 6,
+      "holmium-ore": 3
+     }
+    },
+    {
+     "tick": 18000,
+     "crafts": 501,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 35,
+      "stone": 18,
+      "ice": 19,
+      "steel-plate": 23,
+      "solid-fuel": 43,
+      "battery": 24,
+      "iron-gear-wheel": 100,
+      "copper-cable": 15,
+      "advanced-circuit": 12,
+      "processing-unit": 7,
+      "low-density-structure": 6,
+      "holmium-ore": 3
+     }
+    },
+    {
+     "tick": 19800,
+     "crafts": 501,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 35,
+      "stone": 18,
+      "ice": 19,
+      "steel-plate": 23,
+      "solid-fuel": 43,
+      "battery": 24,
+      "iron-gear-wheel": 100,
+      "copper-cable": 15,
+      "advanced-circuit": 12,
+      "processing-unit": 7,
+      "low-density-structure": 6,
+      "holmium-ore": 3
+     }
+    },
+    {
+     "tick": 21600,
+     "crafts": 501,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 35,
+      "stone": 18,
+      "ice": 19,
+      "steel-plate": 23,
+      "solid-fuel": 43,
+      "battery": 24,
+      "iron-gear-wheel": 100,
+      "copper-cable": 15,
+      "advanced-circuit": 12,
+      "processing-unit": 7,
+      "low-density-structure": 6,
+      "holmium-ore": 3
+     }
+    },
+    {
+     "tick": 23400,
+     "crafts": 501,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 35,
+      "stone": 18,
+      "ice": 19,
+      "steel-plate": 23,
+      "solid-fuel": 43,
+      "battery": 24,
+      "iron-gear-wheel": 100,
+      "copper-cable": 15,
+      "advanced-circuit": 12,
+      "processing-unit": 7,
+      "low-density-structure": 6,
+      "holmium-ore": 3
+     }
+    },
+    {
+     "tick": 25200,
+     "crafts": 501,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 35,
+      "stone": 18,
+      "ice": 19,
+      "steel-plate": 23,
+      "solid-fuel": 43,
+      "battery": 24,
+      "iron-gear-wheel": 100,
+      "copper-cable": 15,
+      "advanced-circuit": 12,
+      "processing-unit": 7,
+      "low-density-structure": 6,
+      "holmium-ore": 3
+     }
+    },
+    {
+     "tick": 27000,
+     "crafts": 501,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 35,
+      "stone": 18,
+      "ice": 19,
+      "steel-plate": 23,
+      "solid-fuel": 43,
+      "battery": 24,
+      "iron-gear-wheel": 100,
+      "copper-cable": 15,
+      "advanced-circuit": 12,
+      "processing-unit": 7,
+      "low-density-structure": 6,
+      "holmium-ore": 3
+     }
+    },
+    {
+     "tick": 28800,
+     "crafts": 501,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 35,
+      "stone": 18,
+      "ice": 19,
+      "steel-plate": 23,
+      "solid-fuel": 43,
+      "battery": 24,
+      "iron-gear-wheel": 100,
+      "copper-cable": 15,
+      "advanced-circuit": 12,
+      "processing-unit": 7,
+      "low-density-structure": 6,
+      "holmium-ore": 3
+     }
+    },
+    {
+     "tick": 30600,
+     "crafts": 501,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 35,
+      "stone": 18,
+      "ice": 19,
+      "steel-plate": 23,
+      "solid-fuel": 43,
+      "battery": 24,
+      "iron-gear-wheel": 100,
+      "copper-cable": 15,
+      "advanced-circuit": 12,
+      "processing-unit": 7,
+      "low-density-structure": 6,
+      "holmium-ore": 3
+     }
+    },
+    {
+     "tick": 32400,
+     "crafts": 501,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 35,
+      "stone": 18,
+      "ice": 19,
+      "steel-plate": 23,
+      "solid-fuel": 43,
+      "battery": 24,
+      "iron-gear-wheel": 100,
+      "copper-cable": 15,
+      "advanced-circuit": 12,
+      "processing-unit": 7,
+      "low-density-structure": 6,
+      "holmium-ore": 3
+     }
+    },
+    {
+     "tick": 34200,
+     "crafts": 501,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 35,
+      "stone": 18,
+      "ice": 19,
+      "steel-plate": 23,
+      "solid-fuel": 43,
+      "battery": 24,
+      "iron-gear-wheel": 100,
+      "copper-cable": 15,
+      "advanced-circuit": 12,
+      "processing-unit": 7,
+      "low-density-structure": 6,
+      "holmium-ore": 3
+     }
+    },
+    {
+     "tick": 36000,
+     "crafts": 501,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 35,
+      "stone": 18,
+      "ice": 19,
+      "steel-plate": 23,
+      "solid-fuel": 43,
+      "battery": 24,
+      "iron-gear-wheel": 100,
+      "copper-cable": 15,
+      "advanced-circuit": 12,
+      "processing-unit": 7,
+      "low-density-structure": 6,
+      "holmium-ore": 3
+     }
+    }
+   ]
+  },
+  {
+   "variant": "ground",
+   "dir": "W",
+   "position": {
+    "x": 72,
+    "y": 0
+   },
+   "dropPosition": {
+    "x": 69.703125,
+    "y": 0.34765625
+   },
+   "dropVector": {
+    "x": -2.296875,
+    "y": 0.34765625
+   },
+   "dropTile": {
+    "x": -1,
+    "y": 1
+   },
+   "crafts": 490,
+   "statuses": {
+    "no_ingredients": 1,
+    "working": 196,
+    "waiting_for_space_in_destination": 403
+   },
+   "collected": {},
+   "inserters": [],
+   "output": {
+    "concrete": 25,
+    "stone": 24,
+    "ice": 22,
+    "steel-plate": 18,
+    "solid-fuel": 34,
+    "battery": 23,
+    "iron-gear-wheel": 100,
+    "copper-cable": 12,
+    "advanced-circuit": 19,
+    "processing-unit": 12,
+    "low-density-structure": 4,
+    "holmium-ore": 3
+   },
+   "ground": [
+    {
+     "item": "battery",
+     "at": "69.703125,0.34765625",
+     "tick": 180
+    }
+   ],
+   "rows": [
+    {
+     "tick": 1800,
+     "crafts": 72,
+     "status": "working",
+     "output": {
+      "concrete": 2,
+      "stone": 3,
+      "ice": 4,
+      "steel-plate": 1,
+      "solid-fuel": 4,
+      "battery": 3,
+      "iron-gear-wheel": 12,
+      "copper-cable": 1,
+      "advanced-circuit": 5,
+      "processing-unit": 1,
+      "low-density-structure": 1
+     }
+    },
+    {
+     "tick": 3600,
+     "crafts": 147,
+     "status": "working",
+     "output": {
+      "concrete": 6,
+      "stone": 7,
+      "ice": 5,
+      "steel-plate": 6,
+      "solid-fuel": 10,
+      "battery": 7,
+      "iron-gear-wheel": 25,
+      "copper-cable": 3,
+      "advanced-circuit": 8,
+      "processing-unit": 3,
+      "low-density-structure": 1,
+      "holmium-ore": 1
+     }
+    },
+    {
+     "tick": 5400,
+     "crafts": 222,
+     "status": "working",
+     "output": {
+      "concrete": 13,
+      "stone": 9,
+      "ice": 6,
+      "steel-plate": 7,
+      "solid-fuel": 19,
+      "battery": 10,
+      "iron-gear-wheel": 41,
+      "copper-cable": 6,
+      "advanced-circuit": 11,
+      "processing-unit": 4,
+      "low-density-structure": 1,
+      "holmium-ore": 2
+     }
+    },
+    {
+     "tick": 7200,
+     "crafts": 297,
+     "status": "working",
+     "output": {
+      "concrete": 16,
+      "stone": 13,
+      "ice": 10,
+      "steel-plate": 11,
+      "solid-fuel": 25,
+      "battery": 12,
+      "iron-gear-wheel": 52,
+      "copper-cable": 6,
+      "advanced-circuit": 15,
+      "processing-unit": 5,
+      "low-density-structure": 3,
+      "holmium-ore": 2
+     }
+    },
+    {
+     "tick": 9000,
+     "crafts": 372,
+     "status": "working",
+     "output": {
+      "concrete": 17,
+      "stone": 18,
+      "ice": 15,
+      "steel-plate": 16,
+      "solid-fuel": 30,
+      "battery": 17,
+      "iron-gear-wheel": 72,
+      "copper-cable": 9,
+      "advanced-circuit": 18,
+      "processing-unit": 9,
+      "low-density-structure": 3,
+      "holmium-ore": 2
+     }
+    },
+    {
+     "tick": 10800,
+     "crafts": 447,
+     "status": "working",
+     "output": {
+      "concrete": 22,
+      "stone": 21,
+      "ice": 19,
+      "steel-plate": 18,
+      "solid-fuel": 33,
+      "battery": 21,
+      "iron-gear-wheel": 92,
+      "copper-cable": 12,
+      "advanced-circuit": 19,
+      "processing-unit": 10,
+      "low-density-structure": 4,
+      "holmium-ore": 2
+     }
+    },
+    {
+     "tick": 12600,
+     "crafts": 490,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 25,
+      "stone": 24,
+      "ice": 22,
+      "steel-plate": 18,
+      "solid-fuel": 34,
+      "battery": 23,
+      "iron-gear-wheel": 100,
+      "copper-cable": 12,
+      "advanced-circuit": 19,
+      "processing-unit": 12,
+      "low-density-structure": 4,
+      "holmium-ore": 3
+     }
+    },
+    {
+     "tick": 14400,
+     "crafts": 490,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 25,
+      "stone": 24,
+      "ice": 22,
+      "steel-plate": 18,
+      "solid-fuel": 34,
+      "battery": 23,
+      "iron-gear-wheel": 100,
+      "copper-cable": 12,
+      "advanced-circuit": 19,
+      "processing-unit": 12,
+      "low-density-structure": 4,
+      "holmium-ore": 3
+     }
+    },
+    {
+     "tick": 16200,
+     "crafts": 490,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 25,
+      "stone": 24,
+      "ice": 22,
+      "steel-plate": 18,
+      "solid-fuel": 34,
+      "battery": 23,
+      "iron-gear-wheel": 100,
+      "copper-cable": 12,
+      "advanced-circuit": 19,
+      "processing-unit": 12,
+      "low-density-structure": 4,
+      "holmium-ore": 3
+     }
+    },
+    {
+     "tick": 18000,
+     "crafts": 490,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 25,
+      "stone": 24,
+      "ice": 22,
+      "steel-plate": 18,
+      "solid-fuel": 34,
+      "battery": 23,
+      "iron-gear-wheel": 100,
+      "copper-cable": 12,
+      "advanced-circuit": 19,
+      "processing-unit": 12,
+      "low-density-structure": 4,
+      "holmium-ore": 3
+     }
+    },
+    {
+     "tick": 19800,
+     "crafts": 490,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 25,
+      "stone": 24,
+      "ice": 22,
+      "steel-plate": 18,
+      "solid-fuel": 34,
+      "battery": 23,
+      "iron-gear-wheel": 100,
+      "copper-cable": 12,
+      "advanced-circuit": 19,
+      "processing-unit": 12,
+      "low-density-structure": 4,
+      "holmium-ore": 3
+     }
+    },
+    {
+     "tick": 21600,
+     "crafts": 490,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 25,
+      "stone": 24,
+      "ice": 22,
+      "steel-plate": 18,
+      "solid-fuel": 34,
+      "battery": 23,
+      "iron-gear-wheel": 100,
+      "copper-cable": 12,
+      "advanced-circuit": 19,
+      "processing-unit": 12,
+      "low-density-structure": 4,
+      "holmium-ore": 3
+     }
+    },
+    {
+     "tick": 23400,
+     "crafts": 490,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 25,
+      "stone": 24,
+      "ice": 22,
+      "steel-plate": 18,
+      "solid-fuel": 34,
+      "battery": 23,
+      "iron-gear-wheel": 100,
+      "copper-cable": 12,
+      "advanced-circuit": 19,
+      "processing-unit": 12,
+      "low-density-structure": 4,
+      "holmium-ore": 3
+     }
+    },
+    {
+     "tick": 25200,
+     "crafts": 490,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 25,
+      "stone": 24,
+      "ice": 22,
+      "steel-plate": 18,
+      "solid-fuel": 34,
+      "battery": 23,
+      "iron-gear-wheel": 100,
+      "copper-cable": 12,
+      "advanced-circuit": 19,
+      "processing-unit": 12,
+      "low-density-structure": 4,
+      "holmium-ore": 3
+     }
+    },
+    {
+     "tick": 27000,
+     "crafts": 490,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 25,
+      "stone": 24,
+      "ice": 22,
+      "steel-plate": 18,
+      "solid-fuel": 34,
+      "battery": 23,
+      "iron-gear-wheel": 100,
+      "copper-cable": 12,
+      "advanced-circuit": 19,
+      "processing-unit": 12,
+      "low-density-structure": 4,
+      "holmium-ore": 3
+     }
+    },
+    {
+     "tick": 28800,
+     "crafts": 490,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 25,
+      "stone": 24,
+      "ice": 22,
+      "steel-plate": 18,
+      "solid-fuel": 34,
+      "battery": 23,
+      "iron-gear-wheel": 100,
+      "copper-cable": 12,
+      "advanced-circuit": 19,
+      "processing-unit": 12,
+      "low-density-structure": 4,
+      "holmium-ore": 3
+     }
+    },
+    {
+     "tick": 30600,
+     "crafts": 490,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 25,
+      "stone": 24,
+      "ice": 22,
+      "steel-plate": 18,
+      "solid-fuel": 34,
+      "battery": 23,
+      "iron-gear-wheel": 100,
+      "copper-cable": 12,
+      "advanced-circuit": 19,
+      "processing-unit": 12,
+      "low-density-structure": 4,
+      "holmium-ore": 3
+     }
+    },
+    {
+     "tick": 32400,
+     "crafts": 490,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 25,
+      "stone": 24,
+      "ice": 22,
+      "steel-plate": 18,
+      "solid-fuel": 34,
+      "battery": 23,
+      "iron-gear-wheel": 100,
+      "copper-cable": 12,
+      "advanced-circuit": 19,
+      "processing-unit": 12,
+      "low-density-structure": 4,
+      "holmium-ore": 3
+     }
+    },
+    {
+     "tick": 34200,
+     "crafts": 490,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 25,
+      "stone": 24,
+      "ice": 22,
+      "steel-plate": 18,
+      "solid-fuel": 34,
+      "battery": 23,
+      "iron-gear-wheel": 100,
+      "copper-cable": 12,
+      "advanced-circuit": 19,
+      "processing-unit": 12,
+      "low-density-structure": 4,
+      "holmium-ore": 3
+     }
+    },
+    {
+     "tick": 36000,
+     "crafts": 490,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "concrete": 25,
+      "stone": 24,
+      "ice": 22,
+      "steel-plate": 18,
+      "solid-fuel": 34,
+      "battery": 23,
+      "iron-gear-wheel": 100,
+      "copper-cable": 12,
+      "advanced-circuit": 19,
+      "processing-unit": 12,
+      "low-density-structure": 4,
+      "holmium-ore": 3
+     }
+    }
+   ]
+  },
+  {
+   "variant": "belt",
+   "dir": "N",
+   "position": {
+    "x": 96,
+    "y": 0
+   },
+   "dropPosition": {
+    "x": 95.65234375,
+    "y": -2.296875
+   },
+   "dropVector": {
+    "x": -0.34765625,
+    "y": -2.296875
+   },
+   "dropTile": {
+    "x": 0,
+    "y": -1
+   },
+   "crafts": 1497,
+   "statuses": {
+    "no_ingredients": 1,
+    "working": 599
+   },
+   "collected": {
+    "solid-fuel": 119,
+    "lane2": 894,
+    "iron-gear-wheel": 285,
+    "stone": 61,
+    "concrete": 83,
+    "battery": 71,
+    "steel-plate": 62,
+    "advanced-circuit": 38,
+    "low-density-structure": 16,
+    "copper-cable": 37,
+    "ice": 81,
+    "holmium-ore": 16,
+    "processing-unit": 25
+   },
+   "inserters": [],
+   "output": {},
+   "ground": [],
+   "rows": [
+    {
+     "tick": 1800,
+     "crafts": 72,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 3600,
+     "crafts": 147,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 5400,
+     "crafts": 222,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 7200,
+     "crafts": 297,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 9000,
+     "crafts": 372,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 10800,
+     "crafts": 447,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 12600,
+     "crafts": 522,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 14400,
+     "crafts": 597,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 16200,
+     "crafts": 672,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 18000,
+     "crafts": 747,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 19800,
+     "crafts": 822,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 21600,
+     "crafts": 897,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 23400,
+     "crafts": 972,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 25200,
+     "crafts": 1047,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 27000,
+     "crafts": 1122,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 28800,
+     "crafts": 1197,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 30600,
+     "crafts": 1272,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 32400,
+     "crafts": 1347,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 34200,
+     "crafts": 1422,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 36000,
+     "crafts": 1497,
+     "status": "working",
+     "output": {}
+    }
+   ]
+  },
+  {
+   "variant": "belt",
+   "dir": "E",
+   "position": {
+    "x": 120,
+    "y": 0
+   },
+   "dropPosition": {
+    "x": 122.296875,
+    "y": -0.34765625
+   },
+   "dropVector": {
+    "x": 2.296875,
+    "y": -0.34765625
+   },
+   "dropTile": {
+    "x": 4,
+    "y": 0
+   },
+   "crafts": 1497,
+   "statuses": {
+    "no_ingredients": 1,
+    "working": 599
+   },
+   "collected": {
+    "concrete": 106,
+    "lane2": 853,
+    "ice": 64,
+    "iron-gear-wheel": 270,
+    "low-density-structure": 25,
+    "advanced-circuit": 36,
+    "processing-unit": 25,
+    "steel-plate": 49,
+    "copper-cable": 41,
+    "stone": 61,
+    "battery": 63,
+    "solid-fuel": 95,
+    "holmium-ore": 18
+   },
+   "inserters": [],
+   "output": {},
+   "ground": [],
+   "rows": [
+    {
+     "tick": 1800,
+     "crafts": 72,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 3600,
+     "crafts": 147,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 5400,
+     "crafts": 222,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 7200,
+     "crafts": 297,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 9000,
+     "crafts": 372,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 10800,
+     "crafts": 447,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 12600,
+     "crafts": 522,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 14400,
+     "crafts": 597,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 16200,
+     "crafts": 672,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 18000,
+     "crafts": 747,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 19800,
+     "crafts": 822,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 21600,
+     "crafts": 897,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 23400,
+     "crafts": 972,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 25200,
+     "crafts": 1047,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 27000,
+     "crafts": 1122,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 28800,
+     "crafts": 1197,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 30600,
+     "crafts": 1272,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 32400,
+     "crafts": 1347,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 34200,
+     "crafts": 1422,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 36000,
+     "crafts": 1497,
+     "status": "working",
+     "output": {}
+    }
+   ]
+  },
+  {
+   "variant": "belt",
+   "dir": "S",
+   "position": {
+    "x": 0,
+    "y": 24
+   },
+   "dropPosition": {
+    "x": 0.34765625,
+    "y": 26.296875
+   },
+   "dropVector": {
+    "x": 0.34765625,
+    "y": 2.296875
+   },
+   "dropTile": {
+    "x": 1,
+    "y": 4
+   },
+   "crafts": 1497,
+   "statuses": {
+    "no_ingredients": 1,
+    "working": 599
+   },
+   "collected": {
+    "solid-fuel": 102,
+    "lane2": 908,
+    "iron-gear-wheel": 299,
+    "holmium-ore": 19,
+    "advanced-circuit": 49,
+    "concrete": 91,
+    "battery": 63,
+    "processing-unit": 34,
+    "ice": 54,
+    "steel-plate": 60,
+    "copper-cable": 57,
+    "stone": 63,
+    "low-density-structure": 17
+   },
+   "inserters": [],
+   "output": {},
+   "ground": [],
+   "rows": [
+    {
+     "tick": 1800,
+     "crafts": 72,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 3600,
+     "crafts": 147,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 5400,
+     "crafts": 222,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 7200,
+     "crafts": 297,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 9000,
+     "crafts": 372,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 10800,
+     "crafts": 447,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 12600,
+     "crafts": 522,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 14400,
+     "crafts": 597,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 16200,
+     "crafts": 672,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 18000,
+     "crafts": 747,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 19800,
+     "crafts": 822,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 21600,
+     "crafts": 897,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 23400,
+     "crafts": 972,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 25200,
+     "crafts": 1047,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 27000,
+     "crafts": 1122,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 28800,
+     "crafts": 1197,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 30600,
+     "crafts": 1272,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 32400,
+     "crafts": 1347,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 34200,
+     "crafts": 1422,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 36000,
+     "crafts": 1497,
+     "status": "working",
+     "output": {}
+    }
+   ]
+  },
+  {
+   "variant": "belt",
+   "dir": "W",
+   "position": {
+    "x": 24,
+    "y": 24
+   },
+   "dropPosition": {
+    "x": 21.703125,
+    "y": 24.34765625
+   },
+   "dropVector": {
+    "x": -2.296875,
+    "y": 0.34765625
+   },
+   "dropTile": {
+    "x": -1,
+    "y": 1
+   },
+   "crafts": 1497,
+   "statuses": {
+    "no_ingredients": 1,
+    "working": 599
+   },
+   "collected": {
+    "iron-gear-wheel": 303,
+    "lane2": 925,
+    "steel-plate": 61,
+    "solid-fuel": 95,
+    "processing-unit": 35,
+    "advanced-circuit": 50,
+    "battery": 69,
+    "stone": 57,
+    "copper-cable": 45,
+    "low-density-structure": 24,
+    "concrete": 101,
+    "ice": 65,
+    "holmium-ore": 20
+   },
+   "inserters": [],
+   "output": {},
+   "ground": [],
+   "rows": [
+    {
+     "tick": 1800,
+     "crafts": 72,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 3600,
+     "crafts": 147,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 5400,
+     "crafts": 222,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 7200,
+     "crafts": 297,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 9000,
+     "crafts": 372,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 10800,
+     "crafts": 447,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 12600,
+     "crafts": 522,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 14400,
+     "crafts": 597,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 16200,
+     "crafts": 672,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 18000,
+     "crafts": 747,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 19800,
+     "crafts": 822,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 21600,
+     "crafts": 897,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 23400,
+     "crafts": 972,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 25200,
+     "crafts": 1047,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 27000,
+     "crafts": 1122,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 28800,
+     "crafts": 1197,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 30600,
+     "crafts": 1272,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 32400,
+     "crafts": 1347,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 34200,
+     "crafts": 1422,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 36000,
+     "crafts": 1497,
+     "status": "working",
+     "output": {}
+    }
+   ]
+  },
+  {
+   "variant": "chest",
+   "dir": "N",
+   "position": {
+    "x": 48,
+    "y": 24
+   },
+   "dropPosition": {
+    "x": 47.65234375,
+    "y": 21.703125
+   },
+   "dropVector": {
+    "x": -0.34765625,
+    "y": -2.296875
+   },
+   "dropTile": {
+    "x": 0,
+    "y": -1
+   },
+   "crafts": 1497,
+   "statuses": {
+    "no_ingredients": 1,
+    "working": 599
+   },
+   "collected": {
+    "stone": 53,
+    "solid-fuel": 128,
+    "iron-gear-wheel": 320,
+    "advanced-circuit": 40,
+    "concrete": 89,
+    "ice": 74,
+    "battery": 50,
+    "steel-plate": 66,
+    "low-density-structure": 9,
+    "copper-cable": 52,
+    "processing-unit": 21,
+    "holmium-ore": 18
+   },
+   "inserters": [],
+   "output": {},
+   "chest": {},
+   "ground": [],
+   "rows": [
+    {
+     "tick": 1800,
+     "crafts": 72,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 3600,
+     "crafts": 147,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 5400,
+     "crafts": 222,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 7200,
+     "crafts": 297,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 9000,
+     "crafts": 372,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 10800,
+     "crafts": 447,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 12600,
+     "crafts": 522,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 14400,
+     "crafts": 597,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 16200,
+     "crafts": 672,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 18000,
+     "crafts": 747,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 19800,
+     "crafts": 822,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 21600,
+     "crafts": 897,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 23400,
+     "crafts": 972,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 25200,
+     "crafts": 1047,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 27000,
+     "crafts": 1122,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 28800,
+     "crafts": 1197,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 30600,
+     "crafts": 1272,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 32400,
+     "crafts": 1347,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 34200,
+     "crafts": 1422,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 36000,
+     "crafts": 1497,
+     "status": "working",
+     "output": {}
+    }
+   ]
+  },
+  {
+   "variant": "chest",
+   "dir": "E",
+   "position": {
+    "x": 72,
+    "y": 24
+   },
+   "dropPosition": {
+    "x": 74.296875,
+    "y": 23.65234375
+   },
+   "dropVector": {
+    "x": 2.296875,
+    "y": -0.34765625
+   },
+   "dropTile": {
+    "x": 4,
+    "y": 0
+   },
+   "crafts": 1497,
+   "statuses": {
+    "no_ingredients": 1,
+    "working": 599
+   },
+   "collected": {
+    "low-density-structure": 15,
+    "solid-fuel": 100,
+    "battery": 63,
+    "iron-gear-wheel": 302,
+    "copper-cable": 49,
+    "ice": 82,
+    "concrete": 83,
+    "stone": 57,
+    "holmium-ore": 15,
+    "advanced-circuit": 45,
+    "processing-unit": 36,
+    "steel-plate": 53
+   },
+   "inserters": [],
+   "output": {},
+   "chest": {},
+   "ground": [],
+   "rows": [
+    {
+     "tick": 1800,
+     "crafts": 72,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 3600,
+     "crafts": 147,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 5400,
+     "crafts": 222,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 7200,
+     "crafts": 297,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 9000,
+     "crafts": 372,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 10800,
+     "crafts": 447,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 12600,
+     "crafts": 522,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 14400,
+     "crafts": 597,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 16200,
+     "crafts": 672,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 18000,
+     "crafts": 747,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 19800,
+     "crafts": 822,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 21600,
+     "crafts": 897,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 23400,
+     "crafts": 972,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 25200,
+     "crafts": 1047,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 27000,
+     "crafts": 1122,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 28800,
+     "crafts": 1197,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 30600,
+     "crafts": 1272,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 32400,
+     "crafts": 1347,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 34200,
+     "crafts": 1422,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 36000,
+     "crafts": 1497,
+     "status": "working",
+     "output": {}
+    }
+   ]
+  },
+  {
+   "variant": "chest",
+   "dir": "S",
+   "position": {
+    "x": 96,
+    "y": 24
+   },
+   "dropPosition": {
+    "x": 96.34765625,
+    "y": 26.296875
+   },
+   "dropVector": {
+    "x": 0.34765625,
+    "y": 2.296875
+   },
+   "dropTile": {
+    "x": 1,
+    "y": 4
+   },
+   "crafts": 1497,
+   "statuses": {
+    "no_ingredients": 1,
+    "working": 599
+   },
+   "collected": {
+    "solid-fuel": 100,
+    "iron-gear-wheel": 292,
+    "holmium-ore": 12,
+    "concrete": 101,
+    "copper-cable": 42,
+    "ice": 78,
+    "steel-plate": 60,
+    "advanced-circuit": 61,
+    "battery": 66,
+    "stone": 50,
+    "low-density-structure": 19,
+    "processing-unit": 21
+   },
+   "inserters": [],
+   "output": {},
+   "chest": {},
+   "ground": [],
+   "rows": [
+    {
+     "tick": 1800,
+     "crafts": 72,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 3600,
+     "crafts": 147,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 5400,
+     "crafts": 222,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 7200,
+     "crafts": 297,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 9000,
+     "crafts": 372,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 10800,
+     "crafts": 447,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 12600,
+     "crafts": 522,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 14400,
+     "crafts": 597,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 16200,
+     "crafts": 672,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 18000,
+     "crafts": 747,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 19800,
+     "crafts": 822,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 21600,
+     "crafts": 897,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 23400,
+     "crafts": 972,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 25200,
+     "crafts": 1047,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 27000,
+     "crafts": 1122,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 28800,
+     "crafts": 1197,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 30600,
+     "crafts": 1272,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 32400,
+     "crafts": 1347,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 34200,
+     "crafts": 1422,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 36000,
+     "crafts": 1497,
+     "status": "working",
+     "output": {}
+    }
+   ]
+  },
+  {
+   "variant": "chest",
+   "dir": "W",
+   "position": {
+    "x": 120,
+    "y": 24
+   },
+   "dropPosition": {
+    "x": 117.703125,
+    "y": 24.34765625
+   },
+   "dropVector": {
+    "x": -2.296875,
+    "y": 0.34765625
+   },
+   "dropTile": {
+    "x": -1,
+    "y": 1
+   },
+   "crafts": 1497,
+   "statuses": {
+    "no_ingredients": 1,
+    "working": 599
+   },
+   "collected": {
+    "concrete": 103,
+    "solid-fuel": 123,
+    "iron-gear-wheel": 301,
+    "copper-cable": 28,
+    "battery": 46,
+    "advanced-circuit": 35,
+    "steel-plate": 51,
+    "stone": 51,
+    "ice": 90,
+    "processing-unit": 31,
+    "holmium-ore": 13,
+    "low-density-structure": 14
+   },
+   "inserters": [],
+   "output": {},
+   "chest": {},
+   "ground": [],
+   "rows": [
+    {
+     "tick": 1800,
+     "crafts": 72,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 3600,
+     "crafts": 147,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 5400,
+     "crafts": 222,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 7200,
+     "crafts": 297,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 9000,
+     "crafts": 372,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 10800,
+     "crafts": 447,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 12600,
+     "crafts": 522,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 14400,
+     "crafts": 597,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 16200,
+     "crafts": 672,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 18000,
+     "crafts": 747,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 19800,
+     "crafts": 822,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 21600,
+     "crafts": 897,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 23400,
+     "crafts": 972,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 25200,
+     "crafts": 1047,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 27000,
+     "crafts": 1122,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 28800,
+     "crafts": 1197,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 30600,
+     "crafts": 1272,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 32400,
+     "crafts": 1347,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 34200,
+     "crafts": 1422,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 36000,
+     "crafts": 1497,
+     "status": "working",
+     "output": {}
+    }
+   ]
+  },
+  {
+   "variant": "inserters",
+   "dir": "N",
+   "position": {
+    "x": 0,
+    "y": 48
+   },
+   "dropPosition": {
+    "x": -0.34765625,
+    "y": 45.703125
+   },
+   "dropVector": {
+    "x": -0.34765625,
+    "y": -2.296875
+   },
+   "dropTile": {
+    "x": 0,
+    "y": -1
+   },
+   "crafts": 1497,
+   "statuses": {
+    "no_ingredients": 1,
+    "working": 599
+   },
+   "collected": {},
+   "inserters": [
+    {
+     "side": "N",
+     "taken": {
+      "steel-plate": 14,
+      "low-density-structure": 7,
+      "ice": 20,
+      "concrete": 28,
+      "iron-gear-wheel": 72,
+      "stone": 13,
+      "copper-cable": 9,
+      "advanced-circuit": 10,
+      "battery": 17,
+      "processing-unit": 7,
+      "solid-fuel": 27,
+      "holmium-ore": 6
+     },
+     "pickup": {
+      "x": 0.5,
+      "y": 46.5
+     }
+    },
+    {
+     "side": "S",
+     "taken": {
+      "iron-gear-wheel": 86,
+      "steel-plate": 13,
+      "ice": 26,
+      "battery": 17,
+      "concrete": 18,
+      "solid-fuel": 21,
+      "holmium-ore": 3,
+      "low-density-structure": 5,
+      "processing-unit": 5,
+      "copper-cable": 8,
+      "advanced-circuit": 14,
+      "stone": 14
+     },
+     "pickup": {
+      "x": -0.5,
+      "y": 49.5
+     }
+    },
+    {
+     "side": "W",
+     "taken": {
+      "advanced-circuit": 15,
+      "processing-unit": 10,
+      "iron-gear-wheel": 79,
+      "solid-fuel": 24,
+      "ice": 26,
+      "steel-plate": 12,
+      "copper-cable": 13,
+      "battery": 15,
+      "concrete": 16,
+      "holmium-ore": 4,
+      "low-density-structure": 4,
+      "stone": 12
+     },
+     "pickup": {
+      "x": -0.5,
+      "y": 47.5
+     }
+    },
+    {
+     "side": "E",
+     "taken": {
+      "iron-gear-wheel": 71,
+      "advanced-circuit": 9,
+      "steel-plate": 20,
+      "concrete": 25,
+      "solid-fuel": 25,
+      "copper-cable": 18,
+      "stone": 19,
+      "processing-unit": 5,
+      "ice": 14,
+      "holmium-ore": 3,
+      "low-density-structure": 10,
+      "battery": 12
+     },
+     "pickup": {
+      "x": 0.5,
+      "y": 47.5
+     }
+    }
+   ],
+   "output": {},
+   "ground": [
+    {
+     "item": "solid-fuel",
+     "at": "-0.34765625,45.703125",
+     "tick": 120
+    }
+   ],
+   "rows": [
+    {
+     "tick": 1800,
+     "crafts": 72,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 3600,
+     "crafts": 147,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 5400,
+     "crafts": 222,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 7200,
+     "crafts": 297,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 9000,
+     "crafts": 372,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 10800,
+     "crafts": 447,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 12600,
+     "crafts": 522,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 14400,
+     "crafts": 597,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 16200,
+     "crafts": 672,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 18000,
+     "crafts": 747,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 19800,
+     "crafts": 822,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 21600,
+     "crafts": 897,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 23400,
+     "crafts": 972,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 25200,
+     "crafts": 1047,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 27000,
+     "crafts": 1122,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 28800,
+     "crafts": 1197,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 30600,
+     "crafts": 1272,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 32400,
+     "crafts": 1347,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 34200,
+     "crafts": 1422,
+     "status": "working",
+     "output": {}
+    },
+    {
+     "tick": 36000,
+     "crafts": 1497,
+     "status": "working",
+     "output": {}
+    }
+   ]
+  },
+  {
+   "variant": "blocked",
+   "dir": "N",
+   "position": {
+    "x": 24,
+    "y": 48
+   },
+   "dropPosition": {
+    "x": 23.65234375,
+    "y": 45.703125
+   },
+   "dropVector": {
+    "x": -0.34765625,
+    "y": -2.296875
+   },
+   "dropTile": {
+    "x": 0,
+    "y": -1
+   },
+   "crafts": 421,
+   "statuses": {
+    "no_ingredients": 1,
+    "working": 168,
+    "waiting_for_space_in_destination": 431
+   },
+   "collected": {},
+   "inserters": [],
+   "output": {
+    "iron-gear-wheel": 100
+   },
+   "chest": {
+    "concrete": 14,
+    "stone": 30,
+    "ice": 16,
+    "iron-plate": 3700,
+    "steel-plate": 23,
+    "solid-fuel": 28,
+    "battery": 18,
+    "copper-cable": 14,
+    "advanced-circuit": 16,
+    "processing-unit": 9,
+    "low-density-structure": 5,
+    "holmium-ore": 5
+   },
+   "ground": [],
+   "rows": [
+    {
+     "tick": 1800,
+     "crafts": 72,
+     "status": "working",
+     "output": {
+      "iron-gear-wheel": 19
+     }
+    },
+    {
+     "tick": 3600,
+     "crafts": 147,
+     "status": "working",
+     "output": {
+      "iron-gear-wheel": 36
+     }
+    },
+    {
+     "tick": 5400,
+     "crafts": 222,
+     "status": "working",
+     "output": {
+      "iron-gear-wheel": 49
+     }
+    },
+    {
+     "tick": 7200,
+     "crafts": 297,
+     "status": "working",
+     "output": {
+      "iron-gear-wheel": 65
+     }
+    },
+    {
+     "tick": 9000,
+     "crafts": 372,
+     "status": "working",
+     "output": {
+      "iron-gear-wheel": 83
+     }
+    },
+    {
+     "tick": 10800,
+     "crafts": 421,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "iron-gear-wheel": 100
+     }
+    },
+    {
+     "tick": 12600,
+     "crafts": 421,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "iron-gear-wheel": 100
+     }
+    },
+    {
+     "tick": 14400,
+     "crafts": 421,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "iron-gear-wheel": 100
+     }
+    },
+    {
+     "tick": 16200,
+     "crafts": 421,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "iron-gear-wheel": 100
+     }
+    },
+    {
+     "tick": 18000,
+     "crafts": 421,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "iron-gear-wheel": 100
+     }
+    },
+    {
+     "tick": 19800,
+     "crafts": 421,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "iron-gear-wheel": 100
+     }
+    },
+    {
+     "tick": 21600,
+     "crafts": 421,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "iron-gear-wheel": 100
+     }
+    },
+    {
+     "tick": 23400,
+     "crafts": 421,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "iron-gear-wheel": 100
+     }
+    },
+    {
+     "tick": 25200,
+     "crafts": 421,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "iron-gear-wheel": 100
+     }
+    },
+    {
+     "tick": 27000,
+     "crafts": 421,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "iron-gear-wheel": 100
+     }
+    },
+    {
+     "tick": 28800,
+     "crafts": 421,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "iron-gear-wheel": 100
+     }
+    },
+    {
+     "tick": 30600,
+     "crafts": 421,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "iron-gear-wheel": 100
+     }
+    },
+    {
+     "tick": 32400,
+     "crafts": 421,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "iron-gear-wheel": 100
+     }
+    },
+    {
+     "tick": 34200,
+     "crafts": 421,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "iron-gear-wheel": 100
+     }
+    },
+    {
+     "tick": 36000,
+     "crafts": 421,
+     "status": "waiting_for_space_in_destination",
+     "output": {
+      "iron-gear-wheel": 100
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "scenario": "research1-red-compact--utility-science-pack.steel-plate--flying-robot-frame",
+ "share": true,
+ "orePorts": 1,
+ "search": {
+  "seed": 1,
+  "rows": 1,
+  "steps": 25000,
+  "group": 2,
+  "seconds": 14.3,
+  "dropped": 12
+ },
+ "placement": {
+  "rows": [
+   [ 1, 0 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0
+ },
+ "joint": {
+  "belts": {
+   "0": [
+    [ 0, -1, 0, 0 ]
+   ],
+   "1": [
+    [ 0, -1, 0, 0, 1 ]
+   ],
+   "2": [
+    [ 0, -1, 0, 0 ]
+   ]
+  },
+  "pipes": {}
+ },
+ "refine": 0,
+ "area": 54
+}

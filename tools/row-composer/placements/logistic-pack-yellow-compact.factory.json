@@ -1,0 +1,10 @@
+{
+ "scenario": "logistic-pack-yellow-compact",
+ "order": [
+  "iron-plate#0",
+  "logistic-science-pack#0"
+ ],
+ "area": 1247,
+ "tracks": 1,
+ "mouth": 1
+}

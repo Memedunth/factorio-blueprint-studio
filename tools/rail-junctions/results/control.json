@@ -1,0 +1,12 @@
+[
+ {"id":"control-fork-right","design":"fork-right","blueprint":"a8561829","passed":true,"details":"analysis: no deadlock possible; game: no deadlock","minutes":30,"trainsPerMinute":29.3,"trips":936,"events":[]},
+ {"id":"control-fork-left","design":"fork-left","blueprint":"45c8f7df","passed":true,"details":"analysis: no deadlock possible; game: no deadlock","minutes":30,"trainsPerMinute":29.27,"trips":935,"events":[]},
+ {"id":"control-merge-right","design":"merge-right","blueprint":"916f3882","passed":true,"details":"analysis: no deadlock possible; game: no deadlock","minutes":30,"trainsPerMinute":19.93,"trips":638,"events":[]},
+ {"id":"control-merge-left","design":"merge-left","blueprint":"56b4f525","passed":true,"details":"analysis: no deadlock possible; game: no deadlock","minutes":30,"trainsPerMinute":19.83,"trips":634,"events":[]},
+ {"id":"control-tee-right","design":"tee-right","blueprint":"69e4a8a3","passed":true,"details":"analysis: no deadlock possible; game: no deadlock","minutes":30,"trainsPerMinute":37.87,"trips":1204,"events":[]},
+ {"id":"control-tee-left","design":"tee-left","blueprint":"f3ce32a3","passed":true,"details":"analysis: 2 trains can block each other; game: module-stuck after 2.5 min","minutes":0.5083333333333333,"trainsPerMinute":0,"trips":21,"events":[]},
+ {"id":"control-cross-right","design":"cross-right","blueprint":"c765f589","passed":true,"details":"analysis: 3 trains can block each other; game: module-stuck after 8.6 min","minutes":6.616666666666666,"trainsPerMinute":31.28,"trips":293,"events":[]},
+ {"id":"control-cross-left","design":"cross-left","blueprint":"4fb37a88","passed":true,"details":"analysis: 2 trains can block each other; game: module-stuck after 2.0 min","minutes":0,"trainsPerMinute":0,"trips":0,"events":[]},
+ {"id":"control-roundabout-right","design":"roundabout-right","blueprint":"b248e4ab","passed":true,"details":"analysis: 2 trains can block each other; game: module-stuck after 2.1 min","minutes":0.10833333333333334,"trainsPerMinute":0,"trips":6,"events":[]},
+ {"id":"control-roundabout-left","design":"roundabout-left","blueprint":"2c32901d","passed":true,"details":"analysis: 2 trains can block each other; game: module-stuck after 2.0 min","minutes":0,"trainsPerMinute":0,"trips":0,"events":[]}
+]

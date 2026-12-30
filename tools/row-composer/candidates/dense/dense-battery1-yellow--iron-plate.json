@@ -1,0 +1,36 @@
+{
+ "scenario": "dense-battery1-yellow--iron-plate",
+ "refine": 0,
+ "share": true,
+ "area": 42,
+ "joint": {
+  "belts": {
+   "0": [
+    [ 1, -1, 2, 0, 1, 2 ]
+   ],
+   "1": [
+    [ 1, -1, 2, 0, 1, 2 ]
+   ],
+   "2": [
+    [ 0, -1, 2, 0, 1, 2 ]
+   ]
+  },
+  "pipes": {}
+ },
+ "search": {
+  "seed": 1,
+  "rows": 1,
+  "steps": 8000,
+  "group": 4,
+  "seconds": 0
+ },
+ "placement": {
+  "rows": [
+   [ 0, 1, 2 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0
+ }
+}

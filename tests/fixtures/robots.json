@@ -1,0 +1,178 @@
+{
+ "set": "robots",
+ "factorioVersion": "2.1.25",
+ "blueprintOffset": {
+  "x": 0,
+  "y": 0
+ },
+ "entities": [
+  {
+   "entityNumber": 1,
+   "name": "requester-chest",
+   "type": "logistic-container",
+   "position": {
+    "x": 0.5,
+    "y": 0.5
+   },
+   "direction": 0,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     0.15234375,
+     0.15234375
+    ],
+    [
+     0.84765625,
+     0.84765625
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  {
+   "entityNumber": 2,
+   "name": "roboport",
+   "type": "roboport",
+   "position": {
+    "x": 2,
+    "y": 5
+   },
+   "direction": 0,
+   "tileWidth": 4,
+   "tileHeight": 4,
+   "prototypeTileWidth": 4,
+   "prototypeTileHeight": 4,
+   "boundingBox": [
+    [
+     0.30078125,
+     3.30078125
+    ],
+    [
+     3.69921875,
+     6.69921875
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 2,
+    "y": 5
+   }
+  },
+  {
+   "entityNumber": 3,
+   "name": "passive-provider-chest",
+   "type": "logistic-container",
+   "position": {
+    "x": 2.5,
+    "y": 0.5
+   },
+   "direction": 0,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     2.15234375,
+     0.15234375
+    ],
+    [
+     2.84765625,
+     0.84765625
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 2.5,
+    "y": 0.5
+   }
+  },
+  {
+   "entityNumber": 4,
+   "name": "active-provider-chest",
+   "type": "logistic-container",
+   "position": {
+    "x": 4.5,
+    "y": 0.5
+   },
+   "direction": 0,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     4.15234375,
+     0.15234375
+    ],
+    [
+     4.84765625,
+     0.84765625
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 4.5,
+    "y": 0.5
+   }
+  },
+  {
+   "entityNumber": 5,
+   "name": "buffer-chest",
+   "type": "logistic-container",
+   "position": {
+    "x": 6.5,
+    "y": 0.5
+   },
+   "direction": 0,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     6.15234375,
+     0.15234375
+    ],
+    [
+     6.84765625,
+     0.84765625
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 6.5,
+    "y": 0.5
+   }
+  },
+  {
+   "entityNumber": 6,
+   "name": "storage-chest",
+   "type": "logistic-container",
+   "position": {
+    "x": 8.5,
+    "y": 0.5
+   },
+   "direction": 0,
+   "tileWidth": 1,
+   "tileHeight": 1,
+   "prototypeTileWidth": 1,
+   "prototypeTileHeight": 1,
+   "boundingBox": [
+    [
+     8.15234375,
+     0.15234375
+    ],
+    [
+     8.84765625,
+     0.84765625
+    ]
+   ],
+   "blueprintPosition": {
+    "x": 8.5,
+    "y": 0.5
+   }
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+{
+ "scenario": "pu0.25-yellow-compact",
+ "order": [
+  "copper-plate--electronic-circuit#0",
+  "electronic-circuit#0",
+  "iron-plate--electronic-circuit#0",
+  "processing-unit#0",
+  "copper-plate-iron-plate--processing-unit#0"
+ ],
+ "area": 2304,
+ "tracks": 3,
+ "mouth": 1
+}

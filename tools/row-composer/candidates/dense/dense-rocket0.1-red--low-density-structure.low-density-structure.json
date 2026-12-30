@@ -1,0 +1,71 @@
+{
+ "scenario": "dense-rocket0.1-red--low-density-structure.low-density-structure",
+ "share": true,
+ "orePorts": 1,
+ "beacons": {
+  "needs": 4,
+  "least": true,
+  "single": [
+   "advanced-oil-processing",
+   "heavy-oil-cracking",
+   "light-oil-cracking",
+   "plastic-bar"
+  ]
+ },
+ "placement": {
+  "rows": [
+   [],
+   [ 0, 1, 2, 3 ],
+   [],
+   [ 6, 8, 9, 7 ],
+   [ 5, 4 ]
+  ],
+  "flipped": [ 0, 3, 6, 7, 9 ],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 1,
+  "gaps": [ 1, 0, 1, 0, 0, 1, 0, 1, 2, 0 ],
+  "beaconRows": [ 0, 2 ]
+ },
+ "joint": {
+  "belts": {
+   "0": [
+    [ 1, 1, 2, 0, 1 ]
+   ],
+   "1": [
+    [ 2, 1, 0, 0, 1, 2, 3 ]
+   ],
+   "2": [
+    [ 1, 1, 3, 0, 1 ],
+    [ 3, -1, 0, 2, 3, 4 ]
+   ],
+   "8": [
+    [ 4, -1, 2, 0 ]
+   ],
+   "10": [
+    [ 4, 1, 0, 0, 1 ]
+   ],
+   "11": [
+    [ 4, -1, 0, 0, 1 ]
+   ]
+  },
+  "pipes": {
+   "3": [ 0, 0, 1, 1, 1, 2 ],
+   "4": [ 3, 0, 2, 1, 2, 4 ],
+   "5": [ 0, 0, 1, 0, 1, 4 ],
+   "6": [ 0, 4, 0, 4, 3, 0 ],
+   "7": [ 0, 3, 3, 1, 0, 1 ]
+  }
+ },
+ "refine": 0,
+ "area": 528,
+ "search": {
+  "seed": 24,
+  "rows": 4,
+  "steps": 200000,
+  "group": 4,
+  "seconds": 2.94,
+  "dropped": 25,
+  "start": "MBMM:4:s+low-density-structure"
+ }
+}

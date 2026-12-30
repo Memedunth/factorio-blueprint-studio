@@ -1,0 +1,27 @@
+{
+ "scenario": "research1-red-compact--production-science-pack.iron-plate--production-science-pack",
+ "share": true,
+ "orePorts": 1,
+ "search": {
+  "seed": 1,
+  "rows": 1,
+  "steps": 3000,
+  "group": 4,
+  "seconds": 0.1
+ },
+ "placement": {
+  "rows": [
+   [ 0, 1, 2 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0
+ },
+ "choices": {
+  "0": "0Eb",
+  "1": "0Wb"
+ },
+ "refine": 0,
+ "area": 90
+}

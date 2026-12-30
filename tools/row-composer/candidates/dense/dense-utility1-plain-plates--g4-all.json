@@ -1,0 +1,41 @@
+{
+ "scenario": "dense-utility1-plain-plates--g4-all",
+ "refine": 0,
+ "share": true,
+ "area": 330,
+ "joint": {
+  "belts": {
+   "5": [
+    [ 0, -1, 0, 0, 1 ]
+   ],
+   "6": [
+    [ 1, -1, 0, 0, 1 ]
+   ]
+  },
+  "pipes": {
+   "0": [ 0, 0, 4 ],
+   "1": [ 2, 4, 3 ],
+   "2": [ 0, 0, 2 ],
+   "3": [ 0, 0, 0 ],
+   "4": [ 0, 0, 2 ]
+  }
+ },
+ "search": {
+  "seed": 1,
+  "rows": 2,
+  "steps": 8000,
+  "group": 4,
+  "seconds": 0
+ },
+ "placement": {
+  "rows": [
+   [ 4, 3, 5, 6 ],
+   [ 2, 0, 1 ]
+  ],
+  "flipped": [ 2, 3, 4, 5, 6 ],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0,
+  "gaps": [ 1, 1, 0, 1, 2, 0, 0 ]
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "scenario": "research1-red-compact--production-science-pack.iron-plate--steel-plate",
+ "share": true,
+ "orePorts": 1,
+ "search": {
+  "seed": 1,
+  "rows": 2,
+  "steps": 4000,
+  "group": 4,
+  "seconds": 0.4
+ },
+ "placement": {
+  "rows": [
+   [ 7, 8, 9, 10, 11, 12, 13 ],
+   [ 0, 1, 2, 3, 4, 5, 6 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0
+ },
+ "choices": {
+  "0": "1Etb",
+  "1": "1Wt",
+  "2": "1Wb"
+ },
+ "refine": 0,
+ "area": 363
+}

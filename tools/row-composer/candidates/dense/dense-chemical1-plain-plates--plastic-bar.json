@@ -1,0 +1,43 @@
+{
+ "scenario": "dense-chemical1-plain-plates--plastic-bar",
+ "refine": 0,
+ "share": true,
+ "area": 403,
+ "joint": {
+  "belts": {
+   "5": [
+    [ 0, -1, 1, 0, 1 ]
+   ],
+   "6": [
+    [ 0, -1, 0, 0, 1 ]
+   ],
+   "7": [
+    [ 0, -1, 0, 0 ]
+   ]
+  },
+  "pipes": {
+   "0": [ 0, 0 ],
+   "1": [ 2, 3 ],
+   "2": [ 0, 0 ],
+   "3": [ 0, 2 ],
+   "4": [ 0, 2 ]
+  }
+ },
+ "search": {
+  "seed": 1,
+  "rows": 1,
+  "steps": 8000,
+  "group": 4,
+  "seconds": 0
+ },
+ "placement": {
+  "rows": [
+   [ 7, 4, 5, 3, 6, 2, 0, 1 ]
+  ],
+  "flipped": [ 2, 3, 4 ],
+  "swapped": [],
+  "padLeft": 1,
+  "padRight": 0,
+  "gaps": [ 0, 0, 1, 0, 1, 0, 0, 0 ]
+ }
+}

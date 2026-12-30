@@ -1,0 +1,23 @@
+{
+ "scenario": "automation-pack-red-compact",
+ "search": {
+  "seed": 1,
+  "rows": 3,
+  "steps": 4000,
+  "group": 1,
+  "seconds": 0.4
+ },
+ "placement": {
+  "rows": [
+   [ 4, 3 ],
+   [ 2, 0 ],
+   [ 1 ]
+  ],
+  "flipped": [],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0
+ },
+ "refine": 4,
+ "area": 171
+}

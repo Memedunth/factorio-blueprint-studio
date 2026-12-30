@@ -1,0 +1,11 @@
+{
+ "scenario": "chemical-pack-red-compact",
+ "order": [
+  "plastic-bar#0",
+  "advanced-circuit#0",
+  "chemical-science-pack#0",
+  "engine-unit#0"
+ ],
+ "area": 1988,
+ "tracks": 3
+}

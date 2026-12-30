@@ -1,0 +1,35 @@
+{
+ "scenario": "chemical-pack-red-compact--plastic-bar",
+ "share": true,
+ "orePorts": 1,
+ "search": {
+  "seed": 2,
+  "rows": 3,
+  "steps": 20000,
+  "group": 4,
+  "seconds": 3.4
+ },
+ "placement": {
+  "rows": [
+   [ 0 ],
+   [ 3, 1 ],
+   [ 4, 2 ]
+  ],
+  "flipped": [ 0 ],
+  "swapped": [],
+  "padLeft": 0,
+  "padRight": 0
+ },
+ "choices": {
+  "0": "0",
+  "1": "0",
+  "2": "0",
+  "3": "0",
+  "4": "0",
+  "5": "2Et",
+  "6": "1Wb",
+  "7": "3Wt"
+ },
+ "refine": 0,
+ "area": 243
+}
