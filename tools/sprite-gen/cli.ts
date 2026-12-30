@@ -20,8 +20,8 @@ for (let i = 2; i < process.argv.length; i += 2) {
 const planOut = args.get('plan-out');
 const game = args.get('game') ?? process.env.FACTORIO_PATH ?? 'C:/Games/Steam/steamapps/common/Factorio';
 const dumpPath = args.get('dump') ?? (planOut
-  ? 'tools/catalog-gen/dumps/space-age-2.1.25/data-raw-dump.json'
-  : 'tools/catalog-gen/dumps/base-2.1.25/data-raw-dump.json');
+  ? 'tools/catalog-gen/dumps/space-age-2.1.28/data-raw-dump.json'
+  : 'tools/catalog-gen/dumps/base-2.1.28/data-raw-dump.json');
 const catalogPaths = (args.get('catalog') ?? (planOut
   ? 'packages/data/src/generated/vanilla-base.json,packages/data/src/generated/space-age.json'
   : 'packages/data/src/generated/vanilla-base.json')).split(',');
@@ -33,7 +33,7 @@ const dump = JSON.parse(readFileSync(dumpPath, 'utf8'));
 const catalog = mergeCatalogIds(catalogPaths.map((p) => JSON.parse(readFileSync(p, 'utf8')) as CatalogIds));
 const version = args.get('game-version') ?? (existsSync(path.join(game, 'data/base/info.json'))
   ? JSON.parse(readFileSync(path.join(game, 'data/base/info.json'), 'utf8')).version as string
-  : '2.1.25');
+  : '2.1.28');
 
 if (planOut) {
   const plan = planAtlas(dump, catalog);

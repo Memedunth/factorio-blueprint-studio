@@ -2,7 +2,7 @@ import type { ProductionIntent } from '@fbs/ir';
 import { describe, expect, it } from 'vitest';
 import { decodeFactoryHash, encodeFactoryHash, LINK_SCHEMA_VERSION, normalizeIntent } from '../../apps/web/src/share/factoryLink';
 
-const versions = { engine: '1.2.3', catalog: 'vanilla-2.1.25' };
+const versions = { engine: '1.2.3', catalog: 'vanilla-2.1.28' };
 const intent: ProductionIntent = {
   layoutMode: 'compact-factory',
   targets: [{ itemId: 'electronic-circuit', ratePerSecond: 2.5 }, { itemId: 'automation-science-pack', ratePerSecond: 1 / 60 }],
@@ -50,7 +50,7 @@ describe('factory link', () => {
     expect(decodeFactoryHash(hash, versions)).toEqual({
       kind: 'ok', intent, planner: 'linear',
       engineMismatch: { linked: '0.0.9', current: '1.2.3' },
-      catalogMismatch: { linked: 'vanilla-2.0.0', current: 'vanilla-2.1.25' }
+      catalogMismatch: { linked: 'vanilla-2.0.0', current: 'vanilla-2.1.28' }
     });
   });
 

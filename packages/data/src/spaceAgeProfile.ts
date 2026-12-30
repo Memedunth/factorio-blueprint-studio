@@ -3,7 +3,7 @@ import type { CatalogProfile, DatasetCatalog } from './datasetCatalog.js';
 import { SurfaceView } from './surfaceView.js';
 import { vanillaDefaults, vanillaProfile } from './vanillaProfile.js';
 
-/** Surfaces of Space Age 2.1.25: five planets (`planet`) and the space platform (`surface`). */
+/** Surfaces of Space Age 2.1.28: five planets (`planet`) and the space platform (`surface`). */
 export const spaceAgeSurfaceIds = ['nauvis', 'vulcanus', 'gleba', 'fulgora', 'aquilo', 'space-platform'] as const;
 export type SpaceAgeSurfaceId = (typeof spaceAgeSurfaceIds)[number];
 
@@ -61,7 +61,7 @@ export const scrapRecyclingRecipes = [
  * for a plan that is a loss, not a product.
  */
 export const spaceAgeProfile: CatalogProfile = {
-  version: 'space-age-2.1.25-r1',
+  version: 'space-age-2.1.28-r1',
   defaults: spaceAgeDefaults,
   machineRoles: vanillaProfile.machineRoles,
   disabledRecipes: vanillaProfile.disabledRecipes,

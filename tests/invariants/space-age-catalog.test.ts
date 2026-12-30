@@ -18,9 +18,9 @@ const entityOk = (surface: SpaceAgeSurfaceId, id: string) => view(surface).allow
 
 describe('Space Age catalog', () => {
   it('is the full Space Age dump and loads lazily', () => {
-    expect(dataset.label).toBe('space-age-2.1.25');
+    expect(dataset.label).toBe('space-age-2.1.28');
     expect([dataset.recipes.length, dataset.items.length, dataset.fluids.length]).toEqual([662, 332, 23]);
-    expect(catalog.version).toBe('space-age-2.1.25-r1');
+    expect(catalog.version).toBe('space-age-2.1.28-r1');
   });
 
   it('gate 1: 20 of 20 fuel items have fuel categories through the catalog', () => {

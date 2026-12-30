@@ -11,7 +11,8 @@ import type { RailwayFieldsDTO } from './railwayCodec.js';
 const DIR_TO_FACTORIO_2_0: Record<CardinalDir, number> = { N: 0, E: 4, S: 8, W: 12 };
 const FACTORIO_2_0_TO_DIR: Record<number, CardinalDir> = { 0: 'N', 4: 'E', 8: 'S', 12: 'W' };
 /**
- * Factorio 2.1.25. Four uint16 fields, most significant first:
+ * The oldest game version a blueprint is written for, 2.1.25: later 2.1 versions import it unchanged
+ * (measured on 2.1.28). Four uint16 fields, most significant first:
  * major 2 << 48 | minor 1 << 32 | patch 25 << 16 | build 10 = 562954250027018.
  * Every real 2.1.25 export in `tests/fixtures/*.txt` carries exactly this number; the offline
  * `doc-html/runtime-api.json` confirms `application_version` 2.1.25 (it does not document the build field).

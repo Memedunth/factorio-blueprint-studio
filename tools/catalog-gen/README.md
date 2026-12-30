@@ -34,8 +34,8 @@ To get only base into the dump, run with a separate mod folder. This does not to
 ## 2. Generate the catalog
 
 ```powershell
-npm run catalog:gen -- --dump tools/catalog-gen/dumps/base-2.1.25/data-raw-dump.json --label base-2.1.25 --out packages/data/src/generated/vanilla-base.json
-npm run catalog:gen -- --dump tools/catalog-gen/dumps/space-age-2.1.25/data-raw-dump.json --label space-age-2.1.25 --out packages/data/src/generated/space-age.json
+npm run catalog:gen -- --dump tools/catalog-gen/dumps/base-2.1.28/data-raw-dump.json --label base-2.1.28 --out packages/data/src/generated/vanilla-base.json
+npm run catalog:gen -- --dump tools/catalog-gen/dumps/space-age-2.1.28/data-raw-dump.json --label space-age-2.1.28 --out packages/data/src/generated/space-age.json
 ```
 
 A Space Age dump is taken the same way, with `elevated-rails`, `quality`, `recycler` and `space-age` enabled. Both
@@ -44,7 +44,7 @@ datasets are committed; the website loads the Space Age one only through a dynam
 After updating the game version, also regenerate the generator's test fixture:
 
 ```powershell
-npm run catalog:gen -- --dump tools/catalog-gen/dumps/base-2.1.25/data-raw-dump.json --excerpt tests/fixtures/data-raw-excerpt.json
+npm run catalog:gen -- --dump tools/catalog-gen/dumps/base-2.1.28/data-raw-dump.json --excerpt tests/fixtures/data-raw-excerpt.json
 ```
 
 ## 3. Verify
@@ -60,7 +60,7 @@ npm test
 - `tests/invariants/catalog-parity.test.ts` compares the catalog with the hand-written `VanillaSubsetCatalog`.
 - `tests/invariants/blueprint-bytes.test.ts` catches any change to finished blueprints.
 - Planner gate for Space Age: `npm run bench:solver:space-age -- --dataset packages/data/src/generated/space-age.json`
-  (without `--dataset` the script looks for `tools/catalog-gen/dumps/space-age-2.1.25/space-age.json`).
+  (without `--dataset` the script looks for `tools/catalog-gen/dumps/space-age-2.1.28/space-age.json`).
 
 ## Where things live
 

@@ -21,7 +21,7 @@ export const vanillaProfile: CatalogProfile = {
   // `-r2`: the catalog gained emissions, energy sources and technologies. `-r3`: mining, heat, offshore pump, robots,
   // logistic chests, railway and technology effects. Blueprint bytes are the same, but the version is part of a link to
   // a factory, so old links show a warning about a different version.
-  version: 'vanilla-2.1.25-r3',
+  version: 'vanilla-2.1.28-r3',
   defaults: vanillaDefaults,
   machineRoles: {
     'assembling-machine-1': 'assembler', 'assembling-machine-2': 'assembler', 'assembling-machine-3': 'assembler',

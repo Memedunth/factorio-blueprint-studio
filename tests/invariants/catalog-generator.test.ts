@@ -13,8 +13,8 @@ const excerpt = buildDataset(read('tests/fixtures/data-raw-excerpt.json'), 'exce
 const entity = (id: string) => excerpt.entities.find((candidate) => candidate.id === id)!;
 const recipe = (id: string) => excerpt.recipes.find((candidate) => candidate.id === id)!;
 // Raw dumps are not in the repository; checks against them run only on the machine where they were taken.
-const baseDump = 'tools/catalog-gen/dumps/base-2.1.25/data-raw-dump.json';
-const spaceAgeDump = 'tools/catalog-gen/dumps/space-age-2.1.25/data-raw-dump.json';
+const baseDump = 'tools/catalog-gen/dumps/base-2.1.28/data-raw-dump.json';
+const spaceAgeDump = 'tools/catalog-gen/dumps/space-age-2.1.28/data-raw-dump.json';
 
 describe('catalog generator on a real dump excerpt', () => {
   it('parses energy strings into the requested unit', () => {
@@ -259,7 +259,7 @@ describe('schema 3: mining, heat, robots, railway and technology effects', () =>
 
 describe('committed vanilla dataset', () => {
   it('is the full base game', () => {
-    expect(vanillaDataset.label).toBe('base-2.1.25');
+    expect(vanillaDataset.label).toBe('base-2.1.28');
     // The 6 base fuel items have a fuel category.
     expect(vanillaDataset.items.filter(({ fuelCategories }) => fuelCategories?.length).map(({ id }) => id))
       .toEqual(['wood', 'coal', 'solid-fuel', 'rocket-fuel', 'nuclear-fuel', 'uranium-fuel-cell']);
@@ -268,13 +268,13 @@ describe('committed vanilla dataset', () => {
   });
 
   it.skipIf(!existsSync(path.join(root, baseDump)))('matches a fresh run of the generator on the local dump', () => {
-    expect(buildDataset(read(baseDump), 'base-2.1.25')).toEqual(vanillaDataset);
+    expect(buildDataset(read(baseDump), 'base-2.1.28')).toEqual(vanillaDataset);
   });
 });
 
 describe.skipIf(!existsSync(path.join(root, spaceAgeDump)))('Space Age dump (schema smoke test)', () => {
   const raw = (existsSync(path.join(root, spaceAgeDump)) ? read(spaceAgeDump) : {}) as Record<string, Record<string, Record<string, unknown>>>;
-  const dataset = existsSync(path.join(root, spaceAgeDump)) ? buildDataset(raw, 'space-age-2.1.25') : vanillaDataset;
+  const dataset = existsSync(path.join(root, spaceAgeDump)) ? buildDataset(raw, 'space-age-2.1.28') : vanillaDataset;
   const catalog = new DatasetCatalog(dataset, { ...vanillaProfile, version: 'space-age-probe' });
   const intent = (preferredMachines: string[]): ProductionIntent => ({
     targets: [], options: { gameVersion: 'space-age', beltTier: 'turbo', outputMode: 'blueprint-book', preferredMachines }
@@ -333,7 +333,7 @@ describe.skipIf(!existsSync(path.join(root, spaceAgeDump)))('Space Age dataset a
   const sortedKeys = (value: Record<string, number>) => Object.fromEntries(Object.entries(value).sort(([a], [b]) => a < b ? -1 : 1));
 
   it('the committed space-age.json is a fresh run of the generator', () => {
-    expect(buildDataset(raw, 'space-age-2.1.25')).toEqual(committed);
+    expect(buildDataset(raw, 'space-age-2.1.28')).toEqual(committed);
   });
 
   it('gate 1: 20 of 20 fuel items carry the categories of the dump, through the catalog too', () => {

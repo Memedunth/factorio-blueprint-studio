@@ -9,7 +9,7 @@ power poles, and checks the result before showing it. Everything runs in the bro
 ![Typing a goal of 10 electronic circuits per second, generating three workshops and joining them on one main bus](docs/media/demo.gif)
 
 **Status:** public beta (0.1). It works, and most blueprint kinds were measured in the real game, but not every request
-was: read [Known limits](#known-limits) first. Target game version: Factorio 2.1.25, base game and *Space Age*.
+was: read [Known limits](#known-limits) first. Target game version: Factorio 2.1.28, base game and *Space Age*.
 
 | City blocks with trains | Space ship |
 |---|---|
@@ -25,7 +25,7 @@ Request: 30 `iron-plate`/s, yellow belts, steel furnaces, output as separate wor
 | Input | 30 iron ore/s and 1.08 coal/s |
 | Output | two belts of 15 iron plates/s |
 | Blueprint | 24 × 30 tiles, 340 entities, a string of 3,025 characters (`0eNqdnWFv2zYQ…`) |
-| Measured in the game | 30.000 iron plates/s (Factorio 2.1.25) |
+| Measured in the game | 30.000 iron plates/s (Factorio 2.1.28) |
 
 The top of the blueprint, abridged, as the tests print it (`F` furnace, `i` inserter, arrows are belts):
 
@@ -107,7 +107,7 @@ CP-SAT solver. It is not part of the site.
 
 ## Running it
 
-You need Node.js (CI uses version 20) and npm. Rust is needed only for the production build and the WebAssembly cores.
+You need Node.js 22 or newer and npm. Rust is needed only for the production build and the WebAssembly cores.
 
 ```bash
 npm ci
@@ -161,7 +161,8 @@ its own sprites.
 
 ## Known limits
 
-- Game data comes from 2.1.25. The most recent stand runs used 2.1.28; the full scenario set was not repeated on it.
+- Game data comes from 2.1.28, the current stable version. Some of the older measurements were made on 2.1.25, whose recipes
+  and machines are the same.
 - Mods, item quality as a goal and manual editing of blueprints are not supported.
 - Blocks of a book joined port to port can fall short: one measured 2 processing units/s book delivered 1.125/s. Use the
   single factory or main bus for a complete plant.

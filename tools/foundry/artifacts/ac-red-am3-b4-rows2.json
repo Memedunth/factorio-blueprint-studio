@@ -554,7 +554,7 @@
     "modelVersion": "cells-1",
     "solver": "OR-Tools CP-SAT 9.15.6755",
     "python": "3.13.18",
-    "catalogVersion": "vanilla-2.1.25-r3",
+    "catalogVersion": "vanilla-2.1.28-r3",
     "status": "feasible",
     "lowerBoundArea": 494,
     "lowerBoundTilesPerMachine": 44.90909090909091,

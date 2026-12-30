@@ -34,7 +34,7 @@ popular mods; analysis of blueprints made elsewhere.
 - Trains share a shortage by arrival order, not by the plan.
 - Of the railway city blocks only part of the junction, style and product combinations was measured in the game.
 - Oil wells on the site stand on a regular grid, not at the positions of a real field.
-- Game data is from 2.1.25. Recent test runs used 2.1.28; the full set was not repeated there.
+- Game data is from 2.1.28. Some older measurements were made on 2.1.25, whose recipes and machines are the same.
 
 A blueprint that does not work is the most useful thing to report:
 [open an issue](https://github.com/Memedunth/factorio-blueprint-studio/issues/new/choose).

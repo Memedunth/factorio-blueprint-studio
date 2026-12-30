@@ -16,7 +16,7 @@ import { createWasmValidatorKernel, loadValidatorsModule } from '../../validator
  * it the script only says how to get it and finishes successfully. The profile is vanilla over the Space Age set.
  * The output is deterministic; the full JSON is `tools/engine-bench/.work/space-age-stamps.json`.
  *
- *   npm run bench:stamps:space-age -- [--dataset tools/catalog-gen/dumps/space-age-2.1.25/space-age.json] [--no-e2e]
+ *   npm run bench:stamps:space-age -- [--dataset tools/catalog-gen/dumps/space-age-2.1.28/space-age.json] [--no-e2e]
  *
  * End-to-end sweep by surface (`runSurfaces`): the full JSON is `tools/engine-bench/.work/space-age-stamps-surfaces.json`.
  *
@@ -26,7 +26,7 @@ import { createWasmValidatorKernel, loadValidatorsModule } from '../../validator
  * site; the full JSON is then `space-age-stamps-surfaces-kernel.json`.
  */
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
-const defaultDataset = 'tools/catalog-gen/dumps/space-age-2.1.25/space-age.json';
+const defaultDataset = 'tools/catalog-gen/dumps/space-age-2.1.28/space-age.json';
 const flag = process.argv.indexOf('--dataset');
 const datasetPath = path.resolve(root, flag >= 0 ? process.argv[flag + 1]! : defaultDataset);
 const endToEnd = !process.argv.includes('--no-e2e');
@@ -47,8 +47,8 @@ if (surfaceFlag >= 0) {
   await runSurfaces(only && !only.startsWith('--') ? only.split(',') : undefined);
 } else if (!existsSync(datasetPath)) {
   print(`Space Age dataset not found: ${path.relative(root, datasetPath)}. Generate it from a local dump first:`);
-  print('  npm run catalog:gen -- --dump tools/catalog-gen/dumps/space-age-2.1.25/data-raw-dump.json '
-    + `--label space-age-2.1.25 --out ${defaultDataset}`);
+  print('  npm run catalog:gen -- --dump tools/catalog-gen/dumps/space-age-2.1.28/data-raw-dump.json '
+    + `--label space-age-2.1.28 --out ${defaultDataset}`);
 } else {
   await run();
 }

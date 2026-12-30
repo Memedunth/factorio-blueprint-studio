@@ -3,7 +3,7 @@ import type { CellLibrary } from './cellLibrary.js';
 
 export const cellLibrary: CellLibrary = {
   "schema": 1,
-  "catalogVersion": "vanilla-2.1.25-r2",
+  "catalogVersion": "vanilla-2.1.28-r2",
   "cells": [
     {
       "id": "ac-red-am3-b4",

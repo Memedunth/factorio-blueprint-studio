@@ -17,14 +17,14 @@ const spaceAgeOnly = ['turbo-transport-belt', 'turbo-underground-belt', 'turbo-s
 const recategorized: Record<string, string> = { 'engine-unit': 'advanced-crafting' };
 
 function comparable(prototype: EntityPrototype) {
-  // Emissions and energy sources, mining, heat, offshore pump, roboport, chests and the beacon table, fuel categories,
+  // Emissions and energy sources, mining, heat, offshore pump, roboport, chests, the beacon table and the beacon quality bonus, fuel categories,
   // surface conditions and built-in productivity exist only in the generated catalog; the engine does not read them.
   const {
     craftingCategories: _categories, electricDrainKW, energySourceType: _source, emissionsPerMinute: _emissions,
     powerSource: _power, mining: _mining, heat: _heat, offshorePump: _offshore, roboport: _roboport, container: _container,
     fuelCategories: _fuel, surfaceConditions: _surface, baseProductivity: _bonus, beaconProfile, ...rest
   } = prototype;
-  const { profile: _table, ...beacon } = beaconProfile ?? {};
+  const { profile: _table, distributionEffectivityBonusPerQualityLevel: _quality, ...beacon } = beaconProfile ?? {};
   // A missing drain and a zero drain give the same peak power.
   return { ...rest, ...(beaconProfile && { beaconProfile: beacon }), electricDrainKW: electricDrainKW ?? 0 };
 }

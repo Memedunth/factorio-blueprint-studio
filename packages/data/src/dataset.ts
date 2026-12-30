@@ -15,7 +15,7 @@ export interface CatalogDataset {
    *     still reads as before.
    */
   schema: 3;
-  /** Origin of the dump, for example `base-2.1.25`. */
+  /** Origin of the dump, for example `base-2.1.28`. */
   label: string;
   /** `utility-constants.default_pipeline_extent`: the largest footprint of one pipe segment. */
   fluidSegmentLimit: number;

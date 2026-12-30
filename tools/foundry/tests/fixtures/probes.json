@@ -125,7 +125,7 @@
     }
    }
   },
-  "catalogVersion": "vanilla-2.1.25-r3"
+  "catalogVersion": "vanilla-2.1.28-r3"
  },
  "plastic-yellow-chem": {
   "classId": "plastic-yellow-chem",
@@ -276,7 +276,7 @@
     }
    }
   },
-  "catalogVersion": "vanilla-2.1.25-r3"
+  "catalogVersion": "vanilla-2.1.28-r3"
  },
  "ac-red-am3-b4": {
   "classId": "ac-red-am3-b4",
@@ -409,6 +409,6 @@
     }
    }
   },
-  "catalogVersion": "vanilla-2.1.25-r3"
+  "catalogVersion": "vanilla-2.1.28-r3"
  }
 }
