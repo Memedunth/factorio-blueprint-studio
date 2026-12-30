@@ -17,5 +17,9 @@ tools/own-sprites/out/
 # Built from crates/ by `npm run kernel:web`
 apps/web/wasm/
 
+# Copied from the root by `npm run build -w packages/cli`
+packages/cli/LICENSE
+packages/cli/NOTICE.md
+
 # Textures from a local copy of Factorio: they belong to Wube Software and must not be committed
 apps/web/public/game-graphics/

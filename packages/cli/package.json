@@ -1,0 +1,49 @@
+{
+  "name": "factorio-blueprint-studio",
+  "version": "0.1.0",
+  "description": "Turn a production goal such as \"30 iron-plate/s\" into a checked Factorio blueprint string: command line and library",
+  "keywords": ["factorio", "blueprint", "generator", "space-age", "cli", "layout"],
+  "license": "MIT",
+  "homepage": "https://memedunth.github.io/factorio-blueprint-studio/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Memedunth/factorio-blueprint-studio.git",
+    "directory": "packages/cli"
+  },
+  "bugs": "https://github.com/Memedunth/factorio-blueprint-studio/issues",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "factorio-blueprint-studio": "dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist/**/*.js",
+    "dist/index.d.ts",
+    "dist/request.d.ts",
+    "examples",
+    "NOTICE.md"
+  ],
+  "scripts": {
+    "build": "tsc -b && node build.mjs",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "highs": "1.16.1",
+    "pako": "^2.1.0"
+  },
+  "devDependencies": {
+    "@fbs/data": "*",
+    "@fbs/engine": "*",
+    "@fbs/ir": "*",
+    "@fbs/solver-highs": "*",
+    "esbuild": "^0.21.5"
+  }
+}

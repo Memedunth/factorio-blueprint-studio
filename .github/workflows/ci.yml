@@ -33,6 +33,9 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
+      # The npm package must work from its own bundle, not only from the sources the tests import.
+      - run: npm run build -w packages/cli
+      - run: node packages/cli/dist/cli.js "30 iron-plate/s" | node packages/cli/dist/cli.js check -
 
   build:
     name: build apps/web + route kernel

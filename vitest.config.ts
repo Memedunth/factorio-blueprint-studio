@@ -27,6 +27,7 @@ export default defineConfig(({ mode }) => {
       alias: {
         '@fbs/ir': path.resolve(__dirname, 'packages/ir/src/index.ts'),
         '@fbs/data': path.resolve(__dirname, 'packages/data/src/index.ts'),
+        'factorio-blueprint-studio': path.resolve(__dirname, 'packages/cli/src/index.ts'),
         '@fbs/engine': path.resolve(__dirname, 'packages/engine/src/index.ts'),
         '@fbs/mapgen': path.resolve(__dirname, 'packages/mapgen/src/index.ts'),
         '@fbs/renderer': path.resolve(__dirname, 'packages/renderer/src/index.ts'),
