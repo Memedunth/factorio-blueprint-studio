@@ -15,3 +15,9 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # pako 3 has another way to import it and may compress differently; hashes of whole blueprints are pinned (#26).
+      - dependency-name: pako
+        update-types: [version-update:semver-major]
+      - dependency-name: '@types/pako'
+        update-types: [version-update:semver-major]
