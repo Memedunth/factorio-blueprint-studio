@@ -13,6 +13,11 @@ Please include:
 
 Large factories fill their belts for a long time. Wait until the warm-up time shown on the site has passed.
 
+## Questions and ideas
+
+Ask and suggest in [Discussions](https://github.com/Memedunth/factorio-blueprint-studio/discussions). Issues are for bugs and for
+work that is ready to be done.
+
 ## Changing the code
 
 You need Node.js 22 or newer and npm. Rust is needed only for the production build and the WebAssembly cores, a copy of
@@ -43,7 +48,7 @@ part you changed:
 ### Pull requests
 
 Take an issue by leaving a comment on it, so two people do not do the same work. For anything larger than a small fix,
-open an issue first. Keep one topic per pull request and say how you checked it. A new contributor's first CI run waits for
+start a discussion first. Keep one topic per pull request and say how you checked it. A new contributor's first CI run waits for
 a maintainer to approve it.
 
 If you changed `crates/`, also run `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and `cargo test`.

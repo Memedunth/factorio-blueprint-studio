@@ -1,6 +1,6 @@
 # Factorio Blueprint Studio
 
-**[Open the site](https://memedunth.github.io/factorio-blueprint-studio/)** · [Report a blueprint that does not work](https://github.com/Memedunth/factorio-blueprint-studio/issues/new/choose) · [Contribute](CONTRIBUTING.md)
+**[Open the site](https://memedunth.github.io/factorio-blueprint-studio/)** · [Report a blueprint that does not work](https://github.com/Memedunth/factorio-blueprint-studio/issues/new/choose) · [Questions and ideas](https://github.com/Memedunth/factorio-blueprint-studio/discussions) · [Contribute](CONTRIBUTING.md)
 
 A web application that turns a production goal, such as "30 iron plates per second", into a Factorio blueprint string
 you can paste into the game. It chooses the recipes and machine counts, lays out machines, belts, inserters, pipes and

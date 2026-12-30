@@ -1,5 +1,11 @@
 blank_issues_enabled: true
 contact_links:
+  - name: Question
+    url: https://github.com/Memedunth/factorio-blueprint-studio/discussions/new?category=q-a
+    about: How to use the site, or why a factory looks the way it does.
+  - name: Idea
+    url: https://github.com/Memedunth/factorio-blueprint-studio/discussions/new?category=ideas
+    about: A feature, a layout or an improvement. Ideas that are ready to build become issues.
   - name: Security problem
     url: https://github.com/Memedunth/factorio-blueprint-studio/security/advisories/new
     about: Report it privately, not in a public issue.
