@@ -30,7 +30,7 @@ After updating the game or the catalog, run the generator again and reload the p
 
 ## Names for the website
 
-`npm run names:gen` writes `apps/web/src/i18n/gameNames.json`: short official names of items, fluids, buildings, recipes and
+`npm run names:gen` writes `names.json` in every folder of `apps/web/src/i18n/locales`: short official names of items, fluids, buildings, recipes and
 technologies in English and Ukrainian. The file is committed to the repository; it contains neither descriptions nor the
 localisation files themselves. Run it after updating the game or the catalog; pass the game path with `--game` or
 `FACTORIO_PATH`.

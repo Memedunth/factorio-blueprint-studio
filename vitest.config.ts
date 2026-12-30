@@ -13,6 +13,7 @@ export default defineConfig(({ mode }) => {
     // The `apps/web` interface tests are written in JSX with React's automatic runtime, as in Vite.
     esbuild: { jsx: 'automatic' },
     test: {
+      setupFiles: ['tests/support/locales.ts'],
       pool: 'forks',
       poolOptions: { forks: { execArgv: ['--import', pathToFileURL(path.resolve(__dirname, 'tests/support/rpcTimeout.mjs')).href] } },
       include: group === 'timed' ? TIMED_TESTS : include,

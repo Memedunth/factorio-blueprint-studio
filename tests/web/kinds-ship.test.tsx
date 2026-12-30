@@ -18,7 +18,7 @@ import { InProcessKindGenerator } from '../../apps/web/src/kinds/inProcessKindGe
 import { factText, issueText } from '../../apps/web/src/kinds/KindViews';
 import { kindEngines } from '../../apps/web/src/kinds/registry';
 import { createShipKind, refusalIssues, shipKind, shipVoyage } from '../../apps/web/src/kinds/ship/engine';
-import { shipEn, shipUk } from '../../apps/web/src/kinds/ship/messages';
+import { kindMessages } from '../../apps/web/src/i18n/locale';
 import {
   cargoBayLimits, changeRequest, decodeShipRequest, defaultShipRequest, defaultTurnBackKm, fitSpeed, hasMaximum, heavyPlanets, heavyShipsReady, isProposed, shipPlanets,
   shortestRoute, speedPresets, speedRange, thrusterQualities
@@ -28,6 +28,7 @@ import { extraTechnologies } from '../../apps/web/src/kinds/ship/technologies';
 import { createShipUi, shipUi } from '../../apps/web/src/kinds/ship/ui';
 import { buildCost, countBuildings } from '../../apps/web/src/reports/billOfMaterials';
 import { decodeKindHash, encodeKindHash } from '../../apps/web/src/share/factoryLink';
+const { en: shipEn, uk: shipUk } = kindMessages('ship') as Record<'en' | 'uk', Record<string, string>>;
 
 const versions = { engine: ENGINE_VERSION, catalog: catalog.version };
 const timeout = 60_000;

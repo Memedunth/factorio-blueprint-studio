@@ -12,9 +12,9 @@ import { plantFields, plantsFor, powerChoices, powerSurfaces, usesBelt } from '.
 import type { PowerChoiceField, PowerPlantType } from './choices';
 import { maxPowerMW } from './engine';
 import type { PowerRequest } from './engine';
-import { powerEn, powerUk } from './messages';
+import { kindMessages } from '../../i18n/locale';
 
-const messages = { en: powerEn, uk: powerUk };
+const messages = kindMessages('power');
 
 /**
  * Another data set. A plant the new set lacks (fusion without Space Age) becomes the set's first plant, and machine IDs are

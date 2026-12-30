@@ -3,10 +3,13 @@ import type { MaxShipSpeed, ShipBuild, ShipRequest } from '@fbs/engine';
 import type { IGameDataCatalog } from '@fbs/ir';
 import type { FactoryKindEngine, KindFact, KindIssue, KindResult, KindRunOptions } from '../contract';
 import { failureFromError, validationFailure } from '../kindResults';
-import { shipEn } from './messages';
+import type { Dictionary } from '../../i18n/locale';
+import englishTexts from '../../i18n/locales/en/ship';
 import { cargoBayLimits, decodeShipRequest, defaultShipRequest, encodeShipRequest, heavyShipsReady, promethiumRoute, shipArea, shipSchema, shortestRoute, speedRange } from './request';
 import type { ShipKindRequest } from './request';
 import { extraTechnologies } from './technologies';
+
+const shipEn: Dictionary = englishTexts;
 
 type ShipBuilder = (request: ShipRequest, catalog: IGameDataCatalog) => ShipBuild;
 type FastestShip = (request: Omit<ShipRequest, 'speedKmPerSec'>, catalog: IGameDataCatalog, onProgress?: (fraction: number) => void) => MaxShipSpeed;

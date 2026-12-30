@@ -12,7 +12,7 @@ formulas and short names generated from the game:
 |---|---|
 | `packages/data/src/generated/{vanilla-base,space-age,building-footprints}.json` | Recipes, entities, items and technologies: identifiers and numbers |
 | `packages/mapgen/data/*.json`, `packages/mapgen/src/gradients.ts` | Map generation formulas and the noise table |
-| `apps/web/src/i18n/gameNames.json` | Short names of items, fluids, buildings, recipes and technologies |
+| `apps/web/src/i18n/locales/*/names.json` | Short names of items, fluids, buildings, recipes and technologies |
 | `apps/web/public/game-sprite-plan.json` | Paths and coordinates of textures inside a player's own game folder |
 | `tests/fixtures/` | Test data exported from or measured in the game |
 

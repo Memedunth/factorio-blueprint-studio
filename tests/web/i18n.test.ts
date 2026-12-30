@@ -5,27 +5,51 @@ import { availableBeltTiers, catalogItems } from '../../apps/web/src/catalog/gam
 import vanilla from '../../packages/data/src/generated/vanilla-base.json';
 import spaceAge from '../../packages/data/src/generated/space-age.json';
 import { searchItems } from '../../apps/web/src/catalog/itemSearch';
-import gameNames from '../../apps/web/src/i18n/gameNames.json';
-import {
-  createTranslator, dictionaries, humanizeId, interpolate, itemName, loadLocale, locales, placeholders
-} from '../../apps/web/src/i18n/translate';
+import { languages, loadLocaleTexts, locales, localeTexts, sections } from '../../apps/web/src/i18n/locale';
+import type { Dictionary } from '../../apps/web/src/i18n/locale';
+import { createTranslator, firstLocale, humanizeId, interpolate, itemName, placeholders, savedLocale } from '../../apps/web/src/i18n/translate';
 
-describe('interface dictionaries', () => {
-  const reference = dictionaries.en;
+/** The files of a language as they are, without the English texts the site puts in the gaps. */
+const ownTexts = import.meta.glob<Dictionary>('../../apps/web/src/i18n/locales/*/*.ts', { eager: true, import: 'default' });
+const own = (locale: string, section: string) => ownTexts[`../../apps/web/src/i18n/locales/${locale}/${section}.ts`] ?? {};
 
-  it.each(locales)('%s has exactly the English keys', (locale) => {
-    expect(Object.keys(dictionaries[locale]).sort()).toEqual(Object.keys(reference).sort());
+describe('languages of the site', () => {
+  it('are the folders of locales, English first', () => {
+    expect(locales[0]).toBe('en');
+    expect(locales).toContain('uk');
+    for (const [code, { name, short }] of Object.entries(languages)) {
+      expect(Intl.getCanonicalLocales(code), code).toEqual([code]);
+      expect(name.trim() && short.trim(), code).toBeTruthy();
+    }
   });
 
-  it.each(locales)('%s keeps the placeholders of every message', (locale) => {
-    const mismatched = Object.entries(reference)
-      .filter(([key, text]) => placeholders(dictionaries[locale][key as keyof typeof reference]).join() !== placeholders(text).join())
-      .map(([key]) => key);
-    expect(mismatched).toEqual([]);
+  it.each(locales)('%s has no unknown keys, no empty texts and the placeholders of the English ones', (locale) => {
+    for (const section of sections) {
+      const english = own('en', section);
+      for (const [key, text] of Object.entries(own(locale, section))) {
+        expect(english[key], `${section}: unknown key ${key}`).toBeDefined();
+        expect(text.trim(), `${section}: ${key} is empty`).not.toBe('');
+        expect(placeholders(text), `${section}: ${key}`).toEqual(placeholders(english[key]!));
+      }
+    }
   });
 
-  it.each(locales)('%s has no empty messages', (locale) => {
-    expect(Object.entries(dictionaries[locale]).filter(([, text]) => !text.trim()).map(([key]) => key)).toEqual([]);
+  it.each(locales.filter((locale) => languages[locale]!.complete))('%s is marked complete and has every text', (locale) => {
+    for (const section of sections) {
+      expect(Object.keys(own('en', section)).filter((key) => !(key in own(locale, section))), section).toEqual([]);
+    }
+  });
+
+  it('shows English where a language has no text', async () => {
+    await loadLocaleTexts('no-such-language');
+    expect(createTranslator('no-such-language').t('targets.remove', { item: 'X' })).toBe('Remove X');
+  });
+
+  it('finds the language of the browser by its full code or by the language alone', () => {
+    expect(firstLocale('uk-UA')).toBe('uk');
+    expect(firstLocale('en-GB')).toBe('en');
+    expect(firstLocale('xx')).toBe('en');
+    expect(firstLocale(undefined)).toBe('en');
   });
 
   it('interpolates parameters and leaves unknown placeholders visible', () => {
@@ -35,10 +59,10 @@ describe('interface dictionaries', () => {
   });
 
   it('falls back to English for an unknown or unavailable stored locale', () => {
-    expect(loadLocale({ getItem: () => 'uk' })).toBe('uk');
-    expect(loadLocale({ getItem: () => 'de' })).toBe('en');
-    expect(loadLocale({ getItem: () => { throw new Error('blocked'); } })).toBe('en');
-    expect(loadLocale(undefined)).toBe('en');
+    expect(savedLocale({ getItem: () => 'uk' })).toBe('uk');
+    expect(savedLocale({ getItem: () => 'xx' })).toBe('en');
+    expect(savedLocale({ getItem: () => { throw new Error('blocked'); } })).toBe('en');
+    expect(savedLocale(undefined)).toBe('en');
   });
 });
 
@@ -52,8 +76,8 @@ describe('item names', () => {
   const datasets = [vanilla, spaceAge];
   const idsOf = (lists: ReadonlyArray<ReadonlyArray<{ id: string }>>) => new Set(lists.flatMap((list) => list.map(({ id }) => id)));
 
-  it.each(locales)('has a game name for every item, fluid, building and technology of the datasets (%s)', (locale) => {
-    const { item, recipe, technology } = gameNames[locale];
+  it.each(locales.filter((locale) => languages[locale]!.complete))('has a game name for every item, fluid, building and technology of the datasets (%s)', (locale) => {
+    const { item, recipe, technology } = localeTexts(locale).names;
     const known = idsOf(datasets.flatMap((data) => [data.items, data.fluids, data.entities, data.railway]));
     const technologies = idsOf(datasets.map((data) => data.technologies));
     expect([...known].filter((id) => !(id in item))).toEqual([]);

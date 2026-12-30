@@ -14,7 +14,8 @@ import type { GameData } from '../../apps/web/src/catalog/gameData';
 import { buildIntent, defaultOptions, formFromIntent, initialIntent, newRow } from '../../apps/web/src/form/factoryForm';
 import { InProcessGenerator } from '../../apps/web/src/generation/inProcessGenerator';
 import { runEngine } from '../../apps/web/src/generation/runEngine';
-import { createTranslator, dictionaries } from '../../apps/web/src/i18n/translate';
+import { localeTexts } from '../../apps/web/src/i18n/locale';
+import { createTranslator } from '../../apps/web/src/i18n/translate';
 import { I18nProvider } from '../../apps/web/src/i18n/I18nProvider';
 import { surfaceNotes, surfaceText } from '../../apps/web/src/reports/surface';
 import { surfaceName } from '../../apps/web/src/components/SurfaceNotes';
@@ -212,13 +213,13 @@ describe('Space Age belt factories', () => {
 describe('Space Age texts', () => {
   it('names every surface and data set in both languages', () => {
     for (const locale of ['en', 'uk'] as const) {
-      const messages = dictionaries[locale];
+      const messages = localeTexts(locale).site;
       for (const key of ['game.base', 'game.space-age', 'surface.nauvis', 'surface.vulcanus', 'surface.gleba', 'surface.fulgora',
         'surface.aquilo', 'surface.space-platform', 'error.surface', 'surfaceNotes.unreachable', 'surfaceNotes.unknown',
         'surfaceNotes.entity', 'surfaceNotes.recipe', 'planner.spaceAge'] as const) {
         expect(messages[key], `${locale} ${key}`).toBeTruthy();
       }
     }
-    expect(Object.keys(dictionaries.uk).sort()).toEqual(Object.keys(dictionaries.en).sort());
+    expect(Object.keys(localeTexts('uk').site).sort()).toEqual(Object.keys(localeTexts('en').site).sort());
   });
 });

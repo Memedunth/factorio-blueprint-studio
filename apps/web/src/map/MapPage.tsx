@@ -10,7 +10,7 @@ import { Icon } from '../components/Icon';
 import { StatusLine } from '../components/ResultParts';
 import { SiteHeader } from '../components/SiteHeader';
 import { useClipboard } from '../components/useClipboard';
-import type { MessageKey } from '../i18n/en';
+import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/I18nProvider';
 import { createBaseWorker, plannedFor, useSiteReadings } from './baseReader';
 import type { BaseState, ReadPart } from './baseReader';

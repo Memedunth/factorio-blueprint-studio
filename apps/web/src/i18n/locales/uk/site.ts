@@ -1,7 +1,9 @@
-import type { Messages } from './en';
+import type { LocaleSection } from '../../locale';
 
-/** Українські рядки інтерфейсу. Тип `Messages` не дає пропустити ключ з `en.ts`. */
-export const uk: Messages = {
+const site: LocaleSection<'site'> = {
+  'recipe.research': 'Дослідження (лабораторії)',
+  'recipe.rocketPart': 'Елемент ракети (ракетна шахта)',
+
   'app.subtitle': 'Blueprint Studio',
   'language.label': 'Мова',
 
@@ -884,3 +886,5 @@ export const uk: Messages = {
   'graphics.errorMissingGraphics': 'У вибраній теці не вдалося прочитати сумісні файли спрайтів Factorio.',
   'graphics.errorCanvas': 'Ваш браузер не підтримує позаекранне малювання Canvas для імпорту спрайтів.'
 };
+
+export default site;

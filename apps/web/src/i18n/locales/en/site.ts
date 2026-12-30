@@ -1,8 +1,12 @@
 /**
- * English interface strings — the source of keys. Every other language must provide the same keys
- * with the same `{placeholders}`; `tests/web/i18n.test.ts` checks both.
+ * The interface texts and the source of their keys. Another language may lack some of them: the site shows the English text
+ * then. A text keeps the `{placeholders}` of the English one; `tests/web/i18n.test.ts` checks this.
  */
-export const en = {
+const site = {
+  // Two steps of the plan that are not recipes of the game.
+  'recipe.research': 'Research (labs)',
+  'recipe.rocketPart': 'Rocket part (rocket silo)',
+
   'app.subtitle': 'Blueprint Studio',
   'language.label': 'Language',
 
@@ -887,5 +891,4 @@ export const en = {
   'graphics.errorCanvas': 'Your browser does not support offscreen canvas rendering needed to import sprites.'
 } as const;
 
-export type MessageKey = keyof typeof en;
-export type Messages = Readonly<Record<MessageKey, string>>;
+export default site;

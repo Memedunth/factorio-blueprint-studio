@@ -1,6 +1,6 @@
 import type { GenerationState } from '../generation/useGeneration';
 import type { GenerationFailure, GenerationFailureCode, GenerationProgress, LayoutFallback } from '../generation/types';
-import type { MessageKey } from '../i18n/en';
+import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/I18nProvider';
 import { issueText } from '../reports/issueText';
 import { StatusLine } from './ResultParts';

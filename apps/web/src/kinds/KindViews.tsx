@@ -22,7 +22,7 @@ import type { FlowRate } from '../components/ResultParts';
 import { tabKeys } from '../components/tabKeys';
 import { useGameAssets } from '../graphics/GameAssets';
 import { PlaceOnMap } from '../map/PlaceOnMap';
-import type { MessageKey } from '../i18n/en';
+import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/I18nProvider';
 import type { Translator } from '../i18n/translate';
 import { isPlatform } from '../reports/billOfMaterials';
@@ -139,7 +139,7 @@ export function factText(
   const show = (value: string | number) => typeof value === 'number' ? number(value) : isKnown(value) ? item(value) : value;
   const params = Object.fromEntries(Object.entries({ ...fact.params, value: fact.value }).map(([name, value]) => [name, show(value)]));
   // Text that already contains the value (`{value}` in the template or a substitution equal to `value`) is a whole sentence without a separate value.
-  const template = ui.messages[locale][fact.key] ?? ui.messages.en[fact.key] ?? '';
+  const template = ui.messages[locale]?.[fact.key] ?? '';
   const sentence = template.includes('{value}') || Object.values(fact.params ?? {}).includes(fact.value);
   return { label: kindText(ui.messages, locale, fact.key, params), value: sentence ? '' : show(fact.value) };
 }

@@ -1,6 +1,6 @@
 import { isScienceItem as isVanillaScience } from '../catalog/gameCatalog';
 import type { Translator } from '../i18n/translate';
-import type { MessageKey } from '../i18n/en';
+import type { MessageKey } from '../i18n/messages';
 
 /** Flow rate for reports: science in SPM, the rest in items or units per second. */
 export function rateText(

@@ -14,7 +14,8 @@ import { improverWorkers } from './improve/workerCount';
 import { WorkerImprover } from './improve/workerImprover';
 import { WorkerKindGenerator } from './kinds/workerKindGenerator';
 import { IndexedDbResultStore } from './storage/indexedDbResultStore';
-import { I18nProvider } from './i18n/I18nProvider';
+import { I18nProvider, startLocale } from './i18n/I18nProvider';
+import { loadLocaleTexts } from './i18n/locale';
 import './styles/base.css';
 import './styles/form.css';
 import './styles/result.css';
@@ -69,12 +70,15 @@ const kindGenerator = new WorkerKindGenerator(
 // Storage of improved results for `?r=<ID>` links: the browser's IndexedDB.
 const store = typeof indexedDB === 'undefined' ? undefined : new IndexedDbResultStore(indexedDB);
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <GameAssetsProvider>
-      <I18nProvider>
-        <SiteRoot app={<App generator={layoutGenerator} checker={checker} analyzer={analyzer} improver={improver} kindGenerator={kindGenerator} {...(store && { store })} />} />
-      </I18nProvider>
-    </GameAssetsProvider>
-  </StrictMode>
-);
+// The first render is already in the visitor's language; if its texts do not load, the page is in English.
+void loadLocaleTexts(startLocale()).catch(() => undefined).then(() => {
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <GameAssetsProvider>
+        <I18nProvider>
+          <SiteRoot app={<App generator={layoutGenerator} checker={checker} analyzer={analyzer} improver={improver} kindGenerator={kindGenerator} {...(store && { store })} />} />
+        </I18nProvider>
+      </GameAssetsProvider>
+    </StrictMode>
+  );
+});

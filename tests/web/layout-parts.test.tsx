@@ -8,7 +8,7 @@ import { CopyMain, FlowStrip, PieceStrip, Sheet, StatusLine } from '../../apps/w
 import { SiteHeader } from '../../apps/web/src/components/SiteHeader';
 import { GameAssetsProvider } from '../../apps/web/src/graphics/GameAssets';
 import { I18nProvider } from '../../apps/web/src/i18n/I18nProvider';
-import { firstLocale, loadLocale } from '../../apps/web/src/i18n/translate';
+import { firstLocale, savedLocale } from '../../apps/web/src/i18n/translate';
 
 afterEach(() => {
   cleanup();
@@ -24,14 +24,14 @@ const clipboard = (writeText: (text: string) => Promise<void>) =>
 describe('first language', () => {
   it('is Ukrainian for a Ukrainian browser and English for any other', () => {
     for (const tag of ['uk', 'uk-UA', 'UK-ua']) expect(firstLocale(tag)).toBe('uk');
-    for (const tag of ['en-US', 'de', 'ukx', '', undefined]) expect(firstLocale(tag)).toBe('en');
+    for (const tag of ['en-US', 'xx', 'ukx', '', undefined]) expect(firstLocale(tag)).toBe('en');
   });
 
   it('never replaces a saved choice', () => {
-    expect(loadLocale({ getItem: () => 'en' }, 'uk-UA')).toBe('en');
-    expect(loadLocale({ getItem: () => 'uk' }, 'en-US')).toBe('uk');
-    expect(loadLocale({ getItem: () => null }, 'uk-UA')).toBe('uk');
-    expect(loadLocale({ getItem: () => { throw new Error('blocked'); } }, 'uk-UA')).toBe('uk');
+    expect(savedLocale({ getItem: () => 'en' }, 'uk-UA')).toBe('en');
+    expect(savedLocale({ getItem: () => 'uk' }, 'en-US')).toBe('uk');
+    expect(savedLocale({ getItem: () => null }, 'uk-UA')).toBe('uk');
+    expect(savedLocale({ getItem: () => { throw new Error('blocked'); } }, 'uk-UA')).toBe('uk');
   });
 
   it('takes the first language of the browser and keeps the visitor’s own choice', () => {

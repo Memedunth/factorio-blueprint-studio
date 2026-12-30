@@ -1,7 +1,7 @@
 import { readSiteBlueprints, SiteBlueprintError } from '@fbs/engine';
 import type { SiteBlueprint, SiteBlueprintProblem } from '@fbs/engine';
 import { useEffect, useState } from 'react';
-import type { MessageKey } from '../i18n/en';
+import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/I18nProvider';
 
 const problems: Readonly<Record<SiteBlueprintProblem, MessageKey>> = {

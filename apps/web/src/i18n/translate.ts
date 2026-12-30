@@ -1,32 +1,10 @@
-import { en } from './en';
-import type { MessageKey, Messages } from './en';
-import gameNames from './gameNames.json';
-import { uk } from './uk';
+import { defaultLocale, isLocale, languages, localeTexts } from './locale';
+import type { Locale } from './locale';
+import type { MessageKey } from './messages';
 
-export const locales = ['en', 'uk'] as const;
-export type Locale = typeof locales[number];
-export const defaultLocale: Locale = 'en';
-/** Language names in their own languages for the switcher. */
-export const localeNames: Readonly<Record<Locale, string>> = { en: 'English', uk: 'Українська' };
-/** The same for the narrow switcher in the header. */
-export const localeShortNames: Readonly<Record<Locale, string>> = { en: 'EN', uk: 'УК' };
-export const dictionaries: Readonly<Record<Locale, Messages>> = { en, uk };
-/** Short names from the Factorio localisation; `tools/sprite-gen/site-names.ts` writes the file. */
-interface GameNames {
-  readonly item: Readonly<Record<string, string>>;
-  /** Only names that differ from the name of the item with the same ID. */
-  readonly recipe: Readonly<Record<string, string>>;
-  readonly technology: Readonly<Record<string, string>>;
-}
-const names: Readonly<Record<Locale, GameNames>> = gameNames;
-
-const intlLocales: Readonly<Record<Locale, string>> = { en: 'en-US', uk: 'uk-UA' };
+export type { Locale };
 
 export type MessageParams = Readonly<Record<string, string | number>>;
-
-export function isLocale(value: unknown): value is Locale {
-  return typeof value === 'string' && (locales as readonly string[]).includes(value);
-}
 
 /** Substitutes `{name}` in the template; an unknown placeholder stays as is so the error is visible. */
 export function interpolate(template: string, params: MessageParams = {}): string {
@@ -44,18 +22,17 @@ export function humanizeId(id: string): string {
 }
 
 /** Engine pseudo-recipes: we explain which machine performs them. */
-const pseudoRecipes: Readonly<Record<Locale, Readonly<Record<string, string>>>> = {
-  en: { research: 'Research (labs)', 'rocket-part': 'Rocket part (rocket silo)' },
-  uk: { research: 'Дослідження (лабораторії)', 'rocket-part': 'Елемент ракети (ракетна шахта)' }
-};
+const pseudoRecipes: Readonly<Record<string, MessageKey>> = { research: 'recipe.research', 'rocket-part': 'recipe.rocketPart' };
 
 /** Whether there is an item name with this ID; recipes without a same-named item have only a recipe name. */
 export function hasItemName(id: string): boolean {
-  return id in pseudoRecipes.en || id in names.en.item;
+  return id in pseudoRecipes || id in localeTexts(defaultLocale).names.item;
 }
 
 export function itemName(locale: Locale, id: string): string {
-  return pseudoRecipes[locale][id] ?? names[locale].item[id] ?? humanizeId(id);
+  const { site, names } = localeTexts(locale);
+  const pseudo = pseudoRecipes[id];
+  return (pseudo && site[pseudo]) ?? names.item[id] ?? humanizeId(id);
 }
 
 export interface Translator {
@@ -76,21 +53,20 @@ export interface Translator {
 }
 
 export function createTranslator(locale: Locale): Translator {
-  const messages = dictionaries[locale];
-  const { recipe, technology } = names[locale];
+  const { site, names: { recipe, technology } } = localeTexts(locale);
   const item = (id: string) => itemName(locale, id);
-  const numbers = new Intl.NumberFormat(intlLocales[locale], { maximumSignificantDigits: 6 });
-  const percents = new Intl.NumberFormat(intlLocales[locale], { style: 'percent', maximumFractionDigits: 1 });
+  const numbers = new Intl.NumberFormat(locale, { maximumSignificantDigits: 6 });
+  const percents = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 });
   return {
     locale,
-    t: (key, params) => interpolate(messages[key], params),
+    t: (key, params) => interpolate(site[key]!, params),
     item,
     entity: item,
     recipe: (id) => recipe[id] ?? item(id),
     technology: (id) => technology[id] ?? item(id),
     number: (value) => numbers.format(value),
     percent: (value) => percents.format(value),
-    fixed: (value, digits) => new Intl.NumberFormat(intlLocales[locale], {
+    fixed: (value, digits) => new Intl.NumberFormat(locale, {
       minimumFractionDigits: digits, maximumFractionDigits: digits
     }).format(value)
   };
@@ -98,13 +74,16 @@ export function createTranslator(locale: Locale): Translator {
 
 const storageKey = 'fbs.locale';
 
-/** First-visit language: Ukrainian if the browser uses it, otherwise English. */
+/** First-visit language: the browser's own if the site has it (`de-AT` finds `de`, `zh` finds `zh-CN`), otherwise English. */
 export function firstLocale(browserLanguage: string | undefined): Locale {
-  return /^uk(-|$)/i.test(browserLanguage ?? '') ? 'uk' : defaultLocale;
+  const wanted = (browserLanguage ?? '').toLowerCase();
+  const base = (tag: string) => tag.toLowerCase().split('-')[0];
+  const codes = Object.keys(languages);
+  return codes.find((code) => code.toLowerCase() === wanted) ?? codes.find((code) => base(code) === base(wanted)) ?? defaultLocale;
 }
 
 /** A saved choice always wins; without it, the browser language (`firstLocale`). */
-export function loadLocale(storage: Pick<Storage, 'getItem'> | undefined, browserLanguage?: string): Locale {
+export function savedLocale(storage: Pick<Storage, 'getItem'> | undefined, browserLanguage?: string): Locale {
   try {
     const stored = storage?.getItem(storageKey);
     return isLocale(stored) ? stored : firstLocale(browserLanguage);

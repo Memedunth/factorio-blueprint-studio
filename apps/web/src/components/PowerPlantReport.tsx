@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useGameData } from '../catalog/GameDataContext';
-import type { MessageKey } from '../i18n/en';
+import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/I18nProvider';
 import { formatMaterialList } from '../reports/billOfMaterials';
 import { powerPlants } from '../reports/powerPlant';

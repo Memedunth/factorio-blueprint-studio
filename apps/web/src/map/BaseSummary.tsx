@@ -3,7 +3,7 @@ import type { BaseAmount, BaseAnswer, BaseInput, BasePlace, BaseReading } from '
 import { useMemo, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { Fold } from '../components/Fold';
-import type { MessageKey } from '../i18n/en';
+import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/I18nProvider';
 import type { BaseState } from './baseReader';
 

@@ -25,7 +25,8 @@ import { InProcessGenerator } from '../../apps/web/src/generation/inProcessGener
 import { runEngine } from '../../apps/web/src/generation/runEngine';
 import type { BlueprintGenerator, GenerationResult } from '../../apps/web/src/generation/types';
 import { I18nProvider } from '../../apps/web/src/i18n/I18nProvider';
-import { createTranslator, dictionaries } from '../../apps/web/src/i18n/translate';
+import { localeTexts } from '../../apps/web/src/i18n/locale';
+import { createTranslator } from '../../apps/web/src/i18n/translate';
 import { improvementStep } from '../../apps/web/src/improve/improvementStep';
 import { entityRoles } from '../../apps/web/src/reports/entityRoles';
 import { issueTemplates, issueText } from '../../apps/web/src/reports/issueText';
@@ -329,8 +330,8 @@ describe('issue texts', () => {
   const both = (issue: ValidationIssue) => [issueText(issue, en), issueText(issue, uk)];
 
   it('every template has both languages with the same placeholders', () => {
-    expect(Object.keys(dictionaries.uk).sort()).toEqual(Object.keys(dictionaries.en).sort());
-    const keys = Object.keys(dictionaries.en).filter((key) => key.startsWith('issue.'));
+    expect(Object.keys(localeTexts('uk').site).sort()).toEqual(Object.keys(localeTexts('en').site).sort());
+    const keys = Object.keys(localeTexts('en').site).filter((key) => key.startsWith('issue.'));
     for (const code of issueTemplates.keys()) expect(keys.some((key) => key === `issue.${code}` || key.startsWith(`issue.${code}.`)), code).toBe(true);
   });
 

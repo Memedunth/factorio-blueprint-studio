@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react';
+import type { KindMessages } from '../i18n/locale';
 import type { IGameDataCatalog, SpatialBlueprintIR, ValidationIssue } from '@fbs/ir';
 import type { GameDataId } from '../catalog/gameDataId';
 
@@ -106,13 +107,11 @@ export interface KindFormProps<Request> {
 
 /**
  * The main thread half of a kind. Texts are the kind's own dictionaries: kind name (`title`), form labels,
- * `KindFact.key` keys and diagnostic codes (`issue.<CODE>`). The `en` and `uk` key sets match.
+ * `KindFact.key` keys and diagnostic codes (`issue.<CODE>`).
  */
 export interface FactoryKindUi<Request> {
   readonly id: FactoryKindId;
   readonly Form: ComponentType<KindFormProps<Request>>;
-  readonly messages: {
-    readonly en: Readonly<Record<string, string>>;
-    readonly uk: Readonly<Record<string, string>>;
-  };
+  /** Texts by language (`i18n/locales`). */
+  readonly messages: KindMessages;
 }

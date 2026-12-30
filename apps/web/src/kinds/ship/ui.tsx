@@ -1,19 +1,19 @@
 import { shipLimits } from '@fbs/engine';
 import { useMemo, useState } from 'react';
-import type { MessageKey } from '../../i18n/en';
+import type { MessageKey } from '../../i18n/messages';
 import { useI18n } from '../../i18n/I18nProvider';
 import type { FactoryKindUi, KindFormProps } from '../contract';
 import { KindMoreSettings, NumberField } from '../fields';
 import { useKindGameData } from '../useKindGameData';
 import { useKindText } from '../useKindText';
-import { shipEn, shipUk } from './messages';
+import { kindMessages } from '../../i18n/locale';
 import {
   cargoBayLimits, changeRequest, defaultTurnBackKm, hasMaximum, heavyShipsReady, isProposed, minPlanets, planetsOf, promethiumRoute, shipArea, shipSpeeds,
   shortestRoute, speedPresets, speedRange, thrusterQualities
 } from './request';
 import type { ShipKindRequest, ShipProposal, ShipSpeed } from './request';
 
-const messages = { en: shipEn, uk: shipUk };
+const messages = kindMessages('ship');
 const speeds = Object.keys(shipSpeeds) as ShipSpeed[];
 
 /**
