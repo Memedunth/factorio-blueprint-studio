@@ -20,6 +20,9 @@
       "path": "./packages/solver-highs"
     },
     {
+      "path": "./packages/cli"
+    },
+    {
       "path": "./apps/web"
     },
     {

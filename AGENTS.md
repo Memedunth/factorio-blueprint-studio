@@ -8,6 +8,7 @@ For everyone who changes this repository, people and coding agents alike. Start 
 - `packages/ir` holds types only. It is the contract between all parts: propose a change in an issue before you make it.
 - `packages/engine` imports only `packages/ir`: no React, no DOM, no Node modules. Game data comes through
   `IGameDataCatalog`.
+- `packages/cli` assembles the engine for Node.js. It never imports `apps/web`, and its public types name no `@fbs/*` package.
 - Nothing imports `tools/`. The Rust crates do not depend on the TypeScript packages.
 
 ## Layout rules

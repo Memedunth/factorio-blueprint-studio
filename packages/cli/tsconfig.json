@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "declarationMap": false
+  },
+  "references": [
+    { "path": "../ir" },
+    { "path": "../data" },
+    { "path": "../engine" },
+    { "path": "../solver-highs" }
+  ],
+  "include": ["src"]
+}

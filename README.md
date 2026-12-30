@@ -62,6 +62,19 @@ Cryogenic needs holmium plates from another planet; promethium needs biter eggs 
 The site also shows belt lane load, materials, power, pollution, research and build order, imports FactorioLab links,
 exports PNG images, and searches for a smaller layout for up to two minutes on request. It is in English and Ukrainian.
 
+## Command line and library
+
+The same engine without the site, for scripts, mods and other tools. It is not on npm yet, so build it from the repository:
+
+```bash
+npm ci
+npm run build -w packages/cli
+node packages/cli/dist/cli.js "30 iron-plate/s" --ascii
+```
+
+It prints the blueprint string. As a library it is one call, `generateBlueprint({ targets: [{ item: 'iron-plate', ratePerSecond: 30 }] })`.
+Options, the result and examples are in [`packages/cli`](packages/cli/README.md).
+
 ## How it works
 
 The engine works like a compiler: stages exchange data only through four intermediate representations (IRs).
@@ -95,6 +108,8 @@ search, validators and row layout); a fourth (railway traffic) serves offline to
 CP-SAT solver. It is not part of the site.
 
 ## How correctness is checked
+
+[Testing a layout compiler against the real game](docs/testing-against-the-game.md) tells the story behind this section.
 
 - **In-game test stand.** `npm run verify:ingame` starts a real headless Factorio, imports the generated string, builds
   it, feeds the inputs and measures every output against the plan. The usual tolerance is 2.5 %; recipes with random
@@ -152,6 +167,7 @@ its own sprites.
 | `packages/data` | Recipe and entity data generated from the game's prototype dump |
 | `packages/engine` | Solvers, segmenters, stamps, composers, validators, codec |
 | `packages/solver-highs`, `packages/renderer` | The HiGHS solver adapter; the Canvas 2D renderer |
+| `packages/cli` | [Command line and library for Node.js](packages/cli/README.md), one npm package |
 | `packages/mapgen` | The Factorio map generator, from [FactorioTools](https://github.com/malte9799/FactorioTools) (MIT) |
 | `apps/web` | The React site and its web workers |
 | `crates/` | The Rust cores |

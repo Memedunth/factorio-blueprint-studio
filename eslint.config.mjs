@@ -67,6 +67,18 @@ export default tseslint.config(
     }
   },
   {
+    // The npm package: assembles the engine for Node.js, without the site and the renderer.
+    files: ['packages/cli/**/*.ts'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: ['@fbs/renderer', '@fbs/mapgen', '@fbs/web', 'react', 'react-dom'] }],
+      'no-restricted-globals': ['error', 'window', 'document']
+    }
+  },
+  {
+    files: ['packages/cli/**/*.mjs'],
+    languageOptions: { globals: { console: 'readonly', process: 'readonly', URL: 'readonly' } }
+  },
+  {
     // Offline build scripts of our own sprites (Node.js) and a local viewer (browser).
     files: ['tools/own-sprites/*.mjs'],
     languageOptions: {
