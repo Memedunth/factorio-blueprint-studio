@@ -88,7 +88,7 @@
     "@testing-library/react": "^16.3.3",
     "eslint": "^9.15.0",
     "fake-indexeddb": "^6.2.9",
-    "jsdom": "^26.1.0",
+    "jsdom": "^31.3.0",
     "sharp": "^0.35.6",
     "typescript": "^5.6.3",
     "typescript-eslint": "^8.77.0",
