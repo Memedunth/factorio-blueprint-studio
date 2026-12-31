@@ -12,6 +12,7 @@ import { SiteHeader } from '../components/SiteHeader';
 import { useClipboard } from '../components/useClipboard';
 import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/I18nProvider';
+import { applyPageMeta } from '../seo/pageEntry';
 import { createBaseWorker, plannedFor, useSiteReadings } from './baseReader';
 import type { BaseState, ReadPart } from './baseReader';
 import { BaseSummary, InputList, placeLine, useAmounts } from './BaseSummary';
@@ -60,13 +61,17 @@ export default function MapPage({ store = defaultStore, createWorker = createMap
   createWorker?: () => Worker;
   createReader?: () => Worker;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [catalog, setCatalog] = useState<DatasetCatalog>();
   const [site, setSite] = useState<SavedSite>();
   /** No map has been chosen yet: it is neither in the address nor in storage. */
   const [isFirst, setFirst] = useState(false);
   const [failure, setFailure] = useState<string>();
   const [storageFailed, setStorageFailed] = useState(false);
+
+  useEffect(() => {
+    applyPageMeta('map', locale);
+  }, [locale]);
 
   useEffect(() => {
     let live = true;

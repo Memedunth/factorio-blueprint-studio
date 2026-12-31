@@ -19,8 +19,20 @@ export interface MapIdentity {
 
 export const maxSeed = 0xffffffff;
 
+const mapPathPattern = /\/map(?:\/(?:index\.html)?)?$/;
+
 export function isMapSearch(search: string): boolean {
   return new URLSearchParams(search).has(mapParam);
+}
+
+/** Whether the pathname points to the static `/map/` entry page. */
+export function isMapPath(pathname: string): boolean {
+  return mapPathPattern.test(pathname);
+}
+
+/** Whether this address opens the "Map" page: either `?map=…` or a static `/map/` entry path. */
+export function isMapRoute(pathname: string, search: string): boolean {
+  return isMapSearch(search) || isMapPath(pathname);
 }
 
 /** The seed as the game shows it: an integer from 0 to 4294967295. */
@@ -53,12 +65,13 @@ export function mapSearch(identity: MapIdentity | undefined, current = ''): stri
   return `?${params.toString()}`;
 }
 
-/** Main page address from the map: without map parameters, `r` and hash as they were. */
+/** Main page address from the map: without map parameters or `/map/` suffix, `r` and hash as they were. */
 export function mainPageHref(location: Pick<Location, 'pathname' | 'search' | 'hash'>): string {
   const params = new URLSearchParams(location.search);
   for (const name of mapRouteParams) params.delete(name);
   const search = params.toString();
-  return `${location.pathname}${search ? `?${search}` : ''}${location.hash}`;
+  const pathname = location.pathname.replace(mapPathPattern, '/');
+  return `${pathname}${search ? `?${search}` : ''}${location.hash}`;
 }
 
 /** Map address: the one shown, or the browser's last map. */
