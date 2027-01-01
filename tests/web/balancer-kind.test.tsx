@@ -8,7 +8,7 @@ import { catalog } from '../../apps/web/src/catalog/gameCatalog';
 import { loadGameCatalog } from '../../apps/web/src/catalog/gameDataId';
 import { I18nProvider } from '../../apps/web/src/i18n/I18nProvider';
 import { createTranslator } from '../../apps/web/src/i18n/translate';
-import { balancerFor, balancerTiers, mostBelts, nearestSizes, promisesOf } from '../../apps/web/src/kinds/balancer/choices';
+import { balancerFor, balancerTiers, mostBelts, nearestSizes, portColumns, promisesOf } from '../../apps/web/src/kinds/balancer/choices';
 import { balancerKind, sizeText } from '../../apps/web/src/kinds/balancer/engine';
 import type { BalancerRequest } from '../../apps/web/src/kinds/balancer/engine';
 import { balancerUi } from '../../apps/web/src/kinds/balancer/ui';
@@ -59,6 +59,17 @@ describe('balancer kind', () => {
     }
   });
 
+  it('counts the columns of the ports from the left and says nothing about inputs where there is one', () => {
+    for (const design of balancers) {
+      const columns = portColumns(design);
+      for (const [text, ports] of [[columns.in, design.in], [columns.out, design.out]] as const) {
+        const [first, last = first] = text.split('–').map(Number);
+        expect(ports.map(([x]) => x! + 1), design.id).toEqual(Array.from({ length: last! - first! + 1 }, (_, index) => first! + index));
+      }
+      expect(promisesOf(design).filter(({ key }) => key.endsWith('Inputs') || key.endsWith('Input')), design.id).toHaveLength(design.inputs > 1 ? 1 : 0);
+    }
+  });
+
   it('names a missing size and the nearest ones in both languages', async () => {
     const sizes = [...missing(false).map((size) => ({ ...size, anyFlow: false })), ...missing(true).map((size) => ({ ...size, anyFlow: true }))];
     expect(sizes.length).toBeGreaterThan(0);
@@ -105,8 +116,8 @@ describe('balancer kind', () => {
   it('says where the belts come in, and lists the promises and the flow in the details', async () => {
     const { facts } = await built({ inputs: 4, outputs: 2, beltTier: 'red', anyFlow: false });
     const { start, details } = splitFacts(facts, ui, createTranslator('en'));
-    expect(start).toEqual([{ label: expect.stringMatching(/^Belts come in at the bottom edge/), value: '' }]);
-    expect(details).toContainEqual({ label: 'Every output gets the same share, whichever inputs carry items.', value: '' });
+    expect(start).toEqual([{ label: expect.stringMatching(/^Belts come in at the bottom edge \(tiles from the left: 1–4\) and leave at the top \(\d–\d\)/), value: '' }]);
+    expect(details).toContainEqual({ label: 'While every output moves, each gets the same share, whichever inputs carry items.', value: '' });
     expect(details).toContainEqual({ label: 'All outputs together, items/s at most', value: '60' });
     expect(details).toContainEqual({ label: 'Each output, items/s at most', value: '30' });
     for (const locale of locales) for (const fact of facts) expect(factText(fact, ui, createTranslator(locale)).label).not.toMatch(/[{}]|fact\.|promise\./);
@@ -126,7 +137,7 @@ describe('balancer form', () => {
   it('tells what the chosen size guarantees and that it is calculated', () => {
     render(<Form request={initial} />);
     expect(screen.getByRole('heading', { name: 'What the balancer 4 → 4 guarantees' })).toBeTruthy();
-    expect(promises()).toContain('Every output gets the same share, whichever inputs carry items.');
+    expect(promises()).toContain('While every output moves, each gets the same share, whichever inputs carry items.');
     expect(promises().some((text) => text!.startsWith('Full throughput while every output moves'))).toBe(true);
     expect(screen.getByText(/calculated, not measured in the game/)).toBeTruthy();
     fireEvent.click(screen.getByRole('checkbox', { name: /Full throughput for any belts/ }));
@@ -151,5 +162,6 @@ describe('balancer form', () => {
     }
     render(<Form request={{ ...initial, inputs: 1, outputs: 1 }} locale="en" />);
     expect(screen.getByText('One belt into one belt needs no balancer.')).toBeTruthy();
+    expect(screen.queryByText(/spare inputs/)).toBeNull();
   });
 });

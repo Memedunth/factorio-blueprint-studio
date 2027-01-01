@@ -168,7 +168,7 @@ function IssueList({ issues, ui }: { issues: readonly KindIssue[]; ui: Ui | unde
  */
 const detailFacts: ReadonlySet<string> = new Set([
   'fact.computedWorkshop', 'fact.delivered', 'fact.route', 'fact.sharedRoute', 'fact.entities', 'fact.roboports', 'fact.powerMW', 'fact.intakeChests',
-  'fact.order', 'fact.stock', 'promise.equal', 'promise.any', 'promise.open', 'promise.full', 'promise.evenInputs', 'promise.unevenInputs', 'promise.lanes'
+  'fact.order', 'fact.stock', 'promise.equal', 'promise.any', 'promise.open', 'promise.full', 'promise.evenInputs', 'promise.unevenInputs', 'promise.stoppedInput', 'promise.lanes'
 ]);
 const startFacts: ReadonlySet<string> = new Set([
   'fact.import.nauvis', 'fact.import.vulcanus', 'fact.import.gleba', 'fact.import.fulgora', 'fact.startMagazines', 'fact.magazines', 'fact.heatingFuel', 'fact.coolantFill'

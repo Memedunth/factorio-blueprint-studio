@@ -6,7 +6,7 @@ import english from '../../i18n/locales/en/balancer';
 import type { FactoryKindUi, KindFormProps } from '../contract';
 import { useKindGameData } from '../useKindGameData';
 import { useKindText } from '../useKindText';
-import { balancerFor, balancerTiers, mostBelts, nearestSizes, promisesOf } from './choices';
+import { balancerFor, balancerTiers, mostBelts, nearestSizes, portColumns, promisesOf } from './choices';
 import { balancerKind, sizeText } from './engine';
 import type { BalancerRequest } from './engine';
 
@@ -25,6 +25,7 @@ function BalancerForm({ value, onChange }: KindFormProps<BalancerRequest>) {
   const smallest = balancerFor(value, false);
   const hasAny = balancerFor(value, true) !== undefined;
   const isAlready = smallest?.throughputUnlimited === true;
+  const isSingle = inputs === 1 && outputs === 1;
   const nearest = design ? [] : nearestSizes(value, anyFlow);
 
   const tierName = (tier: BeltTier) => {
@@ -52,7 +53,7 @@ function BalancerForm({ value, onChange }: KindFormProps<BalancerRequest>) {
       <label className="check-option balancer-any">
         <input type="checkbox" checked={anyFlow} disabled={!anyFlow && !hasAny} onChange={(event) => set({ anyFlow: event.currentTarget.checked })} />
         <span>{kt('form.any')}</span>
-        <small>{isAlready ? kt('form.anyAlready') : hasAny ? kt('form.anyHint') : kt('form.anyMissing', { size })}</small>
+        {design && <small>{isAlready ? kt('form.anyAlready') : hasAny ? kt('form.anyHint') : kt('form.anyMissing', { size })}</small>}
       </label>
       <div role="status" className="balancer-report">
         {design ? <>
@@ -60,18 +61,19 @@ function BalancerForm({ value, onChange }: KindFormProps<BalancerRequest>) {
           <ul>
             {promisesOf(design).map(({ key, params }) => <li key={key}>{kt(key, params)}</li>)}
           </ul>
+          <p className="small">{kt('fact.connect', portColumns(design))}</p>
           <p className="small muted">{kt('form.parts', {
             width: number(design.width), height: number(design.height), splitters: number(design.entities.filter(([kind]) => kind === 2).length)
           })}</p>
           <p className="small muted">{kt('issue.BALANCER_CALCULATED')}</p>
         </> : <>
-          <p className="warning-text">{inputs === 1 && outputs === 1 ? kt('form.oneBelt') : kt(anyFlow ? 'form.missingAny' : 'form.missing', { size })}</p>
+          <p className="warning-text">{isSingle ? kt('form.oneBelt') : kt(anyFlow ? 'form.missingAny' : 'form.missing', { size })}</p>
           {smallest && <p className="small muted">{kt('form.plainExists')}</p>}
           <div className="button-choice" role="group" aria-label={kt('form.nearest')}>
             <span aria-hidden="true">{kt('form.nearest')}</span>
             {nearest.map((other) => <button key={sizeText(other)} type="button" className="secondary" onClick={() => set(other)}>{sizeText(other)}</button>)}
           </div>
-          {nearest.some((other) => other.outputs === outputs && other.inputs > inputs) && <p className="small muted">{kt('form.spare')}</p>}
+          {!isSingle && nearest.some((other) => other.outputs === outputs && other.inputs > inputs) && <p className="small muted">{kt('form.spare')}</p>}
         </>}
       </div>
     </fieldset>

@@ -49,14 +49,20 @@ export interface BalancerPromise {
 
 const percent = (part: number) => Math.floor(part * 100);
 
+/** Columns of the ports, counted from 1 at the left: the edge of a design also has belts that only turn there. */
+export function portColumns(design: BalancerDesign): { readonly in: string; readonly out: string } {
+  const range = (ports: BalancerDesign['in']) => [...new Set([ports[0]![0]! + 1, ports.at(-1)![0]! + 1])].join('–');
+  return { in: range(design.in), out: range(design.out) };
+}
+
 /** What the design guarantees, in the words of the dictionary; `tests/invariants/balancer-proofs.test.ts` proves each of them. */
-export function promisesOf({ throughputUnlimited, worstOpen = 1, worstAny = 1, evenInputs, outputs }: BalancerDesign): BalancerPromise[] {
+export function promisesOf({ throughputUnlimited, worstOpen = 1, worstAny = 1, evenInputs, stopsInput, inputs, outputs }: BalancerDesign): BalancerPromise[] {
   return [
     ...(outputs > 1 ? [{ key: 'promise.equal' }] : []),
     throughputUnlimited ? { key: 'promise.any' }
       : worstOpen === 1 ? { key: 'promise.open', params: { any: percent(worstAny) } }
         : { key: 'promise.full', params: { open: percent(worstOpen), any: percent(worstAny) } },
-    { key: evenInputs ? 'promise.evenInputs' : 'promise.unevenInputs' },
+    ...(inputs > 1 ? [{ key: evenInputs ? 'promise.evenInputs' : stopsInput ? 'promise.stoppedInput' : 'promise.unevenInputs' }] : []),
     { key: 'promise.lanes' }
   ];
 }

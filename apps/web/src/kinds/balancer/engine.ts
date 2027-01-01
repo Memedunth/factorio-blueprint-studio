@@ -1,11 +1,12 @@
 import { balancerLayout } from '@fbs/data';
+import type { BalancerDesign } from '@fbs/data';
 import { BlueprintCodec, createStampValidation } from '@fbs/engine';
 import type { BeltTier, IGameDataCatalog, SpatialBlueprintIR } from '@fbs/ir';
 import type { GameDataId } from '../../catalog/gameDataId';
 import type { FactoryKindEngine, KindFact, KindResult, KindRunOptions } from '../contract';
 import { failureFromError, uniqueIssues, validationFailure } from '../kindResults';
 import { isCount, isRecord } from '../requestFields';
-import { balancerFor, balancerTiers, mostBelts, nearestSizes, promisesOf } from './choices';
+import { balancerFor, balancerTiers, mostBelts, nearestSizes, portColumns, promisesOf } from './choices';
 import type { BalancerSize } from './choices';
 
 /** Request of the "Balancer" kind. Turbo belts are the only reason to load the Space Age data. */
@@ -27,12 +28,12 @@ const gameData = ({ beltTier }: BalancerRequest): GameDataId => (beltTier === 't
 /** "4 → 4": the same in every language. */
 export const sizeText = ({ inputs, outputs }: BalancerSize) => `${inputs} → ${outputs}`;
 
-function factsOf(layout: SpatialBlueprintIR, request: BalancerRequest, catalog: IGameDataCatalog, promises: readonly KindFact[]): KindFact[] {
+function factsOf(layout: SpatialBlueprintIR, request: BalancerRequest, catalog: IGameDataCatalog, design: BalancerDesign): KindFact[] {
   const capacity = catalog.getBeltThroughput(request.beltTier);
   const total = capacity * Math.min(request.inputs, request.outputs);
   return [
-    { key: 'fact.connect', value: '' },
-    ...promises,
+    { key: 'fact.connect', value: '', params: portColumns(design) },
+    ...promisesOf(design).map((promise): KindFact => ({ ...promise, value: '' })),
     { key: 'fact.size', value: `${layout.width}×${layout.height}` },
     { key: 'fact.total', value: total },
     { key: 'fact.each', value: Number((total / request.outputs).toFixed(3)) },
@@ -67,7 +68,7 @@ async function run(request: BalancerRequest, catalog: IGameDataCatalog, { signal
         { code: 'BALANCER_CALCULATED', severity: 'warning', message: 'Calculated with a belt model, not measured in the game' },
         ...uniqueIssues(checked).filter(({ code }) => code !== loopCode)
       ],
-      facts: factsOf(layout, request, catalog, promisesOf(design).map(({ key, params }) => ({ key, value: '', ...(params && { params }) })))
+      facts: factsOf(layout, request, catalog, design)
     };
   } catch (error) {
     if (signal?.aborted) throw error;
