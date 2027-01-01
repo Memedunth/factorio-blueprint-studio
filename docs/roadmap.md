@@ -29,8 +29,8 @@ What works, what comes next and what is known to be broken. Measurements are in 
 - **Gleba main buses.** About 171 of 196 items build, but some of them stop in the game (see "Known defects").
 - **Large factories.** Eight very large ones stay at 87 to 97 % of their rate without a warning; the cause is not known yet.
 - **Balancers.** Run the prepared scenarios on the in-game stand. Full throughput for every set of belts is missing for 29 of
-  63 sizes, most of them with 3, 5, 6 or 7 outputs; the designs 6 → 5, 7 → 5 and 8 → 5 take too much room; and none evens out
-  the two lanes of a belt.
+  63 sizes, most of them with 3, 5, 6 or 7 outputs; the designs 6 → 5, 7 → 5 and 8 → 5 take too much room;
+  8 → 7 leaves one of eight full inputs standing; and none evens out the two lanes of a belt.
 
 Later, no order yet: an upgrade planner as the result of an upgrade (it needs a string exported from the game first); a limit
 on the size of a blueprint and a choice of sides for inputs and outputs; quality as a goal; popular mods.

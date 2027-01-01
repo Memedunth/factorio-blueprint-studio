@@ -188,7 +188,8 @@ through `packages/data/src/balancers.ts`. `balancerLayout` puts a design on belt
 - Every design says what it promises: full throughput for every set of belts or only part of it, the worst case as a number, and
   whether its inputs are emptied evenly. It also says how it was found: model, solver, status and how far the area proof goes.
 - `tests/invariants/balancer-proofs.test.ts` proves each promise over all sets of full inputs and open outputs. Its belt model
-  (`tests/support/balancerModel.ts`) reads only the tiles and shares no code with the search or the engine.
+  (`tests/support/balancerModel.ts`) reads only the tiles and shares no code with the search or the engine. Flow there is a
+  fraction; a second model of single items checks the equal shares only.
 - Nothing is side-loaded, so the two lanes of a belt never meet and the proof for a belt holds for each lane. The underground
   belts are short enough for yellow belts, and no other end stands between two that belong together.
 
