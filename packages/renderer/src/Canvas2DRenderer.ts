@@ -1,8 +1,11 @@
 import type { IBlueprintRenderer, SpatialBlueprintIR, ValidationIssue } from '@fbs/ir';
+import { cameraKey } from './cameraKeys';
 import { LayerCache } from './layerCache';
 import type { Camera } from './layerCache';
 import { drawLaneCells, overlayKey, overlayShade } from './overlay';
 import type { LaneOverlay, LaneOverlayCell } from './overlay';
+import { PointerGestures } from './pointerGestures';
+import type { ScreenPoint } from './pointerGestures';
 import type { EntitySkin, SkinFrame } from './skin';
 import { drawRailwayMap, railwayDrawEntities } from './railway';
 import type { RailwayGraphics } from './railway';
@@ -39,7 +42,7 @@ export const detailThresholds = { mid: 4, near: 16 } as const;
 export interface RendererOptions {
   /** Entity skin; by default, the fallback scheme without textures. */
   skin?: EntitySkin;
-  /** Called when the cursor hovers over an entity or leaves it. */
+  /** Called when the cursor hovers over an entity or leaves it; a tap on an entity does the same. */
   onHover?: (hover: EntityHover | null) => void;
   /** Rail shapes and rolling stock sizes; without them a rail is drawn by its footprint. */
   railway?: RailwayGraphics;
@@ -100,7 +103,7 @@ export class Canvas2DRenderer implements IBlueprintRenderer {
   private x = 0;
   private y = 0;
   private fitted = true;
-  private drag: { id: number; x: number; y: number; moved: boolean } | null = null;
+  private gestures: PointerGestures | null = null;
   private hovered: DrawEntity | null = null;
   private overlayCells: Map<number, LaneOverlayCell> | null = null;
   private highlight: TileRect | null = null;
@@ -187,19 +190,38 @@ export class Canvas2DRenderer implements IBlueprintRenderer {
     this.destroy();
     const canvas = document.createElement('canvas');
     canvas.style.cssText = 'display:block;width:100%;height:100%;touch-action:none;cursor:grab';
-    canvas.setAttribute('role', 'img');
+    canvas.tabIndex = 0;
+    // The arrows belong to the canvas: screen readers would otherwise keep them.
+    canvas.setAttribute('role', 'application');
     canvas.setAttribute('aria-label', this.labels.empty);
     container.appendChild(canvas);
     this.canvas = canvas;
     this.context = canvas.getContext('2d');
-    canvas.addEventListener('wheel', this.zoom, { passive: false });
-    canvas.addEventListener('pointerdown', this.startPan);
-    canvas.addEventListener('pointermove', this.pan);
-    canvas.addEventListener('pointerleave', this.leave);
-    canvas.addEventListener('lostpointercapture', this.endPan);
+    canvas.addEventListener('wheel', this.onWheel, { passive: false });
+    canvas.addEventListener('keydown', this.onKey);
+    this.gestures = new PointerGestures(canvas, {
+      press: (_, isTouch) => {
+        if (!this.blueprint) return false;
+        canvas.style.cursor = 'grabbing';
+        if (!isTouch) this.setHover(null);
+        return true;
+      },
+      drag: (to, from) => this.pinch(from, to, 1),
+      pinchStart: () => this.setHover(null),
+      pinch: this.pinch,
+      click: (at, isTouch) => {
+        if (isTouch) this.hoverAt(at);
+      },
+      release: () => {
+        canvas.style.cursor = 'grab';
+      },
+      hover: this.hoverAt,
+      leave: () => this.setHover(null)
+    }, 0);
     this.observer = new ResizeObserver(this.resize);
     this.observer.observe(container);
     window.addEventListener('resize', this.resize);
+    window.addEventListener('pointerdown', this.onPressElsewhere);
     this.resize();
   }
 
@@ -248,15 +270,14 @@ export class Canvas2DRenderer implements IBlueprintRenderer {
     this.observer?.disconnect();
     this.observer = null;
     window.removeEventListener('resize', this.resize);
-    this.canvas.removeEventListener('wheel', this.zoom);
-    this.canvas.removeEventListener('pointerdown', this.startPan);
-    this.canvas.removeEventListener('pointermove', this.pan);
-    this.canvas.removeEventListener('pointerleave', this.leave);
-    this.canvas.removeEventListener('lostpointercapture', this.endPan);
+    window.removeEventListener('pointerdown', this.onPressElsewhere);
+    this.canvas.removeEventListener('wheel', this.onWheel);
+    this.canvas.removeEventListener('keydown', this.onKey);
+    this.gestures?.detach();
+    this.gestures = null;
     this.canvas.remove();
     this.canvas = null;
     this.context = null;
-    this.drag = null;
     this.cache.clear();
   }
 
@@ -308,65 +329,73 @@ export class Canvas2DRenderer implements IBlueprintRenderer {
     this.invalidate();
   };
 
-  private zoom = (event: WheelEvent): void => {
-    if (!this.canvas || !this.blueprint) return;
-    event.preventDefault();
-    const bounds = this.canvas.getBoundingClientRect();
-    const x = event.clientX - bounds.left;
-    const y = event.clientY - bounds.top;
-    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? this.height : 1;
-    const next = Math.min(128, Math.max(this.fitScale / 4, this.scale * Math.exp(-event.deltaY * unit * 0.0015)));
+  /** Moves the view by CSS pixels: with a positive `dx` the blueprint goes to the left. */
+  panBy(dx: number, dy: number): void {
+    this.moveView({ x: dx, y: dy }, { x: 0, y: 0 }, 1);
+  }
+
+  /** Changes the scale around the middle of the canvas. */
+  zoomBy(factor: number): void {
+    const middle = { x: this.width / 2, y: this.height / 2 };
+    this.moveView(middle, middle, factor);
+  }
+
+  /** What was under `from` (CSS pixels of the canvas) comes under `to`, `factor` times larger. */
+  private moveView(from: ScreenPoint, to: ScreenPoint, factor: number): void {
+    if (!this.blueprint) return;
+    const next = Math.min(128, Math.max(this.fitScale / 4, this.scale * factor));
     const ratio = next / this.scale;
-    this.x = x - (x - this.x) * ratio;
-    this.y = y - (y - this.y) * ratio;
+    this.x = to.x - (from.x - this.x) * ratio;
+    this.y = to.y - (from.y - this.y) * ratio;
     this.scale = next;
     this.fitted = false;
     this.invalidate();
-  };
+  }
 
-  private startPan = (event: PointerEvent): void => {
-    if (event.button !== 0 || !this.canvas || !this.blueprint || this.drag) return;
-    this.drag = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
-    this.canvas.setPointerCapture(event.pointerId);
-    this.canvas.style.cursor = 'grabbing';
+  private readonly pinch = (from: ScreenPoint, to: ScreenPoint, factor: number): void => {
     this.setHover(null);
+    this.moveView(this.toCanvas(from), this.toCanvas(to), factor);
   };
 
-  private pan = (event: PointerEvent): void => {
-    if (this.drag?.id !== event.pointerId) {
-      if (!this.drag) this.hoverAt(event);
-      return;
-    }
-    this.x += event.clientX - this.drag.x;
-    this.y += event.clientY - this.drag.y;
-    this.drag.x = event.clientX;
-    this.drag.y = event.clientY;
-    this.drag.moved = true;
-    this.fitted = false;
-    this.invalidate();
+  private toCanvas({ x, y }: ScreenPoint): ScreenPoint {
+    const bounds = this.canvas!.getBoundingClientRect();
+    return { x: x - bounds.left, y: y - bounds.top };
+  }
+
+  private readonly onWheel = (event: WheelEvent): void => {
+    if (!this.canvas || !this.blueprint) return;
+    event.preventDefault();
+    const at = this.toCanvas({ x: event.clientX, y: event.clientY });
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? this.height : 1;
+    this.moveView(at, at, Math.exp(-event.deltaY * unit * 0.0015));
   };
 
-  private endPan = (event: PointerEvent): void => {
-    if (this.drag?.id !== event.pointerId) return;
-    this.drag = null;
-    if (this.canvas) this.canvas.style.cursor = 'grab';
+  private readonly onKey = (event: KeyboardEvent): void => {
+    const key = this.blueprint && cameraKey(event);
+    if (!key) return;
+    event.preventDefault();
+    this.setHover(null);
+    if (key === 'fit') {
+      this.highlight = null;
+      this.resetViewport();
+    } else if ('zoom' in key) this.zoomBy(key.zoom);
+    else this.panBy(...key.pan);
   };
 
-  private leave = (): void => {
-    if (!this.drag) this.setHover(null);
+  /** What a tap opened has no cursor that leaves the canvas: a press outside closes it. */
+  private readonly onPressElsewhere = (event: Event): void => {
+    if (event.target !== this.canvas) this.setHover(null);
   };
 
-  private hoverAt(event: PointerEvent): void {
+  private readonly hoverAt = (at: ScreenPoint): void => {
     if (!this.canvas || !this.blueprint || detailLevel(this.scale) === 'far') {
       this.setHover(null);
       return;
     }
-    const bounds = this.canvas.getBoundingClientRect();
-    const x = event.clientX - bounds.left;
-    const y = event.clientY - bounds.top;
+    const { x, y } = this.toCanvas(at);
     const entity = this.index.at((x - this.x) / this.scale, (y - this.y) / this.scale, notRailway) ?? null;
     this.setHover(entity, x, y);
-  }
+  };
 
   private setHover(entity: DrawEntity | null, x = 0, y = 0): void {
     const changed = entity !== this.hovered;
