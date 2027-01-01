@@ -16,6 +16,7 @@ const causeText: Record<Shortfall['cause'], (item: string) => string> = {
   supply: (item) => `${item} comes in as planned, and that is not enough`,
   transport: (item) => `${item} is there, but too little of it gets where it is needed: look at lanes, splitters and inserters on its way`,
   capacity: (item) => `the machines that make ${item} work all the time and are too few`,
+  circuit: (item) => `a circuit condition holds back the machines that make ${item}`,
   loop: (item) => `the chain closes on ${item}: its makers wait for each other`
 };
 

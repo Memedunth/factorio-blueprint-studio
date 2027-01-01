@@ -26,7 +26,7 @@ export interface FactorySimulationOptions extends Partial<WorldOptions> {
   /** Shortest and longest run in seconds of game time: by default 20 minutes and 2 hours. */
   minSeconds?: number;
   maxSeconds?: number;
-  /** Stops a run that grew too expensive: about 5–10 million events take a second. */
+  /** Stops a run that grew too expensive: 2–4 million events take about a second. */
   maxEvents?: number;
   /** Called after every ten minutes of game time, for a progress bar. */
   onSegment?: (seconds: number) => void;
@@ -92,13 +92,14 @@ export interface FactoryReport {
 interface Snapshot { outputs: number[]; inputs: Array<[number, number]>; belts: Array<[number, number]>; stock: Map<number, number> }
 
 /**
- * Lives through a belt factory of the base game or *Space Age* item by item: belts, splitters, inserters, machines, fuel
- * and spoilage. The same blueprint always gives the same report.
+ * Lives through a belt factory of the base game or *Space Age* item by item: belts, splitters, inserters, machines, pipes,
+ * fuel and spoilage. The same blueprint always gives the same report. It runs to the end in one call: in the browser, in a
+ * worker.
  *
- * How far to trust it: on blueprints measured in the game the output is within CALIBRATION of the measurement
- * (`tests/invariants/factory-simulation.test.ts`, docs/architecture.md). It is a model, not the game: a difference below
- * that says nothing, and the in-game stand stays the judge. Not modelled: pipes (one tank per fluid), power, robots,
- * trains, mining, circuits other than belt rate limiters.
+ * How far to trust it: against 126 blueprints measured in the game the mean error is half a point of the plan, and at most
+ * 3.5 points for factories that fall short (docs/architecture.md, "Factory simulation"). Say nothing about a difference
+ * below 5 points, and nothing about loops of spoilable items: those are judged by `freshnessIssues`. Not modelled: power,
+ * robots, trains, mining, heat, pipe throughput, circuits other than belt rate limiters and conditions on a fluid level.
  */
 export function simulateFactory(bp: SpatialBlueprintIR, catalog: IGameDataCatalog, options: FactorySimulationOptions = {}): FactoryReport {
   const { minSeconds = 1_200, maxSeconds = 7_200, maxEvents = Infinity, onSegment } = options;

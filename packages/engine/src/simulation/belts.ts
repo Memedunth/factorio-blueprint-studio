@@ -205,6 +205,8 @@ export class Segment extends Actor {
     let again = Infinity;
     this.stuck = false;
     this.stepping = true;
+    // The right lane goes first. It matters where both lanes of a side belt press onto one lane, and no source says which
+    // wins. Chosen by records: a red `car` factory gives 88.5 % this way and 95–98 % with any other order, 89.7 % in the game.
     for (const lane of [0, 1] as const) {
       const next = this.step(lane, now);
       if (next < Infinity) again = Math.min(again, next);

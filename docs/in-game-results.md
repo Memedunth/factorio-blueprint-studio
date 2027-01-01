@@ -93,3 +93,25 @@ The other junction kinds and styles were tried on 47 more fields. Two failed: pr
 - Yellow `research` at 1/s as one compact factory gives 0.745/s when it gets exactly the planned input, and the full rate when
   its input belts are full.
 - Workshops of a book joined port to port: 2 `processing-unit`/s gave 1.125/s.
+
+## What the offline simulation says about them
+
+The [factory simulation](architecture.md#factory-simulation) reproduces some of these failures without the game. What follows are
+**hypotheses of a model**, not causes confirmed in Factorio. The blueprints were generated again, so they may differ from the measured
+ones.
+
+- **Yellow `fluid-wagon` 1/s** ([#24](https://github.com/Memedunth/factorio-blueprint-studio/issues/24)): 83 % in waves, the game gave 86.6 % in waves. The west pipe machines starve: their
+  port (164, 5) gets 2.2 of 4.0 iron plates/s. They are the last branch of a belt that carries 13.8 plates/s, evenly on both
+  lanes. Its first splitter (154, 36) sends a priority branch to a row of steel furnaces, and that branch ends by side-loading both of
+  its lanes onto one lane of the row. Only the right lane moves there and the left one stands full, so the splitter takes 4.0 plates/s
+  from the right lane and nothing from the left. The next splitter (159, 36) takes the rest of the right lane, and the pipes are left
+  with part of the left one. To check in the game: does the left lane of the belt at (155, 37) stand still? If it does, a lane balancer
+  before such a side-load, or taking the small branches off before the large ones, should help.
+- **Yellow `research` 1/s with planned input**: 75.4 % after about four hours, the game gave 74.5 %. Rails starve, and with them
+  `production-science-pack`. In each of the three copies a belt of 5.0 stone/s feeds a row of brick furnaces through a priority splitter,
+  and the rails get the rest. A second brick row has its own belt. Once the brick belts are full, the first row makes more than its
+  share of the bricks: it takes 3.75 stone/s instead of 3.33, and 1.25 instead of 1.67 is left for the rails, three quarters. With full
+  input belts nothing runs short. A rate limiter on that branch, or no second consumer behind a row with spare furnaces, should help.
+- **Red `efficiency-module-3` 1/s**: 97.0 %, the game gave 96.2 %. Processing units wait for circuits, and circuits for copper cable.
+- **Yellow `locomotive` 1/s**: 96.5 %, the game gave 96.8 %. Engine units wait for pipes.
+- Not run: yellow `destroyer-capsule` and `cargo-landing-pad`, red `productivity-module-3`, `speed-module-3` and `rocket-silo`.

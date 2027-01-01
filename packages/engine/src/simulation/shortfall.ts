@@ -22,9 +22,10 @@ export interface StarvedStep {
  * - `supply`: the raw item comes in as planned, and that is not enough;
  * - `transport`: the item is made or offered, but does not reach those who wait for it: a full lane, a splitter, an arm;
  * - `capacity`: the makers work all the time and are too few;
+ * - `circuit`: a circuit condition holds the makers back;
  * - `loop`: the makers wait for each other.
  */
-export type ShortfallCause = 'supply' | 'transport' | 'capacity' | 'loop';
+export type ShortfallCause = 'supply' | 'transport' | 'capacity' | 'circuit' | 'loop';
 
 export interface Shortfall {
   itemId: string;
@@ -59,7 +60,7 @@ export function traceShortfall(report: Pick<FactoryReport, 'outputs' | 'ports' |
     if (!makers.length) {
       const ports = report.ports.filter((port) => port.direction === 'in' && port.itemId === itemId);
       const planned = ports.reduce((sum, port) => sum + port.planned, 0);
-      // Fluids have no ports here: they come in without a limit.
+      // A raw fluid has no belt port: it comes straight into the pipes.
       return end(!planned || ports.reduce((sum, { rate }) => sum + rate, 0) >= planned * shortShare ? 'supply' : 'transport');
     }
     const [recipeId, machines] = makers[0]!;
@@ -70,6 +71,7 @@ export function traceShortfall(report: Pick<FactoryReport, 'outputs' | 'ports' |
     if (made >= shortShare && itemId !== short.itemId) return end('transport');
     if (total < idleShare * machines.length) return end('capacity');
     if (reason === 'output') return end('transport');
+    if (reason === 'circuit') return end('circuit');
     const worst = machines.map((machine) => ({ machine, waiting: machine.waits.find((wait) => wait.reason === reason)?.share ?? 0 }))
       .sort((a, b) => b.waiting - a.waiting || a.machine.entityId - b.machine.entityId)[0]!;
     const waitsFor = reason === 'fuel' ? worst.machine.fuelItemId ?? reason : reason;
