@@ -71,6 +71,7 @@ can give another blueprint too, see "Changed".
   than planned, because the refinery filled up with petroleum gas. Solid fuel from light oil now leaves enough light oil for the
   rocket fuel, as it already did in the base game. Rocket parts that make their own rocket fuel get the same condition. Found and
   checked with the test run only.
+- **Map**: a block sent from the generator gets its place before the picture of the whole screen is ready: about twice as soon.
 - **Map**: the acid a field of uranium drills needs is counted for every drill, not only for those at a pipe.
 - **Map**: a pasted blueprint with an entity named like a word of JavaScript (`constructor`) is read and drawn like any other with
   parts of mods, and a direction that is not a number is called damaged instead of ending in an internal message.

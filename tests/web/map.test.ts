@@ -135,6 +135,30 @@ describe('map workers', () => {
     expect([client.bitsAt(-1, 3), client.bitsAt(0, 3)]).toEqual([SITE_TERRAIN.wet, 0]);
   });
 
+  it('gives the land of a small block before the pictures of the screen, and of a large base after them', async () => {
+    const order = async (side: number, asked = false) => {
+      LakeWorker.jobs = [];
+      const client = new MapClient(createWorker, 1);
+      client.open(defaultMapSettings);
+      for (let cx = 0; cx < 6; cx++) client.image(1, cx, 0);
+      client.image(0, 0, 0);
+      // The check of another block asked for the same land.
+      if (asked) client.bitsAt(3, 3);
+      await client.load({ x0: 0, y0: 0, x1: side, y1: side });
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      return LakeWorker.jobs;
+    };
+    const pictures = ['1:5:0', '1:4:0', '1:3:0', '1:2:0', '1:1:0', '1:0:0'];
+    for (const asked of [false, true]) {
+      const small = await order(300, asked);
+      expect(small.slice(0, 4).sort()).toEqual(['0:0:0', '0:0:1', '0:1:0', '0:1:1']);
+      expect(small.slice(4).sort()).toEqual([...pictures].sort());
+    }
+    const large = await order(1200);
+    expect(large.slice(0, 6).sort()).toEqual([...pictures].sort());
+    expect(large).toHaveLength(6 + 25);
+  });
+
   it('forgets the old map when another one opens', async () => {
     const client = new MapClient(createWorker, 1);
     client.open(defaultMapSettings);

@@ -8,6 +8,8 @@ import type { MapSettings } from './mapSettings';
 const maxImages = 420;
 /** Pictures the canvas has not asked for longer are already off screen. */
 const staleMs = 400;
+/** The land of a block needs no more tiles; of a large base it would keep the screen empty for long. */
+const maxAwaitedTiles = 16;
 
 export interface MapClientEvents {
   /** A picture or tile data appeared: redraw and check the blocks again. */
@@ -165,17 +167,17 @@ export class MapClient implements MapTerrain {
     return result.type === 'shore' ? result.at : undefined;
   }
 
-  /** Waits for the map data under a rectangle so as to check the place at once. */
+  /** Waits for the map data under a rectangle so as to check the place at once. The player waits too: a small one goes before the pictures. */
   async load({ x0, y0, x1, y1 }: { x0: number; y0: number; x1: number; y1: number }): Promise<void> {
-    const cells: Array<Promise<MapTileResult>> = [];
+    const cells: Array<{ cx: number; cy: number }> = [];
     for (let cy = Math.floor(y0 / mapTileSize); cy * mapTileSize < y1; cy++) {
-      for (let cx = Math.floor(x0 / mapTileSize); cx * mapTileSize < x1; cx++) cells.push(this.tile(cx, cy));
+      for (let cx = Math.floor(x0 / mapTileSize); cx * mapTileSize < x1; cx++) cells.push({ cx, cy });
     }
-    await Promise.all(cells);
+    await Promise.all(cells.map(({ cx, cy }) => this.tile(cx, cy, cells.length <= maxAwaitedTiles)));
   }
 
-  /** Level 0 tiles together with their data: however many times they are asked for, the job is one. */
-  private tile(cx: number, cy: number): Promise<MapTileResult> {
+  /** Level 0 tiles together with their data: however many times they are asked for, the job is one. `isAwaited` as in `run`. */
+  private tile(cx: number, cy: number, isAwaited = false): Promise<MapTileResult> {
     const key = tileKey(0, cx, cy);
     const known = this.tiles.get(key);
     if (known) return Promise.resolve(known);
@@ -192,9 +194,12 @@ export class MapClient implements MapTerrain {
       this.awaited.set(key, waiting);
       // A picture of this area may already be computed for the screen.
       if (![...this.pending.values()].some((job) => job.tile === key)) {
-        this.queue.push({ job: { type: 'tile', level: 0, cx, cy }, tile: key, settle: () => undefined, fail: () => undefined });
+        (isAwaited ? this.urgent : this.queue).push({ job: { type: 'tile', level: 0, cx, cy }, tile: key, settle: () => undefined, fail: () => undefined });
         this.pump();
       }
+    } else if (isAwaited) {
+      const at = this.queue.findIndex(({ tile }) => tile === key);
+      if (at >= 0) this.urgent.push(...this.queue.splice(at, 1));
     }
     return waiting.promise;
   }
@@ -232,7 +237,7 @@ export class MapClient implements MapTerrain {
     const inWork = new Set([...this.pending.values()].map(({ tile }) => tile));
     let best: { key: string; level: number; cx: number; cy: number; at: number } | undefined;
     for (const [key, entry] of this.wanted) {
-      if (now - entry.at > staleMs * (1 + this.slots.length)) this.wanted.delete(key);
+      if (now - entry.at > staleMs * (1 + this.slots.length) || this.images.has(key)) this.wanted.delete(key);
       else if (!inWork.has(key) && (!best || entry.level > best.level || (entry.level === best.level && entry.at > best.at))) best = { key, ...entry };
     }
     if (!best) return undefined;
