@@ -72,7 +72,11 @@ Node module, because it runs in the browser, in workers and in Node.
    limited, the limit counts steps, not seconds. Seeds and time limits come from the application.
 4. **No game numbers in logic.** Speeds, crafting times and sizes come from `IGameDataCatalog`.
 5. **Power poles belong to the stamp.** They are part of the repeating pattern, not scattered over a finished layout.
-6. **The format comes from the game.** `tests/fixtures/` holds strings exported from the game; the codec is checked against
+6. **Names are for the player, and come last.** Blueprints inside the engine have labels that libraries, reports and the in-game stand
+   know them by. `namedArtifact` puts the names and the "Bring" and "Get" lines into the finished strings of a belt factory, so they cannot
+   change a building; `engineString` gives the string with the engine's label back. Other kinds name their blueprint where
+   they build it. Both take their words from `naming/playerNames.ts`: plain English made of IDs, without texts of the site.
+7. **The format comes from the game.** `tests/fixtures/` holds strings exported from the game; the codec is checked against
    them and never written from memory.
 
 ## Game data

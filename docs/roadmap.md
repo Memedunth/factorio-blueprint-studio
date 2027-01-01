@@ -83,8 +83,9 @@ on the size of a blueprint and a choice of sides for inputs and outputs; quality
   few of them would do. Where two ingredients are short at once, the model can show a
   loss or a gain of a few percent that is not real.
 - *Space Age* has to be chosen again in every kind of factory: the choice made for belts is not carried over.
-- The names of generated blueprints are words of the engine ("rows ec2.5-yellow-compact x2", "iron-ore mining 15/s"). They are part of the
-  bytes of a blueprint, so better ones need a new engine version.
+- The names of generated blueprints in the game are in English and made from internal names, so a few differ from what the game
+  calls the item ("Stone wall" is "Wall" there). They have no icons. They are part of the bytes of a blueprint, so other
+  ones need a new engine version.
 - The test run does not see power, robots, trains, drills, heat or pipe throughput, and refuses blueprints with items that spoil or with recyclers (so nearly all of Fulgora). Other kinds of factories have no test run: the products of a mall stay in
   its chests, and mining, power, robots, city blocks and ships run on what it does not model.
 - The mining form of the generator puts oil wells on a regular grid and drills on ideal ore. Fields on a real deposit are built
