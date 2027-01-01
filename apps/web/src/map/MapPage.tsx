@@ -64,6 +64,8 @@ const problemKeys: Readonly<Record<SiteProblem, MessageKey>> = {
 const isUnsure = ({ matched, total, alternatives }: BaseAnchor) => matched < total || Boolean(alternatives);
 
 const newSite = (settings: MapSettings): SavedSite => ({ schema: 1, settings, pieces: [] });
+/** On a phone the map can be off screen above the lists, and with it the button that builds on the chosen deposit. */
+const showMap = () => document.querySelector('.map-stage')?.scrollIntoView?.({ block: 'nearest' });
 const freeId = (pieces: readonly SavedPiece[]) => {
   let n = pieces.length + 1;
   while (pieces.some(({ id }) => id === `piece-${n}`)) n++;
@@ -393,6 +395,7 @@ function MapWorkspace({ catalog, history, isFirst, onHistory, store, createWorke
     if (!known && options) fieldBlocks.build(patch, { ...options, ...(maxBelts && { maxBelts }) });
     const { x, y, width, height } = patch;
     view.current?.focus({ x0: x - width / 2 - 10, y0: y - height / 2 - 10, x1: x + width / 2 + 10, y1: y + height / 2 + 10 });
+    showMap();
   };
   const rebuildOre = ({ id, ore }: SavedPiece, options: OreOptions) => {
     const resource = info?.resources.findIndex((entry) => resourceIdOf(entry) === ore?.resourceId) ?? -1;
@@ -676,6 +679,7 @@ function MapWorkspace({ catalog, history, isFirst, onHistory, store, createWorke
                           view.current?.setCamera({ x, y, scale: 6 });
                           setSelected(null);
                           chooseField(patch);
+                          showMap();
                         }}>
                           {wells ? t('map.wells', { count: wells }) : compact(amount)}
                         </button>
