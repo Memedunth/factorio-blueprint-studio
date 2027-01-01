@@ -18,6 +18,13 @@
 .map-warning { max-width: 620px; color: var(--warning); }
 .map-status { position: absolute; bottom: 12px; left: 12px; max-width: min(620px, calc(100% - 220px)); pointer-events: none; }
 
+/* The hint names what this screen has. */
+.map-status .for-touch { display: none; }
+@media (hover: none) {
+  .map-status .for-touch { display: inline; }
+  .map-status .for-mouse { display: none; }
+}
+
 /* My base */
 .map-paste, .map-paste-field, .map-active, .map-place, .map-place dl { display: grid; gap: 8px; min-width: 0; }
 .map-paste-field { gap: 4px; }

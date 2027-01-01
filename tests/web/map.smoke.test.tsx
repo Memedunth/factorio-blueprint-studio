@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { anchorBase, decodeBlueprintJson, encodeBlueprintJson, SITE_TERRAIN } from '@fbs/engine';
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, createEvent, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { IDBFactory } from 'fake-indexeddb';
 import { StrictMode } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -127,7 +127,7 @@ describe('map page', () => {
     paste('Base blueprint', 'nonsense');
     expect(section('My base').getByRole('alert').textContent).toBe('This is not a Factorio blueprint string.');
     paste('Base blueprint', base);
-    expect((await screen.findByText(/9 of 9/)).textContent).toMatch(/^Found the place|^The base is about here/);
+    expect((await screen.findByText(/9 of 9/, {}, { timeout: 5000 })).textContent).toMatch(/^Found the place|^The base is about here/);
     const x = section('My base').getByLabelText('X of the left edge') as HTMLInputElement;
     const y = section('My base').getByLabelText('Y of the top edge') as HTMLInputElement;
     expect([x.value, y.value]).toEqual(['40', '50']);
@@ -274,5 +274,133 @@ describe('map page', () => {
     await screen.findByLabelText('Block or workshop blueprint');
     paste('Block or workshop blueprint', blueprint('Ship', [entity('space-platform-hub', 4, 4)]));
     expect((await section('Blocks and workshops').findByRole('alert')).textContent).toMatch(/space platform/);
+  });
+
+  describe('undo and redo', () => {
+    const undo = () => screen.getByRole('button', { name: 'Undo (Ctrl+Z)' }) as HTMLButtonElement;
+    const redo = () => screen.getByRole('button', { name: 'Redo (Ctrl+Shift+Z)' }) as HTMLButtonElement;
+    const canvas = () => screen.getByRole('application', { name: 'Map with the base and blocks' });
+    const pointer = (type: string, pointerId: number, clientX: number, clientY: number, pointerType = 'mouse') => {
+      const event = createEvent(type, canvas(), { bubbles: true });
+      Object.assign(event, { button: 0, pointerId, pointerType, clientX, clientY });
+      fireEvent(canvas(), event);
+    };
+    /** `at` is the time of the press in milliseconds: a run of arrows ends with a pause. */
+    const arrow = (key: string, at: number) => {
+      const event = createEvent.keyDown(canvas(), { key, code: key });
+      Object.defineProperty(event, 'timeStamp', { value: at });
+      fireEvent(canvas(), event);
+      return event;
+    };
+    const blocks = () => section('Blocks and workshops');
+    const place = () => ['X of the left edge', 'Y of the top edge'].map((name) => Number((blocks().getByLabelText(name) as HTMLInputElement).value));
+    async function openWithBlock() {
+      HTMLCanvasElement.prototype.setPointerCapture = () => undefined;
+      await store.sendBlueprint({ label: 'My smelter', text: smelter });
+      open('/?map=77');
+      await screen.findByRole('button', { name: /^My smelter/ }, { timeout: 5000 });
+      fireEvent.change(screen.getByLabelText('Grid'), { target: { value: 'tile' } });
+      fireEvent.change(blocks().getByLabelText('X of the left edge'), { target: { value: '10' } });
+      fireEvent.change(blocks().getByLabelText('Y of the top edge'), { target: { value: '0' } });
+    }
+
+    it('takes back a drag, a run of arrows, a turn and a removal, each as one step', { timeout: 20_000 }, async () => {
+      await openWithBlock();
+      const [x, y] = place() as [number, number];
+      const { camera } = (window as unknown as { __fbsMap?: { camera: { x: number; y: number; scale: number } } }).__fbsMap ?? { camera: undefined };
+      expect(camera).toBeTruthy();
+      // The canvas has no size in jsdom: its middle is the point (0, 0) of the window.
+      const at = (tileX: number, tileY: number) => [(tileX - camera!.x) * camera!.scale, (tileY - camera!.y) * camera!.scale] as const;
+      const [fromX, fromY] = at(x + 1, y + 1);
+      pointer('pointerdown', 1, fromX, fromY);
+      for (const tiles of [2, 5, 8]) pointer('pointermove', 1, fromX + tiles * camera!.scale, fromY);
+      pointer('lostpointercapture', 1, fromX, fromY);
+      expect(place()).toEqual([x + 8, y]);
+
+      for (const [i, time] of [1000, 1100, 1200].entries()) {
+        arrow('ArrowDown', time);
+        expect(place()).toEqual([x + 8, y + i + 1]);
+      }
+      arrow('ArrowDown', 9000);
+      fireEvent.keyDown(canvas(), { key: 'r', code: 'KeyR' });
+      expect(blocks().getByText('2 × 6 tiles')).toBeTruthy();
+      fireEvent.keyDown(canvas(), { key: 'Delete', code: 'Delete' });
+      expect(screen.queryByRole('button', { name: /^My smelter/ })).toBeNull();
+
+      // No block is selected and the focus is nowhere.
+      fireEvent.keyDown(document.body, { key: 'z', code: 'KeyZ', ctrlKey: true });
+      fireEvent.click(screen.getByRole('button', { name: /^My smelter/ }));
+      expect(blocks().getByText('2 × 6 tiles')).toBeTruthy();
+      fireEvent.keyDown(document.body, { key: 'z', code: 'KeyZ', metaKey: true });
+      expect(blocks().getByText('6 × 2 tiles')).toBeTruthy();
+      expect(place()).toEqual([x + 8, y + 4]);
+      fireEvent.click(undo());
+      expect(place()).toEqual([x + 8, y + 3]);
+      fireEvent.click(undo());
+      expect(place()).toEqual([x + 8, y]);
+      fireEvent.click(undo());
+      expect(place()).toEqual([x, y]);
+
+      // A text field has its own undo.
+      fireEvent.keyDown(screen.getByLabelText('Block or workshop blueprint'), { key: 'z', code: 'KeyZ', ctrlKey: true });
+      expect(place()).toEqual([x, y]);
+      fireEvent.keyDown(document.body, { key: 'y', code: 'KeyY', ctrlKey: true });
+      expect(place()).toEqual([x + 8, y]);
+      fireEvent.keyDown(document.body, { key: 'Z', code: 'KeyZ', ctrlKey: true, shiftKey: true });
+      expect(place()).toEqual([x + 8, y + 3]);
+      for (let i = 0; i < 3; i++) fireEvent.click(redo());
+      expect(redo().disabled).toBe(true);
+      expect(screen.queryByRole('button', { name: /^My smelter/ })).toBeNull();
+    });
+
+    it('puts a block back when a second finger joins its drag', { timeout: 20_000 }, async () => {
+      await openWithBlock();
+      const [x, y] = place() as [number, number];
+      const map = (window as unknown as { __fbsMap: { camera: { x: number; y: number; scale: number } } }).__fbsMap;
+      const { scale, ...center } = map.camera;
+      const [fromX, fromY] = [(x + 1 - center.x) * scale, (y + 1 - center.y) * scale];
+      pointer('pointerdown', 1, fromX, fromY, 'touch');
+      pointer('pointermove', 1, fromX + 20 * scale, fromY, 'touch');
+      expect(place()[0]).toBe(x + 20);
+      pointer('pointerdown', 2, fromX + 20 * scale + 100, fromY, 'touch');
+      expect(place()).toEqual([x, y]);
+      expect(redo().disabled).toBe(true);
+      pointer('pointermove', 2, fromX + 20 * scale + 200, fromY, 'touch');
+      expect(map.camera.scale).toBeCloseTo(scale * 2);
+    });
+
+    it('takes back a pasted base together with its found place, and forgets the steps with another map', { timeout: 20_000 }, async () => {
+      open('/?map=77');
+      // The deposits show that the map workers are ready: without them the place is not looked for.
+      await screen.findByRole('button', { name: '381K' }, { timeout: 5000 });
+      expect(undo().disabled).toBe(true);
+      paste('Base blueprint', base);
+      await screen.findByText(/9 of 9/, {}, { timeout: 5000 });
+      fireEvent.click(undo());
+      expect(screen.getByLabelText('Base blueprint')).toBeTruthy();
+      expect(undo().disabled).toBe(true);
+      fireEvent.click(redo());
+      expect((section('My base').getByLabelText('X of the left edge') as HTMLInputElement).value).toBe('40');
+      fireEvent.change(screen.getByLabelText('Seed'), { target: { value: '78' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Show the map' }));
+      await screen.findByLabelText('Base blueprint');
+      expect([undo().disabled, redo().disabled]).toEqual([true, true]);
+    });
+  });
+
+  it('moves the view with the keyboard while no block is selected', { timeout: 20_000 }, async () => {
+    open('/?map=77');
+    const canvas = await screen.findByRole('application', { name: 'Map with the base and blocks' });
+    const map = (window as unknown as { __fbsMap: { camera: { x: number; y: number; scale: number } } }).__fbsMap;
+    expect(canvas.tabIndex).toBe(0);
+    const start = map.camera;
+    fireEvent.keyDown(canvas, { key: 'ArrowRight', code: 'ArrowRight' });
+    expect(map.camera.x).toBeGreaterThan(start.x);
+    fireEvent.keyDown(canvas, { key: '+', code: 'Equal', shiftKey: true });
+    expect(map.camera.scale).toBeGreaterThan(start.scale);
+    // The browser's page zoom.
+    expect(fireEvent.keyDown(canvas, { key: '0', code: 'Digit0', ctrlKey: true })).toBe(true);
+    expect(fireEvent.keyDown(canvas, { key: '0', code: 'Digit0' })).toBe(false);
+    expect(map.camera).toEqual(start);
   });
 });

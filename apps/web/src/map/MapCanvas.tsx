@@ -31,11 +31,12 @@ function siteResolver(catalog: IGameDataCatalog) {
 export interface MapCanvasEvents {
   onSelect: (id: string | null, tile: { x: number; y: number }) => void;
   onDrag: (id: string, x: number, y: number) => void;
+  onDragEnd: (id: string, isCancelled: boolean) => void;
   onHover: (tile: { x: number; y: number } | null) => void;
   onCamera: (camera: { x: number; y: number; scale: number }) => void;
 }
 
-/** Map canvas: React holds only the data, `SiteMapRenderer` draws and listens to the mouse. */
+/** Map canvas: React holds only the data, `SiteMapRenderer` draws and listens to the mouse and the fingers. */
 export function MapCanvas({ catalog, terrain, layers, marks, labels, outlines, grid, events, view }: {
   catalog: IGameDataCatalog;
   terrain: MapTerrain | null;
@@ -61,7 +62,7 @@ export function MapCanvas({ catalog, terrain, layers, marks, labels, outlines, g
     const renderer = new SiteMapRenderer({
       resolveEntity: resolve, createSkin: () => sprites ? sprites.fork() : new SchematicSkin(), railway: railwayGraphics, label: t('map.canvas'),
       onSelect: (id, tile) => latest.current.onSelect(id, tile), onDrag: (id, x, y) => latest.current.onDrag(id, x, y),
-      onHover: (tile) => latest.current.onHover(tile),
+      onDragEnd: (id, isCancelled) => latest.current.onDragEnd(id, isCancelled), onHover: (tile) => latest.current.onHover(tile),
       onCamera: (next) => {
         camera.current = next;
         latest.current.onCamera(next);

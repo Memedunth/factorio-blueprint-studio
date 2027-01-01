@@ -1,6 +1,7 @@
 import type { DatasetCatalog } from '@fbs/data';
 import { exportSitePieces, readSiteBlueprints, siteCell, snapSiteCorner } from '@fbs/engine';
 import type { BaseAnchor, BaseAnswer, BaseInput, SiteBlueprint, SiteLayout, SiteProblem, SiteReport } from '@fbs/engine';
+import { cameraKey, zoomStep } from '@fbs/renderer';
 import type { SiteMapLabel, SiteMapLayer, SiteMapOutline, SiteMapRenderer } from '@fbs/renderer';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
@@ -25,6 +26,8 @@ import { defaultMapSettings } from './mapSettings';
 import type { MapSettings } from './mapSettings';
 import { MapSettingsForm } from './MapSettingsForm';
 import { PasteBlueprint } from './PasteBlueprint';
+import { changeSite, dropSiteStep, historyKey, isTextField, openSite, redoSite, undoSite } from './siteHistory';
+import type { SiteHistory } from './siteHistory';
 import { freeCorner, SiteChecks, SiteLayouts, snapGrid, snapModes } from './siteLayouts';
 import type { SnapMode } from './siteLayouts';
 import { SiteNeedsPanel } from './SiteNeedsPanel';
@@ -35,6 +38,10 @@ import { useMapNames } from './useMapNames';
 const baseId = 'base';
 /** Radius within which the page names deposits. */
 const patchRadius = 500;
+/** The camera of a map without blocks: the start with its first deposits. */
+const startView = { x: 0, y: 0, scale: 1.5 };
+/** Arrow presses with a longer pause between them are separate steps of the history. */
+const runPauseMs = 1000;
 const defaultStore = typeof indexedDB === 'undefined' ? undefined : new IndexedDbSiteStore();
 const createMapWorker = () => new Worker(new URL('./map.worker.ts', import.meta.url), { type: 'module' });
 
@@ -63,7 +70,7 @@ export default function MapPage({ store = defaultStore, createWorker = createMap
 }) {
   const { t, locale } = useI18n();
   const [catalog, setCatalog] = useState<DatasetCatalog>();
-  const [site, setSite] = useState<SavedSite>();
+  const [history, setHistory] = useState<SiteHistory>();
   /** No map has been chosen yet: it is neither in the address nor in storage. */
   const [isFirst, setFirst] = useState(false);
   const [failure, setFailure] = useState<string>();
@@ -86,7 +93,7 @@ export default function MapPage({ store = defaultStore, createWorker = createMap
       }
       if (!live) return;
       setFirst(!route && !saved);
-      setSite(saved ?? newSite({ ...defaultMapSettings, ...route }));
+      setHistory(openSite(saved ?? newSite({ ...defaultMapSettings, ...route })));
     })();
     return () => {
       live = false;
@@ -96,8 +103,8 @@ export default function MapPage({ store = defaultStore, createWorker = createMap
   return (
     <main className="is-map">
       <SiteHeader page="map" />
-      {catalog && site
-        ? <MapWorkspace catalog={catalog} site={site} isFirst={isFirst} onSite={setSite} store={store} createWorker={createWorker} createReader={createReader}
+      {catalog && history
+        ? <MapWorkspace catalog={catalog} history={history} isFirst={isFirst} onHistory={setHistory} store={store} createWorker={createWorker} createReader={createReader}
           storageFailed={storageFailed} onStorageFailed={() => setStorageFailed(true)} />
         : <p className={failure ? 'page-loading error-text' : 'page-loading'} role={failure ? 'alert' : 'status'}>
           {failure ? t('game.loadFailed', { message: failure }) : t('map.loading')}
@@ -106,11 +113,11 @@ export default function MapPage({ store = defaultStore, createWorker = createMap
   );
 }
 
-function MapWorkspace({ catalog, site, isFirst, onSite, store, createWorker, createReader, storageFailed, onStorageFailed }: {
+function MapWorkspace({ catalog, history, isFirst, onHistory, store, createWorker, createReader, storageFailed, onStorageFailed }: {
   catalog: DatasetCatalog;
-  site: SavedSite;
+  history: SiteHistory;
   isFirst: boolean;
-  onSite: (update: (site: SavedSite | undefined) => SavedSite | undefined) => void;
+  onHistory: (update: (history: SiteHistory | undefined) => SiteHistory | undefined) => void;
   store: SiteStore | undefined;
   createWorker: () => Worker;
   createReader: () => Worker;
@@ -143,8 +150,19 @@ function MapWorkspace({ catalog, site, isFirst, onSite, store, createWorker, cre
   const [saved, setSaved] = useState<readonly MapIdentity[]>([]);
   const layouts = useMemo(() => new SiteLayouts(catalog), [catalog]);
   const checks = useRef(new SiteChecks());
+  const { site } = history;
   const { settings, base, pieces } = site;
-  const update = useCallback((change: (site: SavedSite) => SavedSite) => onSite((current) => current && change(current)), [onSite]);
+  /** Changes with the same `group` in a row are one step of undo. */
+  const update = useCallback((change: (site: SavedSite) => SavedSite, group?: string) =>
+    onHistory((current) => current && changeSite(current, change(current.site), group)), [onHistory]);
+  const steps = useRef(0);
+  const run = useRef({ name: '', at: 0, count: 0 });
+  /** The group of repeated small moves: an arrow held down, a number being typed. */
+  const runOf = (name: string, at: number) => {
+    const isSame = run.current.name === name && at - run.current.at < runPauseMs;
+    run.current = { name, at, count: run.current.count + (isSame ? 0 : 1) };
+    return `${name}:${run.current.count}`;
+  };
 
   // Map Workers live while the page is open; a new map arrives to the same ones.
   useEffect(() => {
@@ -188,7 +206,7 @@ function MapWorkspace({ catalog, site, isFirst, onSite, store, createWorker, cre
     if (!view.current || opened.current === settings) return;
     const isOther = opened.current?.seed !== settings.seed || opened.current.planet !== settings.planet;
     opened.current = settings;
-    if (isOther) view.current.setCamera(site.camera ?? { x: 0, y: 0, scale: 1.5 });
+    if (isOther) view.current.setCamera(site.camera ?? startView);
   }, [settings, site.camera]);
 
   const saveTimer = useRef(0);
@@ -218,7 +236,7 @@ function MapWorkspace({ catalog, site, isFirst, onSite, store, createWorker, cre
     }
     // Another map has its own base and blocks.
     void Promise.resolve(store?.load(next)).catch(() => undefined).then((known) => {
-      onSite(() => known ? { ...known, ...(!isSaved && { settings: next }) } : newSite(next));
+      onHistory(() => openSite(known ? { ...known, ...(!isSaved && { settings: next }) } : newSite(next)));
     });
   };
 
@@ -250,14 +268,21 @@ function MapWorkspace({ catalog, site, isFirst, onSite, store, createWorker, cre
     return { ...current, pieces: current.pieces.map((piece) => piece.id === part ? answered(piece) : piece) };
   });
 
-  const findBase = (piece: SavedPiece) => {
+  /** `group` — the step of pasting the base: finding its place belongs to it. */
+  const findBase = (piece: SavedPiece, group?: string) => {
     if (!client) return;
-    setSearch({ status: 'searching' });
+    const searching: Search = { status: 'searching' };
+    setSearch(searching);
     const { bodies, parity, grid, spatial: { width, height } } = layouts.of(piece).layout;
     const part = { bodies, spatial: { width, height }, ...(parity && { parity }), ...(grid && { grid }) };
     void (async () => {
       let anchor = await client.anchor(part, 2);
       if (!anchor || anchor.matched < anchor.total * 0.6) anchor = await client.anchor(part, 4) ?? anchor;
+      // Meanwhile the base was removed or the paste undone: the place is not for the base of now, which may have its own search.
+      if (latestSite.current.base?.blueprint !== piece.blueprint) {
+        setSearch((current) => current === searching ? undefined : current);
+        return;
+      }
       setPositionOpen(!anchor || isUnsure(anchor));
       if (!anchor) {
         setSearch({ status: 'none' });
@@ -265,7 +290,7 @@ function MapWorkspace({ catalog, site, isFirst, onSite, store, createWorker, cre
       }
       const { x, y } = anchor;
       setSearch({ status: 'found', anchor });
-      update((current) => current.base ? { ...current, base: { ...current.base, x, y, locked: true } } : current);
+      update((current) => current.base ? { ...current, base: { ...current.base, x, y, locked: true } } : current, group);
       view.current?.focus({ x0: x, y0: y, x1: x + width, y1: y + height });
     })().catch(() => setSearch(undefined));
   };
@@ -280,8 +305,9 @@ function MapWorkspace({ catalog, site, isFirst, onSite, store, createWorker, cre
     setRefused(undefined);
     setPicked(null);
     const placed = { ...piece, ...snapSiteCorner(-layout.spatial.width / 2, -layout.spatial.height / 2, layout) };
-    update((current) => ({ ...current, base: { ...placed, locked: false } }));
-    findBase(placed);
+    const group = `paste:${++steps.current}`;
+    update((current) => ({ ...current, base: { ...placed, locked: false } }), group);
+    findBase(placed, group);
   };
 
   const addPiece = useCallback(async ({ label, blueprint, inputs, answers }: PickedBlueprint, turns = 0) => {
@@ -321,7 +347,7 @@ function MapWorkspace({ catalog, site, isFirst, onSite, store, createWorker, cre
     // A second read finds nothing.
   }, [store, client, addPiece]);
 
-  const movePiece = (id: string, x: number, y: number, isFree = false) => update((current) => {
+  const movePiece = (id: string, x: number, y: number, { isFree = false, group }: { isFree?: boolean; group?: string } = {}) => update((current) => {
     if (id === baseId) {
       if (!current.base) return current;
       return { ...current, base: { ...current.base, ...snapSiteCorner(x, y, layouts.of(current.base).layout) } };
@@ -332,7 +358,7 @@ function MapWorkspace({ catalog, site, isFirst, onSite, store, createWorker, cre
       const at = snapSiteCorner(x, y, layout, isFree ? undefined : snapGrid(snap, layout));
       return at.x === piece.x && at.y === piece.y ? piece : { ...piece, ...at };
     }) };
-  });
+  }, group);
 
   const turnPiece = (id: string) => update((current) => ({ ...current, pieces: current.pieces.map((piece) => {
     if (piece.id !== id) return piece;
@@ -347,6 +373,23 @@ function MapWorkspace({ catalog, site, isFirst, onSite, store, createWorker, cre
     setSelected(null);
     update((current) => ({ ...current, pieces: current.pieces.filter((piece) => piece.id !== id) }));
   };
+
+  const step = useCallback((isRedo: boolean) => {
+    // The clicked building is counted from the corner of a base that may be gone now.
+    setPicked(null);
+    onHistory((current) => current && (isRedo ? redoSite : undoSite)(current));
+  }, [onHistory]);
+  // On the whole page: a removed block takes its buttons away, and the focus with them.
+  useEffect(() => {
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      const key = historyKey(event);
+      if (!key || event.defaultPrevented || isTextField(event.target)) return;
+      event.preventDefault();
+      step(key === 'redo');
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [step]);
 
   const reports = useMemo(() => client
     ? checks.current.run(placed, base && baseLayout && { layout: baseLayout, x: base.x, y: base.y }, client.bitsAt, tiles)
@@ -382,21 +425,44 @@ function MapWorkspace({ catalog, site, isFirst, onSite, store, createWorker, cre
   const blockedPieces = placed.filter(({ id }) => reports.get(id)?.blocked.length).length;
   const exportPieces = () => exportSitePieces(placed, t('map.exportLabel', { seed: settings.seed }), catalog);
 
+  /** The base and all blocks; without them the start. */
+  const showAll = () => {
+    if (!layers.length) {
+      view.current?.setCamera(startView);
+      return;
+    }
+    view.current?.focus({
+      x0: Math.min(...layers.map(({ x }) => x)), y0: Math.min(...layers.map(({ y }) => y)),
+      x1: Math.max(...layers.map(({ x, blueprint }) => x + blueprint.width)), y1: Math.max(...layers.map(({ y, blueprint }) => y + blueprint.height))
+    });
+  };
+
   const onKeyDown = (event: KeyboardEvent) => {
     // Arrows in the "Grid" field switch it, not the block.
-    if (!active || event.target instanceof HTMLSelectElement) return;
-    const { x, y, width, height } = { ...active, ...(grid ?? { width: 1, height: 1 }), x: active.x, y: active.y };
-    // With a grid an arrow moves to the next cell, without one by a tile; rails move by two.
-    const [stepX, stepY] = [width, height].map((size) => active.layout.parity && size === 1 ? 2 : size) as [number, number];
-    const moves: Record<string, () => void> = {
-      ArrowLeft: () => movePiece(active.id, x - stepX, y), ArrowRight: () => movePiece(active.id, x + stepX, y),
-      ArrowUp: () => movePiece(active.id, x, y - stepY), ArrowDown: () => movePiece(active.id, x, y + stepY),
-      KeyR: () => turnPiece(active.id), Delete: () => removePiece(active.id), Escape: () => setSelected(null)
-    };
-    const move = moves[event.code];
-    if (!move || event.ctrlKey || event.metaKey) return;
+    if (event.target instanceof HTMLSelectElement || event.ctrlKey || event.metaKey || event.altKey) return;
+    const act = (active && pieceKey(active, event)) ?? viewKey(event);
+    if (!act) return;
     event.preventDefault();
-    move();
+    act();
+  };
+
+  const pieceKey = (piece: NonNullable<typeof active>, { code, timeStamp }: KeyboardEvent): (() => void) | undefined => {
+    const { id, x, y, layout } = piece;
+    // With a grid an arrow moves to the next cell, without one by a tile; rails move by two.
+    const [stepX, stepY] = [grid?.width ?? 1, grid?.height ?? 1].map((size) => layout.parity && size === 1 ? 2 : size) as [number, number];
+    const move = (dx: number, dy: number) => () => movePiece(id, x + dx * stepX, y + dy * stepY, { group: runOf(`keys:${id}`, timeStamp) });
+    const keys: Record<string, () => void> = {
+      ArrowLeft: move(-1, 0), ArrowRight: move(1, 0), ArrowUp: move(0, -1), ArrowDown: move(0, 1),
+      KeyR: () => turnPiece(id), Delete: () => removePiece(id), Escape: () => setSelected(null)
+    };
+    return keys[code];
+  };
+
+  const viewKey = (event: KeyboardEvent): (() => void) | undefined => {
+    const key = cameraKey(event);
+    if (!key) return undefined;
+    if (key === 'fit') return showAll;
+    return 'zoom' in key ? () => view.current?.zoomBy(key.zoom) : () => view.current?.panBy(...key.pan);
   };
 
   const nearest = info?.resources.map((resource, index) => ({ resource, found: patches.filter((patch) => patch.resource === index) })).filter(({ found }) => found.length) ?? [];
@@ -453,7 +519,7 @@ function MapWorkspace({ catalog, site, isFirst, onSite, store, createWorker, cre
               </p>}
             </BaseSummary>
             <Fold name={t('map.position')} value={`${base.x}, ${base.y}`} open={isPositionOpen} onToggle={setPositionOpen}>
-              <PlaceFields x={base.x} y={base.y} onChange={(x, y) => movePiece(baseId, x, y)} />
+              <PlaceFields x={base.x} y={base.y} onChange={(x, y) => movePiece(baseId, x, y, { group: runOf('fields:base', performance.now()) })} />
               <label className="check-option"><input type="checkbox" checked={base.locked} onChange={(event) => {
                 const locked = event.currentTarget.checked;
                 update((current) => current.base ? { ...current, base: { ...current.base, locked } } : current);
@@ -494,7 +560,7 @@ function MapWorkspace({ catalog, site, isFirst, onSite, store, createWorker, cre
               })}
             </ul>
           )}
-          {active && <ActivePiece piece={active} layout={active.layout} report={reports.get(active.id)} onMove={(x, y) => movePiece(active.id, x, y, true)}
+          {active && <ActivePiece piece={active} layout={active.layout} report={reports.get(active.id)} onMove={(x, y) => movePiece(active.id, x, y, { isFree: true, group: runOf(`fields:${active.id}`, performance.now()) })}
             state={readings.get(active.id)} catalog={catalog} onAnswer={(ids, answer) => answerInputs(active.id, ids, answer)}
             onShow={({ tx, ty }) => view.current?.setCamera({ x: active.x + tx, y: active.y + ty, scale: 16 })} />}
           <Fold name={t('map.add')} open={isAddOpen} onToggle={(open) => {
@@ -540,14 +606,21 @@ function MapWorkspace({ catalog, site, isFirst, onSite, store, createWorker, cre
               const isOnBase = base && baseLayout && (id === null || id === baseId) && tile.x >= base.x && tile.y >= base.y
                 && tile.x < base.x + baseLayout.spatial.width && tile.y < base.y + baseLayout.spatial.height;
               setPicked(isOnBase ? { x: tile.x - base.x, y: tile.y - base.y } : null);
-            }, onDrag: movePiece, onHover: setHover,
+            }, onHover: setHover, onDrag: (id, x, y) => movePiece(id, x, y, { group: `drag:${steps.current}` }),
+            onDragEnd: (_, isCancelled) => {
+              const group = `drag:${steps.current++}`;
+              if (isCancelled) onHistory((current) => current && dropSiteStep(current, group));
+            },
             onCamera: (next) => {
               camera.current = next;
               save();
             }
           }} />
           <div className="map-top">
-            <div className="map-tools" role="toolbar" aria-label={t(active ? 'map.toolbar' : 'map.snap')}>
+            <div className="map-tools" role="toolbar" aria-label={t(active ? 'map.toolbar' : 'map.tools')}>
+              {/* First: several undos in a row must not move the button when the selected block goes. */}
+              <button type="button" className="icon-button" aria-label={t('map.undo')} title={t('map.undo')} disabled={!history.past.length} onClick={() => step(false)}><Icon name="undo" /></button>
+              <button type="button" className="icon-button" aria-label={t('map.redo')} title={t('map.redo')} disabled={!history.future.length} onClick={() => step(true)}><Icon name="redo" /></button>
               {active && <>
                 <button type="button" className="quiet" onClick={() => turnPiece(active.id)}>{t('map.turn')}</button>
                 <button type="button" className="quiet" onClick={() => void addPiece(active, active.turns)}>{t('map.duplicate')}</button>
@@ -559,11 +632,13 @@ function MapWorkspace({ catalog, site, isFirst, onSite, store, createWorker, cre
             </div>
             {!isTerrainKnown && <p className="map-warning">{t('map.planetNote')}</p>}
           </div>
-          <p className="map-status">{hover ? `${hover.x}, ${hover.y}${hoverText ? ` · ${hoverText}` : ''}` : t('map.canvasHint')}</p>
+          <p className="map-status">{hover ? `${hover.x}, ${hover.y}${hoverText ? ` · ${hoverText}` : ''}` : <>
+            <span className="for-mouse">{t('map.canvasHint')}</span><span className="for-touch">{t('map.canvasHintTouch')}</span>
+          </>}</p>
           <div className="canvas-tools">
-            <button type="button" className="quiet" onClick={() => view.current?.setCamera({ x: 0, y: 0, scale: 1.5 })}>{t('map.toStart')}</button>
-            <button type="button" className="icon-button" aria-label={t('graph.zoomIn')} title={t('graph.zoomIn')} onClick={() => view.current?.zoomBy(1.6)}><Icon name="plus" /></button>
-            <button type="button" className="icon-button" aria-label={t('graph.zoomOut')} title={t('graph.zoomOut')} onClick={() => view.current?.zoomBy(1 / 1.6)}><Icon name="minus" /></button>
+            <button type="button" className="quiet" onClick={() => view.current?.setCamera(startView)}>{t('map.toStart')}</button>
+            <button type="button" className="icon-button" aria-label={t('graph.zoomIn')} title={t('graph.zoomIn')} onClick={() => view.current?.zoomBy(zoomStep)}><Icon name="plus" /></button>
+            <button type="button" className="icon-button" aria-label={t('graph.zoomOut')} title={t('graph.zoomOut')} onClick={() => view.current?.zoomBy(1 / zoomStep)}><Icon name="minus" /></button>
           </div>
         </section>
         <div className="result-bar">

@@ -1,6 +1,6 @@
 import { getRotatedFluidBoxes, getRotatedSize } from '@fbs/data';
 import type { CardinalDir, IGameDataCatalog, ProductionIntent, SpatialBlueprintIR, ValidationIssue } from '@fbs/ir';
-import { Canvas2DRenderer, SchematicSkin, SpriteSkin } from '@fbs/renderer';
+import { Canvas2DRenderer, SchematicSkin, SpriteSkin, zoomStep } from '@fbs/renderer';
 import type { EntityHover, EntityStyle } from '@fbs/renderer';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { BlueprintAnalyzer } from '../analysis/types';
@@ -174,6 +174,8 @@ export function Drawing({ blueprint, issues, compact, name, lanes, focus, intent
               renderer.current?.focus(null);
               renderer.current?.resetViewport();
             }}><Icon name="fit" /></button>
+            <button className="icon-button" type="button" aria-label={t('graph.zoomIn')} title={t('graph.zoomIn')} onClick={() => renderer.current?.zoomBy(zoomStep)}><Icon name="plus" /></button>
+            <button className="icon-button" type="button" aria-label={t('graph.zoomOut')} title={t('graph.zoomOut')} onClick={() => renderer.current?.zoomBy(1 / zoomStep)}><Icon name="minus" /></button>
           </div>
         )}
         {hover && <EntityTooltip hover={hover} lanes={hoverLanes} role={hoverRole} />}
