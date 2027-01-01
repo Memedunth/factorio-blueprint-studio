@@ -77,7 +77,7 @@ export interface BlueprintAnalysis {
 }
 
 /** Machines at this share of the full speed count as fully loaded: the reading is about that exact. */
-const FULL = 0.95;
+export const FULL_LOAD = 0.95;
 /** With more products than this the blueprint is a mall: a sentence per product says less than the table. */
 const MOST_PRODUCTS = 3;
 
@@ -91,13 +91,27 @@ export function analyseBlueprint({ blueprint, catalog, footprints, recipes, answ
   const guesses = guessAnswers(input);
   // The only place that decides how fast things flow. A source of exact rates has to fill a `BaseReading`; everything below
   // and the page read nothing else.
-  const reading = readBase({ ...input, answers: { ...answers, ...guesses } });
+  return describeReading(readBase({ ...input, answers: { ...answers, ...guesses } }), { blueprint, layout, catalog, guessed: Object.keys(guesses) });
+}
+
+/** Everything the page shows about a blueprint whose rates are known. */
+export function describeReading(reading: BaseReading, { blueprint, layout, catalog, guessed }: {
+  readonly blueprint: SiteBlueprintDTO; readonly layout: SiteLayout; readonly catalog: IGameDataCatalog; readonly guessed: readonly string[];
+}): BlueprintAnalysis {
   const machines = groupMachines(reading);
   return {
-    spatial: layout.spatial, unknown: layout.unknown, reading, guessed: Object.keys(guesses), machines,
+    spatial: layout.spatial, unknown: layout.unknown, reading, guessed, machines,
     bottlenecks: findBottlenecks(reading, machines), power: sitePower(layout, catalog),
     doubts: doubtsOf(reading, blueprint, layout, catalog)
   };
+}
+
+/** Sums of an item over all places where it enters or leaves, the fastest first. */
+export function sumAmounts(places: ReadonlyArray<{ readonly amounts: readonly BaseAmount[] }>): BaseAmount[] {
+  const all = new Map<string, number>();
+  for (const { itemId, ratePerSecond } of places.flatMap(({ amounts }) => amounts)) all.set(itemId, (all.get(itemId) ?? 0) + ratePerSecond);
+  return [...all].map(([itemId, ratePerSecond]) => ({ itemId, ratePerSecond })).filter(({ ratePerSecond }) => ratePerSecond > 0)
+    .sort((a, b) => b.ratePerSecond - a.ratePerSecond || (a.itemId < b.itemId ? -1 : 1));
 }
 
 const fullRateOf = (list: ReadonlyArray<{ readonly itemId: string; readonly fullRate: number }>, itemId: string) => list.find((entry) => entry.itemId === itemId)?.fullRate ?? 0;
@@ -157,8 +171,8 @@ export function groupMachines({ places }: Pick<BaseReading, 'places'>): MachineG
   });
 }
 
-/** From each product against the flow: to the machines or the input that cannot bring more. */
-export function findBottlenecks({ inputs }: Pick<BaseReading, 'inputs'>, groups: readonly MachineGroup[]): Bottleneck[] {
+/** From each product, or from `productId` alone, against the flow: to the machines or the input that cannot bring more. */
+export function findBottlenecks({ inputs }: Pick<BaseReading, 'inputs'>, groups: readonly MachineGroup[], productId?: string): Bottleneck[] {
   // Kovarex takes uranium-235 and gives more of it: that is its product.
   const taken = new Set(groups.flatMap(({ takes, gives }) => takes.filter(({ itemId, fullRate }) => fullRate >= fullRateOf(gives, itemId)).map(({ itemId }) => itemId)));
   const makersOf = (item: string) => groups.filter(({ gives }) => gives.some(({ itemId, fullRate }) => itemId === item && fullRate > 0));
@@ -166,7 +180,7 @@ export function findBottlenecks({ inputs }: Pick<BaseReading, 'inputs'>, groups:
   const finals = [...new Set(groups.flatMap(({ gives }) => gives.map(({ itemId }) => itemId)))].filter((itemId) => !taken.has(itemId));
   // Stone beside molten iron is waste, not a goal; it counts only when a blueprint makes nothing else.
   const goals = finals.filter((item) => makersOf(item).some(({ gives }) => !gives.some(({ itemId }) => taken.has(itemId))));
-  const products = (goals.length ? goals : finals)
+  const products = productId !== undefined ? [productId] : (goals.length ? goals : finals)
     .sort((a, b) => sumOf(makes(b), 'ratePerSecond') - sumOf(makes(a), 'ratePerSecond') || (a < b ? -1 : 1));
   if (products.length > MOST_PRODUCTS) return [];
 
@@ -184,7 +198,7 @@ export function findBottlenecks({ inputs }: Pick<BaseReading, 'inputs'>, groups:
     if (!makers.length) {
       const supplies = inputs.flatMap(({ amounts }) => amounts.filter((amount) => amount.itemId === itemId));
       const limits = supplies.map(({ limit }) => limit ?? Infinity);
-      const isDry = supplies.length > 0 && sumOf(supplies, 'ratePerSecond') >= FULL * limits.reduce((all, limit) => all + limit, 0);
+      const isDry = supplies.length > 0 && sumOf(supplies, 'ratePerSecond') >= FULL_LOAD * limits.reduce((all, limit) => all + limit, 0);
       if (!supplies.length || isDry) return { kind: isDry ? 'input' : 'missing', itemId, entityIds };
       return isVague ? undefined : { kind: 'transport', itemId, entityIds };
     }
@@ -197,7 +211,7 @@ export function findBottlenecks({ inputs }: Pick<BaseReading, 'inputs'>, groups:
       itemId: take.itemId, share: (lacks.find((lack) => lack.itemId === take.itemId)?.ratePerSecond ?? 0) / (take.fullRate || Infinity)
     }))).sort((a, b) => b.share - a.share || Number(next.has(a.itemId)) - Number(next.has(b.itemId)) || (a.itemId < b.itemId ? -1 : 1));
     const [worst] = suspects;
-    if (worst && worst.share > 1 - FULL) {
+    if (worst && worst.share > 1 - FULL_LOAD) {
       // A recipe that lacks its own product lacks a start, and a blueprint does not tell whether the player gives one.
       if (worst.itemId === itemId) return undefined;
       return next.has(worst.itemId) ? { kind: 'transport', itemId: worst.itemId, entityIds: hungry.flatMap((group) => group.entityIds) } : causeOf(worst.itemId, next, false);

@@ -1,4 +1,4 @@
-import { decodeBlueprintJson } from '../codec/blueprintCodec.js';
+import { decodeBlueprintJson, encodeBlueprintJson } from '../codec/blueprintCodec.js';
 
 /**
  * Blueprints a player pastes on the map page. They hold anything the game or a mod can build, so they stay as the game
@@ -64,17 +64,17 @@ function isReadable({ entities, tiles }: Record<string, unknown>): boolean {
 }
 
 /**
- * Every blueprint of a string or a book, in the order of the pages; planners and empty pages are skipped. Before 2.0
+ * The JSON of a string and its blueprints in the order of the pages; planners and empty pages are skipped. Before 2.0
  * directions and rails were written differently, and only the game converts them.
  */
-export function readSiteBlueprints(text: string): SiteBlueprint[] {
+function openSite(text: string): { root: unknown; pages: SiteBlueprint[] } {
   let root: unknown;
   try {
     root = decodeBlueprintJson(text.replace(/\s+/g, ''));
   } catch {
     throw new SiteBlueprintError('unreadable');
   }
-  const found: SiteBlueprint[] = [];
+  const pages: SiteBlueprint[] = [];
   let old = 0;
   let planners = 0;
   const visit = (value: unknown, path: readonly string[]): void => {
@@ -92,11 +92,27 @@ export function readSiteBlueprints(text: string): SiteBlueprint[] {
     const read = blueprint as SiteBlueprintDTO;
     if (!read.entities?.length && !read.tiles?.length) return;
     if (majorVersion(read.version) < 2) old++;
-    else found.push({ label: [...path, ...(read.label ? [read.label] : [])].join(' / '), blueprint: read });
+    else pages.push({ label: [...path, ...(read.label ? [read.label] : [])].join(' / '), blueprint: read });
   };
   visit(root, []);
-  if (!found.length) throw new SiteBlueprintError(old ? 'old-version' : planners ? 'planner' : 'nothing-to-place');
-  return found;
+  if (!pages.length) throw new SiteBlueprintError(old ? 'old-version' : planners ? 'planner' : 'nothing-to-place');
+  return { root, pages };
+}
+
+/** Every blueprint of a string or a book, in the order of the pages. */
+export const readSiteBlueprints = (text: string): SiteBlueprint[] => openSite(text).pages;
+
+/**
+ * The same string with new names for some entities of one blueprint. `page` counts as `readSiteBlueprints` does, `names` go
+ * by the number of the entity in the list (from 1). The rest of the blueprint and of its book stays as it was.
+ */
+export function renameSiteEntities(text: string, page: number, names: ReadonlyMap<number, string>): string {
+  const { root, pages } = openSite(text);
+  const entities = pages[page]?.blueprint.entities as Array<{ name: string }> | undefined;
+  if (!entities) throw new RangeError(`No blueprint ${page} in the string`);
+  // This JSON was decoded a line above and nobody else holds it: a change in place cannot lose a field.
+  for (const [id, name] of names) entities[id - 1]!.name = name;
+  return encodeBlueprintJson(root as Record<string, unknown>);
 }
 
 const turn = ({ x, y }: Point): Point => ({ x: y === 0 ? 0 : -y, y: x });
