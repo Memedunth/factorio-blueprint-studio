@@ -41,6 +41,10 @@ export function paintTile(surface: MapSurface, grid: SampleGrid): Uint8ClampedAr
   return rgba;
 }
 
+/** `terrainBits` of a rectangle on its own, without the picture. */
+export const groundIn = (surface: MapSurface, { x, y, width, height }: Omit<MapArea, 'id'>): Uint8Array =>
+  terrainBits(surface, surface.sample(x, y, width, height, 1, { trees: true, cliffs: true, wells: true }));
+
 /** What hinders building on each level 0 tile. */
 export function terrainBits(surface: MapSurface, grid: SampleGrid): Uint8Array {
   return Uint8Array.from(grid.tile, (tile, i) => {
@@ -139,8 +143,11 @@ function patchOf(surface: MapSurface, measured: PatchMeasure, starting: boolean)
   };
 }
 
-/** The field of the well that covers the tile. */
+/** The oil field on a tile: between its wells too, as a zoomed out map draws them only roughly. */
 export function fieldAt(surface: MapSurface, x: number, y: number): MapPatch | undefined {
+  const [found] = surface.sample(x, y, 1, 1, 1).resource;
+  // A large ore patch takes long to measure.
+  if (found && !surface.resources[found - 1]!.wells) return undefined;
   const measured = surface.measurePatch(x, y);
   return measured?.wells.length ? patchOf(surface, measured, false) : undefined;
 }

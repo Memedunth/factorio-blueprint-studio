@@ -598,6 +598,7 @@ function MapWorkspace({ catalog, history, isFirst, onHistory, store, createWorke
             if (open !== isAddOpen) setAddOpen(open);
           }}>
             <p className="small muted">{t('map.piecesHint')} <a href={mainPageHref(window.location)}>{t('map.openGenerator')}</a></p>
+            {isBuildable && patches.some(({ places }) => places?.length) && <p className="small muted">{t('map.wellsHint')}</p>}
             <PasteBlueprint label={t('map.piecePaste')} action={t('map.pieceAdd')} offered={offered} onPick={(blueprint: PickedBlueprint) => void addPiece(blueprint)} />
           </Fold>
           {refused === 'piece' && <p className="error-text" role="alert">{t('map.platform')}</p>}
@@ -610,7 +611,6 @@ function MapWorkspace({ catalog, history, isFirst, onHistory, store, createWorke
         <section className="fields more" aria-labelledby="map-patches-heading">
           <Fold name={<span id="map-patches-heading">{t('map.patches')}</span>}>
             {!nearest.length && <p className="small muted" role="status">{t(found ? 'map.patchesNone' : 'map.patchesLoading')}</p>}
-            {isBuildable && patches.some(({ places }) => places?.length) && <p className="small muted">{t('map.wellsHint')}</p>}
             <ul className="map-patches">
               {nearest.map(({ resource, found }) => (
                 <li key={resource.name}>
@@ -761,7 +761,7 @@ function ActivePiece({ piece, layout, report, state, catalog, onMove, onAnswer, 
         {[...counts].map(([problem, count]) => <li key={problem} className="error-text">{t(problemKeys[problem], { count: number(count) })}</li>)}
         {!!report?.shared && <li className="muted">{t('map.shared', { count: number(report.shared) })}</li>}
         {!!report?.trees && <li className="warning-text">{t('map.trees', { count: number(report.trees) })}</li>}
-        {!!report?.ore && <li className="warning-text">{t('map.ore', { count: number(report.ore) })}</li>}
+        {!!report?.ore && !piece.wells && <li className="warning-text">{t('map.ore', { count: number(report.ore) })}</li>}
         {layout.unknown.size > 0 && <li className="warning-text">{t('map.unknown', {
           count: [...layout.unknown.values()].reduce((sum, count) => sum + count, 0), names: [...layout.unknown.keys()].slice(0, 4).join(', ')
         })}</li>}

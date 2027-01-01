@@ -12,8 +12,12 @@ export function buildWellBlock({ resourceId, planet, wells, ground }: WellBlockR
   const errors = createMiningValidation({ resourceId, surfaceId: planet, yields: field.yields }).run(field.blueprint, catalog)
     .filter(({ severity }) => severity === 'error');
   if (errors.length) throw new Error([...new Set(errors.map(({ message }) => message))].join('; '));
+  // The engine does not know where the wells come from; the page does.
+  const unknown = field.issues.find(({ code }) => code === 'MINING_ORE_COVERAGE')?.message;
+  const description = field.blueprint.description?.split('\n').map((line) => unknown && line.startsWith(unknown)
+    ? 'The wells are calculated from the seed of the map. Near a shore a few can stand elsewhere in the game.' : line).join('\n');
   return {
-    text: new BlueprintCodec().encode(field.blueprint, catalog), origin: { x: field.origin.tx, y: field.origin.ty },
+    text: new BlueprintCodec().encode({ ...field.blueprint, ...(description && { description }) }, catalog), origin: { x: field.origin.tx, y: field.origin.ty },
     used: field.drillCount, ratePerSecond: field.ratePerSecond,
     left: field.skipped.map(({ well, reason }) => {
       const { x, y } = places.get(well)!;

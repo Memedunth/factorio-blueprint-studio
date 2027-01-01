@@ -850,7 +850,7 @@ const site = {
   'map.patchesLoading': 'Measuring the patches…',
   'map.patchesNone': 'There is no ore within 500 tiles of the start.',
   'map.wells': 'wells: {count}',
-  'map.wellsHint': 'Click an oil field on the map or in this list, and the site puts pumpjacks on its wells.',
+  'map.wellsHint': 'For pumpjacks on the real wells, click a field with wells on the map or in “Ore near the start”.',
   'map.wellsBuild': 'Put pumpjacks on the wells: {count}',
   'map.wellsBuilding': 'Laying pipes…',
   'map.wellsNone': 'No pumpjack fits on this field: water, cliffs or other buildings are in the way, or a pipe cannot reach the wells.',

@@ -1,5 +1,5 @@
 import { SITE_TERRAIN, siteCell } from '@fbs/engine';
-import type { MapWell, SitePiece, SiteTerrain, SkipReason, WellGround } from '@fbs/engine';
+import type { MapWell, SitePiece, SkipReason, WellGround } from '@fbs/engine';
 
 /** Wells of one field of the map, for `wells.worker.ts`. */
 export interface WellBlockRequest {
@@ -35,21 +35,23 @@ export type WellBlockAnswer = { readonly id: number } & (
 /** Tiles around the wells where a pipe may go round an obstacle. */
 const margin = 12;
 
-/** The tiles around the wells as they are on the map: water, cliffs and what stands there already are not for building. */
-export function wellGround(wells: readonly MapWell[], terrain: SiteTerrain, others: readonly SitePiece[]): WellGround {
-  const tx = Math.min(...wells.map(({ x }) => x)) - margin;
-  const ty = Math.min(...wells.map(({ y }) => y)) - margin;
-  const width = Math.max(...wells.map(({ x }) => x)) + margin + 1 - tx;
-  const height = Math.max(...wells.map(({ y }) => y)) + margin + 1 - ty;
+/** The rectangle of the map a block on these wells can take. */
+export function wellArea(wells: readonly MapWell[]) {
+  const x = Math.min(...wells.map((well) => well.x)) - margin;
+  const y = Math.min(...wells.map((well) => well.y)) - margin;
+  const width = Math.max(...wells.map((well) => well.x)) + margin + 1 - x;
+  const height = Math.max(...wells.map((well) => well.y)) + margin + 1 - y;
+  return { x, y, width, height };
+}
+
+/** Where not to build: water and cliffs by the `SITE_TERRAIN` bits of the area, and what stands there already. */
+export function wellGround({ x: tx, y: ty, width, height }: ReturnType<typeof wellArea>, bits: Uint8Array, others: readonly SitePiece[]): WellGround {
   const obstacle = SITE_TERRAIN.wet | SITE_TERRAIN.cliff;
   const isTaken = (x: number, y: number) => others.some(({ layout, x: left, y: top }) => {
     const cell = siteCell(x - left, y - top);
     return layout.solid.has(cell) || layout.track.has(cell);
   });
-  const blocked = Uint8Array.from({ length: width * height }, (_, i) => {
-    const [x, y] = [tx + i % width, ty + Math.floor(i / width)];
-    return Number(Boolean((terrain(x, y) ?? 0) & obstacle) || isTaken(x, y));
-  });
+  const blocked = bits.map((bit, i) => Number((bit & obstacle) !== 0 || isTaken(tx + i % width, ty + Math.floor(i / width))));
   return { tx, ty, width, height, blocked };
 }
 

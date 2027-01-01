@@ -1,14 +1,13 @@
 import type { DatasetCatalog } from '@fbs/data';
-import { readSiteBlueprints, SITE_TERRAIN } from '@fbs/engine';
+import { readSiteBlueprints } from '@fbs/engine';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { MutableRefObject } from 'react';
-import { useI18n } from '../i18n/I18nProvider';
 import type { MapClient } from './mapClient';
 import type { MapInfo, MapPatch } from './mapProtocol';
 import type { SiteLayouts } from './siteLayouts';
 import type { SavedPiece, SavedSite } from './siteStore';
 import { useMapNames } from './useMapNames';
-import { WellBuilder, wellGround } from './wellBuilder';
+import { wellArea, WellBuilder, wellGround } from './wellBuilder';
 
 /** Wells of a planet where buildings freeze lie in an ocean of ammonia: a field there needs ice platforms and heat first. */
 export function canBuildWells(catalog: DatasetCatalog, planet: string): boolean {
@@ -27,7 +26,6 @@ export function useWellBlocks({ client, info, layouts, latestSite, createWorker,
   createWorker: () => Worker;
   onBuilt: (piece: Omit<SavedPiece, 'id'>) => void;
 }) {
-  const { t } = useI18n();
   const { resourceName } = useMapNames();
   const [field, setField] = useState<MapPatch>();
   const [progress, setProgress] = useState<Progress>({ status: 'idle' });
@@ -47,14 +45,14 @@ export function useWellBlocks({ client, info, layouts, latestSite, createWorker,
     setProgress({ status: 'idle' });
   }, []);
 
-  /** The field under a click: one of those measured near the start, or the one whose well was hit. */
+  /** The field under a click: one of those measured near the start, or any other the generator knows there. */
   const pickField = (tile: { x: number; y: number }, patches: readonly MapPatch[]) => {
     const near = patches.find(({ places, x, y, width, height }) => places?.length && Math.abs(tile.x - x) * 2 <= width && Math.abs(tile.y - y) * 2 <= height);
     chooseField(near);
-    if (near || !client || !((client.bitsAt(tile.x, tile.y) ?? 0) & SITE_TERRAIN.well)) return;
+    if (near || !client) return;
     const mine = turn.current;
     client.field(tile.x, tile.y).then((patch) => {
-      if (turn.current === mine) chooseField(patch);
+      if (patch && turn.current === mine) chooseField(patch);
     }, () => undefined);
   };
 
@@ -65,14 +63,13 @@ export function useWellBlocks({ client, info, layouts, latestSite, createWorker,
     const { settings } = latestSite.current;
     setProgress({ status: 'building' });
     const { places: wells } = patch;
-    // The ground is known only where the map was drawn in full detail.
-    const empty = wellGround(wells, () => 0, []);
-    await client.load({ x0: empty.tx, y0: empty.ty, x1: empty.tx + empty.width, y1: empty.ty + empty.height });
+    const area = wellArea(wells);
+    const bits = await client.ground(area);
     const { base, pieces } = latestSite.current;
     const others = [...(base ? [base] : []), ...pieces].map((piece) => ({ layout: layouts.of(piece).layout, x: piece.x, y: piece.y }));
     // Names are the same as in the game data.
     const resourceId = resource.name.replaceAll('_', '-');
-    const answer = await builder.current.build({ resourceId, planet: settings.planet, wells, ground: wellGround(wells, client.bitsAt, others) });
+    const answer = await builder.current.build({ resourceId, planet: settings.planet, wells, ground: wellGround(area, bits, others) });
     if (turn.current !== mine || latestSite.current.settings !== settings) return;
     if ('failure' in answer) {
       setProgress(answer.failure === 'broken' ? { status: 'broken', message: answer.message } : { status: 'none-usable' });
@@ -80,7 +77,7 @@ export function useWellBlocks({ client, info, layouts, latestSite, createWorker,
     }
     const { block: { text, origin, ...built } } = answer;
     const [{ blueprint }] = readSiteBlueprints(text) as [ReturnType<typeof readSiteBlueprints>[number]];
-    const label = `${resourceName(resource.name)} · ${t('map.wells', { count: built.used })}`;
+    const label = `${resourceName(resource.name)} × ${built.used}`;
     const { layout } = layouts.of({ id: 'new', label, blueprint, turns: 0 });
     const home = { x: origin.x + layout.origin.x, y: origin.y + layout.origin.y };
     chooseField(undefined);

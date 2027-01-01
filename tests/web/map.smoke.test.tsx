@@ -78,6 +78,10 @@ class OilMapWorker extends SmallMapWorker {
       answer({ type: 'done', generation, id: request.id, result: { type: 'patches', patches: [
         { resource: 0, x: 18, y: 22, amount: 4, wells: 3, places, starting: false, width: 18, height: 8 }
       ] } });
+    } else if (request.job.type === 'ground') {
+      answer({ type: 'done', generation, id: request.id, result: { type: 'ground', bits: new Uint8Array(request.job.width * request.job.height) } });
+    } else if (request.job.type === 'ores') {
+      answer({ type: 'done', generation, id: request.id, result: { type: 'ores', ores: Object.fromEntries(request.job.areas.map(({ id }) => [id, { 'crude-oil': 9 }])) } });
     } else super.postMessage(request);
   }
 }
@@ -159,6 +163,19 @@ describe('map page', () => {
     await waitFor(async () => expect((await store.load({ seed: 77, planet: 'nauvis', game: '2.1' }))?.pieces.map(({ wells }) => wells?.used)).toEqual([2]), { timeout: 3000 });
     for (let steps = 0; steps < 3; steps++) fireEvent.click(screen.getByRole('button', { name: 'Undo (Ctrl+Z)' }));
     expect(screen.getByText('New blocks: 0')).toBeTruthy();
+  });
+
+  it('offers the real wells to a block that lacks oil', { timeout: 20_000 }, async () => {
+    open('/?map=77', () => new OilMapWorker() as unknown as Worker);
+    await screen.findByLabelText('Block or workshop blueprint');
+    paste('Block or workshop blueprint', blueprint('Refinery', [
+      entity('oil-refinery', 2.5, 2.5, { recipe: 'basic-oil-processing' }), ...[1.5, 3.5].map((x) => entity('pipe', x, 5.5))
+    ]));
+    await screen.findByRole('region', { name: 'What is missing' });
+    const needs = section('What is missing');
+    fireEvent.click(await needs.findByRole('button', { name: 'Put pumpjacks on this field' }, { timeout: 10_000 }));
+    expect(await section('Blocks and workshops').findByText(/^Pumpjacks stand on 2 of 3 wells/, {}, { timeout: 10_000 })).toBeTruthy();
+    await waitFor(() => expect(needs.queryByText('Crude oil')).toBeNull(), { timeout: 5000 });
   });
 
   it('shows the map of a seed and moves the address to another one', { timeout: 20_000 }, async () => {

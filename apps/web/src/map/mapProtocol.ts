@@ -44,8 +44,10 @@ export type MapJob =
   | { readonly type: 'tile'; readonly level: number; readonly cx: number; readonly cy: number }
   /** Deposits whose centre lies in a row band: Workers split the map among themselves. */
   | { readonly type: 'patches'; readonly x0: number; readonly y0: number; readonly x1: number; readonly y1: number }
-  /** The oil field that has a well on the tile. */
+  /** The oil field on a tile. */
   | { readonly type: 'field'; readonly x: number; readonly y: number }
+  /** What hinders building in a rectangle. */
+  | { readonly type: 'ground'; readonly x: number; readonly y: number; readonly width: number; readonly height: number }
   | { readonly type: 'anchor'; readonly base: AnchorBase; readonly map: AnchorMap }
   /** What lies under the drills. */
   | { readonly type: 'ores'; readonly areas: readonly MapArea[] }
@@ -64,6 +66,8 @@ export type MapJobResult =
   | MapTileResult
   | { readonly type: 'patches'; readonly patches: readonly MapPatch[] }
   | { readonly type: 'field'; readonly patch: MapPatch | undefined }
+  /** The `SITE_TERRAIN` bits, row by row. */
+  | { readonly type: 'ground'; readonly bits: Uint8Array }
   | { readonly type: 'anchor'; readonly anchor: BaseAnchor | undefined }
   | { readonly type: 'ores'; readonly ores: AreaOres }
   | { readonly type: 'shore'; readonly at: { readonly x: number; readonly y: number } | undefined };

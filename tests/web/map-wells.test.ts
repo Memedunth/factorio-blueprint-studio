@@ -5,12 +5,13 @@ import type { SiteLayout, SitePiece } from '@fbs/engine';
 import { MapSurface } from '@fbs/mapgen';
 import type { MapGenData } from '@fbs/mapgen';
 import { describe, expect, it } from 'vitest';
-import { fieldAt, patchesIn, terrainBits } from '../../apps/web/src/map/mapPainter';
+import { fieldAt, groundIn, patchesIn, sampleTile, terrainBits } from '../../apps/web/src/map/mapPainter';
+import { mapTileSize } from '../../apps/web/src/map/mapProtocol';
 import type { MapPatch } from '../../apps/web/src/map/mapProtocol';
 import { defaultMapSettings, mapGenOptions } from '../../apps/web/src/map/mapSettings';
 import { SiteChecks } from '../../apps/web/src/map/siteLayouts';
 import { answerWellBlock, buildWellBlock } from '../../apps/web/src/map/wellBlock';
-import { wellGround } from '../../apps/web/src/map/wellBuilder';
+import { wellArea, wellGround } from '../../apps/web/src/map/wellBuilder';
 
 const data = JSON.parse(readFileSync('packages/mapgen/data/2.1.json', 'utf8')) as MapGenData;
 const catalog = await loadSpaceAgeCatalog();
@@ -24,12 +25,14 @@ function fieldsOf(surface: MapSurface, radius = 500): MapPatch[] {
 }
 /** Terrain of the map around the field, as the page has it. */
 function terrainOf(surface: MapSurface, { places }: MapPatch) {
-  const { tx, ty, width, height } = wellGround(places!, () => 0, []);
-  const bits = terrainBits(surface, surface.sample(tx, ty, width, height, 1, { trees: true, cliffs: true, wells: true }));
-  return (x: number, y: number) => x >= tx && y >= ty && x < tx + width && y < ty + height ? bits[(y - ty) * width + x - tx] : undefined;
+  const area = wellArea(places!);
+  const bits = groundIn(surface, area);
+  const at = (x: number, y: number) => x >= area.x && y >= area.y && x < area.x + area.width && y < area.y + area.height
+    ? bits[(y - area.y) * area.width + x - area.x] : undefined;
+  return { area, bits, at };
 }
 function build(field: MapPatch, terrain: ReturnType<typeof terrainOf>, others: readonly SitePiece[] = [], planet = 'nauvis', resourceId = 'crude-oil') {
-  const block = buildWellBlock({ resourceId, planet, wells: field.places!, ground: wellGround(field.places!, terrain, others) }, catalog);
+  const block = buildWellBlock({ resourceId, planet, wells: field.places!, ground: wellGround(terrain.area, terrain.bits, others) }, catalog);
   const [{ blueprint }] = readSiteBlueprints(block.text) as [ReturnType<typeof readSiteBlueprints>[number]];
   const layout = siteLayout(blueprint, { catalog, footprints: buildingFootprints });
   return { block, blueprint, layout, x: block.origin.x + layout.origin.x, y: block.origin.y + layout.origin.y };
@@ -60,11 +63,21 @@ describe('pumpjacks on the wells of a seed', () => {
       const used = field.places!.filter((well) => !block.left.some((skip) => skip.x === well.x && skip.y === well.y));
       expect(block.ratePerSecond, name).toBeCloseTo(used.reduce((sum, { amount }) => sum + amount / 30_000, 0), 6);
       // `buildWellBlock` runs the full validation: one pipe network to the port, power for all, no overlaps.
-      const report = new SiteChecks().run([{ id: 'wells', layout, x, y }], undefined, terrain, 0).get('wells')!;
+      const report = new SiteChecks().run([{ id: 'wells', layout, x, y }], undefined, terrain.at, 0).get('wells')!;
       expect([report.blocked, report.unchecked], name).toEqual([[], 0]);
     }
     expect(left).toEqual({ blocked: 0, overlap: expect.any(Number) as number, unreachable: 0, unpowered: 0 });
     expect(left.overlap).toBeGreaterThan(0);
+  });
+
+  it('sees the same ground as the pictures of the map', () => {
+    const surface = surfaceOf(seeds[0]!);
+    const { area, at } = terrainOf(surface, fieldsOf(surface).find((field) => terrainOf(surface, field).bits.some((bit) => bit & SITE_TERRAIN.cliff))!);
+    const [cx, cy] = [Math.floor(area.x / mapTileSize), Math.floor(area.y / mapTileSize)];
+    const inside = [...terrainBits(surface, sampleTile(surface, 0, cx, cy))].map((bit, i) =>
+      ({ bit, here: at(cx * mapTileSize + i % mapTileSize, cy * mapTileSize + Math.floor(i / mapTileSize)) })).filter(({ here }) => here !== undefined);
+    expect(inside.map(({ here }) => here)).toEqual(inside.map(({ bit }) => bit));
+    expect(inside.some(({ bit }) => bit & SITE_TERRAIN.cliff)).toBe(true);
   });
 
   it('gives the same bytes again, and the codec reads its own blueprint', () => {
@@ -83,7 +96,7 @@ describe('pumpjacks on the wells of a seed', () => {
     const whole = build(field, terrain);
     const [first] = field.places!;
     // The same block standing there takes the place of every well.
-    const ground = wellGround(field.places!, terrain, [whole]);
+    const ground = wellGround(terrain.area, terrain.bits, [whole]);
     expect(answerWellBlock({ id: 3, resourceId: 'crude-oil', planet: 'nauvis', wells: field.places!, ground }, catalog)).toEqual({ id: 3, failure: 'none-usable' });
     // One building on one well costs that well alone.
     const furnace = siteLayout({ version: 562954250027018, entities: [{ entity_number: 1, name: 'stone-furnace', position: { x: 1, y: 1 } }] },
@@ -92,13 +105,14 @@ describe('pumpjacks on the wells of a seed', () => {
     expect(block.left.filter(({ reason }) => reason === 'blocked').map(({ x, y }) => [x, y])).toEqual([[first!.x, first!.y]]);
   });
 
-  it('finds a field far from the start by a click on its well', () => {
+  it('finds a field far from the start by a click on it', () => {
     const surface = surfaceOf(7919);
     const far = fieldsOf(surface, 900).find(({ x, y }) => Math.hypot(x, y) > 700)!;
     const [{ x, y }] = far.places as [{ x: number; y: number }];
     expect(fieldAt(surface, x + 1, y - 1)?.places).toEqual(far.places);
-    const empty = surface.sample(0, 0, 1, 1, 1, { wells: true }).resource[0];
-    expect([empty, fieldAt(surface, 0, 0)]).toEqual([0, undefined]);
-    expect((terrainOf(surface, far)(x, y) ?? 0) & SITE_TERRAIN.well).toBeTruthy();
+    expect(fieldAt(surface, 0, 0)).toBeUndefined();
+    const ore = surface.resourcePatches(-200, -200, 200, 200).find(({ resource }) => !surface.resources[resource]!.wells)!;
+    expect(fieldAt(surface, Math.round(ore.x), Math.round(ore.y))).toBeUndefined();
+    expect((terrainOf(surface, far).at(x, y) ?? 0) & SITE_TERRAIN.well).toBeTruthy();
   });
 });
