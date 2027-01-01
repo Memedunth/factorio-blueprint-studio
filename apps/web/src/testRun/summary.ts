@@ -25,8 +25,8 @@ export interface ProductSummary {
   readonly rate: number;
   /** A share of the plan; without a plan there is none. */
   readonly share?: number;
-  /** `short` and `more` only beyond the error of the model. */
-  readonly standing: 'none' | 'short' | 'asPlanned' | 'more' | 'noPlan';
+  /** `short` and `more` only beyond the error of the model. `surplus`: a by-product that has to go; no plan is missed when less of it comes out. */
+  readonly standing: 'none' | 'short' | 'asPlanned' | 'more' | 'noPlan' | 'surplus';
   /** The minute in which the first item came out. */
   readonly firstMinute?: number;
   /** From here on it kept its final rate; only when the whole factory settled. */
@@ -77,13 +77,13 @@ function steadyFrom(series: readonly number[], rate: number): number | undefined
   return undefined;
 }
 
-function productOf({ itemId, planned, rate, series }: Report['outputs'][number], isSettled: boolean): ProductSummary {
+function productOf({ itemId, planned, rate, surplus, series }: Report['outputs'][number], isSettled: boolean): ProductSummary {
   const share = planned > 0 ? rate / planned : undefined;
   const first = series.findIndex((value) => value > 0);
   const steady = isSettled ? steadyFrom(series, rate) : undefined;
   return {
     itemId, planned, rate, ...(share !== undefined && { share }),
-    standing: !rate ? 'none' : share === undefined ? 'noPlan' : share < 1 - modelError ? 'short' : share > 1 + modelError ? 'more' : 'asPlanned',
+    standing: surplus ? 'surplus' : !rate ? 'none' : share === undefined ? 'noPlan' : share < 1 - modelError ? 'short' : share > 1 + modelError ? 'more' : 'asPlanned',
     ...(first >= 0 && { firstMinute: first + 1 }), ...(steady !== undefined && { steadyMinute: Math.max(steady, first + 1) }),
     ...chartPoints(series, planned || rate)
   };
@@ -110,14 +110,15 @@ function machineWaits(machines: Report['machines']): MachineWait[] {
     .sort((a, b) => starved(b) - starved(a) || a.working - b.working || (a.recipeId < b.recipeId ? -1 : 1));
 }
 
-const order: Readonly<Record<ProductSummary['standing'], number>> = { none: 0, short: 1, asPlanned: 2, noPlan: 3, more: 4 };
+const order: Readonly<Record<ProductSummary['standing'], number>> = { none: 0, short: 1, asPlanned: 2, noPlan: 3, more: 4, surplus: 5 };
 
 /** The report of the engine in the terms of the page. */
 export function summarise({ report }: Pick<TestRunResult, 'report'>): TestRunSummary {
   const { outputs, complete, settled, measuredSeconds, shortfall } = report;
   const products = outputs.map((output) => productOf(output, settled)).sort((a, b) => order[a.standing] - order[b.standing] || (a.standing === 'short' ? a.share! - b.share! : 0));
   const isShort = products.some(({ standing, planned }) => standing === 'short' || (standing === 'none' && planned > 0));
-  const verdict = !measuredSeconds ? 'cutEarly' : !products.length ? 'noProduct' : products.every(({ rate }) => !rate) ? 'nothing'
+  const asked = products.filter(({ standing }) => standing !== 'surplus');
+  const verdict = !measuredSeconds ? 'cutEarly' : !products.length ? 'noProduct' : asked.length && asked.every(({ rate }) => !rate) ? 'nothing'
     : isShort ? 'short' : products.some(({ standing }) => standing !== 'noPlan') ? 'asPlanned' : 'unclear';
   return {
     verdict, flows: !complete ? 'cut' : settled ? 'settled' : 'waves', products,

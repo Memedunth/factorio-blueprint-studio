@@ -103,6 +103,16 @@ describe('summary', () => {
     expect(summarise({ report: reportOf(1, { outputs }) }).products.map(({ itemId }) => itemId)).toEqual(['rail', 'car', 'stone', 'pipe']);
   });
 
+  it('calls no by-product short: less of it to take away is no fault', () => {
+    const outputs = [{ itemId: 'stone', planned: 0.1, rate: 0, surplus: true, series: [] }, { itemId: 'steel-furnace', planned: 1, rate: 1, series: [] }] as unknown as Report['outputs'];
+    expect(summarise({ report: reportOf(1, { outputs }) })).toMatchObject({
+      verdict: 'asPlanned', products: [{ itemId: 'steel-furnace', standing: 'asPlanned' }, { itemId: 'stone', standing: 'surplus' }]
+    });
+    // The factory gives nothing but stone.
+    const dead = [{ ...outputs[0]!, rate: 1 }, { ...outputs[1]!, rate: 0 }] as Report['outputs'];
+    expect(summarise({ report: reportOf(0, { outputs: dead }) }).verdict).toBe('nothing');
+  });
+
   it('joins minutes of long runs and of rare products', () => {
     const product = (planned: number, count: number) => summarise({ report: reportOf(1, { outputs: [{ itemId: 'car', planned, rate: planned, series: minutes(count, () => planned) }] }) }).products[0]!;
     expect([product(1, 360).binMinutes, product(1, 360).points.length]).toEqual([5, 72]);

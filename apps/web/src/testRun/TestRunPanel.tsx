@@ -204,6 +204,7 @@ function Products({ products, flows, isPasted, text, time, rate, percent }: {
                 <div><dt>{text('product.first')}</dt><dd>{within(firstMinute, text('product.never'))}</dd></div>
                 {standing !== 'none' && <div><dt>{text('product.steady')}</dt><dd>{within(steadyMinute, text(flows === 'settled' ? 'product.never' : 'product.notSteady'))}</dd></div>}
               </dl>
+              {standing === 'surplus' && <p className="small muted">{text('product.surplus')}</p>}
               {standing !== 'none' && points.length > 1 && <>
                 <OutputChart product={product} levelLabel={planned > 0 ? plan : text('chart.most')} time={time} rate={show}
                   label={text(planned > 0 ? 'chart.alt' : 'chart.altNoPlan', { item: item(itemId), time: time(points.at(-1)!.minute), plan, planned: show(planned), end: run })} />

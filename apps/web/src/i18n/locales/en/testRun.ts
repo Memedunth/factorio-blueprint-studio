@@ -60,6 +60,7 @@ const testRun = {
   'product.asFull': 'at full speed',
   'product.none': 'nothing',
   'product.share': '{rate} ({percent})',
+  'product.surplus': 'A by-product to take away. How much of it comes out does not matter, as long as its belt never fills up.',
   'product.first': 'First product',
   'product.steady': 'Reached its rate',
   'product.within': 'in {time}',
