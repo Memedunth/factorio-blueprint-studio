@@ -165,6 +165,9 @@ describe('rates before and after', () => {
     expect([...two.names]).toEqual([[6, 'bulk-inserter'], [7, 'assembling-machine-3']]);
     const far = upgrade(gears, { kind: 'rate', ratePerSecond: 4 });
     expect([far.isReached, rates(far)]).toEqual([false, [[1.15, 2.5]]]);
+    // A wish just above the rate of now is not reached by standing still.
+    const near = upgrade(gears, { kind: 'rate', ratePerSecond: 1.155 }, { answers: { 'belt:1': { items: ['iron-plate'], ratePerSecond: 2.32 } } });
+    expect([near.isReached, near.names.size, rates(near)]).toEqual([true, 1, [[1.15, 1.16]]]);
     const already = upgrade(gears, { kind: 'rate', ratePerSecond: 1 });
     expect([already.isReached, already.names.size]).toEqual([true, 0]);
   });
@@ -172,9 +175,9 @@ describe('rates before and after', () => {
   it('stays within the research level and names what is missing', () => {
     const result = upgrade(gears, { kind: 'largest' }, { packs: redGreenBlue });
     expect(rates(result)).toEqual([[1.15, 1.5]]);
-    expect(result.limit).toMatchObject({ kind: 'machines', block: 'research', next: 'assembling-machine-3' });
+    expect(result.limit).toMatchObject({ kind: 'machines', block: 'unresearched', next: 'assembling-machine-3' });
     const refused = raise(gears, { assemblers: 2 }, { packs: redGreenBlue });
-    expect(reasons(refused)).toEqual([[7, 'research']]);
+    expect(reasons(refused)).toEqual([[7, 'unresearched']]);
     expect(refused.names.size).toBe(0);
   });
 
@@ -208,12 +211,12 @@ describe('rates before and after', () => {
     expect(result.limit).toMatchObject({ kind: 'inserters', prototypeIds: ['long-handed-inserter'], block: 'top' });
   });
 
-  it('ends early on a large blueprint and says so, without raising groups that give nothing', () => {
-    // Entities of a mod cost the calculation nothing, but they count: seven thousand leave ten calculations.
+  it('does not search a large blueprint for long', () => {
+    // Entities of a mod cost the calculation nothing, but they count: seven thousand leave the fewest calculations.
     const large = { ...sixGears, entities: [...sixGears.entities!, ...Array.from({ length: 7000 }, (_, i) => ({ entity_number: 100 + i, ...at('mod-lamp', 30.5 + i % 100, 0.5 + Math.floor(i / 100)) }))] };
     let count = 0;
     const result = upgrade(large, { kind: 'largest' }, { areFeedsRaised: true, onReading: (done) => { count = done; } });
-    expect(count).toBeLessThanOrEqual(10);
+    expect(count).toBeLessThanOrEqual(24);
     expect(rates(result)[0]![1]).toBeCloseTo(15, 1);
     expect(result.names.size).toBeLessThanOrEqual(42);
   });

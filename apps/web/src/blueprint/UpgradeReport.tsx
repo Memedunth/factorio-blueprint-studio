@@ -52,8 +52,11 @@ export function UpgradeReport({ upgrade, request, before, isRough, amounts, onSh
   const { graphics } = useGameAssets();
   const limitLine = useLimitLine(before);
   const resultLine = useResultLine(amounts);
-  const { rates, steps, parts, refusals, isReached, isCut, mixedArms, extraPowerMW, productId, limit } = upgrade;
+  const { rates, steps, parts, refusals, isReached, isCut, mostRate = 0, mixedArms, extraPowerMW, productId, limit } = upgrade;
   const { goal, areFeedsRaised } = request;
+  const most = productId === undefined ? '' : `${amounts.rate(mostRate)} ${amounts.unit(productId)}`;
+  /** More than the search found before it had to stop. */
+  const isMore = mostRate > (steps.at(-1)?.ratePerSecond ?? mostRate) * 1.02;
   const change = (old: number, now: number) => {
     if (amounts.rate(old) === amounts.rate(now)) return '—';
     const size = amounts.rate(Math.abs(now - old));
@@ -83,9 +86,9 @@ export function UpgradeReport({ upgrade, request, before, isRough, amounts, onSh
       <h3 id="upgrade-result-heading">{resultLine(upgrade)}</h3>
       {productId !== undefined && <p>{limitLine(upgrade, areFeedsRaised)}</p>}
       {limit && limit.entityIds.length > 0 && <button type="button" className="link-button" onClick={() => onShow({ entityIds: limit.entityIds })}>{t('analysis.show')}</button>}
-      {goal.kind === 'rate' && isReached === false && productId !== undefined && <p className="warning-text">{t('upgrade.unreached', { rate: `${amounts.rate(goal.ratePerSecond)} ${amounts.unit(productId)}` })}</p>}
+      {goal.kind === 'rate' && isReached === false && productId !== undefined && <p className="warning-text">{t('upgrade.unreached', { rate: `${amounts.rate(goal.ratePerSecond)} ${amounts.unit(productId)}`, most })}</p>}
       {isRough && <p className="warning-text">{t('upgrade.rough')}</p>}
-      {isCut && <p className="warning-text">{t('upgrade.cut')}</p>}
+      {isCut && <p className="warning-text">{t(isMore ? 'upgrade.cutMore' : 'upgrade.cut', { most })}</p>}
       {mixedArms > 0 && <p className="warning-text">{t('upgrade.mixed', { count: number(mixedArms) })}</p>}
       {rates.length > 0 && <table className="report-table report-table--wide">
         <caption>{t('upgrade.rates')}</caption>
@@ -129,7 +132,7 @@ export function UpgradeReport({ upgrade, request, before, isRough, amounts, onSh
           </li>
         );
       })}</ul>
-      <p className="small muted">{t('upgrade.tilesNote')}</p>
+      <p className="small muted">{t('upgrade.tilesNote')}{refusals.some(({ meets }) => meets) && ` ${t('upgrade.tilesMeet')}`}</p>
     </section>}
   </>;
 }

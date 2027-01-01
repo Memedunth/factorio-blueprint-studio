@@ -32,6 +32,7 @@ export * from './siteMap/blueprintAnalysis.js';
 export * from './upgrade/upgradeRungs.js';
 export * from './upgrade/upgradeChecks.js';
 export * from './upgrade/blueprintUpgrade.js';
+export type { UpgradeLimit } from './upgrade/upgradeScene.js';
 export * from './solvers/machineSelection.js';
 export * from './solvers/suppliedItems.js';
 export * from './segmenters/simpleSegmenter.js';

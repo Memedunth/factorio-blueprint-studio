@@ -9,9 +9,9 @@ import { siteCell } from '../siteMap/siteLayout.js';
 /**
  * `footprint`: takes other tiles. `recipe`: cannot make what is set. `modules`: has fewer slots than modules are in.
  * `fluids`: the pipe openings are elsewhere. `reach`: the arm reaches another tile. `tunnel`: with the longer reach an
- * underground belt would meet another end. `research`: not researched.
+ * underground belt would meet another end. `unresearched`: not researched.
  */
-export type RefusalReason = 'footprint' | 'recipe' | 'modules' | 'fluids' | 'reach' | 'tunnel' | 'research';
+export type RefusalReason = 'footprint' | 'recipe' | 'modules' | 'fluids' | 'reach' | 'tunnel' | 'unresearched';
 
 /** A building that stays as it is, because its replacement would break the blueprint. */
 export interface UpgradeRefusal {
