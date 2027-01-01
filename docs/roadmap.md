@@ -51,7 +51,8 @@ on the size of a blueprint and a choice of sides for inputs and outputs; quality
 - The upgrade in place uses the same model. It leaves an underground belt as it is when a newly raised end would stand
   between its ends, because nobody has measured what the game does then. Modules are not added to the new slots of a better
   assembler. Parts that do the same job are raised together (machines of one recipe, one connected belt line), even where a
-  few of them would do. Where two ingredients are short at once, the model can show a loss or a gain of about 3 % that is not real.
+  few of them would do. Where two ingredients are short at once, the model can show a
+  loss or a gain of a few percent that is not real.
 - Oil wells on the site stand on a regular grid, not at the positions of a real field.
 - Game data is from 2.1.28. Some older measurements were made on 2.1.25, whose recipes and machines are the same.
 

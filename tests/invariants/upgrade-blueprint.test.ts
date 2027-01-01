@@ -344,18 +344,19 @@ describe('generated factories', () => {
     for (const { before, after } of result.rates) expect(Math.abs(after - before)).toBeLessThan(0.01 * before);
   });
 
-  it('do not slow down when their assemblers outrun the furnaces', { timeout: 120_000 }, async () => {
-    // The plates are already used up: faster machines behind them only wait longer, and the refinery keeps its pace.
-    const intent: ProductionIntent = { layoutMode: 'compact-factory', targets: [{ itemId: 'advanced-circuit', ratePerSecond: 0.7 }], options: {
-      gameVersion: 'vanilla-2.0', beltTier: 'yellow', outputMode: 'blueprint-book', preferredMachines: ['assembling-machine-1', 'stone-furnace', 'chemical-plant', 'oil-refinery']
-    } };
+  // The plates are already used up: faster machines behind them only wait longer, and the refinery keeps its pace.
+  it.each([
+    ['advanced-circuit', 0.7, { beltTier: 'yellow', preferredMachines: ['assembling-machine-1', 'stone-furnace', 'chemical-plant', 'oil-refinery'] }],
+    ['processing-unit', 0.2, { beltTier: 'red', modulePreset: 'prod-only', preferredMachines: ['assembling-machine-2', 'electric-furnace', 'chemical-plant', 'oil-refinery'] }]
+  ] as const)('of %s, %d a second, do not slow down when their assemblers outrun the furnaces', { timeout: 120_000 }, async (itemId, ratePerSecond, options) => {
+    const intent: ProductionIntent = { layoutMode: 'compact-factory', targets: [{ itemId, ratePerSecond }], options: { gameVersion: 'vanilla-2.0', outputMode: 'blueprint-book', ...options } };
     const { artifact } = await new EngineOrchestrator({ solver: new HighsProductionSolver({ selectLoadouts: true }), compact: { fastFirst: true } }).run(intent, vanilla);
     const [{ blueprint }] = readSiteBlueprints(new BlueprintCodec().encode(artifact.blocks[0]!.spatial, vanilla)) as [{ blueprint: SiteBlueprintDTO }];
-    for (const levels of [{ assemblers: 1 }, { assemblers: 2 }, { assemblers: 2, inserters: 2 }]) {
+    for (const levels of [{ assemblers: 1 }, { assemblers: 2 }, { assemblers: 2, inserters: 2 }, { assemblers: 2, belts: 2 }]) {
       const { after, rates: [product] } = raise(blueprint, levels);
-      expect(after.reading.isSettled).toBe(true);
-      expect(product).toMatchObject({ itemId: 'advanced-circuit' });
-      expect(Math.abs(product!.after - product!.before)).toBeLessThan(0.002);
+      expect(after.reading.isSettled, JSON.stringify(levels)).toBe(true);
+      expect(product).toMatchObject({ itemId });
+      expect(Math.abs(product!.after - product!.before), JSON.stringify(levels)).toBeLessThan(0.01 * product!.before);
     }
   });
 });

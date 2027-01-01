@@ -78,21 +78,22 @@ function shareInTurn(amount: number, limits: readonly number[], first: readonly 
  * refinery makes no more heavy oil than is cracked. An estimate, not a tick simulation.
  *
  * Where there is too little for both outputs of a splitter, its priority side is served first if the rates then settle;
- * otherwise the outputs share evenly, as without a priority. Where that swings too, the rounds go in smaller steps.
+ * otherwise the outputs share evenly, as without a priority. Rounds that swing are tried again in smaller steps. They can
+ * then rest too low, where two machines wait for each other, which a real base does not do: the busier result counts.
  */
 export function settleFlows(problem: FlowProblem): FlowResult {
-  const ways = problem.arcs.some(({ fillsFirst }) => fillsFirst) ? [true, false] : [false];
-  let last: FlowResult;
-  for (const step of [1, SLOW_STEP]) {
-    for (const usesPriority of ways) {
-      last = settleRounds(problem, usesPriority, step < 1 ? SLOW_ROUNDS : usesPriority ? PRIORITY_ROUNDS : MAX_ROUNDS, step);
-      if (last.isSettled) return last;
-    }
-  }
-  return last!;
+  const hasPriority = problem.arcs.some(({ fillsFirst }) => fillsFirst);
+  const ranked = hasPriority && settleRounds(problem, true, PRIORITY_ROUNDS);
+  if (ranked && ranked.isSettled) return ranked;
+  const quick = settleRounds(problem, false, MAX_ROUNDS);
+  const even = quick.isSettled ? quick : settleRounds(problem, false, SLOW_ROUNDS, SLOW_STEP);
+  if (!hasPriority) return even;
+  const slow = settleRounds(problem, true, SLOW_ROUNDS, SLOW_STEP);
+  const busy = ({ work }: FlowResult) => work.reduce((all, share) => all + share, 0);
+  return slow.isSettled && (!even.isSettled || busy(slow) > busy(even)) ? slow : even;
 }
 
-function settleRounds({ places, beltLimits, groupLimits, arcs, machines }: FlowProblem, usesPriority: boolean, rounds: number, step: number): FlowResult {
+function settleRounds({ places, beltLimits, groupLimits, arcs, machines }: FlowProblem, usesPriority: boolean, rounds: number, step = 1): FlowResult {
   const count = places.length;
   const total = count + machines.length;
   const inOf: number[][] = Array.from({ length: total }, () => []);
