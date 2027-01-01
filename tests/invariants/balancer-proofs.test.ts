@@ -1,4 +1,5 @@
 import { balancers } from '@fbs/data';
+import type { BalancerDesign } from '@fbs/data';
 import { describe, expect, it } from 'vitest';
 import { BalancerSimulation, maximumFlow, portSets, readNetwork } from '../support/balancerModel.js';
 
@@ -72,4 +73,30 @@ describe.each(balancers)('balancer $id', (design) => {
       expect(stated).toBeGreaterThan(actual - 0.0011);
     }
   }, 120_000);
+});
+
+describe('the belt model of the proofs', () => {
+  const design = balancers.find(({ id }) => id === '4-4')!;
+  const withEntities = (entities: BalancerDesign['entities']): BalancerDesign => ({ ...design, entities });
+
+  it('refuses a design that leaks, loses a belt or side-loads one', () => {
+    for (let index = 0; index < design.entities.length; index++) {
+      expect(() => readNetwork(withEntities(design.entities.filter((_, other) => other !== index))), `without entity ${index}`).toThrow(design.id);
+    }
+    // A free tile next to a belt: a belt put there has no feeder.
+    const used = new Set(design.entities.flatMap(([kind, x, y, dir]) => kind === 2 ? [`${x},${y}`, dir! % 2 ? `${x},${y! + 1}` : `${x! + 1},${y}`] : [`${x},${y}`]));
+    const free = Array.from({ length: design.width * design.height }, (_, tile) => [tile % design.width, Math.floor(tile / design.width)]).filter(([x, y]) => !used.has(`${x},${y}`));
+    for (const [x, y] of free) for (const dir of [0, 1, 2, 3]) expect(() => readNetwork(withEntities([...design.entities, [0, x!, y!, dir]]))).toThrow(design.id);
+  });
+
+  it('sees that one splitter less breaks the equal shares', () => {
+    // Three outputs of a tree of two splitters: a half and two quarters.
+    const tree: BalancerDesign = {
+      ...design, id: 'tree', inputs: 1, outputs: 3, width: 3, height: 3, in: [[1, 2, 2]], out: [[0, 0, 0], [1, 0, 0], [2, 0, 0]],
+      entities: [[2, 1, 2, 0], [0, 2, 1, 0], [0, 2, 0, 0], [2, 0, 0, 0], [0, 1, 1, 0]]
+    };
+    const simulation = new BalancerSimulation(readNetwork(tree));
+    simulation.run([1], [1, 1, 1], false);
+    expect([...simulation.delivered].map((flow) => Number(flow.toFixed(6)))).toEqual([0.25, 0.25, 0.5]);
+  });
 });
