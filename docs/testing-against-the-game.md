@@ -51,6 +51,12 @@ feeds exactly the planned amount. A compact research factory that gives its full
 **Recovery is a separate question.** Another mode blocks the outputs and opens them again. One factory looked fine 10 and 30
 minutes after that and failed at 60: it had started to oscillate.
 
+**Taking less is a test too.** Some factories on Vulcanus and one for rocket fuel met their plan for hours and stopped for good when the
+player took only half of it: a by-product had no way out any more. A model of single items found them, and the game agreed to the
+letter. The stand can now close the outputs for a while or take a part.
+
+**Anybody can be this judge.** The headless server of Factorio is free, and the stand runs on it.
+
 ## Same idea, applied to the code
 
 The slow parts, route search and the validators among them, exist twice: in TypeScript and in Rust compiled to WebAssembly. The

@@ -6,10 +6,9 @@ What works, what comes next and what is known to be broken. Measurements are in 
 
 - **Belt factories.** All 184 base-game items with a buildable recipe: one compact factory, a main bus or separate workshops.
 - **Railway city blocks.** Seven junctions, six styles, stations, signals, trains, schedules and refuelling.
-- **Malls.** 73 of 79 items that players keep in stock, with a chest limit for each. Calculated, not yet measured in
-  the game.
+- **Malls.** 73 of 79 items that players keep in stock, with a chest limit for each. All 73 measured in the game.
 - **Balancers.** Every size from 1 to 8 belts on each side, found by `tools/foundry`, with a proof for every set of full inputs
-  and open outputs. Calculated, not yet measured in the game.
+  and open outputs. All measured in the game on yellow, red and blue belts.
 - **Mining, power and robot factories.** Ore fields, oil wells; steam, solar, nuclear and fusion plants.
 - **Space Age.** Data and machines of every planet, all six science packs, heating on Aquilo, spoilage on Gleba.
 - **Space ships.** Inner planets, Aquilo and promethium runs.
@@ -17,7 +16,7 @@ What works, what comes next and what is known to be broken. Measurements are in 
   drills on the ore that the seed really has.
 - **Analysis.** Reads any pasted blueprint by itself: rates, machine load, bottleneck, materials and power.
 - **Upgrade in place.** Raises belts, inserters, assemblers and furnaces of a pasted blueprint and compares the rates.
-  Calculated, not measured in the game.
+  Measured in the game on 12 factories.
 - **Test run.** Runs a belt factory or a pasted blueprint item by item in the browser and says when it reaches its rate and what
   starves first. A model, compared with the game.
 - **Speed.** Search, validators and row layout run in Rust compiled to WebAssembly.
@@ -28,11 +27,11 @@ What works, what comes next and what is known to be broken. Measurements are in 
 
 - **Join a new block to an existing base.** The map already lists what a new block lacks; connecting it to the rails or to the
   main bus is the next step.
-- **Malls.** Run the prepared scenario on the in-game stand. Then the items that need a fluid or more than four materials, *Space
+- **Malls.** The items that need a fluid or more than four materials, *Space
   Age* items, and a mall fed by robots.
 - **Gleba main buses.** About 170 of 196 items build, but some of them stop in the game (see "Known defects").
 - **Large factories.** Eight very large ones stay at 87 to 97 % of their rate without a warning; the cause is not known yet.
-- **Balancers.** Run the prepared scenarios on the in-game stand. Full throughput for every set of belts is missing for 29 of
+- **Balancers.** Full throughput for every set of belts is missing for 29 of
   63 sizes, most of them with 3, 5, 6 or 7 outputs; the designs 6 → 5, 7 → 5 and 8 → 5 take too much room;
   8 → 7 leaves one of eight full inputs standing; and none evens out the two lanes of a belt.
 
@@ -95,7 +94,7 @@ on the size of a blueprint and a choice of sides for inputs and outputs; quality
 - The test run does not see power, robots, trains, drills, heat or pipe throughput, and refuses blueprints with items that spoil or with recyclers (so nearly all of Fulgora). Other kinds of factories have no test run: the products of a mall stay in
   its chests, and mining, power, robots, city blocks and ships run on what it does not model.
 - The mining form of the generator puts oil wells on a regular grid and drills on ideal ore. Fields on a real deposit are built
-  on the map page, except on Aquilo, where wells lie in the ammonia ocean. These fields were not measured in the game.
+  on the map page, except on Aquilo, where wells lie in the ammonia ocean.
 - A field on a real patch does not know what the player has already mined, and its lifetime is an average: the drills on the
   edge run dry first, and the rate falls with them.
 - Game data is from 2.1.28. Some older measurements were made on 2.1.25, whose recipes and machines are the same.

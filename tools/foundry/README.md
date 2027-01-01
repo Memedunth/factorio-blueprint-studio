@@ -174,8 +174,9 @@ there is no other: today in 8 → 7, where one of eight full inputs does not mov
 
 **What the model does not know.** The promise of full throughput is about an even flow. In a model of single items some sets of belts
 lose a part of it, even in textbook graphs such as 4 → 4, and how much depends on how the splitters of the game take turns when one
-side is blocked. Nothing was measured in the game yet. The stand scenarios `balancers-yellow-full` and `balancers-yellow-single` hold
-every design.
+side is blocked. In the game it is far less than that model fears: for each design with this promise the three sets of belts that lost most
+in it were built on yellow, red and blue belts (`balancers-yellow-sets` and so on). 95 of the 96 pass more than 99.9 % on every colour; 2 → 5
+passes 97.6 % on yellow and 97.2 % on blue belts from both belts in to the third and fourth out. All other promises hold in the game too: see [the results](../../docs/in-game-results.md#balancers).
 
 ### Results (model `balancers-1`)
 

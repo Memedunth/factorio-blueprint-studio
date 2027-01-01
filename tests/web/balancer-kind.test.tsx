@@ -140,7 +140,7 @@ describe('balancer form', () => {
     expect(screen.getByRole('heading', { name: 'What the balancer 4 → 4 guarantees' })).toBeTruthy();
     expect(promises()).toContain('While every output moves, each gets the same share, whichever inputs carry items.');
     expect(promises().some((text) => text!.startsWith('Full throughput while every output moves'))).toBe(true);
-    expect(screen.getByText(/calculated, not measured in the game/)).toBeTruthy();
+    expect(screen.getByText(/In the game the balancer kept its promises/)).toBeTruthy();
     fireEvent.click(screen.getByRole('checkbox', { name: /Full throughput for any belts/ }));
     expect(current.anyFlow).toBe(true);
     expect(promises().some((text) => text!.startsWith('Full throughput for any belts'))).toBe(true);

@@ -271,8 +271,8 @@ Malls, mining, power plants, robot factories and space ships have their own fold
 - A part that is another building comes from the machine next door, by an arm between the two machines. It never comes out of a
   chest: a follower would empty the chest the player needs, and a chest in between would hold at least one more stack. A
   machine has two neighbours, so a part with more followers gets a second maker without a chest.
-- `mallFill.ts` calculates how long empty chests take to fill at the latest. The game decides which arm takes first from a
-  machine, so the model tries every order and keeps the worst.
+- `mallFill.ts` calculates how long empty chests take to fill. The game decides which arm takes first from a machine, so the model
+  tries every order and keeps the worst. In the game whole malls were full within 15 % of it, single chests up to 1.6 times as late.
 - `MallRule` reads the finished blueprint and follows every lane, arm and chest: one material on a lane, one arm for an
   ingredient, one item and a limit in a chest, and no arm that takes from a chest.
 
@@ -288,6 +288,7 @@ through `packages/data/src/balancers.ts`. `balancerLayout` puts a design on belt
   fraction; a second model of single items checks the equal shares only.
 - Nothing is side-loaded, so the two lanes of a belt never meet and the proof for a belt holds for each lane. The underground
   belts are short enough for yellow belts, and no other end stands between two that belong together.
+- On the stand all of them keep their promises, the hardest sets of belts included: [results](in-game-results.md#balancers).
 
 ## The site
 
@@ -309,6 +310,8 @@ through `packages/data/src/balancers.ts`. `balancerLayout` puts a design on belt
   the ground around them (`WellGround`), leads pipes and poles round water, cliffs and buildings, and names each well it leaves
   out with the reason: of two wells too close together the richer one gets the drill. `origin` puts the block on its tiles. The
   wells are only as exact as the generator: see `chunkResources` in `packages/mapgen/src/surface.ts`.
+- **Cliffs.** `cliff` of a sample is the line that the map draws. Where a building does not fit is `cliffFoot`, from the turned boxes of
+  the cliffs in the game data: the two differ in a quarter of the tiles, and only the second agrees with the game.
 - **Drills on real ore.** `buildPatchField` lays the lines of `buildMiningField` over one patch (`PatchGround`) in every offset
   and all four turns. A drill stays if it reaches at least half as many ore tiles as the best place on the patch, no other ore
   that it would dig as well, and has a free way for its belt. Of the positions that reach nearly all the ore that any of them
@@ -330,7 +333,8 @@ through `packages/data/src/balancers.ts`. `balancerLayout` puts a design on belt
 
 `npm run verify:ingame` imports a generated string into a real headless Factorio, builds it, feeds the inputs, waits until
 the flows settle and compares every output with the plan. The usual tolerance is 2.5 %. It uses its own data folder and does
-not touch the player's saves or mods. It needs an installed game, so it is not part of CI.
+not touch the player's saves or mods. The free headless server is enough for it (`npm run verify:get-server`, Linux). It takes too long
+for CI; the workflow `ingame.yml` runs a part of it once a week.
 [Results](in-game-results.md) · [how to use it](../tools/ingame-verify/README.md)
 
 ## Offline tools

@@ -164,7 +164,7 @@ describe('upgrade in place', () => {
     expect(screen.getByRole('row', { name: 'Iron gear wheel 1.15 2.5 +1.35 (+117%)' })).toBeTruthy();
     expect(screen.getByText('1 × Assembling machine 2 → Assembling machine 3')).toBeTruthy();
     expect(screen.getByRole('row', { name: 'Bulk inserter 2' })).toBeTruthy();
-    expect(screen.getByText(/^Calculated by the same model as the analysis, not measured in the game/)).toBeTruthy();
+    expect(screen.getByText(/^Calculated by the same model as the analysis\. 24 upgrades of generated factories were built in the game/)).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Copy the whole book' }));
     await waitFor(() => expect(writeText).toHaveBeenCalledOnce());

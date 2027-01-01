@@ -29,7 +29,7 @@ const balancer = {
   'fact.total': 'All outputs together, items/s at most',
   'fact.each': 'Each output, items/s at most',
   'fact.entities': 'Belts, underground belts and splitters',
-  'issue.BALANCER_CALCULATED': 'The balancer is calculated, not measured in the game. A belt model checked every set of full inputs and open outputs; it counts an even flow, not single items.',
+  'issue.BALANCER_CALCULATED': 'A belt model checked every set of full inputs and open outputs. In the game the balancer kept its promises on yellow, red and blue belts with all inputs full, with one and with half of the belts.',
   'issue.BALANCER_MISSING': 'There is no balancer {size} yet. The nearest sizes: {sizes}.',
   'issue.BALANCER_MISSING_ANY': 'There is no balancer {size} with full throughput for any belts yet. The nearest sizes: {sizes}.',
   'issue.BALANCER_ONE_BELT': 'One belt into one belt needs no balancer. The nearest sizes: {sizes}.'

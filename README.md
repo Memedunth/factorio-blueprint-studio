@@ -44,16 +44,16 @@ v.v......vv.vv.......v.v
 | Kind | What you get | In-game evidence |
 |---|---|---|
 | Belt factories | One compact factory, a main bus, or a book of workshops; optional modules and beacons | 117 of 117 dense factories; 30 of 37 very large ones |
-| Malls | The buildings you choose, one machine and one limited chest each, around belts of up to four materials | Not measured yet: times are calculated |
-| Balancers | Belt balancers of every size from 1 to 8 belts on each side, on belts of any colour, with what each one guarantees; 34 of the 63 sizes have full throughput for any belts | Not measured yet: a belt model checked every set of full inputs and open outputs |
+| Malls | The buildings you choose, one machine and one limited chest each, around belts of up to four materials | All 73 items: every chest fills, a whole mall within 15 % of the calculated time |
+| Balancers | Belt balancers of every size from 1 to 8 belts on each side, on belts of any colour, with what each one guarantees; 34 of the 63 sizes have full throughput for any belts | 81 of 81 designs on yellow, red and blue belts; a belt model checked every set of full inputs and open outputs |
 | Mining | Ore fields and oil wells | 7 of 7 scenarios |
 | Power | Steam, solar, nuclear and fusion plants | Each type measured |
 | Robot factories | Machines fed by logistic robots | 6 of 6 scenarios |
 | City blocks | A railway network with stations, signals, trains and schedules; 7 junctions, 6 styles | Part of the combinations |
 | Space ships | Ships for the inner planets, Aquilo and promethium runs, with turrets, fuel and a schedule | 74 ships up to Aquilo and 69 promethium ships flown without losses |
-| Map | Shows a map seed, reads the base you paste, places blocks beside it, puts pumpjacks on real wells and drills on real ore | Nauvis ore matches the game; other planets are approximate; fields on real deposits were not run |
-| Analysis | Reads any blueprint or book you paste: what it makes and needs, machine load, the bottleneck, materials and power | A calculation, not measured; within 1.5 % of the plans of 25 generated factories, spare machines counted |
-| Upgrade in place | On the same page: better belts, inserters, assemblers and furnaces on the same tiles, with the rate before and after. Finds the smallest upgrade for a rate or the largest useful one | The same calculation, not measured; only names in the blueprint change, and what would break it is refused |
+| Map | Shows a map seed, reads the base you paste, places blocks beside it, puts pumpjacks on real wells and drills on real ore | Nauvis ore matches the game; other planets are approximate; 45 fields on the real ground of five maps: 44 give what the page says, one lacks four wells |
+| Analysis | Reads any blueprint or book you paste: what it makes and needs, machine load, the bottleneck, materials and power | A calculation: within 1.5 % of the plans of 25 generated factories, spare machines counted, and within 0.5 % of 12 that were run with full belts |
+| Upgrade in place | On the same page: better belts, inserters, assemblers and furnaces on the same tiles, with the rate before and after. Finds the smallest upgrade for a rate or the largest useful one | 24 upgrades: 17 give the stated rate, 7 give 6 to 9 % more; only names in the blueprint change, and what would break it is refused |
 | Test run | Runs a generated belt factory or a pasted blueprint item by item without the game: time to the first product and to full speed, output against the plan, what starves first | A model. Against 126 blueprints measured in the game the mean error is half a point of the plan; 9 and 10 points in the worst two. Not for items that spoil or for recyclers |
 | *Space Age* | Factories for Nauvis, Vulcanus, Gleba, Fulgora, Aquilo and a space platform | See below |
 
@@ -156,12 +156,14 @@ npm run build        # the cores and the site, into apps/web/dist
 cargo test           # the Rust tests
 ```
 
-These commands need your own copy of Factorio; set `FACTORIO_PATH` if it is not found:
+These commands need Factorio. For the first three, the free headless server is enough on Linux; your own copy is found by itself, or set
+`FACTORIO_PATH`:
 
 ```bash
+npm run verify:get-server                          # the free server, 60 MB from factorio.com
 npm run verify:ingame -- --list                    # list scenarios, does not start the game
 npm run verify:ingame -- --scenario iron-plate-30  # build and measure one scenario
-npm run sprites:gen                                # game textures for the preview
+npm run sprites:gen                                # game textures for the preview, from your own copy
 ```
 
 `sprites:gen` also needs a prototype dump from the game, described in

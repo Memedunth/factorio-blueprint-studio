@@ -67,7 +67,7 @@ async function run(request: BalancerRequest, catalog: IGameDataCatalog, { signal
     return {
       kind: 'success', blueprintString: new BlueprintCodec().encode(layout, catalog), pages: [{ label: layout.label, spatial }],
       issues: [
-        { code: 'BALANCER_CALCULATED', severity: 'warning', message: 'Calculated with a belt model, not measured in the game' },
+        { code: 'BALANCER_CALCULATED', severity: 'warning', message: 'Checked with a belt model for every set of belts, and in the game for some of them' },
         ...uniqueIssues(checked).filter(({ code }) => code !== loopCode)
       ],
       facts: factsOf(layout, request, catalog, design)

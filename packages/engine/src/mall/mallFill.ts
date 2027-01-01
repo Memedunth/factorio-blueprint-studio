@@ -14,7 +14,7 @@ export interface FillMachine {
 }
 
 export interface FillResult {
-  /** Seconds until the chest of each machine is full at the latest; `undefined` for a machine without a chest. */
+  /** Seconds until the chest of each machine is full; `undefined` for a machine without a chest. */
   fullAfter: Array<number | undefined>;
   /** The most each lane gives in one second. */
   peak: number[];
@@ -38,8 +38,10 @@ const turns: readonly Turn[] = [
 ];
 
 /**
- * How long empty chests take to fill at the latest when every lane is full. Machines are given in the order they stand along
- * the belts. The time the first items travel along the belts is not counted.
+ * How long empty chests take to fill when every lane is full, the worst of the orders of taking. Machines are given in the order
+ * they stand along the belts. The time the first items travel along the belts is not counted, and a machine of the
+ * game takes more ingredients in advance. Measured (`npm run verify:malls`): whole malls within 15 %, 14 of 205 chests more than
+ * that later, the worst 1.6 times as late.
  */
 export function fillTimes(machines: readonly FillMachine[], laneRates: readonly number[]): FillResult {
   const runs = turns.map((turn) => fillOnce(machines, laneRates, turn));

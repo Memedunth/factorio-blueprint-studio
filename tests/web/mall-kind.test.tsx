@@ -111,7 +111,7 @@ describe('mall kind', () => {
     const texts = (locale: 'en' | 'uk') => issues.map((issue) => issueText(issue, ui, createTranslator(locale)));
     expect(texts('en')).toMatchInlineSnapshot(`
       [
-        "The mall is calculated, not measured in the game. The times assume full belts and empty chests.",
+        "The times are calculated for full belts and empty chests. In the game malls with all 73 items filled every chest, the last one within 15 % of the calculated time.",
         "Left out: Express transport belt. It needs a fluid: Lubricant. Belts do not carry it.",
         "Left out: Oil refinery. It needs more than four materials: Steel plate, Iron gear wheel, Stone brick, Electronic circuit, Iron plate.",
         "Left out: Laser turret. Not researched yet: needs Military science pack.",

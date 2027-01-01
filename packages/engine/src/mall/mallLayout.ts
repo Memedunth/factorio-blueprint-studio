@@ -22,7 +22,7 @@ export interface MallStock {
   stacks: number;
   /** Items in the full chest. */
   count: number;
-  /** Calculated time until the chest is full, from empty chests and full belts; not measured in the game. */
+  /** Calculated time until the chest is full, from empty chests and full belts. */
   fullAfterSeconds: number;
 }
 
@@ -267,7 +267,7 @@ function layMall(request: MallRequest, { machine, trunks, refused }: MallPlan, p
   const cells = trunks.flatMap(({ cells: own }) => own);
   const id = 'mall';
   const issues: ValidationIssue[] = [{
-    code: 'MALL_CALCULATED', severity: 'warning', blockId: id, message: 'The time to fill the chests is calculated and was not measured in the game'
+    code: 'MALL_CALCULATED', severity: 'warning', blockId: id, message: 'The time to fill the chests is calculated for full belts; in the game the last chest was full within 15 % of it'
   }];
   return {
     blueprint: withBlockPorts<WiredBlueprint>({

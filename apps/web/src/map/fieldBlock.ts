@@ -32,7 +32,7 @@ export function buildWellBlock({ resourceId, planet, wells, ground }: Omit<WellB
   return {
     kind: 'wells',
     text: checked({ ...field.blueprint, ...(description && { description }) }, { resourceId, surfaceId: planet, yields: field.yields }, catalog,
-      'The wells are calculated from the seed of the map. Near a shore a few can stand elsewhere in the game.'),
+      'The wells are calculated from the seed of the map. In the game a few can be missing, mostly near a shore.'),
     origin: { x: field.origin.tx, y: field.origin.ty }, used: field.drillCount, ratePerSecond: field.ratePerSecond,
     mining: { wellYield: [...field.yields.values()].reduce((sum, share) => sum + share, 0) / field.drillCount },
     left: field.skipped.map(({ well, reason }) => {

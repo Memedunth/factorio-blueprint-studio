@@ -16,16 +16,17 @@ can give another blueprint too, see "Changed".
 ### Added
 
 - **Mall**, a new kind of factory: one machine per building item around a belt of raw materials, each with its own chest and a
-  limit in stacks. Calculated, not measured in the game yet.
+  limit in stacks. Measured in the game: all 73 items fill their chests, a whole mall within 15 % of the calculated time.
 - **Balancers**, a new kind: choose belts in, belts out and the belt colour. Each design says what it guarantees: equal outputs,
   inputs emptied evenly, full throughput for any belts or the worst case in percent. All of them are our own
-  designs. Calculated, not measured in the game.
+  designs. Measured in the game on yellow, red and blue belts: all 81 keep their promises, except that 2 to 5 loses up to 3 % with one
+  set of belts.
 - **Analysis**, a new page: paste any blueprint and see what it makes, how fast, and what limits it. Calculated from the drawing, with
   the doubts named.
 - **Upgrade in place**, on the Analysis page: raise belts, inserters, assemblers and furnaces of a pasted blueprint and
   compare the rate before and after. It finds the smallest upgrade for a rate or the largest useful one within your research
-  level, says what limits next, lists the parts, and refuses what would break the blueprint. Calculated, not measured in the
-  game.
+  level, says what limits next, lists the parts, and refuses what would break the blueprint. Of 24 upgrades built in the game 17
+  gave the stated rate and 7 gave 6 to 9 % more.
 - **Open in Analysis**, a button in the details of every result with machines whose rates the Analysis can work out (not robots, ships and
   balancers): the blueprint on screen opens there without copying, a book at the same page. The page knows from the generator what ore a mine stands
   on and what the belts bring.
@@ -66,11 +67,14 @@ can give another blueprint too, see "Changed".
   well, also on Aquilo about surplus ammonia. Rails and production science have such a surplus that they did not have before. Every blueprint
   there that needs both stone and molten metal can change: rails, rail supports and ramps, steel and electric furnaces, concrete, military
   and production science, boilers, gates, burner mining drills, oil refineries, artillery turrets, foundries, heating towers, cargo landing
-  pads, rocket silos, nuclear reactors and research. Found with the test run, not yet checked in the game.
+  pads, rocket silos, nuclear reactors and research. Found with the test run and confirmed in the game: military science and steel
+  furnaces of 0.1.0 stop for good there, those of 0.2.0 go on.
 - **Rocket fuel and nuclear fuel** with *Space Age*: a compact factory, and a main bus on Aquilo, stood still for good when less was taken
   than planned, because the refinery filled up with petroleum gas. Solid fuel from light oil now leaves enough light oil for the
-  rocket fuel, as it already did in the base game. Rocket parts that make their own rocket fuel get the same condition. Found and
-  checked with the test run only.
+  rocket fuel, as it already did in the base game. Rocket parts that make their own rocket fuel get the same condition. Found with
+  the test run and confirmed in the game.
+- **Map**: buildings no longer stand on the foot of a cliff. The map took only the line of a cliff for taken ground; now it takes the
+  tiles that the game does. Of 8,806 such tiles in the game it misses 11, before it missed 2,030.
 - **Map**: a block sent from the generator gets its place before the picture of the whole screen is ready: about twice as soon.
 - **Map**: the acid a field of uranium drills needs is counted for every drill, not only for those at a pipe.
 - **Map**: a pasted blueprint with an entity named like a word of JavaScript (`constructor`) is read and drawn like any other with
