@@ -28,7 +28,7 @@ Engine version 0.1.0: the same blueprints as before.
 - **Map**: undo and redo, zoom with two fingers, and the whole view from the keyboard. The drawing of a blueprint has the same zoom
   and keys, and a tap shows a building.
 - Shortcuts: Ctrl+Enter generates, Ctrl+C copies the blueprint when no text is selected.
-- The list of materials as a CSV file.
+- The list of materials as a CSV file, and the blueprint string as a text file beside the copy button.
 - A label on blueprints that were measured in the game, and a link that reports one that does not work there.
 - A page that crashes says so and offers ways out instead of staying empty.
 - **Command line and library**: modules, beacons, research, supplied items and the other options of the site's form, and an MCP

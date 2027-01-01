@@ -19,7 +19,7 @@ import { ReportJumps } from '../components/ReportJumps';
 import type { LinkNotice } from '../components/ResultPanel';
 import { StartSeedNotes } from '../components/StartSeedNotes';
 import { openInvalid } from '../components/openInvalid';
-import { CopyLink, CopyMain, CopyPiece, FlowStrip, PieceStrip, Sheet, StatusLine } from '../components/ResultParts';
+import { CopyLink, CopyMain, CopyPiece, FlowStrip, LongStringNote, PieceStrip, Sheet, StatusLine } from '../components/ResultParts';
 import type { FlowRate } from '../components/ResultParts';
 import { tabKeys } from '../components/tabKeys';
 import { useGameAssets } from '../graphics/GameAssets';
@@ -194,9 +194,11 @@ export function splitFacts(
 }
 
 /** State in the bottom row; "Cancel" stands next to it while generation runs. */
-function KindStatus({ state, result, blocks, hasStart, changed, goal, elapsedMs, onCancel }: {
+function KindStatus({ state, result, text, blocks, hasStart, changed, goal, elapsedMs, onCancel }: {
   state: KindGenerationState;
   result: KindResult | undefined;
+  /** The string of the main copy button. */
+  text: string | undefined;
   /** City blocks on screen, if the factory is shown in parts. */
   blocks: number | undefined;
   hasStart: boolean;
@@ -228,6 +230,7 @@ function KindStatus({ state, result, blocks, hasStart, changed, goal, elapsedMs,
   return (
     <StatusLine tone={warnings ? 'warning' : 'ok'} title={warnings ? t('result.readyWarnings', { count: number(warnings) }) : blocks ? t('result.readyBlocks', { count: number(blocks) }) : t('result.ready')}>
       {hint(t(hasStart ? 'result.startHint' : 'copy.where'))}
+      <LongStringNote text={text} />
     </StatusLine>
   );
 }
@@ -390,7 +393,7 @@ export function KindResultPanel({ state, view, elapsedMs, onCancel, ui, notices,
       {children}
       <FlowStrip bring={flow('fact.bring')} get={flow('fact.goal')} />
       <div className="result-bar">
-        <KindStatus state={state} result={failure ?? built} blocks={parts?.length} hasStart={start.length > 0} changed={changed} goal={goal} elapsedMs={elapsedMs} onCancel={onCancel} />
+        <KindStatus state={state} result={failure ?? built} text={text} blocks={parts?.length} hasStart={start.length > 0} changed={changed} goal={goal} elapsedMs={elapsedMs} onCancel={onCancel} />
         {start.length > 0 && (
           <Sheet label={t('result.start')} name="result-sheet">
             <ul className="steps">
@@ -403,7 +406,7 @@ export function KindResultPanel({ state, view, elapsedMs, onCancel, ui, notices,
             seconds={fixed(elapsedMs / 1000, 1)} open={detailsOpen} onToggle={setDetailsOpen} stringOpen={stringOpen} onString={setStringOpen} field={stringField} />
         )}
         {link && state.status === 'done' && <CopyLink link={link} />}
-        <CopyMain text={text} label={t(book ? 'copy.book' : 'copy.drawing')} done={book ? 'copy.bookDone' : 'copy.drawingDone'}
+        <CopyMain text={text} file={book ? 'book' : layouts[0]?.id} label={t(book ? 'copy.book' : 'copy.drawing')} done={book ? 'copy.bookDone' : 'copy.drawingDone'}
           next={built !== undefined && !changed} onFailed={() => showString()} />
       </div>
     </section>

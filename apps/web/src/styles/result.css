@@ -101,7 +101,7 @@
 .improve-progress { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; }
 .improve-progress progress { flex: none; width: 80px; margin: 0; }
 .result-bar > .secondary { flex: none; }
-.copy-main { position: relative; margin-left: 8px; }
+.copy-main { position: relative; display: flex; align-items: center; gap: 4px; margin-left: 8px; }
 .copy-main .primary { min-width: 196px; }
 .copy-note { position: absolute; right: 0; bottom: calc(100% + 16px); width: max-content; max-width: 320px; padding: 8px 12px; border-radius: var(--radius); background: var(--raised); box-shadow: var(--float); }
 .result-bar > .copy-note { right: 16px; bottom: calc(100% + 4px); }
@@ -205,7 +205,7 @@
   /* The failure reason stands before the "The reason is written above" line. */
   .is-failed .status { order: 0; }
   .copy-main { position: fixed; z-index: 50; right: 0; bottom: 0; width: 56%; height: var(--bar-h); margin: 0; padding: 12px 12px 12px 4px; border-top: 1px solid var(--line); background: var(--panel); }
-  .copy-main .primary { width: 100%; min-width: 0; }
+  .copy-main .primary { flex: 1; min-width: 0; }
   .copy-note { right: 12px; bottom: calc(100% + 8px); }
   .result-bar > .copy-note { position: static; width: auto; max-width: none; margin: 0 16px 12px; }
   /* "Cancel" and "Stop" are under the state, above the blueprint. */

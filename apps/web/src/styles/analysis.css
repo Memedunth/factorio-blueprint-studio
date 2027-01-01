@@ -42,4 +42,5 @@
   .is-analysis .copy-main { width: 100%; padding-left: 12px; }
   /* Four tabs leave no room for the menu of the drawing: it goes to the row of the versions. */
   .is-analysis .workbench:has(> .upgrade-versions) .drawing-header { top: 52px; }
+  .is-analysis .workspace-tabs:has(> :nth-child(4)) { justify-content: space-between; gap: 0; }
 }

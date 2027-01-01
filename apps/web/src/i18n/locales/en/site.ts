@@ -442,6 +442,8 @@ const site = {
   'copy.blockDone': 'Workshop copied',
   'copy.cityBlockDone': 'City block copied',
   'copy.failed': 'Could not write to the clipboard. Allow access and try again.',
+  'copy.file': 'Save the string as a .txt file',
+  'copy.long': 'This is a very long string. If pasting it is slow or fails, you can save it as a .txt file.',
   'copy.short': 'Copied',
   'copy.where': 'In the game press Import string and paste: Ctrl+V.',
 
