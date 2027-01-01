@@ -231,6 +231,10 @@ describe('texts', () => {
     expect(screen.queryByRole('alert')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Assembling machine 2 (4, 7)' }));
     expect(onShow).toHaveBeenCalledWith({ entityIds: [1] });
+    cleanup();
+    await show('en', reportOf(0.8, { shortfall: { ...shortfall, causeItemId: 'heavy-oil' } }));
+    expect(text()).toContain('a tank may still be filling');
+    expect(text()).not.toContain('splitters');
   });
 
   it('one button starts and stops, and keeps the focus; the progress is not read out every time', async () => {

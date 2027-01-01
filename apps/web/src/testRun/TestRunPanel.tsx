@@ -137,7 +137,7 @@ function Result({ summary, result, blueprint, text, onShow }: {
   summary: TestRunSummary; result: TestRunResult; blueprint: SpatialBlueprintIR; text: TestRunText; onShow: TestRunPanelProps['onShow'];
 }) {
   const { t, number, percent, item, entity, recipe } = useI18n();
-  const { isScienceItem } = useGameData();
+  const { isFluidItem, isScienceItem } = useGameData();
   const { verdict, flows, products, shortfall, machines } = summary;
   const { isPasted, unfed } = result;
   const time = timeText(text, number);
@@ -164,7 +164,7 @@ function Result({ summary, result, blueprint, text, onShow }: {
           </li>
         ))}
       </ol>}
-      <p><b>{text(`cause.${shortfall.cause}`, { item: item(shortfall.causeItemId) })}</b></p>
+      <p><b>{text(shortfall.cause === 'transport' && isFluidItem(shortfall.causeItemId) ? 'cause.transportFluid' : `cause.${shortfall.cause}`, { item: item(shortfall.causeItemId) })}</b></p>
     </section>}
     {products.length > 0 && verdict !== 'cutEarly' && <Products products={products} flows={flows} isPasted={isPasted} text={text} time={time} rate={rate} percent={wholePercent} />}
     {machines.length > 0 && <Waits machines={machines} text={text} percent={wholePercent} onShow={(entityId) => onShow({ entityIds: [entityId] })} />}
