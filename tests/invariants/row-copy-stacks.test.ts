@@ -1,7 +1,9 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { VanillaCatalog } from '@fbs/data';
-import { BlueprintCodec, EngineOrchestrator, LinearProductionSolver, createRowFactoryStrategy, createStampValidation, renderGridToAscii } from '@fbs/engine';
+import {
+  BlueprintCodec, createRowFactoryStrategy, createStampValidation, EngineOrchestrator, engineString, LinearProductionSolver, renderGridToAscii
+} from '@fbs/engine';
 import type { ProductionIntent } from '@fbs/ir';
 import { withCopyStacks } from '../../packages/engine/src/rows/copyStack';
 import { exportable } from '../../packages/engine/src/rows/exportable';
@@ -48,7 +50,7 @@ describe('the planner picks proven b2 shapes', () => {
       const { artifact, trace } = await engine.run(pu(rate!), catalog);
       const spatial = artifact.blocks[0]!.spatial;
       if (load === 'max') console.log(`${id}\n${renderGridToAscii(spatial, catalog)}`);
-      expect(digest(artifact.blueprintString), load).toBe(proof.sha256);
+      expect(digest(engineString(artifact.blocks[0]!)), load).toBe(proof.sha256);
       expect([spatial.width, spatial.height, spatial.entities.length]).toEqual([unit.width, unit.height, unit.entities]);
       expect(createStampValidation().run(spatial, catalog).filter(({ severity }) => severity === 'error')).toEqual([]);
       const back = codec.fromDto(codec.decode(artifact.blueprintString), catalog);
@@ -97,14 +99,14 @@ describe('the planner picks proven b2 shapes', () => {
     for (const [rate, label] of labels) {
       const { artifact } = await engine.run(pu(rate), catalog);
       expect(artifact.blocks[0]!.spatial.label, String(rate)).toBe(label);
-      if (label === 'pu2-red-compact-d1') expect(digest(artifact.blueprintString), String(rate)).toBe(whole);
+      if (label === 'pu2-red-compact-d1') expect(digest(engineString(artifact.blocks[0]!)), String(rate)).toBe(whole);
     }
   }, 60_000);
 
   it('mixes, coverage without proof and stacks of the shapes themselves do not take them', async () => {
     const mix = requestById('site-spm60-rocket-red').intent;
     expect((await planOf(mix)).some(({ unit }) => unit.copyStack)).toBe(false);
-    expect(digest((await engine.run(mix, catalog)).artifact.blueprintString)).toMatch(/^95758280/);
+    expect(digest(engineString((await engine.run(mix, catalog)).artifact.blocks[0]!))).toMatch(/^95758280/);
     const military = { ...pu(1), targets: [{ itemId: 'military-science-pack', ratePerSecond: 1 }, { itemId: 'processing-unit', ratePerSecond: 1 }] };
     expect((await planOf(military)).some(({ unit }) => unit.copyStack)).toBe(false);
     // Without a proof (0.24/s) and without an `admit` permit only library units remain.

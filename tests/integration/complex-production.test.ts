@@ -35,10 +35,10 @@ describe('complex production books', () => {
 
     const book = codec.decodeBook(artifact.blueprintString).blueprint_book.blueprints;
     expect(book).toHaveLength(order.length);
-    for (const [index, { spatial, blueprintString, blockId }] of artifact.blocks.entries()) {
+    for (const [index, { spatial, blueprintString, blockId, label }] of artifact.blocks.entries()) {
       const { blueprint } = codec.decode(blueprintString);
       expect(book[index]).toEqual({ index, blueprint });
-      expect(blueprint.label).toBe(blockId);
+      expect(blueprint.label).toBe(label);
       expect(codec.fromDto({ blueprint }, catalog).entities).toEqual(spatial.entities);
       expect(blueprint.wires?.filter(([, connector]) => connector === 5).map(([from, , to]) => [from, to]))
         .toEqual((spatial as WiredBlueprint).powerConnections);

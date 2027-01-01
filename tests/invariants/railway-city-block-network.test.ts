@@ -1,10 +1,9 @@
-import { createHash } from 'node:crypto';
 import { describe, it, expect } from 'vitest';
 import { VanillaCatalog } from '@fbs/data';
 import type { ProductionIntent } from '@fbs/ir';
 import { BlueprintCodec, CityBlockNetworkError, FluidRoutingRule, buildCityBlockNetwork, createRailwayValidation, renderGridToAscii } from '@fbs/engine';
 import { OPTION_SETS } from '../../tools/engine-bench/src/scenarios.js';
-import { CONTROL_REQUEST, siteNetworkRequest } from '../../tools/ingame-verify/src/cityBlockNetworkStand.js';
+import { CONTROL_REQUEST, networkSha, siteNetworkRequest } from '../../tools/ingame-verify/src/cityBlockNetworkStand.js';
 import { vanillaTrainPhysics, stackSize } from '../../tools/rail-junctions/src/trainPhysics.js';
 
 const catalog = new VanillaCatalog();
@@ -45,7 +44,8 @@ function checkBook({ blueprint, bookString, balance, placements }: Network) {
       continue;
     }
     const { station } = placements[index - 1]!;
-    expect(entry.label).toContain(station);
+    expect(entry.label).toMatch(new RegExp(`^Train ${index}: [A-Z]`));
+    expect(entry.description).toContain(`Place at ${station}.`);
     const stop = stations.get(station)!;
     expect(read.rollingStock!.map(({ orientation }) => orientation)).toEqual(stop.dir === 'N' ? [0, 0] : [0.25, 0.25]);
     const records = read.trainSchedules![0]!.records;
@@ -223,7 +223,7 @@ describe('workshop stops of a site book', () => {
   it('gives the control book its block cap: the stops of the workshop share a limit of two trains', async () => {
     const network = await buildCityBlockNetwork(catalog, CONTROL_REQUEST);
     // The book measured in the game before tours came: fields without a shared stop keep theirs byte for byte.
-    expect(createHash('sha256').update(network.bookString).digest('hex')).toBe('bd216ccc8718b49b48b77cda1508a420cc85ab904a38a2a0d959acab3f5f0416');
+    expect(networkSha(network)).toBe('bd216ccc8718b49b48b77cda1508a420cc85ab904a38a2a0d959acab3f5f0416');
     expect(network.modules[0]!.module.layout).toMatchObject({ layout: 'siding', reason: 'siding-admitted', cap: { stops: 3, waitingPlaces: 1, cap: 2, circuit: true } });
     const page = new BlueprintCodec().decodeBook(network.bookString).blueprint_book.blueprints[0]!.blueprint;
     const stops = page.entities.filter(({ name }) => name === 'train-stop');
@@ -280,7 +280,7 @@ describe('a network with the links of a plan', () => {
     // `ins` open only for a full load, which is the whole difference between the two books.
     const network = await buildCityBlockNetwork(catalog, site(['cable', cable, 15, 'copper-plate'], ['chips', 'electronic-circuit', 5, 'iron-plate', cable],
       ['ins', 'inserter', 5, 'iron-plate', 'iron-gear-wheel', 'electronic-circuit']));
-    expect(createHash('sha256').update(network.bookString).digest('hex')).toMatch(/^4b3941f4/);
+    expect(networkSha(network)).toMatch(/^4b3941f4/);
     expect(warned(network)).toEqual([]);
     const { entities } = network.blueprint;
     const stop = entities.find(({ station }) => station === 'Workshop chips copper-cable unload')!;
@@ -333,7 +333,7 @@ describe('a network with the links of a plan', () => {
   it('keeps the book of a workshop with four stops that was linked by hand', { timeout: 60_000 }, async () => {
     // Byte hash: three inputs and one product share the track, so the inputs open for a full load only.
     const network = await buildCityBlockNetwork(catalog, site(['R', 'advanced-circuit', 1.5, 'copper-plate', 'plastic-bar', 'electronic-circuit']));
-    expect(createHash('sha256').update(network.bookString).digest('hex')).toMatch(/^69d88811/);
+    expect(networkSha(network)).toMatch(/^69d88811/);
     expect(network.balance.flows.filter(({ waitsForRoom }) => waitsForRoom).map(({ to }) => to.station).sort()).toEqual(
       ['copper-plate', 'electronic-circuit', 'plastic-bar'].map((item) => `Workshop R ${item} unload`));
   });

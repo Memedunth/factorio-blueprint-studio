@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { VanillaCatalog } from '@fbs/data';
-import { EngineOrchestrator, artifactScore, createRowFactoryStrategy, isLongStrip, rowEntries, rowLibrary, rowShapes } from '@fbs/engine';
+import { artifactScore, createRowFactoryStrategy, EngineOrchestrator, engineString, isLongStrip, rowEntries, rowLibrary, rowShapes } from '@fbs/engine';
 import type { ILayoutStrategy } from '@fbs/engine';
 import type { ExportArtifact, ProductionIntent } from '@fbs/ir';
 import { loadMainRowStrategy } from '../../apps/web/src/generation/rowStrategy';
@@ -43,11 +43,11 @@ describe('dense factories in the first blueprint', () => {
   it('serves an exact dense record with its stand bytes, never one kept only for its workshops', async () => {
     const sha = (text: string) => createHash('sha256').update(text).digest('hex');
     const { artifact, standRun } = await first(runner, scenario('production-pack-red-compact'));
-    const record = rowLibrary.entries.find(({ stand }) => stand?.blueprintSha256 === sha(artifact.blueprintString));
+    const record = rowLibrary.entries.find(({ stand }) => stand?.blueprintSha256 === sha(engineString(artifact.blocks[0]!)));
     expect(record?.factory?.columns).toBeDefined();
     expect(record?.unitOnly).toBeUndefined();
-    // The player copies the string of the only block: it is the one the label speaks about.
-    expect(sha(artifact.blocks[0]!.blueprintString)).toBe(record!.stand!.blueprintSha256);
+    // The player copies the string of the only block: the one the record speaks about, under another name.
+    expect(artifact.blueprintString).toBe(artifact.blocks[0]!.blueprintString);
     const { itemId, planned, measured, game } = record!.stand!;
     expect(standRun).toEqual({ itemId, planned, measured, game });
   }, 60_000);

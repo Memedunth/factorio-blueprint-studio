@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import type { BlueprintScore, ImprovementCandidate, ImprovementStepResult, ImprovementVariant } from '@fbs/engine';
-import { artifactScore, compareScores, ENGINE_VERSION, EngineOrchestrator, improvementVariants, rowLibrary } from '@fbs/engine';
+import { artifactScore, compareScores, ENGINE_VERSION, EngineOrchestrator, engineString, improvementVariants, rowLibrary } from '@fbs/engine';
 import type { ExportArtifact } from '@fbs/ir';
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -446,7 +446,7 @@ describe('rows layout strategy in the improver', () => {
     const best = outcome.best!;
     expect(best.variant).toBe('rows');
     expect(best.score.area).toBe(denseArea);
-    expect(sha256(best.result.artifact.blueprintString)).toBe(dense.sha256);
+    expect(sha256(engineString(best.result.artifact.blocks[0]!))).toBe(dense.sha256);
     expect(compareScores(best.score, baseline)).toBeLessThan(0);
     const { artifact } = best.result;
 
@@ -460,7 +460,7 @@ describe('rows layout strategy in the improver', () => {
     const id = await new IndexedDbResultStore(idb).save(record);
     const saved = await new IndexedDbResultStore(idb).load(id);
     expect(saved?.blueprintString).toBe(artifact.blueprintString);
-    expect(sha256(saved!.blueprintString)).toBe(dense.sha256);
+    expect(sha256(engineString(saved!.result.artifact.blocks[0]!))).toBe(dense.sha256);
     expect(saved?.result.artifact.blueprintString).toBe(artifact.blueprintString);
     expect(saved).toMatchObject({ schema: 1, planner: 'linear', origin: { variant: 'rows', seed: 7 }, score: { area: denseArea } });
     expect(id).toBe(resultId(saved!));

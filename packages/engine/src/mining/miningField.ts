@@ -4,6 +4,7 @@ import type {
 import type { WiredBlueprint } from '../codec/blueprintCodec.js';
 import { getEntityFootprint, TileGrid } from '../grid/tileGrid.js';
 import { isPipe } from '../grid/entityRoles.js';
+import { flowLines, nameOfId, rateWords } from '../naming/playerNames.js';
 import { sumModules } from '../productionEffects.js';
 import { withBlockPorts } from '../stamps/blockPorts.js';
 import {
@@ -245,8 +246,9 @@ export function finishField(
   ];
   return {
     blueprint: withBlockPorts<WiredBlueprint>({
-      id, label: `${product} mining ${Number(planned.toFixed(3))}/s`, width, height, entities: [...grid.getEntities()], inputs, outputs, powerConnections,
+      id, label: `${nameOfId(product)} mining ${rateWords(planned)}`, width, height, entities: [...grid.getEntities()], inputs, outputs, powerConnections,
       description: [
+        ...flowLines({ bring: inputs, get: outputs }),
         `${drillCount} × ${drill.id}, ${lines.length} × ${request.beltTier} belt, up to ${Number(deliverable.toFixed(3))}/s, mining productivity +${Math.round(100 * (bonus + modules.productivity))}%${extras.map((extra) => `, ${extra}`).join('')}.`,
         ...issues.map(({ message }) => `${message}.`)
       ].join('\n')

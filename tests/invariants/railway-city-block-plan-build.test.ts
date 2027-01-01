@@ -71,7 +71,8 @@ describe('from targets to a book', () => {
       { code: 'NETWORK_SEED', severity: 'warning', blockId: 'uranium-235', message: `Workshop uranium-235 does not start by itself. ${line}` }
     ]);
     const [{ blueprint: page }] = codec.decodeBook(result.network!.bookString).blueprint_book.blueprints as unknown as [{ blueprint: { description?: string } }];
-    expect(page.description).toBe(`Workshop uranium-235: ${line}`);
+    expect(page.description).toMatch(/^Bring: uranium ore [\d.]+\/s, coal for the trains\nGet: uranium-238 at 1\/s, uranium-235 at [\d.]+\/\w+\n/);
+    expect(page.description!.endsWith(`\nWorkshop uranium-235: ${line}`)).toBe(true);
   }, 60_000);
 
   it.each<[string, Targets, number, number, string[]]>([

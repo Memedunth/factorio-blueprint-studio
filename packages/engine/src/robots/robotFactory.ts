@@ -3,6 +3,7 @@ import type { CodecPlacedEntity, LogisticRequestFiltersDTO, WiredBlueprint } fro
 import { ejectionTile, ejectsProducts } from '../grid/ejection.js';
 import { getEntityFootprint, TileGrid } from '../grid/tileGrid.js';
 import { polePowers } from '../mining/miningModel.js';
+import { flowLines, productWords } from '../naming/playerNames.js';
 import { surfaceScopeOf } from '../surfaces/surfaceCatalog.js';
 import { meetsSurfaceConditions } from '../surfaces/surfaceScope.js';
 import { maxCopperWiresPerPole } from '../validators/powerCoverageRule.js';
@@ -326,7 +327,9 @@ export function buildRobotFactory(graph: ProductionGraphIR, request: RobotFactor
   const machines = plans.map(({ node, machine, count, inputArm, outputArm }): RobotFactoryMachines => ({
     nodeId: node.id, recipeId: node.recipeId, machineId: machine.id, count, ...(inputArm && { inputArmId: inputArm.id }), ...(outputArm && { outputArmId: outputArm.id })
   }));
-  const label = `Robot factory: ${out}`;
+  const named = (list: PlanFlows['raw']) => list.map(({ itemId, ratePerSecond }) => ({ itemId, ratePerSec: ratePerSecond }));
+  const pipedFlows = (direction: RobotFactoryPipe['direction']) => named(pipes.filter((pipe) => pipe.direction === direction));
+  const label = `${productWords(named([...flows.out, ...flows.kept]))} by robots`;
   return {
     blueprint: {
       id, label, width: geometry.width, height: geometry.height, entities: layout.entities, ports: [],
@@ -334,6 +337,7 @@ export function buildRobotFactory(graph: ProductionGraphIR, request: RobotFactor
       powerConnections: layout.powerConnections,
       production: plans.map(({ node, count }) => ({ ...node, ceilMachineCount: count })),
       description: [
+        ...flowLines({ bring: [...named(flows.raw), ...pipedFlows('in')], get: named(flows.out), surplus: pipedFlows('out') }),
         `${machines.map(({ machineId, count, recipeId }) => `${count} × ${machineId} (${recipeId})`).join(', ')}.`,
         `${geometry.roboports.length} × ${roboport.id}, ${robotCount} × ${robot.id} at ${round(rates.tilesPerSecond)} tiles/s and ${rates.payload} per trip.`,
         `In on the west edge: ${raw || 'only fluids'}. Out on the east edge: ${out}.`,

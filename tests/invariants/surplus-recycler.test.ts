@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadSpaceAgeCatalog, spaceAgePreferredMachines } from '@fbs/data';
-import { BlueprintCodec, EngineOrchestrator, createStampValidation, freshnessIssues, rateRaisedIssueCode, renderGridToAscii } from '@fbs/engine';
+import { BlueprintCodec, createStampValidation, EngineOrchestrator, engineString, freshnessIssues, rateRaisedIssueCode, renderGridToAscii } from '@fbs/engine';
 import type { ProductionIntent } from '@fbs/ir';
 import { HighsProductionSolver } from '@fbs/solver-highs';
 import { withSurplusRecycler } from '../../packages/engine/src/assemblers/surplusTail.js';
@@ -67,7 +67,7 @@ describe('the smallest rate at which a single factory lives', () => {
     expect(bp.entities.some(({ overflowRecycler }) => overflowRecycler)).toBe(true);
     expect(trace.issues[0]).toMatchObject({ code: rateRaisedIssueCode, severity: 'warning' });
     expect(trace.issues[0]!.message).toContain(`${output.ratePerSecond}/s coal`);
-    expect(artifact.blueprintString).toBe(new BlueprintCodec().encode(bp, spaceAge));
+    expect(engineString(artifact.blocks[0]!)).toBe(new BlueprintCodec().encode(bp, spaceAge));
   });
 
   it('a factory that lives at the asked rate, and a book, are what run() gives', { timeout: 120_000 }, async () => {

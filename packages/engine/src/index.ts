@@ -20,6 +20,8 @@ export * from './validators/validationPipeline.js';
 export { isSeedLine, parseSeedLine, seedLines, seedRecipe } from './stamps/startSeeds.js';
 export type { SeedItem, SeedLine } from './stamps/startSeeds.js';
 export * from './codec/blueprintCodec.js';
+export * from './naming/playerNames.js';
+export { engineString, namedArtifact } from './naming/artifactNames.js';
 export * from './siteMap/siteBlueprint.js';
 export * from './siteMap/siteLayout.js';
 export * from './siteMap/sitePlacement.js';

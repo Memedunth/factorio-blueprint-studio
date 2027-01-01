@@ -1,6 +1,7 @@
 import type { EntityPrototype, IGameDataCatalog, IValidationRule, PlacedEntity, SpatialBlueprintIR, ValidationIssue } from '@fbs/ir';
 import type { WiredBlueprint } from '../codec/blueprintCodec.js';
 import { getEntityFootprint, TileGrid } from '../grid/tileGrid.js';
+import { flowLines, nameOfId } from '../naming/playerNames.js';
 import { withBlockPorts } from '../stamps/blockPorts.js';
 import { createStampValidation } from '../stamps/stampRegistry.js';
 import { poleCoversEntity } from '../validators/powerCoverageRule.js';
@@ -323,9 +324,10 @@ export function buildLightningPlant(request: LightningPlantRequest, catalog: IGa
   }];
   const { width, height } = grid.getBounds();
   const blueprint = withBlockPorts<WiredBlueprint>({
-    id, label: `Lightning power ${Number(powerMW.toFixed(3))} MW (${surface.id})`, width, height, entities: [...grid.getEntities()], inputs: [], outputs: [],
+    id, label: `Lightning power ${Number(powerMW.toFixed(3))} MW on ${nameOfId(surface.id)}`, width, height, entities: [...grid.getEntities()], inputs: [], outputs: [],
     powerConnections: connections,
     description: [
+      ...flowLines({ get: `${Number(powerMW.toFixed(3))} MW` }),
       `${shape.attractors.length} × ${attractor.entityId}, ${accumulators} × ${accumulator.id} (${Number((accumulators * storage.capacityMJ).toFixed(1))} MJ), ${poles.flat().length} × ${pole.id}.`,
       `${Number(powerMW.toFixed(3))} MW day and night of ${Number(caughtMW.toFixed(1))} MW caught on average; the rest is lost to the drain of the attractors and full accumulators.`,
       ...issues.map(({ message }) => `${message}.`)

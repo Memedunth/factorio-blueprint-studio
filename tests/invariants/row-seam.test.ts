@@ -5,8 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { VanillaCatalog } from '@fbs/data';
 import {
-  BlueprintCodec, BlueprintValidationError, EngineOrchestrator, LinearProductionSolver,
-  createStampValidation, renderGridToAscii, spatialMachineEffects
+  BlueprintCodec, BlueprintValidationError, createStampValidation, EngineOrchestrator, engineString, LinearProductionSolver, renderGridToAscii, spatialMachineEffects
 } from '@fbs/engine';
 import { createRowFactoryStrategy, seamsForAdmission } from '../../packages/engine/src/rows/rowFactoryStrategy';
 import type { WiredBlueprint } from '@fbs/engine';
@@ -394,7 +393,7 @@ describe('proven seams, gaps without links and copy admission', () => {
       const reversedTargets = shape.items.map((itemId, index) => ({ itemId, ratePerSecond: rates[index]! })).reverse();
       const res = await run(reversedTargets);
       const served = verifiedRows.find(({ label }) => label === (replaced.get(shape.label) ?? shape.label))!;
-      expect(digest(res.artifact.blueprintString), `${shape.label} ${rates.join(',')}`).toBe(served.sha256);
+      expect(digest(engineString(res.artifact.blocks[0]!)), `${shape.label} ${rates.join(',')}`).toBe(served.sha256);
     }
 
     // Negative geometry check: changing an entity breaks the match with provenSeams.

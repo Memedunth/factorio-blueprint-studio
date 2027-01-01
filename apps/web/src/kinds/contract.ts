@@ -29,8 +29,11 @@ export interface KindFact {
 
 /** Pages to show: the first is the main blueprint, the rest are book pages (e.g. trains). */
 export interface KindPage {
+  /** Its name in the game, in English. */
   readonly label: string;
   readonly spatial: SpatialBlueprintIR;
+  /** The item or fluid that the train of this page carries. */
+  readonly cargo?: string;
 }
 
 /** A part of the factory that the player places separately (a city block). */

@@ -1,6 +1,6 @@
 import { VanillaCatalog } from '@fbs/data';
 import {
-  BlueprintCodec, BlueprintValidationError, createRowFactoryStrategy, createStampValidation, EngineOrchestrator, LinearProductionSolver, moduleIntent
+  BlueprintCodec, BlueprintValidationError, createRowFactoryStrategy, createStampValidation, EngineOrchestrator, engineString, LinearProductionSolver, moduleIntent
 } from '@fbs/engine';
 import type { ILayoutStrategy, LayoutStrategyContext, PrebuiltLayout } from '@fbs/engine';
 import type { ProductionIntent, SpatialBlueprintIR } from '@fbs/ir';
@@ -76,12 +76,11 @@ describe('layout-strategy hook of EngineOrchestrator (step 4)', () => {
   });
 
   it('encodes the exported copy when the strategy gives one, and keeps the spatial for validation', async () => {
-    const exported = { ...layout.spatial, label: 'exported copy' };
+    const exported = { ...layout.spatial, entities: layout.spatial.entities.map(({ recipeId: _, ...entity }) => entity) };
     const strategy = stub('copy', async () => ({ ...layout, exported }));
     const result = await new EngineOrchestrator({ layoutStrategies: [strategy] }).run(intent, catalog);
     expect(result.artifact.blocks[0]!.spatial).toBe(layout.spatial);
-    expect(result.artifact.blueprintString).toBe(new BlueprintCodec().encode(exported, catalog));
-    expect(new BlueprintCodec().decode(result.artifact.blueprintString).blueprint.label).toBe('exported copy');
+    expect(engineString(result.artifact.blocks[0]!)).toBe(new BlueprintCodec().encode(exported, catalog));
   });
 
   it('takes the string the strategy has already encoded: the same result without a second encoding', async () => {

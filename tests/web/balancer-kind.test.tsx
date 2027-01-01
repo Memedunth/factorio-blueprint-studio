@@ -39,7 +39,7 @@ describe('balancer kind', () => {
     expect(issues.map(({ code }) => code)).toEqual(['BALANCER_CALCULATED']);
     const full = await built({ ...initial, anyFlow: true });
     expect(full.pages[0]!.spatial.entities.length).toBeGreaterThan(pages[0]!.spatial.entities.length);
-    expect(full.pages[0]!.label).toBe('Balancer 4 → 4, full throughput');
+    expect(full.pages[0]!.label).toBe('Balancer 4 to 4, yellow belts, full throughput');
   });
 
   it('builds every design on every belt colour with no other warning', async () => {

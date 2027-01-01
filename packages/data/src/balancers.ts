@@ -103,7 +103,7 @@ export function balancerLayout(design: BalancerDesign, tier: BeltTier, catalog: 
     ratePerSecond: total / list.length, capacity
   }));
   return {
-    id: `balancer-${design.id}-${tier}`, label: `Balancer ${design.inputs} → ${design.outputs}`, width: design.width, height: design.height,
+    id: `balancer-${design.id}-${tier}`, label: `Balancer ${design.inputs} to ${design.outputs}, ${tier} belts`, width: design.width, height: design.height,
     entities, inputs: [], outputs: [], ports: [...ports('in', design.in), ...ports('out', design.out)]
   };
 }
