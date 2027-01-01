@@ -14,6 +14,7 @@ them exchange only four immutable data structures. Everything runs in the browse
 - [Validation](#validation)
 - [Rust cores](#rust-cores)
 - [Railway city blocks](#railway-city-blocks)
+- [Malls](#malls)
 - [The site](#the-site)
 - [The in-game test stand](#the-in-game-test-stand)
 - [Offline tools](#offline-tools)
@@ -160,7 +161,22 @@ rate that was built.
 - `buildRailBlocks` splits track into signal blocks as the game does; the overlap tables were measured in the game.
 - `networkDeadlock.ts` proves that no group of trains can block itself.
 
-Mining, power plants, robot factories and space ships have their own folders: `mining`, `power`, `robots`, `ships`.
+Malls, mining, power plants, robot factories and space ships have their own folders: `mall`, `mining`, `power`, `robots`,
+`ships`.
+
+## Malls
+
+`packages/engine/src/mall` keeps a list of buildings in stock instead of reaching a rate.
+
+- `mallPlan.ts` refuses, item by item, what one machine cannot make from solid materials, and picks the four materials that
+  serve the most items for each trunk (two belts, one material on each lane).
+- A part that is another building comes from the machine next door, by an arm between the two machines. It never comes out of a
+  chest: a follower would empty the chest the player needs, and a chest in between would hold at least one more stack. A
+  machine has two neighbours, so a part with more followers gets a second maker without a chest.
+- `mallFill.ts` calculates how long empty chests take to fill at the latest. The game decides which arm takes first from a
+  machine, so the model tries every order and keeps the worst.
+- `MallRule` reads the finished blueprint and follows every lane, arm and chest: one material on a lane, one arm for an
+  ingredient, one item and a limit in a chest, and no arm that takes from a chest.
 
 ## The site
 
@@ -170,7 +186,7 @@ Mining, power plants, robot factories and space ships have their own folders: `m
   browser (IndexedDB) and opened by its ID; it cannot be recomputed from the request.
 - **Links.** `#f=` holds the whole request and works everywhere. `?r=` points to a stored result and works only in the browser
   that made it.
-- **Kinds.** Belt factories, mining, power, city blocks, robots and ships are modules in `apps/web/src/kinds` with one
+- **Kinds.** Belt factories, malls, mining, power, city blocks, robots and ships are modules in `apps/web/src/kinds` with one
   contract: a form, a generator and texts.
 - **Drawing.** `Canvas2DRenderer` handles camera, order and caching; an `EntitySkin` draws the entities. The site ships its own
   sprites. A player who owns the game can load the original ones from their folder; they never leave the browser.

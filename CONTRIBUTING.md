@@ -77,7 +77,7 @@ A language is one folder in `apps/web/src/i18n/locales`. Nothing else has to cha
 3. Run `npm run dev` and choose the language in the header.
 
 You can stop here: a part is welcome. Texts and files that are missing are shown in English. The other files are `rail.ts` (city
-blocks), `robots.ts`, `ship.ts`, `mining.ts` and `power.ts`. When all are translated, set `complete` to `true`.
+blocks), `mall.ts`, `robots.ts`, `ship.ts`, `mining.ts` and `power.ts`. When all are translated, set `complete` to `true`.
 
 - **Names of items and recipes** come from the game, in `names.json`. Do not translate them by hand. If you own Factorio, run
   `npm run names:gen -- --game "<Factorio folder>"`; if not, leave the file out and a maintainer will add it.

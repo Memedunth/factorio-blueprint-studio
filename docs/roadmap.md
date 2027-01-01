@@ -6,6 +6,8 @@ What works, what comes next and what is known to be broken. Measurements are in 
 
 - **Belt factories.** All 184 base-game items with a buildable recipe: one compact factory, a main bus or separate workshops.
 - **Railway city blocks.** Seven junctions, six styles, stations, signals, trains, schedules and refuelling.
+- **Malls.** 73 of 79 items that players keep in stock, with a chest limit for each. Calculated, not yet measured in
+  the game.
 - **Mining, power and robot factories.** Ore fields, oil wells; steam, solar, nuclear and fusion plants.
 - **Space Age.** Data and machines of every planet, all six science packs, heating on Aquilo, spoilage on Gleba.
 - **Space ships.** Inner planets, Aquilo and promethium runs.
@@ -16,6 +18,8 @@ What works, what comes next and what is known to be broken. Measurements are in 
 
 - **Join a new block to an existing base.** The map already lists what a new block lacks; connecting it to the rails or to the
   main bus is the next step.
+- **Malls.** Run the prepared scenario on the in-game stand. Then the items that need a fluid or more than four materials, *Space
+  Age* items, and a mall fed by robots.
 - **Gleba main buses.** About 171 of 196 items build, but some of them stop in the game (see "Known defects").
 - **Large factories.** Eight very large ones stay at 87 to 97 % of their rate without a warning; the cause is not known yet.
 - **Balancers.** The repository has two balancer designs; the search in `tools/foundry` should find the other sizes.
