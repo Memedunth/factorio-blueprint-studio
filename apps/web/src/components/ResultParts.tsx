@@ -109,7 +109,8 @@ export function LongStringNote({ text }: { text: string | undefined }) {
 }
 
 /**
- * The single main copy button, and beside it the same string as a text file. The place is stable: with nothing to copy the button is disabled and the status line says why.
+ * The single main copy button, and beside it the same string as a text file. The place is stable: with nothing to copy the
+ * buttons are disabled and the status line says why.
  * Shows "Copied" for two seconds; a new blueprint (`text`) brings the normal label back at once.
  */
 export function CopyMain({ text, label, done, file, next = false, onFailed }: {
