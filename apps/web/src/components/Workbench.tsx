@@ -8,13 +8,14 @@ import { FactoryGraph } from './FactoryGraph';
 import { ReportsPanel } from './ReportsPanel';
 import type { ResultView } from './ResultPanel';
 import { tabKeys } from './tabKeys';
+import { TestRunTab } from './TestRunTab';
 
-const workspaceTabs = ['canvas', 'graph', 'reports'] as const;
+const workspaceTabs = ['canvas', 'graph', 'reports', 'test'] as const;
 export type WorkspaceTab = typeof workspaceTabs[number];
 
-/** The "blueprint", "factory graph" and "reports" tabs. */
+/** The "blueprint", "factory graph", "reports" and "test run" tabs. */
 export function Workbench({ view, issues, tab, onTab, activeId, onSelect, hasResult, lanes, focus, onShow, fuelItemId,
-  sciencePacks, intent, analyzer, previous = false, changed = false }: {
+  sciencePacks, intent, analyzer, previous = false, changed = false, improving = false }: {
   view: ResultView;
   issues: ValidationIssue[];
   tab: WorkspaceTab;
@@ -34,6 +35,8 @@ export function Workbench({ view, issues, tab, onTab, activeId, onSelect, hasRes
   previous?: boolean;
   /** The form is no longer the one the blueprint was built from. */
   changed?: boolean;
+  /** A better blueprint may still take the place of this one. */
+  improving?: boolean;
 }) {
   const { t } = useI18n();
   const tabs = useRef<HTMLDivElement>(null);
@@ -70,6 +73,11 @@ export function Workbench({ view, issues, tab, onTab, activeId, onSelect, hasRes
       </div>
       <div id="view-reports" role="tabpanel" aria-labelledby="tab-reports" hidden={tab !== 'reports'}>
         {tab === 'reports' && <ReportsPanel view={view} fuelItemId={fuelItemId} sciencePacks={sciencePacks} onShow={onShow} />}
+      </div>
+      <div id="view-test" role="tabpanel" aria-labelledby="tab-test" hidden={tab !== 'test'}>
+        {/* A failed or preliminary blueprint is not worth a run. */}
+        <TestRunTab isOpen={tab === 'test'} blueprint={view.artifact && view.trace ? active : undefined} improving={improving}
+          onShow={(target) => active && onShow({ layoutId: active.id, target })} />
       </div>
     </section>
   );

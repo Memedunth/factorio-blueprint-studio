@@ -498,6 +498,7 @@ const site: LocaleSection<'site'> = {
   'legend.circuit-green': 'Зелений дріт',
 
   'tabs.reports': 'Звіти',
+  'tabs.test': 'Пробний запуск',
   'lanes.toggle': 'Завантаження смуг',
   'lanes.computing': 'Рахуємо завантаження смуг…',
   'lanes.failed': 'Не вдалося порахувати завантаження смуг.',

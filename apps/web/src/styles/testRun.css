@@ -1,0 +1,36 @@
+/* The "Test run" tab: a button, and after the run its verdict, charts and the machines that wait */
+.test-run { max-width: 792px; }
+.test-start, .test-supply, .test-refusal { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; max-width: 640px; }
+.test-start { gap: 12px; }
+.test-supply .mode-switch { max-width: 400px; }
+.test-button { justify-self: start; }
+.test-run .status { display: grid; gap: 6px; max-width: 720px; margin: 0; padding: 0; }
+.test-chain { display: grid; gap: 10px; max-width: 720px; padding-left: 24px; }
+.test-chain li > span { display: block; }
+.test-products { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 16px 32px; }
+.test-product { min-width: 0; max-width: 460px; }
+.test-product h4 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-size: 14px; font-weight: 600; }
+.test-chart { position: relative; margin-top: 8px; }
+.test-chart svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.test-chart text { fill: var(--muted); font-size: 11px; }
+.test-chart line, .test-chart path { fill: none; vector-effect: non-scaling-stroke; }
+.test-chart-line { stroke: var(--text); stroke-width: 2; stroke-linejoin: round; }
+/* The plan differs from the output by its dashes and its label, not by colour alone. */
+.test-chart-plan { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.test-chart-axis { stroke: var(--control); }
+.test-chart-grid { stroke: var(--line); }
+.test-chart-cursor { stroke: var(--muted); }
+.test-chart-dot { fill: var(--text); stroke: var(--bg); stroke-width: 2; }
+.test-chart-tip { position: absolute; top: 0; padding: 4px 8px; border-radius: var(--radius); background: var(--raised); box-shadow: var(--float); pointer-events: none; }
+.test-numbers { max-height: 240px; overflow-y: auto; }
+.test-waits th, .test-waits td { vertical-align: top; }
+.test-waits td:last-child, .test-waits thead th:last-child { text-align: left; }
+.test-waits td > span { display: block; }
+.test-run .report > .link-button { justify-self: start; }
+
+@media (max-width: 860px) {
+  .test-button { width: 100%; }
+  .test-waits { font-size: 13px; }
+  .test-waits th, .test-waits td { padding: 6px 4px; }
+  .test-waits .issue-link { min-height: 28px; }
+}

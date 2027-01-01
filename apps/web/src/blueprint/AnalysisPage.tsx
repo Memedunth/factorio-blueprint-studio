@@ -15,6 +15,7 @@ import { MaterialsReport } from '../components/MaterialsReport';
 import { CopyMain, FlowStrip, StatusLine } from '../components/ResultParts';
 import { SiteHeader } from '../components/SiteHeader';
 import { tabKeys } from '../components/tabKeys';
+import { TestRunTab } from '../components/TestRunTab';
 import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/I18nProvider';
 import { InputList, machineKeys, placeLine, useAmounts } from '../map/BaseSummary';
@@ -31,7 +32,7 @@ import { UpgradeReport, useLimitLine, useResultLine } from './UpgradeReport';
 import { createAnalysisWorker, useBlueprintAnalysis, useBlueprintUpgrade } from './useBlueprintAnalysis';
 import type { UpgradeState } from './useBlueprintAnalysis';
 
-const plainTabs = ['drawing', 'machines', 'materials'] as const;
+const plainTabs = ['drawing', 'machines', 'materials', 'test'] as const;
 const allTabs = [...plainTabs, 'upgrade'] as const;
 type Tab = typeof allTabs[number];
 const versions = ['before', 'after'] as const;
@@ -158,6 +159,7 @@ function AnalysisView({ picked, before, game, paste, isReading, onAnswer, upgrad
   const label = picked.label || t('map.unnamed');
 
   const context = useMemo(() => ({ game: isOfBaseGame(analysis) ? baseGameData : game }), [analysis, game]);
+  const wholeGame = useMemo(() => ({ game }), [game]);
   const mayBeBase = useMemo(() => {
     const isCommon = (id: string) => baseGameData.isKnownId(id) || !game.isKnownId(id);
     return before.spatial.entities.every(({ prototypeId, recipeId }) => isCommon(prototypeId) && (!recipeId || isCommon(recipeId)));
@@ -177,6 +179,7 @@ function AnalysisView({ picked, before, game, paste, isReading, onAnswer, upgrad
   ].filter(Boolean).join(' · ')])), [reading, amounts, t, percent]);
   // A guess is not an answer of the player: there is nothing to forget.
   const inputs = useMemo(() => before.reading.inputs.map((input) => (guessed.includes(input.id) ? { ...input, status: 'derived' as const } : input)), [before, guessed]);
+  const pasted = useMemo(() => ({ source: after?.blueprint ?? picked.blueprint, reading }), [after, picked, reading]);
   const track = useMemo(() => legendEntries({ ...spatial, entities: [] }), [spatial]);
 
   const show = (target: DrawingFocus['target']) => {
@@ -234,7 +237,7 @@ function AnalysisView({ picked, before, game, paste, isReading, onAnswer, upgrad
             <div className="workspace-tabs" role="tablist" aria-label={t('tabs.label')}>
               {tabs.map((id) => (
                 <button key={id} id={`tab-${id}`} type="button" role="tab" aria-selected={tab === id} aria-controls={`analysis-${id}`} tabIndex={tab === id ? 0 : -1}
-                  onClick={() => setTab(id)} onKeyDown={tabKeys(tabs, tab, setTab)}>{t(`analysis.tab.${id}`)}</button>
+                  onClick={() => setTab(id)} onKeyDown={tabKeys(tabs, tab, setTab)}>{t(id === 'test' ? 'tabs.test' : `analysis.tab.${id}`)}</button>
               ))}
             </div>
             {upgrade && tab !== 'upgrade' && <div className="upgrade-versions">
@@ -263,6 +266,12 @@ function AnalysisView({ picked, before, game, paste, isReading, onAnswer, upgrad
                 </dl>
                 <MaterialsReport layouts={[spatial]} active={spatial} singleDrawing />
               </div>}
+            </div>
+            <div id="analysis-test" className="analysis-panel" role="tabpanel" aria-labelledby="tab-test" hidden={tab !== 'test'}>
+              {/* The reading was made with the larger data set, so the run has to take it too. */}
+              <GameDataProvider value={wholeGame}>
+                <TestRunTab isOpen={tab === 'test'} blueprint={spatial} pasted={pasted} onShow={show} />
+              </GameDataProvider>
             </div>
             {done && <div id="analysis-upgrade" className="analysis-panel" role="tabpanel" aria-labelledby="tab-upgrade" hidden={tab !== 'upgrade'}>
               {tab === 'upgrade' && <div className="reports"><UpgradeReport upgrade={done.upgrade} request={done.request} before={before} isRough={isRoughReading(before) || isRoughReading(done.upgrade.after)} amounts={amounts} onShow={(target) => {
