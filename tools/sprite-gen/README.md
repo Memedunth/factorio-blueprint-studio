@@ -15,7 +15,8 @@ repository. Without this folder the website shows its own sprites.
    ```
 
    The game is found like the [in-game stand](../ingame-verify/README.md) finds it: in the Steam registry on Windows and in
-   the usual folders on Linux and macOS. Pass another folder with `--game <folder>` or the `FACTORIO_PATH` variable. `--dump`, `--catalog` and `--out` are also available.
+   the usual folders on Linux and macOS. Pass another folder with `--game <folder>` or the `FACTORIO_PATH` variable.
+   `--dump`, `--catalog` and `--out` are also available.
 
 After updating the game or the catalog, run the generator again and reload the page.
 

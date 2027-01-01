@@ -26,7 +26,7 @@ const catalogPaths = (args.get('catalog') ?? (planOut
   ? 'packages/data/src/generated/vanilla-base.json,packages/data/src/generated/space-age.json'
   : 'packages/data/src/generated/vanilla-base.json')).split(',');
 const out = args.get('out') ?? 'apps/web/public/game-graphics';
-const gameData = planOut ? planVersionSource() : gameDataOrExit(args.get('game'));
+const gameData = planOut && !args.has('game') ? planVersionSource() : gameDataOrExit(args.get('game'));
 if (!existsSync(dumpPath)) throw new Error(`Prototype dump not found at ${dumpPath}; see tools/catalog-gen/README.md`);
 
 const dump = JSON.parse(readFileSync(dumpPath, 'utf8'));
@@ -38,7 +38,7 @@ const version = args.get('game-version') ?? (gameData
 /** The slicing plan needs no game; without one the version is that of the dump. */
 function planVersionSource(): string | undefined {
   try {
-    return locateGameData(args.get('game'));
+    return locateGameData();
   } catch {
     return undefined;
   }
