@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { useGameData } from '../catalog/GameDataContext';
 import { Fold } from '../components/Fold';
 import { GameIcon } from '../components/GameIcon';
-import { StatusLine } from '../components/ResultParts';
+import { Icon } from '../components/Icon';
 import { useGameAssets } from '../graphics/GameAssets';
 import { useI18n } from '../i18n/I18nProvider';
 import '../styles/testRun.css';
@@ -51,6 +51,7 @@ function Panel({ blueprint, pasted, improving = false, onShow, text }: TestRunPa
     pasted?.reading.places.flatMap((place) => (place.kind === 'machine' && place.recipeId ? [place.recipeId] : []))), [blueprint, catalog, pasted]);
   const name = useId();
   const time = timeText(text, number);
+  const summary = useMemo(() => (state.status === 'done' ? summarise(state.result) : undefined), [state]);
 
   if (!blueprint) return <p className="muted">{text('refusal.none')}</p>;
   if (refusal) {
@@ -74,21 +75,27 @@ function Panel({ blueprint, pasted, improving = false, onShow, text }: TestRunPa
       </div>}
       {blueprint.entities.length >= slowFrom && !isRunning && <p className="small">{text('slow')}</p>}
       {improving && <p className="small warning-text">{text('improving')}</p>}
-      {isRunning
-        ? <>
-          <button type="button" className="secondary test-button" onClick={stop}>{text('stop')}</button>
-          <StatusLine title={text('running')}>
-            <p className="small muted">{text('progress', { time: time(state.seconds / 60), longest: time(longestRunSeconds / 60) })}</p>
-            <progress max={longestRunSeconds} value={state.seconds} aria-label={text('progressLabel')} />
-          </StatusLine>
-        </>
-        : <button type="button" className="secondary test-button" onClick={() => start({ blueprint, gameData, supply, ...(pasted && { pasted }) })}>
-          {text(state.status === 'done' ? 'again' : 'start')}
-        </button>}
-      {state.status === 'idle' && state.reason && <p className="small" role="status">{text(state.reason)}</p>}
+      {pasted?.isGuessed && <p className="small warning-text">{text('guessed')}</p>}
+      {/* One button for both, so that it keeps the focus. */}
+      <button type="button" className="secondary test-button" onClick={() => (isRunning ? stop() : start({ blueprint, gameData, supply, ...(pasted && { pasted }) }))}>
+        {text(isRunning ? 'stop' : state.status === 'done' ? 'again' : 'start')}
+      </button>
       {state.status === 'failed' && <p className="error-text" role="alert">{state.message ? text('failed', { message: state.message }) : text('crashed')}</p>}
     </section>
-    {state.status === 'done' && <Result result={state.result} supplied={supplyName(state.result.supply)} blueprint={blueprint} text={text} onShow={onShow} />}
+    <section className="test-verdict">
+      {/* Always on the page: a screen reader hears only what changes in a region it knows. The progress stays outside of it. */}
+      <div role="status">
+        {isRunning && <b>{text('running')}</b>}
+        {summary && state.status === 'done' && <Verdict summary={summary} isPasted={state.result.isPasted} text={text} />}
+        {state.status === 'idle' && state.reason && <p className="small">{text(state.reason)}</p>}
+      </div>
+      {isRunning && <>
+        <p className="small muted">{text('progress', { time: time(state.seconds / 60), longest: time(longestRunSeconds / 60) })}</p>
+        <progress max={longestRunSeconds} value={state.seconds} aria-label={text('progressLabel')} />
+      </>}
+      {summary && state.status === 'done' && <Reliance summary={summary} result={state.result} supplied={supplyName(state.result.supply)} text={text} time={time} />}
+    </section>
+    {summary && state.status === 'done' && <Result summary={summary} result={state.result} blueprint={blueprint} text={text} onShow={onShow} />}
     <Fold name={text('limits.heading')}>
       <p className="small">{text('limits.missing')}</p>
       <p className="small">{text('limits.error', { points: number(100 * modelError) })}</p>
@@ -104,14 +111,35 @@ function timeText(text: TestRunText, number: (value: number) => string) {
   };
 }
 
-function Result({ result, supplied, blueprint, text, onShow }: {
-  result: TestRunResult; supplied: TestSupply | NonNullable<PastedSubject['rates']>; blueprint: SpatialBlueprintIR; text: TestRunText; onShow: TestRunPanelProps['onShow'];
+/** The result in one line. A factory that has not settled keeps its plan only so far. */
+function Verdict({ summary: { verdict, flows }, isPasted, text }: { summary: TestRunSummary; isPasted: boolean; text: TestRunText }) {
+  const title = verdict === 'asPlanned' && flows !== 'settled' ? 'soFar' : verdict;
+  const isGood = verdict === 'asPlanned' || verdict === 'unclear';
+  return <b>
+    {(!isGood || flows === 'settled') && <span className={isGood ? 'success-text' : 'warning-text'}><Icon name={isGood ? 'ok' : 'problem'} /></span>}
+    {text(isPasted && (title === 'asPlanned' || title === 'soFar' || title === 'short') ? `verdict.pasted.${title}` : `verdict.${title}`)}
+  </b>;
+}
+
+/** How far the result can be trusted, and what came in. */
+function Reliance({ summary: { verdict, flows, shortfall }, result: { report, isPasted, supply }, supplied, text, time }: {
+  summary: TestRunSummary; result: TestRunResult; supplied: TestSupply | NonNullable<PastedSubject['rates']>; text: TestRunText; time: (minutes: number) => string;
+}) {
+  return <>
+    {verdict === 'noProduct' && <p>{text('verdict.noProductHint')}</p>}
+    <p>{text(verdict === 'nothing' && flows === 'waves' ? 'flows.nothing' : `flows.${flows}`, { time: time(report.seconds / 60) })}</p>
+    {shortfall && <p>{text('hint')}{!isPasted && supply === 'planned' && ` ${text('tryFull')}`}</p>}
+    <p className="small muted">{text(`supplied.${supplied}`)}</p>
+  </>;
+}
+
+function Result({ summary, result, blueprint, text, onShow }: {
+  summary: TestRunSummary; result: TestRunResult; blueprint: SpatialBlueprintIR; text: TestRunText; onShow: TestRunPanelProps['onShow'];
 }) {
   const { t, number, percent, item, entity, recipe } = useI18n();
   const { isScienceItem } = useGameData();
-  const summary = useMemo(() => summarise(result), [result]);
   const { verdict, flows, products, shortfall, machines } = summary;
-  const { isPasted, supply, unfed } = result;
+  const { isPasted, unfed } = result;
   const time = timeText(text, number);
   const entities = useMemo(() => new Map(blueprint.entities.map((one) => [one.id, one])), [blueprint]);
   const wholePercent = (share: number) => percent(Math.round(100 * share) / 100);
@@ -124,18 +152,7 @@ function Result({ result, supplied, blueprint, text, onShow }: {
       {text('machine.at', { name: entity(prototypeId), x: number(tx), y: number(ty) })}
     </button>;
   };
-  // A factory that has not settled keeps its plan only so far.
-  const title = verdict === 'asPlanned' && flows !== 'settled' ? 'soFar' : verdict;
-  const tone = verdict !== 'asPlanned' && verdict !== 'unclear' ? 'warning' : flows === 'settled' ? 'ok' : undefined;
   return <>
-    <section className="report" aria-live="polite">
-      <StatusLine {...(tone && { tone })} title={text(isPasted && (title === 'asPlanned' || title === 'soFar' || title === 'short') ? `verdict.pasted.${title}` : `verdict.${title}`)}>
-        {verdict === 'noProduct' && <p>{text('verdict.noProductHint')}</p>}
-        <p>{text(verdict === 'nothing' && flows === 'waves' ? 'flows.nothing' : `flows.${flows}`, { time: time(result.report.seconds / 60) })}</p>
-        {shortfall && <p>{text('hint')}{!isPasted && supply === 'planned' && ` ${text('tryFull')}`}</p>}
-        <p className="small muted">{text(`supplied.${supplied}`)}</p>
-      </StatusLine>
-    </section>
     {unfed.length > 0 && <Unfed unfed={unfed} text={text} onShow={onShow} />}
     {shortfall && <section className="report" aria-labelledby="test-chain">
       <h3 id="test-chain">{text('chain.heading')}</h3>
@@ -188,8 +205,8 @@ function Products({ products, flows, isPasted, text, time, rate, percent }: {
                 {standing !== 'none' && <div><dt>{text('product.steady')}</dt><dd>{within(steadyMinute, text(flows === 'settled' ? 'product.never' : 'product.notSteady'))}</dd></div>}
               </dl>
               {standing !== 'none' && points.length > 1 && <>
-                <OutputChart product={product} planLabel={plan} time={time} rate={show}
-                  label={text('chart.alt', { item: item(itemId), time: time(points.at(-1)!.minute), plan, planned: show(planned), end: run })} />
+                <OutputChart product={product} levelLabel={planned > 0 ? plan : text('chart.most')} time={time} rate={show}
+                  label={text(planned > 0 ? 'chart.alt' : 'chart.altNoPlan', { item: item(itemId), time: time(points.at(-1)!.minute), plan, planned: show(planned), end: run })} />
                 <Fold name={text('chart.numbers')}>
                   <div className="test-numbers"><table className="report-table">
                     <thead><tr><th scope="col">{text('chart.time')}</th><th scope="col">{text('chart.rate')}</th></tr></thead>

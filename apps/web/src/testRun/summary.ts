@@ -53,8 +53,6 @@ export interface TestRunSummary {
   readonly flows: 'settled' | 'waves' | 'cut';
   /** Those that fall short first. */
   readonly products: readonly ProductSummary[];
-  /** When the last product reached its final rate. */
-  readonly steadyMinute?: number;
   /** Only for a difference beyond the error of the model. */
   readonly shortfall?: NonNullable<Report['shortfall']>;
   /** Those that starve the most first. */
@@ -117,14 +115,12 @@ const order: Readonly<Record<ProductSummary['standing'], number>> = { none: 0, s
 /** The report of the engine in the terms of the page. */
 export function summarise({ report }: Pick<TestRunResult, 'report'>): TestRunSummary {
   const { outputs, complete, settled, measuredSeconds, shortfall } = report;
-  const products = outputs.map((output) => productOf(output, settled)).sort((a, b) => order[a.standing] - order[b.standing] || (a.share ?? 1) - (b.share ?? 1) || (a.itemId < b.itemId ? -1 : 1));
-  const steady = products.flatMap(({ steadyMinute }) => steadyMinute ?? []);
+  const products = outputs.map((output) => productOf(output, settled)).sort((a, b) => order[a.standing] - order[b.standing] || (a.standing === 'short' ? a.share! - b.share! : 0));
   const isShort = products.some(({ standing, planned }) => standing === 'short' || (standing === 'none' && planned > 0));
   const verdict = !measuredSeconds ? 'cutEarly' : !products.length ? 'noProduct' : products.every(({ rate }) => !rate) ? 'nothing'
     : isShort ? 'short' : products.some(({ standing }) => standing !== 'noPlan') ? 'asPlanned' : 'unclear';
   return {
     verdict, flows: !complete ? 'cut' : settled ? 'settled' : 'waves', products,
-    ...(steady.length > 0 && steady.length === products.length && { steadyMinute: Math.max(...steady) }),
     ...(shortfall && (verdict === 'short' || verdict === 'nothing') && { shortfall }),
     machines: measuredSeconds ? machineWaits(report.machines) : []
   };

@@ -195,7 +195,7 @@
 }
 @media (max-width: 1139px) {
   /* Beside four tabs there is no room for the name or the legend. */
-  .drawing-header > span { display: none; }
+  .workbench:has(#tab-test) .drawing-header > span { display: none; }
   .factory-graph { display: grid; grid-template-rows: auto minmax(0, 1fr); }
   .graph-header { position: static; flex-wrap: wrap; justify-content: space-between; height: auto; padding: 4px 4px 4px 16px; white-space: normal; }
 }
@@ -222,8 +222,9 @@
   /* Four tabs fill the row of a phone: the menu of the drawing lies on the drawing, and the row scrolls. */
   .workspace-tabs { overflow-x: auto; scrollbar-width: none; }
   .drawing { position: relative; }
-  .drawing-header { top: 8px; right: 24px; height: 44px; }
-  .drawing-header .menu > summary { background: var(--raised); box-shadow: var(--float); }
+  .drawing-header { right: 12px; height: 44px; }
+  .workbench:has(#tab-test) .drawing-header { top: 8px; right: 24px; }
+  .workbench:has(#tab-test) .drawing-header .menu > summary { background: var(--raised); box-shadow: var(--float); }
   .graph-header { height: auto; }
   .drawing-header > span { display: none; }
   /* Side fields leave room to scroll the page with a finger. */

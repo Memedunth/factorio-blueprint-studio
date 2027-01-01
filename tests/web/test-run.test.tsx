@@ -22,6 +22,7 @@ import { runTestRun } from '../../apps/web/src/testRun/runTestRun';
 import { summarise } from '../../apps/web/src/testRun/summary';
 import { largestFactory, maxEventsFor, testRunRefusal } from '../../apps/web/src/testRun/testRun';
 import type { TestRunMessage, TestRunResult, TestRunTask } from '../../apps/web/src/testRun/testRun';
+import { OutputChart } from '../../apps/web/src/testRun/OutputChart';
 import TestRunPanel from '../../apps/web/src/testRun/TestRunPanel';
 import { useTestRun } from '../../apps/web/src/testRun/useTestRun';
 
@@ -97,6 +98,11 @@ describe('summary', () => {
     expect(product!.points[30]).toEqual({ minute: 31, rate: 0.8 });
   });
 
+  it('puts the products that fall short first and keeps the order of the others', () => {
+    const outputs = [['stone', 0.99], ['car', 0.7], ['pipe', 0.96], ['rail', 0.5]].map(([itemId, rate]) => ({ itemId, planned: 1, rate, series: [] })) as unknown as Report['outputs'];
+    expect(summarise({ report: reportOf(1, { outputs }) }).products.map(({ itemId }) => itemId)).toEqual(['rail', 'car', 'stone', 'pipe']);
+  });
+
   it('joins minutes of long runs and of rare products', () => {
     const product = (planned: number, count: number) => summarise({ report: reportOf(1, { outputs: [{ itemId: 'car', planned, rate: planned, series: minutes(count, () => planned) }] }) }).products[0]!;
     expect([product(1, 360).binMinutes, product(1, 360).points.length]).toEqual([5, 72]);
@@ -134,6 +140,8 @@ describe('what may run', () => {
     expect(testRunRefusal(of(3, undefined, 'transport-belt'), catalog)).toBe('empty');
     expect(testRunRefusal(of(3, 'iron-gear-wheel'), catalog)).toBeUndefined();
     expect(testRunRefusal(of(3, 'agricultural-science-pack'), catalog)).toBe('spoils');
+    expect(testRunRefusal(of(3, undefined, 'recycler'), catalog, ['iron-gear-wheel'])).toBe('recycles');
+    expect(testRunRefusal(of(3, 'iron-gear-wheel', 'electromagnetic-plant'), catalog)).toBeUndefined();
     expect(testRunRefusal(of(largestFactory + 1, 'iron-gear-wheel'), catalog)).toBe('large');
     // The recipe of a pasted furnace is known only from its reading.
     expect(testRunRefusal(of(3, undefined, 'electric-furnace'), catalog, [])).toBe('empty');
@@ -205,10 +213,10 @@ describe('texts', () => {
 
   it('settled and on plan: no number of a difference, and the chart in words and in a table', async () => {
     await show('en', reportOf(0.96, { shortfall: { ...shortfall, rate: 0.96 } }));
-    expect(text()).toContain('The factory keeps its plan');
-    expect(text()).toContain('levelled out after 1 h of game time');
+    expect(screen.getByRole('status').textContent).toBe('In this run the factory keeps its plan');
+    expect(text()).toContain('levelled out, and the run ended after 1 h of game time');
     expect(screen.getByText('In the run').nextElementSibling!.textContent).toBe('as planned');
-    expect(screen.queryByText('What starves first')).toBeNull();
+    expect(screen.queryByText('What starves first in this run')).toBeNull();
     expect(text()).not.toMatch(/96%|This is a hint/);
     expect(screen.getByRole('img', { name: 'Output of “Electronic circuit” over 1 h. Dashed line: plan, 1/s. At the end of the run: as planned.' })).toBeTruthy();
     expect(screen.getAllByRole('row', { hidden: true })).toHaveLength(61);
@@ -223,6 +231,37 @@ describe('texts', () => {
     expect(screen.queryByRole('alert')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Assembling machine 2 (4, 7)' }));
     expect(onShow).toHaveBeenCalledWith({ entityIds: [1] });
+  });
+
+  it('one button starts and stops, and keeps the focus; the progress is not read out every time', async () => {
+    render(<I18nProvider initialLocale="en"><TestRunPanel blueprint={blueprint} onShow={() => undefined} /></I18nProvider>);
+    const button = await screen.findByRole('button', { name: 'Start the test run' });
+    const status = screen.getByRole('status');
+    button.focus();
+    fireEvent.click(button);
+    lastWorker().tell({ seconds: 1_200 });
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Stop' }));
+    expect(status.textContent).toBe('The factory is running…');
+    expect(text()).toContain('Game time so far: 20 min');
+    fireEvent.click(button);
+    expect(lastWorker().isEnded).toBe(true);
+    expect(screen.getByRole('status')).toBe(status);
+    expect(status.textContent).toBe('The test run was stopped.');
+  });
+
+  it('the chart names its end and its scale, and the arrow keys read it', async () => {
+    const chart = (planned: number, count: number) => render(<OutputChart product={{ planned, points: minutes(count, (minute) => minute).map((minute) => ({ minute: minute + 1, rate: 2 })) }}
+      label="chart" levelLabel="level" time={(minute) => `${minute} min`} rate={(value) => `${value}/s`} />);
+    const labels = () => [...document.querySelectorAll('.test-chart text')].map((one) => one.textContent);
+    chart(1, 65);
+    expect(labels()).toEqual(['30 min', '0', '65 min', 'level: 1/s']);
+    expect(document.querySelector('.test-chart-plan')).toBeTruthy();
+    fireEvent.keyDown(screen.getByRole('img'), { key: 'ArrowLeft' });
+    expect(document.querySelector('.test-chart-tip')!.textContent).toBe('2/s 65 min');
+    cleanup();
+    chart(0, 20);
+    expect(labels()).toEqual(['5 min', '10 min', '15 min', '0', '20 min', 'level: 2/s']);
+    expect(document.querySelector('.test-chart-plan')).toBeNull();
   });
 
   it('waves and a cut run are named in both languages', async () => {
@@ -240,7 +279,7 @@ describe('texts', () => {
   });
 
   it('names the inputs that could not be fed', async () => {
-    const unfed = [1, 2].map((tx) => ({ id: `chest:${tx}`, kind: 'chest' as const, status: 'derived' as const, tx, ty: 0 }));
+    const unfed = [1, 2].map((tx) => ({ kind: 'chest' as const, tx, ty: 0 }));
     const onShow = await show('en', reportOf(0), { unfed, isPasted: true, supply: 'unlimited' });
     expect(text()).toContain('Nothing came out in this run');
     const section = within(screen.getByRole('region', { name: 'What the run could not bring' }));
@@ -268,15 +307,15 @@ describe('pages', () => {
     expect(FakeWorker.all).toHaveLength(0);
     fireEvent.click(start);
     expect(screen.getByRole('button', { name: 'Stop' })).toBeTruthy();
-    expect(await screen.findByText('The factory keeps its plan', {}, slow)).toBeTruthy();
+    expect(await screen.findByText('In this run the factory keeps its plan', {}, slow)).toBeTruthy();
     expect(lastWorker().task).toMatchObject({ gameData: 'base', supply: 'planned' });
     expect(lastWorker().task!.blueprint).toBe(iron);
     rerender(page(iron!.id, 'canvas'));
     rerender(page(iron!.id));
-    expect(screen.getByText('The factory keeps its plan')).toBeTruthy();
+    expect(screen.getByText('In this run the factory keeps its plan')).toBeTruthy();
     rerender(page(other!.id));
-    expect(screen.queryByText('The factory keeps its plan')).toBeNull();
-    expect(screen.getByText(/^This is another blueprint now/)).toBeTruthy();
+    expect(screen.queryByText('In this run the factory keeps its plan')).toBeNull();
+    expect(screen.getByText(/^The blueprint or its inputs changed/)).toBeTruthy();
   });
 
   class AnalysisWorker {
@@ -329,7 +368,7 @@ describe('pages', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Test run' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Start the test run' }, slow));
     expect(screen.getByRole<HTMLInputElement>('radio', { name: 'At your rates' }).checked).toBe(true);
-    expect(await screen.findByText('The machines seem to run below full speed', {}, slow)).toBeTruthy();
+    expect(await screen.findByText('The machines seem to work below full speed', {}, slow)).toBeTruthy();
     expect(screen.getByText('0.25/s (40%)')).toBeTruthy();
     expect(screen.getByText('Too little “Iron ore” comes in from outside.')).toBeTruthy();
   });

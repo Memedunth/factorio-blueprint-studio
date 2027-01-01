@@ -199,7 +199,9 @@ named in the code.
   `car` and the yellow `fluid-wagon` depend on it.
 - Even more than 5 points can be wrong: red `production-science-pack` 1/s as a compact factory passes on the stand and reads 94 % here.
 - Not calibrated: loops of spoilable items on Gleba, where a small error decides whether a loop dies. Use `freshnessIssues` there.
-- Not modelled: power, robots, trains, drills, heat, pipe throughput, circuits other than belt limiters and conditions on a fluid level.
+- A Kovarex loop first fills its own stock: 0.1 `uranium-235`/s gives almost nothing for three hours and then its full rate, and the
+  run does not settle before. No such loop was compared with the game.
+- Not modelled: power, robots, trains, drills, recyclers (a factory on scrap stands still here), heat, pipe throughput, circuits other than belt limiters and conditions on a fluid level.
 
 It is a model by the authors of the generator, like the validator. The stand stays the judge.
 
@@ -215,7 +217,7 @@ belongs to the blueprint object it was made from, so a new generation, another w
   25,000 entities there is no button.
 - A generated factory starts with inputs at the planned rate. A pasted blueprint gets full belts, unless the player
   named rates; an upgraded one gets what its inputs could bring before, as in the calculation of the upgrade.
-- There is no button where a recipe has an item that spoils. Other kinds of factories have no tab: run on their default requests, a mall
+- There is no button where a recipe has an item that spoils or a machine is a recycler. Other kinds of factories have no tab: run on their default requests, a mall
   gives no product at a port, and mining, power, robots, city blocks and ships have nothing that moves in the model.
 
 The steady-state model (`strainsLanes`) agrees with the game on the red wagon, the red cars and the yellow `locomotive`. It reports

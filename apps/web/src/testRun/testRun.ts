@@ -10,6 +10,8 @@ export interface PastedSubject {
   readonly reading: BaseReading;
   /** Whose limits the inputs of the reading have: `named` by the player, or what the belts brought `before` an upgrade. Without it they are full. */
   readonly rates?: 'named' | 'before';
+  /** The site guessed what some inputs carry. */
+  readonly isGuessed?: boolean;
 }
 
 export interface TestRunTask {
@@ -20,7 +22,7 @@ export interface TestRunTask {
 }
 
 /** An input that stayed empty in the run. */
-export type UnfedInput = Pick<BaseInput, 'id' | 'kind' | 'status' | 'tx' | 'ty'>;
+export type UnfedInput = Pick<BaseInput, 'kind' | 'tx' | 'ty'>;
 
 /** The report of the engine without the flow of every belt tile, which the page does not show. */
 export interface TestRunResult {
@@ -49,8 +51,8 @@ export const slowFrom = 6_000;
 /** Above this the events would not last for the belts to fill, and a phone would run out of memory. */
 export const largestFactory = 25_000;
 
-/** Why a blueprint gets no button: nothing in it makes anything, its items spoil, or it is too large. */
-export type TestRunRefusal = 'empty' | 'spoils' | 'large';
+/** Why a blueprint gets no button: nothing in it makes anything, its items spoil, it has recyclers, or it is too large. */
+export type TestRunRefusal = 'empty' | 'spoils' | 'recycles' | 'large';
 
 export function testRunRefusal({ entities }: SpatialBlueprintIR, catalog: IGameDataCatalog, recipeIds?: Iterable<string>): TestRunRefusal | undefined {
   const recipes = new Set(recipeIds ?? entities.flatMap(({ recipeId }) => recipeId ?? []));
@@ -58,5 +60,9 @@ export function testRunRefusal({ entities }: SpatialBlueprintIR, catalog: IGameD
   if (!recipes.size && (recipeIds || !entities.some(({ prototypeId }) => catalog.getEntity(prototypeId).craftingSpeed))) return 'empty';
   const spoils = (itemId: string) => catalog.getSpoilage?.(itemId) !== undefined;
   if ([...recipes].some((id) => { const { ingredients, results } = catalog.getRecipe(id); return [...ingredients, ...results].some(({ itemId }) => spoils(itemId)); })) return 'spoils';
+  // The model knows no machine that puts its products down without an arm: a factory on scrap would stand still from the start.
+  // A machine that can recycle itself is a recycler.
+  const recycles = (prototypeId: string) => catalog.getEntity(prototypeId).craftingCategories?.includes(catalog.getRecyclingRecipe?.(prototypeId)?.category ?? '');
+  if (entities.some(({ prototypeId }) => recycles(prototypeId))) return 'recycles';
   return entities.length > largestFactory ? 'large' : undefined;
 }

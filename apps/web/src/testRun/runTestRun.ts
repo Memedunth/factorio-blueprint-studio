@@ -13,7 +13,7 @@ export async function runTestRun({ blueprint, gameData, supply, pasted }: TestRu
       supply, ...(factory && { ports: factory.ports }), maxSeconds: longestRunSeconds, maxEvents: maxEventsFor(blueprint.entities.length),
       onSegment: (seconds) => tell({ seconds })
     });
-    const unfed = (factory?.unfed ?? []).map(({ id, kind, status, tx, ty }) => ({ id, kind, status, tx, ty }));
+    const unfed = (factory?.unfed ?? []).map(({ kind, tx, ty }) => ({ kind, tx, ty }));
     tell({ result: { report, supply, isPasted: !!factory, unfed } });
   } catch (error) {
     tell({ message: error instanceof Error ? error.message : String(error) });

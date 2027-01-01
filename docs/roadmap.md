@@ -56,7 +56,7 @@ on the size of a blueprint and a choice of sides for inputs and outputs; quality
   assembler. Parts that do the same job are raised together (machines of one recipe, one connected belt line), even where a
   few of them would do. Where two ingredients are short at once, the model can show a
   loss or a gain of a few percent that is not real.
-- The test run does not see power, robots, trains, drills, heat or pipe throughput, and refuses blueprints with items that spoil. One
+- The test run does not see power, robots, trains, drills, heat or pipe throughput, and refuses blueprints with items that spoil or with recyclers (so nearly all of Fulgora). One
   compact factory that works in the game reads 94 % there. Other kinds of factories have no test run: malls give no output that it
   could measure, and mining, power, robots, city blocks and ships run on what it does not model.
 - The mining form of the generator puts oil wells on a regular grid and drills on ideal ore. Fields on a real deposit are built

@@ -182,7 +182,7 @@ function AnalysisView({ picked, before, game, paste, isReading, onAnswer, upgrad
   const inputs = useMemo(() => before.reading.inputs.map((input) => (guessed.includes(input.id) ? { ...input, status: 'derived' as const } : input)), [before, guessed]);
   // An upgrade is read with the inputs fixed as they were, unless the belts that lead here are raised too.
   const rates: PastedSubject['rates'] = before.reading.inputs.some(({ kind, isRateKnown }) => kind === 'belt' && isRateKnown) ? 'named' : after && !done?.request.areFeedsRaised ? 'before' : undefined;
-  const pasted = useMemo(() => ({ source: after?.blueprint ?? picked.blueprint, reading, ...(rates && { rates }) }), [after, picked, reading, rates]);
+  const pasted = useMemo(() => ({ source: after?.blueprint ?? picked.blueprint, reading, isGuessed: guessed.length > 0, ...(rates && { rates }) }), [after, picked, reading, rates, guessed]);
   const track = useMemo(() => legendEntries({ ...spatial, entities: [] }), [spatial]);
 
   const show = (target: DrawingFocus['target']) => {
