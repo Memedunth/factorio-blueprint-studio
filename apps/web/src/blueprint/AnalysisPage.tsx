@@ -280,8 +280,10 @@ function AnalysisResult({ picked, before, game, isReading, upgrade: { done }, vi
   ].filter(Boolean).join(' · ')])), [reading, amounts, t, percent]);
   // An upgrade is read with the inputs fixed as they were, unless the belts that lead here are raised too.
   const rates: PastedSubject['rates'] = before.reading.inputs.some(({ kind, isRateKnown }) => kind === 'belt' && isRateKnown) ? 'named' : after && !done?.request.areFeedsRaised ? 'before' : undefined;
-  /** What the run cannot follow either: there a product is in a chest, or nobody brings the materials. */
-  const unfit = doubts.find(({ kind }) => kind === 'mall' || (isBeyondModel(analysis) && (kind === 'robots' || kind === 'platform')))?.kind as PastedSubject['unfit'];
+  /** Why no rate could be worked out. */
+  const beyond = isBeyondModel(analysis) ? doubts.find(({ kind }) => kind === 'robots' || kind === 'platform') : undefined;
+  /** The run cannot follow these either, and nothing leaves a mall. */
+  const unfit = (beyond ?? doubts.find(({ kind }) => kind === 'mall'))?.kind as PastedSubject['unfit'];
   const pasted = useMemo(() => ({ source: after?.blueprint ?? picked.blueprint, reading, isGuessed: guessed.length > 0, ...(rates && { rates }), ...(unfit && { unfit }) }),
     [after, picked, reading, rates, guessed, unfit]);
   const track = useMemo(() => legendEntries({ ...spatial, entities: [] }), [spatial]);
@@ -291,7 +293,7 @@ function AnalysisResult({ picked, before, game, isReading, upgrade: { done }, vi
   const products = sumAmounts(reading.outputs);
   const isRough = isRoughAnalysis(analysis);
   const title = products.length ? t(isRough ? 'analysis.makesRough' : 'analysis.makesLine', { items: products.slice(0, 3).map(amounts.text).join(' · ') })
-    : t(!machines.length ? 'analysis.noMachines' : isBeyondModel(analysis) ? 'analysis.makesBeyond'
+    : t(!machines.length ? 'analysis.noMachines' : beyond ? 'analysis.makesBeyond'
       : machines.every(({ states }) => states['unknown-ground']) ? 'analysis.makesUnknown' : 'analysis.makesNothing');
   const reason = ({ kind, itemId, entityIds, productIds }: Bottleneck) => {
     const own = kind === 'machines' && productIds.includes(itemId);
@@ -353,7 +355,7 @@ function AnalysisResult({ picked, before, game, isReading, upgrade: { done }, vi
         <div className="result-bar">
           <StatusLine {...(isRough && { tone: 'warning' as const })} title={after && !after.names.size ? resultLine(after) : after && products.length ? t(isRough ? 'upgrade.makesRough' : 'upgrade.makesLine', { items: products.slice(0, 3).map(amounts.text).join(' · ') }) : title}>
             {after && done ? <p className="small muted">{limitLine(after, done.request.areFeedsRaised)}</p>
-              : bottlenecks.slice(0, 2).map((entry) => <p key={entry.productIds.join()} className="small muted">{reason(entry)}</p>)}
+              : beyond ? <p className="small muted">{t(`analysis.doubt.${beyond.kind}`, { count: number(beyond.count) })}</p> : bottlenecks.slice(0, 2).map((entry) => <p key={entry.productIds.join()} className="small muted">{reason(entry)}</p>)}
             {after && done && after.names.size > 0 && <LongStringNote text={done.text} />}
           </StatusLine>
           <PlaceOnMap text={() => encodeBlueprintJson({ blueprint: after?.blueprint ?? picked.blueprint })} pages={[{ ...spatial, label }]} />

@@ -248,7 +248,7 @@ describe('blueprints of this site that the model follows badly', () => {
     open();
     paste(await made('robots'));
     expect(await screen.findByText('Its rates cannot be worked out here', {}, slow)).toBeTruthy();
-    expect(screen.getByText(/^Logistic chests: \d+\. Robots are taken to bring any amount at once/)).toBeTruthy();
+    expect(screen.getAllByText(/^Logistic chests: \d+\. Robots are taken to bring any amount at once/)).toHaveLength(2);
     expect(screen.queryByText(/does not leave fast enough|framed in yellow/)).toBeNull();
     fireEvent.click(screen.getByRole('tab', { name: 'Test run' }));
     expect(await screen.findByText(/^No test run for this blueprint: robots carry its items/, {}, slow)).toBeTruthy();
