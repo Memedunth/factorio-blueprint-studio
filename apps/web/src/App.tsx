@@ -347,6 +347,8 @@ export function App({ generator, checker = generator, analyzer, improver, store,
   // A better blueprint was saved: the address becomes a `?r=<ID>` link to it. While the player is at another factory kind, the address is that kind's.
   const addressedId = useRef<string>();
   useEffect(() => {
+    // The same request built again finds the same blueprint, and its address has lost the ID meanwhile.
+    if (!savedId) addressedId.current = undefined;
     if (!savedId || !intent || activeKind || addressedId.current === savedId) return;
     addressedId.current = savedId;
     window.history.replaceState(null, '', resultUrl(savedId, example ? undefined : { intent, planner: linkPlanner }));

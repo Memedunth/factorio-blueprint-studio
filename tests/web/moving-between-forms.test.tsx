@@ -157,6 +157,26 @@ describe('the address and the blueprint of belts beside another factory kind', (
     expect(window.location.hash).toBe('');
   }, timeout);
 
+  it('names the same saved result again when its request is built again', async () => {
+    const improver = new WaitingImprover(await betterPlate());
+    open({ improver, store: new IndexedDbResultStore(new IDBFactory()) });
+    await ready();
+    fireEvent.change(rate(), { target: { value: '20' } });
+    const ids: Array<string | null> = [];
+    for (let time = 0; time < 2; time++) {
+      improver.finish = () => undefined;
+      fireEvent.click(screen.getByRole('button', { name: 'Generate' }));
+      await waitFor(() => expect(window.location.search).toBe(''), { timeout });
+      await waitFor(() => expect(screen.getByRole('button', { name: 'Generate' }).getAttribute('aria-disabled')).toBeNull(), { timeout });
+      await waitFor(() => {
+        improver.finish();
+        expect(window.location.search).toContain('r=');
+      }, { timeout });
+      ids.push(new URLSearchParams(window.location.search).get('r'));
+    }
+    expect(ids[0]).toBe(ids[1]);
+  }, timeout);
+
   it('shows a saved result again after a look at another kind', async () => {
     const improver = new WaitingImprover(await betterPlate());
     const store = new IndexedDbResultStore(new IDBFactory());
