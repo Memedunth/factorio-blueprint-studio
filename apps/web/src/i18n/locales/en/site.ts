@@ -128,6 +128,7 @@ const site = {
   'recipes.forbid': 'Forbid',
   'recipes.allow': 'Allow {recipe} again',
   'action.generate': 'Generate',
+  'action.generateKeys': 'Shortcut: {keys}',
 
   'gen.running': 'Generating blueprint…',
   'gen.elapsed': '{seconds} s elapsed',
@@ -420,6 +421,7 @@ const site = {
   'copy.book': 'Copy book',
   'copy.stops': 'There is nothing to copy: this factory would stop because its items spoil. The reason is in the list of problems.',
   'copy.drawing': 'Copy blueprint',
+  'copy.keys': 'Shortcut: {keys}, when no text is selected',
   'copy.activeBlock': 'Copy this workshop',
   'copy.cityBlock': 'Copy this block',
   'copy.bookDone': 'Book copied',

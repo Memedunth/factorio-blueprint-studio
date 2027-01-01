@@ -17,6 +17,7 @@ import { SuppliedItems } from './components/SuppliedItems';
 import { FactorioLabImport } from './components/FactorioLabImport';
 import type { ImportedLink } from './components/FactorioLabImport';
 import { GenerationStatus } from './components/GenerationStatus';
+import { GenerateButton } from './components/GenerateButton';
 import { ImproveBudgetSelect, loadImproveBudget, saveImproveBudget } from './components/ImproveBudgetSelect';
 import { ImprovedLink, ImprovementDetails, ImprovementStatus } from './components/ImprovementStatus';
 import { SiteModeContext } from './components/MoreSettings';
@@ -805,8 +806,7 @@ export function App({ generator, checker = generator, analyzer, improver, store,
                   </>}
                 </OptionsForm>
                 <div className="form-end">
-                  <button type="submit" className={changed || !hasBlueprint ? 'primary is-next' : 'primary'}
-                    disabled={running || !rows.length || !formReady}>{t('action.generate')}</button>
+                  <GenerateButton next={changed || !hasBlueprint} disabled={running || !rows.length || !formReady} />
                 </div>
               </form>
             </GameDataProvider>

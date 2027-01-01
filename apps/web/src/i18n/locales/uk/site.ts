@@ -125,6 +125,7 @@ const site: LocaleSection<'site'> = {
   'recipes.forbid': 'Заборонити',
   'recipes.allow': 'Знову дозволити {recipe}',
   'action.generate': 'Згенерувати',
+  'action.generateKeys': 'Сполучення клавіш: {keys}',
 
   'gen.running': 'Генерація креслення…',
   'gen.elapsed': 'Минуло {seconds} с',
@@ -416,6 +417,7 @@ const site: LocaleSection<'site'> = {
   'copy.book': 'Копіювати книгу',
   'copy.stops': 'Копіювати нема чого: цей завод зупинився б через псування. Причина — у переліку проблем.',
   'copy.drawing': 'Копіювати креслення',
+  'copy.keys': 'Сполучення клавіш: {keys}, коли текст не виділено',
   'copy.activeBlock': 'Копіювати цей цех',
   'copy.cityBlock': 'Копіювати цей квартал',
   'copy.bookDone': 'Книгу скопійовано',

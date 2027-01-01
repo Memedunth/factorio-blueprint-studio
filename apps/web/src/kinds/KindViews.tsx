@@ -8,6 +8,7 @@ import { useGameData } from '../catalog/GameDataContext';
 import { Drawing } from '../components/Drawing';
 import { Fold } from '../components/Fold';
 import { GameIcon } from '../components/GameIcon';
+import { GenerateButton } from '../components/GenerateButton';
 import { MaterialsReport } from '../components/MaterialsReport';
 import { PollutionReport } from '../components/PollutionReport';
 import { PowerPlantReport } from '../components/PowerPlantReport';
@@ -110,7 +111,7 @@ export function KindParameters({ module, request, advanced, running, next = true
     <form onSubmit={submit} onInvalidCapture={openInvalid}>
       <Form value={request} onChange={onChange} advanced={advanced} />
       <div className="form-end">
-        <button type="submit" className={next ? 'primary is-next' : 'primary'} disabled={running}>{t('action.generate')}</button>
+        <GenerateButton next={next} disabled={running} />
       </div>
     </form>
   );
