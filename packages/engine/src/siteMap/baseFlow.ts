@@ -13,9 +13,12 @@ export interface FlowArc {
 
 /** A machine: takes along some arcs, gives along others, in fixed proportions. */
 export interface FlowMachine {
-  /** Arcs that end in the machine, with the rate at full speed. */
-  readonly takes: ReadonlyArray<{ readonly arc: number; readonly ratePerSecond: number }>;
-  readonly gives: ReadonlyArray<{ readonly arc: number; readonly ratePerSecond: number }>;
+  /**
+   * Arcs that end in the machine, with the rate at full speed. `isLoop`: the recipe takes and gives this item (Kovarex);
+   * among the gives only where it takes more than it gives, so that what comes back always has room.
+   */
+  readonly takes: ReadonlyArray<{ readonly arc: number; readonly ratePerSecond: number; readonly isLoop?: boolean }>;
+  readonly gives: ReadonlyArray<{ readonly arc: number; readonly ratePerSecond: number; readonly isLoop?: boolean }>;
 }
 
 export interface FlowProblem {
@@ -39,6 +42,8 @@ export interface FlowResult {
 const MAX_ROUNDS = 500;
 /** With output priorities the rounds either settle soon or swing for ever. */
 const PRIORITY_ROUNDS = 150;
+/** A loop never starts empty: in the first rounds its machines work as if the player had put the first portion in. */
+const START_ROUNDS = 20;
 const EPSILON = 1e-6;
 
 /** Shares an amount evenly; nobody gets more than their limit, and what they leave goes to the others. */
@@ -103,9 +108,11 @@ function settleRounds({ places, beltLimits, groupLimits, arcs, machines }: FlowP
   /** Wishes before an arm divides its rate among them. */
   const wished = Float64Array.from(want);
   const offer = Float64Array.from(arcs, ({ limit }) => limit);
-  /** Arcs of the machines with several products. */
+  /** Arcs of the machines with several products, without what goes back into the same recipe. */
   const isJoint = new Uint8Array(arcs.length);
-  for (const { gives } of machines) if (gives.length > 1) for (const { arc } of gives) isJoint[arc] = 1;
+  for (const { gives } of machines) if (gives.length > 1) for (const { arc, isLoop } of gives) if (!isLoop) isJoint[arc] = 1;
+  const hasLoop = machines.some(({ takes }) => takes.some(({ isLoop }) => isLoop));
+  let isStarting = hasLoop;
   /** What a place would pass on if everything after it worked at full speed. */
   const wants = new Float64Array(count);
   const work = new Float64Array(machines.length);
@@ -144,11 +151,11 @@ function settleRounds({ places, beltLimits, groupLimits, arcs, machines }: FlowP
     }
   };
   /** Share of the full speed at which every product still has somewhere to go. */
-  const roomFor = (gives: FlowMachine['gives']) => Math.min(1, ...gives.map(({ arc, ratePerSecond }) => (ratePerSecond ? want[arc]! / ratePerSecond : 1)));
+  const roomFor = (gives: FlowMachine['gives']) => Math.min(1, ...gives.map(({ arc, ratePerSecond, isLoop }) => (ratePerSecond && !isLoop ? want[arc]! / ratePerSecond : 1)));
   const pullMachine = (index: number) => {
     const { takes, gives } = machines[index]!;
     const asked = roomFor(gives);
-    const can = takes.map(({ arc, ratePerSecond }) => (ratePerSecond ? Math.min(1, offer[arc]! / ratePerSecond) : 1));
+    const can = takes.map(({ arc, ratePerSecond, isLoop }) => (ratePerSecond && !(isStarting && isLoop) ? Math.min(1, offer[arc]! / ratePerSecond) : 1));
     takes.forEach(({ arc, ratePerSecond }, at) => {
       want[arc] = ratePerSecond * Math.min(asked, ...can.filter((_, other) => other !== at));
     });
@@ -173,7 +180,7 @@ function settleRounds({ places, beltLimits, groupLimits, arcs, machines }: FlowP
   };
   const pushMachine = (index: number) => {
     const { takes, gives } = machines[index]!;
-    const ratio = (of: Float64Array) => Math.min(1, ...takes.map(({ arc, ratePerSecond }) => (ratePerSecond ? of[arc]! / ratePerSecond : 1)));
+    const ratio = (of: Float64Array) => Math.min(1, ...takes.map(({ arc, ratePerSecond, isLoop }) => (ratePerSecond && !(isStarting && isLoop) ? of[arc]! / ratePerSecond : 1)));
     const asked = roomFor(gives);
     work[index] = Math.min(ratio(flow), asked);
     const could = ratio(offer);
@@ -188,6 +195,7 @@ function settleRounds({ places, beltLimits, groupLimits, arcs, machines }: FlowP
   const before = new Float64Array(arcs.length);
   for (let round = 0; round < rounds && calm < 3; round++) {
     before.set(flow);
+    isStarting = hasLoop && round < START_ROUNDS;
     for (let at = order.length - 1; at >= 0; at--) {
       const node = order[at]!;
       if (node < count) pullPlace(node);
@@ -202,7 +210,7 @@ function settleRounds({ places, beltLimits, groupLimits, arcs, machines }: FlowP
     }
     let change = 0;
     for (let arc = 0; arc < flow.length; arc++) change = Math.max(change, Math.abs(flow[arc]! - before[arc]!) / Math.max(1, flow[arc]!));
-    calm = change < 1e-3 ? calm + 1 : 0;
+    calm = change < 1e-3 && !isStarting ? calm + 1 : 0;
   }
   return { arcs: flow, asked: want, work, isSettled: calm >= 3 };
 }

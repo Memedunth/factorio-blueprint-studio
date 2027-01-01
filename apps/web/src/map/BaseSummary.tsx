@@ -12,7 +12,7 @@ export const inputKeys: Readonly<Record<BaseInput['kind'], MessageKey>> = {
 };
 export const machineKeys: Readonly<Record<Extract<BasePlace, { kind: 'machine' }>['state'], MessageKey>> = {
   works: 'map.machine.works', short: 'map.machine.short', waits: 'map.machine.waits', 'no-recipe': 'map.machine.noRecipe',
-  'unknown-recipe': 'map.machine.unknownRecipe', 'nothing-arrives': 'map.machine.nothing'
+  'unknown-recipe': 'map.machine.unknownRecipe', 'nothing-arrives': 'map.machine.nothing', 'unknown-ground': 'map.machine.unknownGround'
 };
 const shown = 6;
 

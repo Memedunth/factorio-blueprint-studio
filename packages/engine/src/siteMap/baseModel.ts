@@ -115,8 +115,8 @@ export interface OutsideSource {
   readonly named?: readonly string[];
   /** Items it can carry at all; without it, any. */
   readonly possible?: ReadonlySet<string>;
-  /** Largest rate, when the source has one: what the drills dig. */
-  readonly ratePerSecond?: number;
+  /** What drills dig of each ore: scrap comes faster than iron, uranium slower. */
+  readonly rates?: ReadonlyMap<string, number>;
 }
 
 export interface BaseStation {
@@ -292,7 +292,7 @@ export function buildBaseModel(input: BaseReadingInput): BaseModel {
     accepts.set(machine.input, new Set([...takes, ...machine.fuel?.itemIds ?? []]));
   };
 
-  const unknownDrills: Array<{ entity: PlacedEntity; machine: BaseMachine; possible: Set<string>; ratePerSecond: number }> = [];
+  const unknownDrills: Array<{ entity: PlacedEntity; machine: BaseMachine; rates: Map<string, number> }> = [];
   // Offshore pumps go last: what they pump depends on the planet, and the machines on the pipe name it.
   for (const entity of [...entities.filter((one) => !protoOf(one).offshorePump), ...entities.filter((one) => protoOf(one).offshorePump)]) {
     const proto = protoOf(entity);
@@ -368,10 +368,9 @@ export function buildBaseModel(input: BaseReadingInput): BaseModel {
       if (!parts.length) {
         const kinds = (catalog.listResources?.() ?? []).flatMap((resource) => {
           const dug = digs(resource.id, 1);
-          return dug ? [{ id: resource.id, itemIds: resource.results.map(({ itemId }) => itemId), rate: dug.gives.reduce((sum, { ratePerSecond }) => sum + ratePerSecond, 0) }] : [];
+          return dug ? dug.gives.map(({ itemId, ratePerSecond }) => [itemId, ratePerSecond] as const) : [];
         });
-        // The usual ores are dug at one speed; the slowest one, uranium, must not set it for all.
-        if (kinds.length) unknownDrills.push({ entity, machine, possible: new Set(kinds.flatMap(({ itemIds }) => itemIds)), ratePerSecond: Math.max(...kinds.map(({ rate }) => rate)) });
+        if (kinds.length) unknownDrills.push({ entity, machine, rates: new Map(kinds) });
       }
       continue;
     }
@@ -538,11 +537,11 @@ export function buildBaseModel(input: BaseReadingInput): BaseModel {
     else fields.set(field, [drill]);
   }
   for (const field of fields.values()) {
-    const { entity: { tx, ty }, possible, machine } = field[0]!;
+    const { entity: { tx, ty }, rates, machine } = field[0]!;
     // Wells give a fluid, whose name the pipes know.
     if (!protoOf(machine.entity).mining!.dropTile) continue;
-    sources.push({ id: `drills:${machine.entity.id}`, kind: 'drills', tx, ty, possible,
-      holders: field.map((drill) => drill.machine.output), ratePerSecond: field.reduce((sum, drill) => sum + drill.ratePerSecond, 0) });
+    sources.push({ id: `drills:${machine.entity.id}`, kind: 'drills', tx, ty, possible: new Set(rates.keys()), holders: field.map((drill) => drill.machine.output),
+      rates: new Map([...rates.keys()].map((itemId) => [itemId, field.reduce((sum, drill) => sum + drill.rates.get(itemId)!, 0)])) });
   }
 
   for (const { entity: { id, tx, ty }, holder } of stores) {

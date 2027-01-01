@@ -80,9 +80,9 @@ describe('analysis of a blueprint', () => {
     expect(() => analyse(machine({ quality: 'mythic', ...module('mod-module', 2) }))).not.toThrow();
   });
 
-  it('says that switched buildings are taken for always on', () => {
+  it.each(['circuit_enabled', 'connect_to_logistic_network', 'set_recipe', 'circuit_set_filters'])('says that signals control a building: %s', (setting) => {
     const [switched, ...rest] = row('iron-gear-wheel');
-    expect(doubts(analyse(blueprintOf([{ ...switched, control_behavior: { circuit_enabled: true } }, ...rest])))).toEqual({ circuits: 1 });
+    expect(doubts(analyse(blueprintOf([{ ...switched, control_behavior: { [setting]: true } }, ...rest])))).toEqual({ circuits: 1 });
   });
 
   it('puts what a recycler throws out on the belt in front of it', () => {
@@ -93,6 +93,35 @@ describe('analysis of a blueprint', () => {
     ]), { 'belt:3': { items: ['iron-gear-wheel'] } });
     expect(analysis.reading.inputs.map(({ id, status }) => [id, status])).toEqual([['belt:3', 'answered']]);
     expect(leaving(analysis, 'iron-plate')).toBeGreaterThan(0);
+  });
+
+  it('asks about the ground of a drill field: a likely ore at first, nothing for a pumpjack', () => {
+    const field = blueprintOf([...belts(0, 8, 3), ...[1.5, 4.5, 7.5].map((x) => at('electric-mining-drill', x, 1.5, { direction: 8 }))]);
+    const guessed = analyse(field);
+    expect(guessed.guessed).toEqual(['drills:10']);
+    expect(guessed.machines).toMatchObject([{ states: { works: 3 }, gives: [{ itemId: 'iron-ore' }] }]);
+    expect(guessed.bottlenecks).toMatchObject([{ kind: 'machines', itemId: 'iron-ore' }]);
+    // Half an ore a second from each; scrap comes twice as fast.
+    expect(leaving(guessed, 'iron-ore')).toBeCloseTo(1.5, 3);
+    const corrected = analyse(field, { 'drills:10': { items: ['copper-ore'] } });
+    expect(leaving(corrected, 'copper-ore')).toBeCloseTo(1.5, 3);
+    expect(leaving(analyse(field, { 'drills:10': { items: ['scrap'] } }), 'scrap')).toBeCloseTo(3, 3);
+
+    const wells = analyse(blueprintOf([at('pumpjack', 1.5, 1.5, { direction: N }), at('pipe', 2.5, -0.5)]));
+    expect(wells.machines).toMatchObject([{ states: { 'unknown-ground': 1 } }]);
+    expect(doubts(wells)).toEqual({ ground: 1 });
+  });
+
+  it('names products that nothing takes out, loops and quality', () => {
+    expect(doubts(analyse(blueprintOf(row('iron-gear-wheel').slice(0, 7))))).toEqual({ full: 1 });
+    expect(doubts(analyse(blueprintOf([at('assembling-machine-2', 1.5, 1.5, { recipe: 'iron-gear-wheel', recipe_quality: 'rare' })])))).toEqual({ quality: 1 });
+    // Uranium-235 comes back in full, uranium-238 only in part: that is what the belt has to bring.
+    const centrifuge = analyse(blueprintOf([
+      at('centrifuge', 1.5, 3.5, { recipe: 'kovarex-enrichment-process' }), at('fast-inserter', 0.5, 1.5, { direction: N }), ...belts(-1, 2, 0),
+      at('fast-inserter', 3.5, 2.5, { direction: 12 }), at('transport-belt', 4.5, 2.5, { direction: 8 }), at('transport-belt', 4.5, 3.5, { direction: 8 }), at('fast-inserter', 3.5, 3.5, { direction: E })
+    ]));
+    expect(doubts(centrifuge)).toMatchObject({ loops: 1 });
+    expect(centrifuge.reading.inputs).toMatchObject([{ kind: 'belt', status: 'derived', itemIds: ['uranium-238'] }]);
   });
 
   it.each(['smelter-mini', 'oil-and-circuit', 'assembler-fluid', 'mining', 'train', 'robots', 'energy', 'rails', 'platform', 'quality', 'modules-and-beacon', 'snap-lab-silo', 'tour-loading', 'belts-splitters', 'heavy'])(
@@ -115,6 +144,17 @@ describe('analysis of a blueprint', () => {
 });
 
 describe('long-run rates of machines with several products and of splitters', () => {
+  it('keeps a loop that gives more than it takes running once it is started', () => {
+    // 10 a second go round, 11 come back: one leaves.
+    const { work, arcs } = settleFlows({
+      places: [{}, {}], beltLimits: [], groupLimits: [],
+      arcs: [{ from: 0, to: -1, limit: 10 }, { from: -1, to: 1, limit: 11 }, { from: 1, to: 0, limit: 20, fillsFirst: true }, { from: 1, to: -1, limit: 20 }],
+      machines: [{ takes: [{ arc: 0, ratePerSecond: 10, isLoop: true }], gives: [{ arc: 1, ratePerSecond: 11 }] }]
+    });
+    expect(work[0]).toBeCloseTo(1, 2);
+    expect(arcs[3]).toBeCloseTo(1, 1);
+  });
+
   it('stops a machine when one of its products has nowhere to go', () => {
     const { work } = settleFlows({
       places: [{}, {}], beltLimits: [], groupLimits: [],
@@ -153,10 +193,11 @@ describe('generated factories, read back', () => {
     ['electric-furnace', 0.2, 'compact-factory'], ['speed-module', 0.1, 'compact-factory'], ['lubricant', 10, 'compact-factory'],
     ['electronic-circuit', 10, 'compact-factory', { modulePreset: 'productivity' }], ['iron-gear-wheel', 20, 'compact-factory', { modulePreset: 'speed' }],
     ['tungsten-plate', 1, 'compact-factory', { gameVersion: 'space-age', surfaceId: 'vulcanus' }],
-    ['metallurgic-science-pack', 0.3, 'compact-factory', { gameVersion: 'space-age', surfaceId: 'vulcanus' }]
+    ['metallurgic-science-pack', 0.3, 'compact-factory', { gameVersion: 'space-age', surfaceId: 'vulcanus' }],
+    ['space-science-pack', 0.3, 'compact-factory', { gameVersion: 'space-age', surfaceId: 'space-platform' }]
   ];
   /** Spare capacity of the whole machines over the plan; the rest is within 1.5 %. */
-  const spare: Readonly<Record<string, number>> = { 'plastic-bar': 1.3, 'tungsten-plate': 1.2, 'metallurgic-science-pack': 1.25 };
+  const spare: Readonly<Record<string, number>> = { 'space-science-pack': 1.05, 'plastic-bar': 1.3, 'tungsten-plate': 1.2, 'metallurgic-science-pack': 1.25 };
 
   it.each(cases)('%s, %d a second, %s %j', { timeout: 120_000 }, async (itemId, ratePerSecond, layoutMode, options) => {
     const source = options?.gameVersion === 'space-age' ? catalog : vanilla;
@@ -169,8 +210,9 @@ describe('generated factories, read back', () => {
     const [{ blueprint }] = readSiteBlueprints(new BlueprintCodec().encode(spatial, source)) as [{ blueprint: SiteBlueprintDTO }];
     const analysis = analyse(blueprint);
     expect(analysis.reading.isSettled).toBe(true);
-    // The pumps of the cracking are switched by tanks.
-    expect(analysis.doubts.filter(({ kind }) => kind !== 'circuits')).toEqual([]);
+    // The pumps of the cracking are switched by tanks; crushed asteroids and the chunks that come back share a belt.
+    const named = itemId === 'space-science-pack' ? 'mixed' : 'circuits';
+    expect(analysis.doubts.filter(({ kind }) => kind !== named)).toEqual([]);
     expect(analysis.power.needsMW).toBeCloseTo(computeBlueprintMetrics(spatial, source).peakPowerMW, 6);
 
     const factor = spare[itemId] ?? 1;

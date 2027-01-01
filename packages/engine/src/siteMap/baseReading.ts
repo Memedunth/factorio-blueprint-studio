@@ -36,7 +36,8 @@ export type BasePlace = {
     readonly gives: ReadonlyArray<BaseAmount & { readonly fullRate: number }>;
     /** What the machine asked for and did not get. */
     readonly lacks: readonly BaseAmount[];
-    readonly state: 'works' | 'short' | 'waits' | 'no-recipe' | 'unknown-recipe' | 'nothing-arrives';
+    /** `unknown-ground`: a drill or a pumpjack, and nobody has said what lies under it. */
+    readonly state: 'works' | 'short' | 'waits' | 'no-recipe' | 'unknown-recipe' | 'nothing-arrives' | 'unknown-ground';
   }
   | { readonly kind: 'station'; readonly name: string; readonly unloads: readonly BaseAmount[]; readonly loads: readonly BaseAmount[] }
   | { readonly kind: 'store'; readonly passes: readonly BaseAmount[]; readonly keeps: readonly string[] }
@@ -213,7 +214,9 @@ function nameSupplies(model: BaseModel, ways: readonly Way[][], answers: Readonl
   });
   const known = spread(model, ways);
   known.add([
-    ...model.machines.flatMap(({ processes }) => processes.flatMap(({ gives }) => gives.map(({ holder, itemId }) => [holder, itemId] as const))),
+    // What a recipe only gives back (uranium-238 in Kovarex) still has to come from somewhere.
+    ...model.machines.flatMap(({ processes }) => processes.flatMap(({ takes, gives }) =>
+      gives.filter(({ itemId, ratePerSecond }) => ratePerSecond > rateOf(takes, itemId)).map(({ holder, itemId }) => [holder, itemId] as const))),
     ...supplies.flatMap(({ source, items }) => source.holders.flatMap((holder) => items.map((itemId) => [holder, itemId] as const)))
   ]);
 
@@ -305,7 +308,8 @@ export function guessAnswers(input: BaseReadingInput): Record<string, BaseAnswer
   for (const { ingredients } of input.recipes) for (const { itemId } of ingredients) uses.set(itemId, (uses.get(itemId) ?? 0) + 1);
   const weight = new Map<string, number>();
   for (const { ingredients: [first, second], results } of input.recipes) {
-    if (!first || second) continue;
+    // Recycling scrap gives a bit of everything, which says nothing about how common scrap is.
+    if (!first || second || results.length > 1) continue;
     for (const { itemId } of results) weight.set(first.itemId, Math.max(weight.get(first.itemId) ?? 0, uses.get(itemId) ?? 0));
   }
   /** What the machines with a recipe need, and what the furnaces here can smelt it from. */
@@ -325,10 +329,12 @@ export function guessAnswers(input: BaseReadingInput): Record<string, BaseAnswer
   let last: string | undefined;
   while (Object.keys(guesses).length < MOST_GUESSES) {
     const supplies = nameSupplies(model, ways, { ...input.answers, ...guesses }, planned);
-    const asked = supplies.find(({ status }) => status === 'ask');
+    // Drills whose ore nobody here smelts raise no question, and yet they dig something.
+    const asked = supplies.find(({ status }) => status === 'ask') ?? supplies.find(({ source: { kind }, status }) => kind === 'drills' && status === 'unused');
     if (!asked) break;
     const sure = asked.sure ?? [];
-    const guess = likeliest(asked.options.filter((itemId) => !sure.includes(itemId)), new Set(supplies.flatMap(({ items }) => items)));
+    const options = asked.status === 'ask' ? asked.options : [...asked.source.possible ?? []];
+    const guess = likeliest(options.filter((itemId) => !sure.includes(itemId)), new Set(supplies.flatMap(({ items }) => items)));
     if (guess && !input.catalog.getFuelValueMJ?.(guess)) last = guess;
     guesses[asked.source.id] = { items: [...sure, ...(guess ? [guess] : [])].slice(0, 2) };
   }
@@ -350,12 +356,12 @@ export function readBase(input: BaseReadingInput): BaseReading {
   const starts: Array<{ holder: Holder; itemId: string; limit: number; supply: number }> = [];
   supplies.forEach(({ source, items, answer }, supply) => {
     if (!items.length) return;
-    const given = answer?.ratePerSecond ?? source.ratePerSecond;
     const pairs = source.kind === 'belt' && items.length > 1
       ? source.holders.map((holder, lane) => [holder, items[lane % items.length]!] as const)
       : source.holders.flatMap((holder) => items.map((itemId) => [holder, itemId] as const));
     for (const [holder, itemId] of pairs) {
       const own = holder < laneCount ? laneLimit(holder) : ALL;
+      const given = answer?.ratePerSecond ?? source.rates?.get(itemId);
       starts.push({ holder, itemId, supply, limit: given === undefined ? own : Math.min(own, given / pairs.length) });
     }
   });
@@ -376,7 +382,8 @@ export function readBase(input: BaseReadingInput): BaseReading {
     return index;
   };
   // Runs of the machines.
-  interface Run { machine: number; process: BaseProcess; takes: Array<{ itemId: string; arc: number; ratePerSecond: number }>; gives: Array<{ itemId: string; arc: number; ratePerSecond: number }>; missing: Array<{ itemId: string; ratePerSecond: number }> }
+  type RunFlow = { itemId: string; arc: number; ratePerSecond: number; isLoop?: true };
+  interface Run { machine: number; process: BaseProcess; takes: RunFlow[]; gives: RunFlow[]; missing: Array<{ itemId: string; ratePerSecond: number }> }
   const runs: Run[] = [];
   const isUsed = new Uint8Array(states.length);
   machines.forEach((machine, index) => {
@@ -405,10 +412,10 @@ export function readBase(input: BaseReadingInput): BaseReading {
           continue;
         }
         isUsed[from] = 1;
-        run.takes.push({ itemId, ratePerSecond, arc: arc(from, -1, ratePerSecond) });
+        run.takes.push({ itemId, ratePerSecond, ...(rateOf(process.gives, itemId) > 0 && { isLoop: true }), arc: arc(from, -1, ratePerSecond) });
       }
       for (const { holder, itemId, ratePerSecond } of process.gives) {
-        run.gives.push({ itemId, ratePerSecond, arc: arc(-1, state(holder, itemId)!, run.missing.length ? 0 : ratePerSecond) });
+        run.gives.push({ itemId, ratePerSecond, ...(rateOf(process.takes, itemId) >= ratePerSecond && { isLoop: true }), arc: arc(-1, state(holder, itemId)!, run.missing.length ? 0 : ratePerSecond) });
       }
       runs.push(run);
     }
@@ -427,9 +434,12 @@ export function readBase(input: BaseReadingInput): BaseReading {
       queue.push(from);
     }
   }
+  // What only breeds itself here (uranium-235 in Kovarex) is a product, although machines take it.
+  const spent = new Set([...starts, ...runs.flatMap(({ takes, process }) => takes.filter(({ itemId, ratePerSecond }) => rateOf(process.gives, itemId) <= ratePerSecond))]
+    .map(({ itemId }) => itemId));
   for (const { from, to, link, priority } of linkArcs) {
     // The end of a bus does not draw what its branches use; a product nobody uses here simply leaves.
-    if (isUsed[from] && !isUsed[to]) continue;
+    if (isUsed[from] && !isUsed[to] && spent.has(states[to]!.itemId)) continue;
     if (link === undefined) arc(from, to, Math.min(beltLane(states[from]!.holder), beltLane(states[to]!.holder)), priority);
     else arc(from, to, Math.min(links[link]!.ratePerSecond, ALL), { group: link });
   }
@@ -459,6 +469,14 @@ export function readBase(input: BaseReadingInput): BaseReading {
   states.forEach(({ holder }, index) => statesAt[holder]!.push(index));
   const amountsAt = (holder: Holder): BaseAmount[] => statesAt[holder]!.map((index) => ({ itemId: states[index]!.itemId, ratePerSecond: round(through[index]!) }))
     .sort((a, b) => b.ratePerSecond - a.ratePerSecond || (a.itemId < b.itemId ? -1 : 1));
+
+  /** What drills dig where only an answer tells the ore. */
+  const dug = new Map<Holder, Array<BaseAmount & { readonly fullRate: number }>>();
+  supplyArcs.forEach(({ supply, itemId, arc: at }, index) => {
+    if (supplies[supply]!.source.kind !== 'drills') return;
+    const { holder, limit } = starts[index]!;
+    dug.set(holder, [...dug.get(holder) ?? [], { itemId, ratePerSecond: round(result.arcs[at]!), fullRate: round(limit) }]);
+  });
 
   const doubtful = doubtfulHolders(model, ways, supplies);
   const runsOf = new Map<number, number[]>();
@@ -506,10 +524,12 @@ export function readBase(input: BaseReadingInput): BaseReading {
       return [...all].map(([itemId, { ratePerSecond, fullRate }]) => ({ itemId, ratePerSecond: round(ratePerSecond), fullRate: round(fullRate) }));
     };
     const takes = merge('takes');
-    const gives = merge('gives');
+    const ore = own.length ? undefined : dug.get(machine.output);
+    const gives = ore ?? merge('gives');
     for (const { itemId, ratePerSecond } of takes) count(itemId, 'used', ratePerSecond);
-    for (const { itemId, ratePerSecond } of gives) count(itemId, 'made', ratePerSecond);
-    const work = round(own.reduce((sum, run) => sum + (runs[run]!.missing.length ? 0 : result.work[run]!), 0) / (own.length || 1));
+    // Ore under unknown ground is an input of the blueprint, like ore on a belt.
+    if (!ore) for (const { itemId, ratePerSecond } of gives) count(itemId, 'made', ratePerSecond);
+    const work = ore ? round(sumOf(ore, 'ratePerSecond') / (sumOf(ore, 'fullRate') || 1)) : round(own.reduce((sum, run) => sum + (runs[run]!.missing.length ? 0 : result.work[run]!), 0) / (own.length || 1));
     const isShort = own.some((run) => runs[run]!.missing.length || runs[run]!.takes.some(({ arc: at, ratePerSecond }) =>
       result.arcs[at]! < ratePerSecond * roomFor(runs[run]!) * ENOUGH));
     const lacks = new Map<string, number>();
@@ -522,12 +542,15 @@ export function readBase(input: BaseReadingInput): BaseReading {
     put(machine.entity, {
       kind: 'machine', ...about(machine.entity), work, takes, gives, lacks: [...lacks].map(([itemId, ratePerSecond]) => ({ itemId, ratePerSecond: round(ratePerSecond) })), ...(recipeId && { recipeId }),
       isCertain: ![machine.input, machine.output, ...machine.processes.flatMap((process) => process.takes.map(({ holder }) => holder))].some((holder) => doubtful.has(holder)),
-      state: machine.problem ?? (!own.length ? 'nothing-arrives' : work >= 0.95 ? 'works' : isShort ? 'short' : 'waits')
+      state: machine.problem ?? (!own.length && !ore ? isBlindDrill(machine) ? 'unknown-ground' : 'nothing-arrives' : work >= 0.95 ? 'works' : isShort ? 'short' : 'waits')
     });
   });
+  function isBlindDrill({ entity }: BaseMachine): boolean {
+    return !input.ores && input.catalog.getEntity(entity.prototypeId).mining !== undefined;
+  }
   /** Share of the full speed the outputs leave room for. */
   function roomFor({ gives }: Run): number {
-    return Math.min(1, ...gives.map(({ arc: at, ratePerSecond }) => (ratePerSecond ? result.asked[at]! / ratePerSecond : 1)));
+    return Math.min(1, ...gives.map(({ arc: at, ratePerSecond, isLoop }) => (ratePerSecond && !isLoop ? result.asked[at]! / ratePerSecond : 1)));
   }
   for (const { entity, name, unload, load } of model.stations) {
     put(entity, {
@@ -566,8 +589,8 @@ export function readBase(input: BaseReadingInput): BaseReading {
   }
   return {
     places, cells, isSettled: result.isSettled,
-    inputs: supplies.map(({ source: { id, kind, tx, ty, ratePerSecond }, items, status, options, answer }, index) => ({
-      id, kind, tx, ty, itemIds: items, status, options, isRateKnown: (answer?.ratePerSecond ?? ratePerSecond) !== undefined,
+    inputs: supplies.map(({ source: { id, kind, tx, ty, rates }, items, status, options, answer }, index) => ({
+      id, kind, tx, ty, itemIds: items, status, options, isRateKnown: (answer?.ratePerSecond ?? rates) !== undefined,
       amounts: [...drawn[index]!].map(([itemId, { amount, limit }]) => ({ itemId, ratePerSecond: round(amount), ...(limit < ALL && { limit: round(limit) }) }))
     })),
     outputs: [...outputs.values()].map(({ amounts, ...output }) => ({
@@ -594,6 +617,8 @@ function exitOf({ network: { nodes }, machines, stations, stores, pipes, nameles
 }
 
 const round = (value: number) => Math.round(value * 1000) / 1000;
+const sumOf = <K extends 'ratePerSecond' | 'fullRate'>(list: ReadonlyArray<Readonly<Record<K, number>>>, key: K) => list.reduce((all, entry) => all + entry[key], 0);
+const rateOf = (list: readonly BaseAmount[], itemId: string) => list.find((flow) => flow.itemId === itemId)?.ratePerSecond ?? 0;
 
 /** Finds the buildings that the inputs of a generated drawing enter; `x` and `y` are tiles of the blueprint itself. */
 export function plannedInputs(layout: SiteLayout, inputs: ReadonlyArray<{ readonly x: number; readonly y: number; readonly itemId: string; readonly ratePerSecond: number }>): PlannedInput[] {

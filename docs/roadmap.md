@@ -35,8 +35,8 @@ popular mods.
 - Trains share a shortage by arrival order, not by the plan.
 - Of the railway city blocks only part of the junction, style and product combinations was measured in the game.
 - The analysis of a pasted blueprint is a model of steady flows. It was compared with the plans of generated factories,
-  not with the game or with designs of players. Mixed belts and sorting with recyclers read several times too low, and circuits
-  are ignored; the page says so.
+  not with the game or with designs of players. Mixed belts, sorting with recyclers and large Kovarex loops read several times too low,
+  and circuits and quality are ignored; the page says so.
 - Oil wells on the site stand on a regular grid, not at the positions of a real field.
 - Game data is from 2.1.28. Some older measurements were made on 2.1.25, whose recipes and machines are the same.
 

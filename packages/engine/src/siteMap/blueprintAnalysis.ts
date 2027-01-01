@@ -1,8 +1,9 @@
 import type { IGameDataCatalog, RecipePrototype, SpatialBlueprintIR } from '@fbs/ir';
 import { guessAnswers, readBase } from './baseReading.js';
 import type { BaseAmount, BaseAnswer, BasePlace, BaseReading } from './baseReading.js';
-import type { SiteBlueprintDTO } from './siteBlueprint.js';
+import type { SiteBlueprintDTO, SiteEntityDTO } from './siteBlueprint.js';
 import { siteLayout } from './siteLayout.js';
+import type { SiteLayout } from './siteLayout.js';
 import { sitePower } from './siteNeeds.js';
 import type { SitePower } from './siteNeeds.js';
 
@@ -53,9 +54,11 @@ export interface AnalysisDoubt {
    * `circuits`: buildings that a circuit switches are taken for always on. `mixed`: belts with many items may jam.
    * `recyclers`: recyclers with a mixed stream. `spoilage`: items that spoil are taken for fresh. `unsettled`: the rates
    * still swung when the calculation stopped. `uncertain`: machines behind an input nobody has named. `unknown`: entities
-   * the game data do not know.
+   * the game data do not know. `loops`: recipes that need their own product (Kovarex) may read too low. `full`: machines
+   * whose product nothing takes out are counted as if somebody did. `ground`: drills and pumpjacks on unknown ground.
+   * `quality`: modules and recipes of quality; better items are counted as ordinary ones.
    */
-  readonly kind: 'circuits' | 'mixed' | 'recyclers' | 'spoilage' | 'unsettled' | 'uncertain' | 'unknown';
+  readonly kind: 'circuits' | 'mixed' | 'recyclers' | 'spoilage' | 'unsettled' | 'uncertain' | 'unknown' | 'loops' | 'full' | 'ground' | 'quality';
   /** Buildings, or kinds of items for `spoilage`. */
   readonly count: number;
 }
@@ -93,22 +96,32 @@ export function analyseBlueprint({ blueprint, catalog, footprints, recipes, answ
   return {
     spatial: layout.spatial, unknown: layout.unknown, reading, guessed: Object.keys(guesses), machines,
     bottlenecks: findBottlenecks(reading, machines), power: sitePower(layout, catalog),
-    doubts: doubtsOf(reading, blueprint, layout.unknown, catalog)
+    doubts: doubtsOf(reading, blueprint, layout, catalog)
   };
 }
 
+const fullRateOf = (list: ReadonlyArray<{ readonly itemId: string; readonly fullRate: number }>, itemId: string) => list.find((entry) => entry.itemId === itemId)?.fullRate ?? 0;
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
 
-function doubtsOf({ places, totals, isSettled }: BaseReading, { entities = [] }: SiteBlueprintDTO, unknown: ReadonlyMap<string, number>, catalog: IGameDataCatalog): AnalysisDoubt[] {
+/** Settings that let signals switch a building, choose its recipe or its filters. */
+const signalSettings = ['circuit_enabled', 'connect_to_logistic_network', 'set_recipe', 'circuit_set_filters'];
+const isSwitched = ({ control_behavior: control }: SiteEntityDTO) => isRecord(control) && signalSettings.some((setting) => control[setting] === true);
+
+function doubtsOf({ places, totals, outputs, isSettled }: BaseReading, { entities = [] }: SiteBlueprintDTO, { spatial, unknown }: SiteLayout, catalog: IGameDataCatalog): AnalysisDoubt[] {
   const machines = places.filter((place): place is MachinePlace => place.kind === 'machine');
   const counts: Record<AnalysisDoubt['kind'], number> = {
     unknown: [...unknown.values()].reduce((sum, count) => sum + count, 0),
     uncertain: machines.filter(({ isCertain }) => !isCertain).length,
     unsettled: Number(!isSettled),
-    circuits: entities.filter(({ control_behavior: control }) => isRecord(control) && control.circuit_enabled === true).length,
+    circuits: entities.filter(isSwitched).length,
     mixed: places.filter((place) => place.kind === 'belt' && place.lanes.some((lane) => lane.length >= MIXED)).length,
     recyclers: machines.filter(({ recipeId, takes }) => !recipeId && takes.length >= MIXED).length,
-    spoilage: totals.filter(({ itemId }) => catalog.getSpoilage?.(itemId)).length
+    spoilage: totals.filter(({ itemId }) => catalog.getSpoilage?.(itemId)).length,
+    loops: machines.filter(({ recipeId, takes, gives }) => recipeId && takes.some(({ itemId, fullRate }) => fullRate < fullRateOf(gives, itemId))).length,
+    full: outputs.filter(({ kind }) => kind === 'machine').length,
+    ground: machines.filter(({ state }) => state === 'unknown-ground').length,
+    quality: entities.filter(({ recipe_quality: quality }) => typeof quality === 'string' && quality !== 'normal').length
+      + spatial.entities.filter(({ items }) => items?.some(({ id: { name } }) => (catalog.getModuleEffects?.(name)?.quality ?? 0) > 0)).length
   };
   return (Object.keys(counts) as Array<AnalysisDoubt['kind']>).filter((kind) => counts[kind]).map((kind) => ({ kind, count: counts[kind] }));
 }
@@ -146,7 +159,8 @@ export function groupMachines({ places }: Pick<BaseReading, 'places'>): MachineG
 
 /** From each product against the flow: to the machines or the input that cannot bring more. */
 export function findBottlenecks({ inputs }: Pick<BaseReading, 'inputs'>, groups: readonly MachineGroup[]): Bottleneck[] {
-  const taken = new Set(groups.flatMap(({ takes }) => takes.map(({ itemId }) => itemId)));
+  // Kovarex takes uranium-235 and gives more of it: that is its product.
+  const taken = new Set(groups.flatMap(({ takes, gives }) => takes.filter(({ itemId, fullRate }) => fullRate >= fullRateOf(gives, itemId)).map(({ itemId }) => itemId)));
   const makersOf = (item: string) => groups.filter(({ gives }) => gives.some(({ itemId, fullRate }) => itemId === item && fullRate > 0));
   const makes = (item: string) => makersOf(item).flatMap(({ gives }) => gives.filter(({ itemId }) => itemId === item));
   const finals = [...new Set(groups.flatMap(({ gives }) => gives.map(({ itemId }) => itemId)))].filter((itemId) => !taken.has(itemId));
@@ -178,12 +192,14 @@ export function findBottlenecks({ inputs }: Pick<BaseReading, 'inputs'>, groups:
     const hungry = makers.filter(({ states }) => states.short);
     // These machines could make more: what they make does not get through.
     if (!hungry.length && !isVague) return { kind: seen.size ? 'transport' : 'exit', itemId, entityIds };
+    const next = new Set(seen).add(itemId);
     const suspects = (hungry.length ? hungry : makers).flatMap(({ lacks, takes }) => takes.map((take) => ({
       itemId: take.itemId, share: (lacks.find((lack) => lack.itemId === take.itemId)?.ratePerSecond ?? 0) / (take.fullRate || Infinity)
-    }))).sort((a, b) => b.share - a.share || (a.itemId < b.itemId ? -1 : 1));
-    const next = new Set(seen).add(itemId);
+    }))).sort((a, b) => b.share - a.share || Number(next.has(a.itemId)) - Number(next.has(b.itemId)) || (a.itemId < b.itemId ? -1 : 1));
     const [worst] = suspects;
     if (worst && worst.share > 1 - FULL) {
+      // A recipe that lacks its own product lacks a start, and a blueprint does not tell whether the player gives one.
+      if (worst.itemId === itemId) return undefined;
       return next.has(worst.itemId) ? { kind: 'transport', itemId: worst.itemId, entityIds: hungry.flatMap((group) => group.entityIds) } : causeOf(worst.itemId, next, false);
     }
     for (const suspect of suspects) {
