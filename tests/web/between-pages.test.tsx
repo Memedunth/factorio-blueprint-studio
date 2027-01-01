@@ -42,6 +42,7 @@ beforeAll(() => {
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
   window.history.replaceState(null, '', '/');
   localStorage.clear();
   sessionStorage.clear();
@@ -117,26 +118,19 @@ describe('the way from a result to the analysis', () => {
     expect(screen.queryByText(/^Guessed inputs/)).toBeNull();
   });
 
-  it('does not say of a power plant that nothing comes out', { timeout }, async () => {
-    window.history.replaceState(null, '', await kindLink('power'));
+  it.each([['steam', 30, 'Gives up to 30.6 MW of electricity'], ['nuclear', 480, 'Gives up to 483.06 MW of electricity']])('says of a %s plant how much electricity it gives', { timeout }, async (plant, powerMW, answer) => {
+    window.history.replaceState(null, '', await kindLink('power', { plant, powerMW }));
     generator();
     await ready();
     await openAnalysis();
     cleanup();
     analysis();
-    expect(await screen.findByText('Gives up to 10.8 MW of electricity', {}, slow)).toBeTruthy();
+    expect(await screen.findByText(answer, {}, slow)).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Power plant' })).toBeTruthy();
   });
 
-  it('takes no item for what a balancer needs', { timeout }, async () => {
-    window.history.replaceState(null, '', await kindLink('balancer'));
-    generator();
-    await ready();
-    await openAnalysis();
-    expect(loadAnalysis()).toMatchObject({ label: 'Balancer', answers: {} });
-  });
-
-  it('is not offered for robots, whose rates the analysis cannot work out', { timeout }, async () => {
-    window.history.replaceState(null, '', await kindLink('robots'));
+  it.each(['robots', 'balancer'] as const)('is not offered for %s, of which the analysis has nothing to say', { timeout }, async (kind) => {
+    window.history.replaceState(null, '', await kindLink(kind));
     generator();
     await ready();
     expect(screen.queryByRole('button', { name: 'Open in Analysis' })).toBeNull();
@@ -151,6 +145,16 @@ describe('the way from a result to the analysis', () => {
     } }) } });
     expect(await screen.findByRole('heading', { name: 'Main / Iron plate' }, slow)).toBeTruthy();
     expect(screen.getAllByRole('option').map(({ textContent }) => textContent)).toEqual(expect.arrayContaining(['Main / Iron plate', 'Main / [fluid=water,x]<b>']));
+    const names: string[] = [];
+    vi.stubGlobal('URL', Object.assign(class extends URL {}, { createObjectURL: () => 'blob:list', revokeObjectURL: () => undefined }));
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      names.push(this.download);
+    });
+    fireEvent.click(screen.getByRole('tab', { name: 'Materials' }));
+    const button = screen.getByRole('button', { name: 'Download CSV' }) as HTMLButtonElement;
+    await waitFor(() => expect(button.disabled).toBe(false), slow);
+    fireEvent.click(button);
+    expect(names).toEqual(['factorio-materials-Main-Iron-plate.csv']);
   });
 });
 

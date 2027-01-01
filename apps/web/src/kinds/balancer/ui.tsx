@@ -80,4 +80,4 @@ function BalancerForm({ value, onChange }: KindFormProps<BalancerRequest>) {
   );
 }
 
-export const balancerUi: FactoryKindUi<BalancerRequest> = { id: balancerKind.id, Form: BalancerForm, messages };
+export const balancerUi: FactoryKindUi<BalancerRequest> = { id: balancerKind.id, Form: BalancerForm, messages, isBeyondAnalysis: true };

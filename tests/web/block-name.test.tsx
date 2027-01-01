@@ -19,7 +19,7 @@ it('names a workshop by its recipe when no item has that name', () => {
 
 it('reads the icons and colours in a name that a player gave', async () => {
   const nameIn = (locale: string) => renderHook(() => useBlockName(), { wrapper: ({ children }) => <I18nProvider initialLocale={locale}>{children}</I18nProvider> }).result;
-  const label = '[color=red]1.[/color] [item=iron-plate,quality=rare][fluid=water] / [technology=automation-2] [planet=vulcanus] [virtual-signal=signal-A]';
+  const label = '[color=red]1.[/color] [item=iron-plate,quality=rare][fluid=water] / [technology=automation-2] [space-location=vulcanus] [virtual-signal=signal-A]';
   const name = nameIn('uk');
   // The reader of such names comes with the first of them.
   expect(name.current(label)).toBe(label);
@@ -28,8 +28,8 @@ it('reads the icons and colours in a name that a player gave', async () => {
   expect(nameIn('en').current('[item=thing-of-a-mod] [virtual-signal=signal-red] [gps=1,2]')).toBe('Thing of a mod, Red [gps=1,2]');
 });
 
-it('names a file after a blueprint without tags and signs of a path', () => {
+it('names a file after a blueprint without signs of a path', () => {
   expect(fileNamePart('iron-ore-mining')).toBe('iron-ore-mining');
-  expect(fileNamePart('[color=red][item=iron-plate][/color] ../піч')).toBe('iron-plate-піч');
-  expect(fileNamePart('['.repeat(100_000))).toBe('');
+  expect(fileNamePart('Залізна пластина (рідкісна) ../піч')).toBe('Залізна-пластина-рідкісна-піч');
+  expect(fileNamePart('[<'.repeat(100_000))).toBe('blueprint');
 });

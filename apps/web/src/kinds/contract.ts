@@ -116,7 +116,7 @@ export interface FactoryKindUi<Request> {
   readonly Form: ComponentType<KindFormProps<Request>>;
   /** Texts by language (`i18n/locales`). */
   readonly messages: KindMessages;
-  /** The "Analysis" page cannot work out what such a blueprint gives (robots, space), so the result does not lead there. */
+  /** The "Analysis" page has nothing to say of such a blueprint (robots, space, belts without machines), so the result does not lead there. */
   readonly isBeyondAnalysis?: true;
   /**
    * The same request with another data set, for a kind where the player chooses it; the surface is the default one of the

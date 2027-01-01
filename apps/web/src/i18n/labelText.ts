@@ -9,7 +9,7 @@ export function labelText(label: string, { t, item, recipe, technology }: Pick<T
   return readRichText(label, (thing, id) => {
     const quality = thing === 'quality' && qualities.find((known) => known === id);
     if (quality) return t(`upgrade.quality.${quality}`);
-    if (thing === 'planet' && isSurfaceId(id)) return t(`surface.${id}`);
+    if ((thing === 'planet' || thing === 'space-location') && isSurfaceId(id)) return t(`surface.${id}`);
     if (thing === 'recipe') return recipe(id);
     if (thing === 'technology') return technology(id);
     return item(thing === 'virtual-signal' ? id.replace(/^signal-/, '') : id);

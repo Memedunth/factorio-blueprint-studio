@@ -28,6 +28,6 @@ export function passToAnalysis({ spatial, catalog, ore, label, text, page }: {
   /** A book holds the blueprint under the number `page`. */
   text: string; page: number;
 }): boolean {
-  const passed = { label, answers: knownInputs(spatial, catalog, ore) };
+  const passed = { label, answers: knownInputs(spatial, catalog, ore), isNew: true as const };
   return saveAnalysis({ ...passed, text, page }) || saveAnalysis({ ...passed, text: partString(spatial, catalog), page: 0 });
 }

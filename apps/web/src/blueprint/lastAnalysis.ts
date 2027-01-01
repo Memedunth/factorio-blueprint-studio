@@ -15,6 +15,8 @@ export interface LastAnalysis {
   readonly label?: string;
   readonly answers: Answers;
   readonly upgrade?: UpgradeWish;
+  /** It comes from a result and has not been shown yet. */
+  readonly isNew?: true;
 }
 
 const key = 'fbs.analysis';

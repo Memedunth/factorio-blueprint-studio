@@ -71,10 +71,10 @@ function restore() {
   const last = loadAnalysis();
   if (!last) return undefined;
   try {
-    const { text, page, label, answers, upgrade } = last;
+    const { text, page, label, answers, upgrade, isNew = false } = last;
     const pages = readSiteBlueprints(text);
     const chosen = pages[page];
-    return chosen && { picked: { ...chosen, ...(label && { label }), pages, source: { text, page, isBook: pages.length > 1 } }, answers, upgrade };
+    return chosen && { picked: { ...chosen, ...(label && { label }), pages, source: { text, page, isBook: pages.length > 1 } }, answers, upgrade, isNew };
   } catch {
     return undefined;
   }
@@ -98,7 +98,7 @@ export default function AnalysisPage({ createWorker = createAnalysisWorker }: { 
   const { done } = upgrade;
   const shown = picked && analysis && game ? { picked, before: analysis, game, isReading, upgrade } : undefined;
   /** The player has just asked for this blueprint or this upgrade. */
-  const isAwaited = useRef(false);
+  const isAwaited = useRef(restored?.isNew ?? false);
 
   useEffect(() => {
     applyPageMeta('analysis', locale);
@@ -293,6 +293,8 @@ function AnalysisResult({ picked, before, game, isReading, upgrade: { done }, vi
     if (list && chosen) list.scrollLeft = chosen.offsetLeft - list.offsetLeft - (list.clientWidth - chosen.offsetWidth) / 2;
   }, [tab]);
 
+  /** Saved files are named after the ID. */
+  const drawn = useMemo(() => ({ ...spatial, id: label }), [spatial, label]);
   const context = useMemo(() => ({ game: isOfBaseGame(analysis) ? baseGameData : game }), [analysis, game]);
   const wholeGame = useMemo(() => ({ game }), [game]);
   const resolve = useMemo(() => siteResolver(game.catalog), [game]);
@@ -348,8 +350,8 @@ function AnalysisResult({ picked, before, game, isReading, upgrade: { done }, vi
             </p>}
           </div>}
           <div id="analysis-drawing" role="tabpanel" aria-labelledby="tab-drawing" hidden={tab !== 'drawing'}>
-            {tab === 'drawing' && <Drawing blueprint={spatial} issues={issues} compact name={label} caption={[label]} analyzer={lanesWorker}
-              resolveEntity={resolve} noteOf={(id) => notes.get(id)} {...(focus && { focus })} />}
+            {tab === 'drawing' && <Drawing blueprint={drawn} issues={issues} compact name={label} caption={[label]} analyzer={lanesWorker}
+              resolveEntity={resolve} noteOf={(id) => notes.get(id)} {...(focus && { focus: { ...focus, layoutId: label } })} />}
           </div>
           <div id="analysis-machines" className="analysis-panel" role="tabpanel" aria-labelledby="tab-machines" hidden={tab !== 'machines'}>
             {tab === 'machines' && <div className="reports"><MachinesReport analysis={analysis} amounts={amounts} onShow={(entityIds) => onShow({ entityIds })} /></div>}
@@ -362,7 +364,7 @@ function AnalysisResult({ picked, before, game, isReading, upgrade: { done }, vi
                 {power.givesMW > 0 && <div><dt>{t('analysis.powerGiven')}</dt><dd>{t('metrics.megawatts', { value: fixed(power.givesMW, 2) })}</dd></div>}
                 {track.map(({ prototypeId, count }) => <div key={prototypeId}><dt>{item(prototypeId)}</dt><dd>{number(count)}</dd></div>)}
               </dl>
-              <MaterialsReport layouts={[spatial]} active={spatial} singleDrawing />
+              <MaterialsReport layouts={[drawn]} active={drawn} singleDrawing />
             </div>}
           </div>
           <div id="analysis-test" className="analysis-panel" role="tabpanel" aria-labelledby="tab-test" hidden={tab !== 'test'}>

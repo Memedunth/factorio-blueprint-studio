@@ -24,8 +24,8 @@ one, see "Changed".
   compare the rate before and after. It finds the smallest upgrade for a rate or the largest useful one within your research
   level, says what limits next, lists the parts, and refuses what would break the blueprint. Calculated, not measured in the
   game.
-- **Open in Analysis**, a button in the details of every result but robots and ships, whose rates the Analysis cannot work out: the
-  blueprint on screen opens there without copying, a book at the same page. The page knows from the generator what ore a mine stands
+- **Open in Analysis**, a button in the details of every result with machines whose rates the Analysis can work out (not robots, ships and
+  balancers): the blueprint on screen opens there without copying, a book at the same page. The page knows from the generator what ore a mine stands
   on and what the belts bring.
 - The form keeps its last state over a reload, and one click sets the research level up to red, green or blue science.
 - **Test run**, a new tab beside the reports and on the Analysis page: press the button, and the factory runs item by item in the browser,
@@ -56,6 +56,8 @@ one, see "Changed".
 - Names of blueprints with icons and colours of the game (`[item=iron-plate]`, `[color=red]`) are shown as words, on the site in its
   language and in the reports of the command line with internal names. JSON output keeps the name as it is.
 - **Map**: a balancer from the generator is called a balancer, not “Iron plate”, the item its belts were checked with.
+- **Analysis**: a field of uranium drills no longer “makes” a million units of acid a second: the pipe just stands full.
+- **Analysis**: saved pictures and lists of materials are named after the blueprint.
 - **Map**: the acid a field of uranium drills needs is counted for every drill, not only for those at a pipe.
 - **Map**: a pasted blueprint with an entity named like a word of JavaScript (`constructor`) is read and drawn like any other with
   parts of mods, and a direction that is not a number is called damaged instead of ending in an internal message.

@@ -263,7 +263,9 @@ async function run(request: PowerRequest, catalog: IGameDataCatalog, { signal, o
     onProgress?.(0.8);
     const blueprintString = new BlueprintCodec().encode(blueprint, catalog);
     onProgress?.(1);
-    return { kind: 'success', blueprintString, pages: [{ label: blueprint.label, spatial: blueprint }], issues, facts };
+    // Spent fuel leaves a plant, but nobody builds or names one for it.
+    const ports = blueprint.ports?.filter(({ direction }) => direction === 'in');
+    return { kind: 'success', blueprintString, pages: [{ label: blueprint.label, spatial: { ...blueprint, ...(ports && { ports }) } }], issues, facts };
   } catch (error) {
     if (signal?.aborted) throw error;
     return failureFromError(error);
