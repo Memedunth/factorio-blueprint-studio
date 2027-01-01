@@ -117,10 +117,10 @@ describe('two fingers', () => {
 
   it('ignores a third finger and a mouse beside a finger', () => {
     const { tileAt } = openDrawing();
+    const corner = tileAt(0, 0);
     touch('pointerdown', 1, 200, 200);
     mouse('pointerdown', 9, 500, 500);
     mouse('pointermove', 9, 600, 500);
-    const corner = tileAt(0, 0);
     touch('pointerdown', 2, 300, 200);
     touch('pointerdown', 3, 600, 400);
     touch('pointermove', 3, 100, 100);
@@ -202,6 +202,10 @@ describe('a tap', () => {
     expect(onHover).toHaveBeenCalledOnce();
     touch('pointermove', 1, x + 30, y);
     expect(onHover).toHaveBeenLastCalledWith(null);
+    // The view follows from where the tap ended, without a leap.
+    closeTo(screenOf(1, 1), [x, y]);
+    touch('pointermove', 1, x + 35, y);
+    closeTo(screenOf(1, 1), [x + 5, y]);
   });
 
   it('selects a block of the map and tells the tile under it', () => {
@@ -230,6 +234,30 @@ it('a mouse still opens the tooltip by hover alone', () => {
   expect(onHover).toHaveBeenLastCalledWith(null);
   mouse('pointermove', 1, x, y);
   mouse('pointerleave', 1, x, y);
+  expect(onHover).toHaveBeenLastCalledWith(null);
+});
+
+it('a pen opens the tooltip by a tap and by hover, and only a hovering pen closes it on leaving', () => {
+  const pen = point('pen');
+  const { onHover, screenOf } = openDrawing();
+  const [x, y] = screenOf(1, 1);
+  for (const type of ['pointerdown', 'lostpointercapture', 'pointerleave']) pen(type, 1, x, y);
+  expect(onHover.mock.lastCall![0]).toMatchObject({ entity: { id: 1 } });
+  pen('pointermove', 1, x, y);
+  pen('pointerleave', 1, x, y);
+  expect(onHover).toHaveBeenLastCalledWith(null);
+});
+
+it('a tooltip left by a tap closes when the canvas changes its size, as on a turned phone', () => {
+  const { onHover, screenOf } = openDrawing();
+  const [x, y] = screenOf(1, 1);
+  touch('pointerdown', 1, x, y);
+  lift(1, x, y);
+  // The address bar of a phone browser hides: the canvas is the same.
+  page.dispatchEvent(new Event('resize'));
+  expect(onHover).toHaveBeenCalledOnce();
+  Object.assign(canvas, { getBoundingClientRect: () => ({ left: 10, top: 20, width: 600, height: 800 }) });
+  page.dispatchEvent(new Event('resize'));
   expect(onHover).toHaveBeenLastCalledWith(null);
 });
 

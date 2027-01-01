@@ -321,6 +321,8 @@ export class Canvas2DRenderer implements IBlueprintRenderer {
     const pixelHeight = Math.round(height * pixelRatio);
     if (pixelWidth !== canvas.width) canvas.width = pixelWidth;
     if (pixelHeight !== canvas.height) canvas.height = pixelHeight;
+    // The building moves away from the tooltip that a tap has left open: a phone was turned.
+    if (width !== this.width || height !== this.height) this.setHover(null);
     this.x += (width - this.width) / 2;
     this.y += (height - this.height) / 2;
     this.width = width;

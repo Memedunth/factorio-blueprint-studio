@@ -34,6 +34,7 @@ export class PointerGestures {
   private held: Array<{ readonly id: number; readonly type: string; at: ScreenPoint }> = [];
   private start: ScreenPoint = { x: 0, y: 0 };
   private moved = false;
+  private isHovering = false;
   private readonly listeners: Record<string, (event: PointerEvent) => void>;
 
   /** `mouseSlop` is how far a mouse goes before a press becomes a drag. */
@@ -57,6 +58,7 @@ export class PointerGestures {
     if (event.button !== 0) return;
     const at = { x: event.clientX, y: event.clientY };
     const [first] = this.held;
+    this.isHovering = false;
     if (first) {
       if (this.held.length > 1 || first.type !== 'touch' || event.pointerType !== 'touch') return;
       this.moved = true;
@@ -74,7 +76,9 @@ export class PointerGestures {
     const at = { x: event.clientX, y: event.clientY };
     const pointer = this.held.find(({ id }) => id === event.pointerId);
     if (!pointer) {
-      if (!this.isHeld && event.pointerType !== 'touch') this.events.hover(at);
+      if (this.isHeld || event.pointerType === 'touch') return;
+      this.isHovering = true;
+      this.events.hover(at);
       return;
     }
     const from = pointer.at;
@@ -106,8 +110,8 @@ export class PointerGestures {
     if (!this.moved) this.events.click(this.start, isTouch(event));
   };
 
-  /** A lifted finger also leaves the canvas, and what its tap opened must stay. */
+  /** A lifted finger also leaves the canvas, and what its tap opened must stay. A pen that hovers leaves as a mouse does. */
   private readonly onLeave = (event: PointerEvent): void => {
-    if (!this.isHeld && !isTouch(event)) this.events.leave();
+    if (!this.isHeld && (this.isHovering || !isTouch(event))) this.events.leave();
   };
 }
