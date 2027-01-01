@@ -188,7 +188,9 @@ function InputRow({ group, amounts, onShow, onAnswer }: {
   const first = group[0]!;
   const { kind, status, options } = first;
   const isAsked = status === 'ask';
-  const flows = mergeLanes(group.map(({ amounts: own }) => own));
+  /** A pipe nobody is known to draw from: what it holds is known, how much flows is not. */
+  const isStill = kind === 'fluid' && group.every(({ amounts: own }) => own.every(({ ratePerSecond }) => !ratePerSecond));
+  const flows = isStill ? [] : mergeLanes(group.map(({ amounts: own }) => own));
   const ids = group.map(({ id }) => id);
   const save = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

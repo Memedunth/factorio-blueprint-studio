@@ -140,6 +140,15 @@ describe('what a base carries', () => {
     expect(reading('iron-ore').inputs).toEqual([]);
   });
 
+  it('lets no acid run through a field whose ore only an answer tells', () => {
+    const { blueprint: field } = buildMiningField({ resourceId: 'uranium-ore', beltTier: 'yellow', drillId: 'electric-mining-drill', ratePerSecond: 5 }, catalog);
+    const [{ blueprint }] = readSiteBlueprints(new BlueprintCodec().encode(field, catalog)) as [ReturnType<typeof readSiteBlueprints>[number]];
+    const [drills] = read(blueprint).inputs.filter(({ kind }) => kind === 'drills');
+    const { inputs, outputs } = read(blueprint, { answers: { [drills!.id]: { items: ['uranium-ore'] } } });
+    expect(inputs).toMatchObject([{ kind: 'fluid', itemIds: ['sulfuric-acid'], amounts: [{ ratePerSecond: 0 }] }, { kind: 'drills' }]);
+    expect(outputs.map(({ amounts }) => rates(amounts))).toEqual([{ 'uranium-ore': 5 }]);
+  });
+
   it('counts the yields and the research that are known of a block', () => {
     const wells = [{ tx: 0, ty: 0, yieldPercent: 250 }, { tx: 9, ty: 4, yieldPercent: 50 }];
     const used = (field: Parameters<BlueprintCodec['encode']>[0], resource: string, itemId: string, mining?: BaseMining) => {

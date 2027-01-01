@@ -470,10 +470,12 @@ export function readBase(input: BaseReadingInput): BaseReading {
   }
   // A chest nobody empties is full sooner or later, unless the player empties it; a machine keeps what it cannot use.
   const keeps = new Set([...machines.map((machine) => machine.input), ...model.stores.filter(({ isRequester }) => isRequester || !input.areChestsEmptied).map(({ holder }) => holder)]);
+  // Pipes that only the outside fills stand full when nobody here takes from them: no fluid runs through.
+  const fromOutside = new Set(supplies.flatMap(({ source: { kind, holders } }) => (kind === 'fluid' ? holders : [])));
   const leaving: Array<{ holder: Holder; itemId: string; arc: number }> = [];
   states.forEach(({ holder, itemId }, index) => {
     // A belt that ends goes on outside the blueprint.
-    const isEnd = !isUsed[index] && !outOf[index]!.length && !keeps.has(holder);
+    const isEnd = !isUsed[index] && !outOf[index]!.length && !keeps.has(holder) && !fromOutside.has(holder);
     if (drains.has(holder)) leaving.push({ holder, itemId, arc: arc(index, -1, ALL) });
     else if (isEnd) leaving.push({ holder, itemId, arc: arc(index, -1, holder < laneCount ? laneLimit(holder) : ALL) });
   });
