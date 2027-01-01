@@ -67,6 +67,10 @@ on the size of a blueprint and a choice of sides for inputs and outputs; quality
   assembler. Parts that do the same job are raised together (machines of one recipe, one connected belt line), even where a
   few of them would do. Where two ingredients are short at once, the model can show a
   loss or a gain of a few percent that is not real.
+- A robot factory that one network cannot carry is halved until it works, so it comes in 2, 4, 8 or more equal parts, even where three
+  larger ones would do.
+- City blocks for far more than one field holds take one to six minutes, because several smaller fields are tried one after another.
+  They always end: every search there counts its steps.
 - *Space Age* has to be chosen again in every kind of factory: the choice made for belts is not carried over.
 - The names of generated blueprints are words of the engine ("rows ec2.5-yellow-compact x2", "iron-ore mining 15/s"). They are part of the
   bytes of a blueprint, so better ones need a new engine version.
