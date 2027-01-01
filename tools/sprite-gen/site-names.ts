@@ -2,6 +2,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { gameNames, mergeCatalogIds } from './src/build.js';
 import type { CatalogIds } from './src/build.js';
+import { gameDataOrExit } from './src/game.js';
 import { localized, parseLocale } from './src/locale.js';
 import type { LocaleSections } from './src/locale.js';
 
@@ -10,19 +11,19 @@ import type { LocaleSections } from './src/locale.js';
  * only short names of the items, fluids, buildings, recipes and technologies that are in the data sets. No descriptions
  * and no localization files themselves are included.
  *
+ *   npm run names:gen
  *   npm run names:gen -- --game "C:/…/Factorio"
  */
 const flag = process.argv.indexOf('--game');
-const game = (flag > 0 ? process.argv[flag + 1] : undefined) ?? process.env.FACTORIO_PATH ?? 'C:/Games/Steam/steamapps/common/Factorio';
+const gameData = gameDataOrExit(flag > 0 ? process.argv[flag + 1] : undefined);
 const localesDir = 'apps/web/src/i18n/locales';
 /** The game's folder of a language: `de` is `de`, `es` is `es-ES`. */
 function gameLanguage(code: string): string {
-  const folders = readdirSync(path.join(game, 'data/core/locale'));
+  const folders = readdirSync(path.join(gameData, 'core/locale'));
   const found = folders.find((name) => name === code) ?? folders.find((name) => name.startsWith(`${code}-`));
   if (!found) throw new Error(`Factorio has no language ${code}; it has ${folders.join(', ')}`);
   return found;
 }
-if (!existsSync(path.join(game, 'data/base'))) throw new Error(`Factorio not found at ${game}; pass --game <install dir> or set FACTORIO_PATH`);
 
 type Dataset = CatalogIds & { readonly railway: ReadonlyArray<{ id: string }>; readonly technologies: ReadonlyArray<{ id: string }> };
 const datasets = ['vanilla-base', 'space-age'].map((name) =>
@@ -46,7 +47,7 @@ const result = Object.fromEntries(readdirSync(localesDir).map((code) => {
   const language = gameLanguage(code);
   const sections: LocaleSections = new Map();
   for (const mod of ['core', 'base', 'elevated-rails', 'quality', 'recycler', 'space-age']) {
-    const folder = path.join(game, 'data', mod, 'locale', language);
+    const folder = path.join(gameData, mod, 'locale', language);
     if (!existsSync(folder)) continue;
     for (const file of readdirSync(folder).filter((name) => name.endsWith('.cfg')).sort()) {
       parseLocale(readFileSync(path.join(folder, file), 'utf8'), sections);

@@ -86,7 +86,8 @@ You can stop here: a part is welcome. Texts and files that are missing are shown
 blocks), `mall.ts`, `robots.ts`, `ship.ts`, `mining.ts` and `power.ts`. When all are translated, set `complete` to `true`.
 
 - **Names of items and recipes** come from the game, in `names.json`. Do not translate them by hand. If you own Factorio, run
-  `npm run names:gen -- --game "<Factorio folder>"`; if not, leave the file out and a maintainer will add it.
+  `npm run names:gen` (add `-- --game "<Factorio folder>"` if it does not find the game); if not, leave the file out and a
+  maintainer will add it.
 - **Check:** `npx vitest run tests/web/i18n.test.ts` finds unknown keys and lost placeholders. Look at the site in a phone-sized
   window too: long words can break buttons.
 - Use the words players know from the game in your language.

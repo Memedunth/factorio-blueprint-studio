@@ -10,9 +10,13 @@
     },
     {
       "path": "../../packages/renderer"
+    },
+    {
+      "path": "../ingame-verify"
     }
   ],
   "include": [
-    "src"
+    "src",
+    "../ingame-verify/src/node-shim.d.ts"
   ]
 }
