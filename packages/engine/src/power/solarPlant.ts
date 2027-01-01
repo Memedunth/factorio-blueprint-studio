@@ -1,6 +1,7 @@
 import type { EntityPrototype, IGameDataCatalog, PlacedEntity, ValidationIssue } from '@fbs/ir';
 import type { WiredBlueprint } from '../codec/blueprintCodec.js';
 import { getEntityFootprint, TileGrid } from '../grid/tileGrid.js';
+import { flowLines, nameOfId } from '../naming/playerNames.js';
 import { withBlockPorts } from '../stamps/blockPorts.js';
 import { poleCoversEntity } from '../validators/powerCoverageRule.js';
 import {
@@ -140,7 +141,7 @@ export function buildSolarPlant(request: SolarPlantRequest, catalog: IGameDataCa
       + `(dusk ${dayCycle.dusk}, evening ${dayCycle.evening}, morning ${dayCycle.morning}, dawn ${dayCycle.dawn}; `
       + `${Number((rates.dayNightAverage * 100).toFixed(2))}% average); surfaces with different cycles need different panel and storage counts`
   }];
-  const label = `Solar power ${Number(powerMW.toFixed(3))} MW${surface ? ` (${surface.id})` : ''}`;
+  const label = `Solar power ${Number(powerMW.toFixed(3))} MW${surface ? ` on ${nameOfId(surface.id)}` : ''}`;
   return {
     blueprint: withBlockPorts<WiredBlueprint>({
       id,
@@ -152,6 +153,7 @@ export function buildSolarPlant(request: SolarPlantRequest, catalog: IGameDataCa
       outputs: [],
       powerConnections: layout.powerConnections,
       description: [
+        ...flowLines({ get: `${Number(powerMW.toFixed(3))} MW` }),
         `${panelCount} × ${panel.id} (${Number(averageMW.toFixed(3))} MW avg, ${Number(peakMW.toFixed(3))} MW peak), `
           + `${accumulatorCount} × ${accumulator.id} (${Number(storageMJ.toFixed(3))} MJ, ${Number(maxDischargeMW.toFixed(3))} MW discharge), `
           + `${layout.poleCount} × ${layout.pole.id}.`,

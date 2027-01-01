@@ -82,7 +82,7 @@ describe('the way from a result to the analysis', () => {
     analysis();
     expect(await screen.findByRole('heading', { name: 'Copper plate' })).toBeTruthy();
     const page = screen.getByLabelText('Blueprint of the book') as HTMLSelectElement;
-    expect(page.selectedOptions[0]!.textContent).toMatch(/copper-plate$/);
+    expect(page.selectedOptions[0]!.textContent).toBe('Copper plate 3/s');
     expect(await screen.findByText(/^Makes Copper plate/, {}, slow)).toBeTruthy();
   });
 
@@ -144,7 +144,7 @@ describe('the way from a result to the analysis', () => {
       item: 'blueprint-book', label: '[color=red]Main[/color]', version: 562954250027018, blueprints: [{ index: 0, ...page('[item=iron-plate]') }, { index: 1, ...page('[fluid=water,x]<b>') }]
     } }) } });
     expect(await screen.findByRole('heading', { name: 'Main / Iron plate' }, slow)).toBeTruthy();
-    expect(screen.getAllByRole('option').map(({ textContent }) => textContent)).toEqual(expect.arrayContaining(['Main / Iron plate', 'Main / [fluid=water,x]<b>']));
+    expect(screen.getAllByRole('option').map(({ textContent }) => textContent)).toEqual(expect.arrayContaining(['Iron plate', '[fluid=water,x]<b>']));
     const names: string[] = [];
     vi.stubGlobal('URL', Object.assign(class extends URL {}, { createObjectURL: () => 'blob:list', revokeObjectURL: () => undefined }));
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {

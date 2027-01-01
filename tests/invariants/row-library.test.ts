@@ -5,8 +5,7 @@ import { VanillaCatalog } from '@fbs/data';
 import type { ProductionIntent, SpatialBlueprintIR } from '@fbs/ir';
 import type { RowLibrary, WiredBlueprint } from '@fbs/engine';
 import {
-  BlueprintCodec, BlueprintValidationError, EngineOrchestrator, LinearProductionSolver, createRowFactoryStrategy, createStampValidation,
-  floorTiles, renderGridToAscii
+  BlueprintCodec, BlueprintValidationError, createRowFactoryStrategy, createStampValidation, EngineOrchestrator, engineString, floorTiles, LinearProductionSolver, renderGridToAscii
 } from '@fbs/engine';
 import { asCompactBlueprint, validationDomains } from '../../packages/engine/src/assemblers/compactBlueprint';
 import { exportable } from '../../packages/engine/src/rows/exportable';
@@ -125,7 +124,7 @@ describe('Row factory library', () => {
       const spatial = artifact.blocks[0]!.spatial as WiredBlueprint;
       const ascii = renderGridToAscii(spatial, catalog);
       // Bytes: the reference, the library record and a repeated run.
-      expect(sha256(artifact.blueprintString), ascii).toBe(pin.sha256);
+      expect(sha256(engineString(artifact.blocks[0]!)), ascii).toBe(pin.sha256);
       expect(entry.expect.sha256).toBe(pin.sha256);
       expect(second.artifact.blueprintString).toBe(artifact.blueprintString);
       expect(artifact.mode).toBe('compact-factory');
@@ -142,7 +141,7 @@ describe('Row factory library', () => {
 
       // Codec: the string is the blueprint without furnace recipes; entities, coordinates, directions, undergrounds and wires are the same.
       const exported = exportable(spatial, catalog);
-      expect(artifact.blueprintString).toBe(codec.encode(exported, catalog));
+      expect(engineString(artifact.blocks[0]!)).toBe(codec.encode(exported, catalog));
       const decoded = codec.fromDto(codec.decode(artifact.blueprintString), catalog);
       const shape = (entities: WiredBlueprint['entities']) => entities
         .map(({ prototypeId, tx, ty, dir, undergroundType, recipeId }) => `${prototypeId} ${tx},${ty} ${dir} ${undergroundType ?? ''} ${recipeId ?? ''}`).sort();

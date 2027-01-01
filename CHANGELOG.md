@@ -8,9 +8,10 @@ entry says so when it changes.
 
 ## Unreleased
 
-Engine version 0.2.0. The blueprints that the two entries about Vulcanus and rocket fuel under "Fixed" name are new; the others are
-the same as before. A link made with 0.1.0 opens as before and says that the version differs. In the npm package a request with
-`machines` can give another blueprint too, see "Changed".
+Engine version 0.2.0. Every blueprint and book has a new name, a new description or both, see "Changed", so no string is the same as with 0.1.0.
+The buildings are other ones only in the blueprints that the two entries about Vulcanus and rocket fuel under "Fixed" name; in all others
+they stand as before. A link made with 0.1.0 opens as before and says that the version differs. In the npm package a request with `machines`
+can give another blueprint too, see "Changed".
 
 ### Added
 
@@ -85,6 +86,12 @@ the same as before. A link made with 0.1.0 opens as before and says that the ver
 
 ### Changed
 
+- **Names in the blueprint library** of the game say what a blueprint makes: "Electronic circuit 5/s", "Automation science pack 1/s and 2 more on
+  a main bus", "Iron ore mining 15/s", and each page of a book what it makes or which train it is. They were words of the engine,
+  such as "Single factory". The description begins with what to bring and what you get, surplus to take away included. The
+  names are in English and the same on the site, in the command line and for AI assistants; the site shows its own, in your language.
+- The file with a blueprint string is named after the product, and a block sent to the map after what it makes. In the list of a pasted
+  book every page has its own name only, without that of the book in front.
 - The choice between the base game and *Space Age* is made once: a kind of factory where you have not chosen yet begins with your last
   choice, also on the next visit. Links, built factories and what you have filled in stay as they are.
 - The Analysis page says how much electricity a power plant gives, not that nothing comes out.

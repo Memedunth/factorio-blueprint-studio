@@ -2,6 +2,7 @@ import type { BeltTier, CardinalDir, EntityPrototype, IGameDataCatalog, PlacedEn
 import type { WiredBlueprint } from '../codec/blueprintCodec.js';
 import { getActiveFluidPorts } from '../grid/fluidGeometry.js';
 import { getEntityFootprint, TileGrid } from '../grid/tileGrid.js';
+import { flowLines } from '../naming/playerNames.js';
 import { withBlockPorts } from '../stamps/blockPorts.js';
 import {
   electricPeakMW, fusionPlan, fusionRates, reactorNeighbours, reactorStrip, selectFusionParts
@@ -126,7 +127,7 @@ export function buildFusionPlant(request: FusionPlantRequest, catalog: IGameData
   }];
   requirePlaceable(surface, layout.grid.getEntities(), catalog, true);
   const { width, height } = layout.grid.getBounds();
-  const label = `fusion plant ${Number(powerMW.toFixed(3))} MW`;
+  const label = `Fusion power ${Number(powerMW.toFixed(3))} MW`;
   const plain: WiredBlueprint = {
     id, label, width, height, entities: [...layout.grid.getEntities()], inputs: layout.inputs, outputs: [], powerConnections: layout.connections
   };
@@ -140,6 +141,7 @@ export function buildFusionPlant(request: FusionPlantRequest, catalog: IGameData
     blueprint: withBlockPorts<WiredBlueprint>({
       ...(heated?.blueprint ?? plain),
       description: [
+        ...flowLines({ bring: (heated?.blueprint ?? plain).inputs, get: `${Number(powerMW.toFixed(3))} MW` }),
         `${plan.reactors} × ${reactor.id} (+${plan.neighbours.map((n) => 100 * data.reactor.neighbourBonus * n).join('/')}%), ${plan.generators} × ${generator.id}, ${plan.coolers} × ${cooler.id} on ${coolingRecipe.id}.`,
         `${Number(plan.netMW.toFixed(3))} MW to the grid of ${Number(plan.grossMW.toFixed(3))} MW generated; the plant takes ${Number(plan.selfMW.toFixed(3))} MW. Plasma ${Number(plan.plasmaPerSecond.toFixed(4))}/s, coolant ${Number(plan.coolantPerSecond.toFixed(4))}/s around the loop, ${parts.fuelItemId} ${Number(plan.fuelPerSecond.toFixed(6))}/s.`,
         ...issues.map(({ message }) => `${message}.`)

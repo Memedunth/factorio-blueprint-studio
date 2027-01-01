@@ -3,6 +3,7 @@ import type { WiredBlueprint } from '../codec/blueprintCodec.js';
 import { getEntityFootprint, TileGrid } from '../grid/tileGrid.js';
 import { isPipe } from '../grid/entityRoles.js';
 import { polePowers } from '../mining/miningModel.js';
+import { flowLines } from '../naming/playerNames.js';
 import { withBlockPorts } from '../stamps/blockPorts.js';
 import { maxCopperWiresPerPole } from '../validators/powerCoverageRule.js';
 import { powerSurface, requirePlaceable, requirePumpedFluid } from './powerSurface.js';
@@ -175,6 +176,7 @@ export function buildSteamPlant(request: SteamPlantRequest, catalog: IGameDataCa
       id, label, width: layout.width, height: layout.height, entities: [...layout.grid.getEntities()], inputs, outputs: [],
       powerConnections: layout.powerConnections,
       description: [
+        ...flowLines({ bring: inputs, get: `${Number(powerMW.toFixed(3))} MW` }),
         `${generatorCount} × ${generator.id} (${Number(capacityMW.toFixed(3))} MW), ${heaterCount} × ${heater.id}, ${moduleCount} × ${pump.id}.`,
         `${Number(powerMW.toFixed(3))} MW for the network and up to ${Number(ownUseMW.toFixed(4))} MW for its own arms: ${Number(fuelPerSecond.toFixed(4))} ${fuelItemId}/s, ${Number(waterPerSecond.toFixed(3))} ${waterFluid}/s.`,
         ...issues.map(({ message }) => `${message}.`)

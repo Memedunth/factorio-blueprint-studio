@@ -3,7 +3,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { VanillaCatalog, vanillaDataset } from '@fbs/data';
 import type { BeltTier } from '@fbs/ir';
-import { BlueprintCodec, getEntityFootprint, parseSeedLine, type CityBlockNetworkRequest, type TrainPhysics, type buildCityBlockNetwork } from '@fbs/engine';
+import { BlueprintCodec, encodeBlueprintJson, getEntityFootprint, parseSeedLine, type CityBlockNetworkRequest, type TrainPhysics, type buildCityBlockNetwork } from '@fbs/engine';
 import { RESEARCH_PRESETS } from './job.js';
 import { judgeMultiConsumer, longestIntervalTicks, verdictLines, type LoggedPlan, type MultiConsumerRecord } from './multiConsumerVerdict.js';
 import { waitForFreeGame } from './spaceAgeStand.js';
@@ -307,7 +307,18 @@ export function logTimes({ sequenceTicks, flows }: Pick<LoggedPlan, 'sequenceTic
   return { warmup, duration, finish: whole(warmup + duration + 2 * sequenceTicks + 10 * MINUTE), boundary: Math.max(NETWORK_BOUNDARY, 2 * longestIntervalTicks(flows)) };
 }
 
-export const networkSha = ({ bookString }: Pick<CityBlockNetwork, 'bookString'>) => createHash('sha256').update(bookString).digest('hex');
+/**
+ * The hash of a book as the journals of the measurements have it: with the names that pages had then, so that a book with another
+ * name for the player stays the measured one.
+ */
+export function networkSha({ bookString, blueprint: { label: field } }: { readonly bookString: string; readonly blueprint: { readonly label: string } }): string {
+  const { blueprint_book: book } = new BlueprintCodec().decodeBook(bookString);
+  const blueprints = book.blueprints.map(({ index, blueprint: { item, label: _label, description, ...rest } }) => {
+    const seeds = index ? description : description?.split('\n').filter((line) => line.startsWith('Workshop ')).join('\n') || undefined;
+    return { index, blueprint: { item, label: index ? `${index}. Start at ${/^Place at (.+?)\. Add /.exec(description!)![1]}` : field, description: seeds, ...rest } };
+  });
+  return createHash('sha256').update(encodeBlueprintJson({ blueprint_book: { ...book, label: 'City block network', blueprints } })).digest('hex');
+}
 
 export interface LoggedRun {
   readonly id: string; readonly name: string; readonly mode: 'trace' | 'full';

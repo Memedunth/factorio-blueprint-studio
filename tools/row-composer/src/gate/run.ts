@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { EngineOrchestrator, createRowFactoryStrategy, BlueprintValidationError, BlueprintCodec, createStampValidation, floorTiles, rowLibrary } from '@fbs/engine';
+import { EngineOrchestrator, engineString, createRowFactoryStrategy, BlueprintValidationError, BlueprintCodec, createStampValidation, floorTiles, rowLibrary } from '@fbs/engine';
 import type { WiredBlueprint } from '@fbs/engine';
 import type { FactoryPlanIR, IGameDataCatalog, ProductionNode } from '@fbs/ir';
 import { seamsForAdmission, verifiedShape } from '../../../../packages/engine/src/rows/rowFactoryStrategy.js';
@@ -219,7 +219,7 @@ export async function measureRequest(request: GateRequest, context: GateContext)
         const engine = new EngineOrchestrator({ layoutStrategies: [strategy], layoutStrategiesExclusive: true });
         try {
           const { artifact } = await engine.run(request.intent, catalog);
-          if (result.stand === NO_STAND || createHash('sha256').update(artifact.blueprintString).digest('hex') !== sha) {
+          if (result.stand === NO_STAND || createHash('sha256').update(engineString(artifact.blocks[0]!)).digest('hex') !== sha) {
             throw new Error('Rows strategy served an unverified or different blueprint');
           }
           result.strategy = 'served';
@@ -255,7 +255,7 @@ async function probeRealStrategy(request: GateRequest, catalog: IGameDataCatalog
     const spatial = artifact.blocks[0]!.spatial;
     return {
       status: 'served',
-      sha256: createHash('sha256').update(artifact.blueprintString).digest('hex'),
+      sha256: createHash('sha256').update(engineString(artifact.blocks[0]!)).digest('hex'),
       area: spatial.width * spatial.height,
       entities: spatial.entities.length
     };

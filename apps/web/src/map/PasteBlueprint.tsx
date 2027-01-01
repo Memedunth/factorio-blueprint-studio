@@ -13,6 +13,14 @@ const problems: Readonly<Record<SiteBlueprintProblem, MessageKey>> = {
 /** Where a blueprint was read from: `page` counts as `readSiteBlueprints` does. */
 export interface PastedSource { readonly text: string; readonly page: number; readonly isBook: boolean }
 
+/** What tells the pages of a book apart in a list: the name of the book itself, in front of each, would fill a narrow one. */
+export function pageLabels(pages: readonly SiteBlueprint[]): string[] {
+  const labels = pages.map(({ label }) => label);
+  const book = / \/ /.exec(labels[0] ?? '');
+  const start = labels[0]?.slice(0, book ? book.index + 3 : 0) ?? '';
+  return labels.length > 1 && labels.every((label) => label.startsWith(start)) ? labels.map((label) => label.slice(start.length)) : labels;
+}
+
 /**
  * Field for a blueprint string. A large base's string takes megabytes, so the pasted text is read at once and does not stay
  * in the field. A book with several blueprints first asks which to take.
@@ -72,7 +80,7 @@ export function PasteBlueprint({ label, action = '', onPick, onRead, onFail, off
       {book.length > 1 && (
         <div className="map-book">
           <select aria-label={t('map.paste.page')} value={page} onChange={(event) => setPage(Number(event.currentTarget.value))}>
-            {book.map((entry, i) => <option key={i} value={i}>{labelOf(entry.label)}</option>)}
+            {pageLabels(book).map((label, i) => <option key={i} value={i}>{labelOf(label)}</option>)}
           </select>
           <button type="button" className="secondary" onClick={() => onPick?.(book[page]!, source === undefined ? undefined : { text: source, page, isBook: true })}>{action}</button>
         </div>

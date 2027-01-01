@@ -454,6 +454,7 @@ const site: LocaleSection<'site'> = {
   'tabs.graph': 'Граф заводу',
   'drawing.factory': 'Креслення заводу',
   'drawing.block': 'Креслення блоку',
+  'factory.copy': 'Завод {index} з {count}',
   'drawing.size': '{width} × {height} тайлів',
   'drawing.resetCamera': 'Скинути камеру',
   'drawing.emptyFactory': 'Тут з’явиться креслення заводу.',
@@ -1091,6 +1092,8 @@ const site: LocaleSection<'site'> = {
   'kinds.failed': 'Креслення не вдалося побудувати.',
   'kinds.facts': 'Підсумок',
   'kinds.pages': 'Сторінки креслення',
+  'kinds.field': 'Поле',
+  'kinds.train': 'Потяг {index}: {item}',
   'kinds.empty': 'Задайте параметри й натисніть «Згенерувати».',
   'link.unknownKind': 'Це посилання на вид заводу, якого немає в цій версії сайту ({kind}).',
 

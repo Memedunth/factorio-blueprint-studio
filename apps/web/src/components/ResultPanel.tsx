@@ -290,6 +290,8 @@ export function ResultPanel({
   const { layouts, active, singleDrawing, activeMetrics, activeQuality, artifact, activeExport, trace, machines, activeSpoilage, standRun } = view;
   const book = artifact !== undefined && artifact.blocks.length > 1;
   const copyable = artifact && activeExport && !stops && !checking ? { active: activeExport, text: book ? artifact.blueprintString : activeExport.blueprintString } : undefined;
+  /** What the file with the string is named after: a player with ten factories has ten of them. */
+  const made = [...new Set(trace?.graph.edges.flatMap(({ toNodeId, itemId }) => toNodeId === 'FINAL_OUTPUT' ? [itemId] : []))].slice(0, 2);
   const several = layouts !== undefined && layouts.length > 1 && !singleDrawing;
   const { issues, errors, warnings } = trace ? countIssues(trace, freshness) : { issues: [], errors: 0, warnings: 0 };
   // `ConstraintNotes` and `SurfaceNotes` report constraints and surface in their own words; the raw-material target has been covered too.
@@ -393,7 +395,7 @@ export function ResultPanel({
             {(outdated || stops || checking) && !busy && improvement}
             {improvementDetails}
             {copyable && <>
-              <PlaceOnMap pages={[copyable.active.spatial]} text={copyable.active.blueprintString} />
+              <PlaceOnMap pages={[copyable.active.spatial]} text={copyable.active.blueprintString} {...(singleDrawing && goal && { name: goal })} />
               <OpenInAnalysis spatial={copyable.active.spatial} text={copyable.text} page={artifact!.blocks.indexOf(copyable.active)} />
               <BlueprintString value={failedPiece === copyable.active.blueprintString ? failedPiece : copyable.text} open={stringOpen} onToggle={setStringOpen} field={stringField} />
               {link && !busy && <BrokenBlueprint link={link} text={copyable.text} blueprints={artifact?.blocks.length ?? 1} improved={improved} />}
@@ -401,7 +403,7 @@ export function ResultPanel({
           </Sheet>
         )}
         {link && !busy && <CopyLink link={link} />}
-        <CopyMain text={copyable?.text} file={book ? 'book' : copyable?.active.blockId} label={t(book ? 'copy.book' : 'copy.drawing')} done={book ? 'copy.bookDone' : 'copy.drawingDone'}
+        <CopyMain text={copyable?.text} file={book ? ['book', ...made].join('-') : singleDrawing && made.length ? made.join('-') : copyable?.active.blockId} label={t(book ? 'copy.book' : 'copy.drawing')} done={book ? 'copy.bookDone' : 'copy.drawingDone'}
           next={!busy && !outdated && !isAssembleNext} onFailed={() => showString()} />
       </div>
     </section>

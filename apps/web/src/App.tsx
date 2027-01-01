@@ -73,6 +73,7 @@ import { useKindGeneration } from './kinds/useKindGeneration';
 import { loadKindModule, useKindModule } from './kinds/useKindModule';
 import { kindText } from './kinds/useKindText';
 import type { RailRequest } from './kinds/rail/request';
+import type { RobotsRequest } from './kinds/robots/engine';
 import { applyPageMeta, readPageEntry } from './seo/pageEntry';
 import type { SeoTopicId } from './seo/pageEntry';
 
@@ -853,8 +854,8 @@ export function App({ generator, checker = generator, analyzer, improver, store,
   </>;
   if (activeKind) {
     const title = kindUi ? kindText(kindUi.messages, i18n.locale, 'title') : t(`kinds.${activeKind}`);
-    const kindGoal = (activeKind === 'rail' && kindState.status !== 'idle'
-      ? goalText((kindState.request as RailRequest).targets, baseGameData.isScienceItem, i18n) : undefined) ?? title;
+    const kindGoal = ((activeKind === 'rail' || activeKind === 'robots') && kindState.status !== 'idle'
+      ? goalText((kindState.request as RailRequest | RobotsRequest).targets, baseGameData.isScienceItem, i18n) : undefined) ?? title;
     return (
       <main>
         <SiteHeader page="generator" />

@@ -1,4 +1,4 @@
-import type { BlockPort, BlockSpec, BuildContext, CardinalDir, ExportArtifact, IGameDataCatalog, FactoryPlanIR, ValidationIssue } from '@fbs/ir';
+import type { BlockPort, BlockSpec, BuildContext, CardinalDir, ExportArtifact, FactoryPlanIR, ValidationIssue } from '@fbs/ir';
 import { evaluateBlueprintQuality } from '../blueprintQualityEvaluator.js';
 import { BlueprintCodec } from '../codec/blueprintCodec.js';
 import type { WiredBlueprint } from '../codec/blueprintCodec.js';
@@ -351,7 +351,7 @@ export class CompactFactoryComposer {
    * the last rung; up to 12 blocks a quick flat composition (the bus clusters' budget, no placement search or channel
    * narrowing) runs first, at extra cost. Set by `EngineOrchestrator` with `compact.fastFirst` and `onPreliminary`.
    */
-  preliminary: ((artifact: ExportArtifact, catalog: IGameDataCatalog) => void) | undefined;
+  preliminary: ((artifact: ExportArtifact, ctx: BuildContext) => void) | undefined;
 
   /** Diagnostics of the last `compose` call: attempts, routing phase, search nodes and router outcomes. */
   lastStats: CompactStats | undefined;
@@ -408,7 +408,7 @@ export class CompactFactoryComposer {
       try {
         this.mainBus.progress = undefined;
         earlyBus = { result: this.mainBus.compose(built, plan, ctx, 'compact-factory') };
-        if (valid(earlyBus.result)) this.preliminary(this.artifact(earlyBus.result!.spatial, ctx), ctx.catalog);
+        if (valid(earlyBus.result)) this.preliminary(this.artifact(earlyBus.result!.spatial, ctx), ctx);
       } catch (error) {
         if (!(error instanceof CompactRoutingError)) throw error;
         earlyBus = { error };
@@ -416,7 +416,7 @@ export class CompactFactoryComposer {
     } else if (this.preliminary) {
       try {
         const quick = this.composeBlocks(balanced, plan, ctx, { fastBudget: true });
-        if (valid(quick)) this.preliminary(this.artifact(quick.spatial, ctx), ctx.catalog);
+        if (valid(quick)) this.preliminary(this.artifact(quick.spatial, ctx), ctx);
       } catch (error) {
         if (!(error instanceof CompactRoutingError)) throw error;
       }

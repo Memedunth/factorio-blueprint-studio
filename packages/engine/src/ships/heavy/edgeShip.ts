@@ -1,6 +1,6 @@
 import type { IGameDataCatalog, PlatformWaitCondition, SpaceConnection, SpaceProfile } from '@fbs/ir';
 import type { CodecPlacedEntity, LogisticRequestFiltersDTO } from '../../codec/blueprintCodec.js';
-import { cruiseSpeed, routeLegs, shipWeight, thrusterOfQuality, thrusterWork } from '../shipModel.js';
+import { cruiseSpeed, routeLegs, shipName, shipWeight, thrusterOfQuality, thrusterWork } from '../shipModel.js';
 import { shipParts } from '../shipParts.js';
 import type { ShipParts } from '../shipParts.js';
 import { tankVolume } from '../sternSection.js';
@@ -525,7 +525,7 @@ export function describeEdgeShip({ request, parts, draft, layout, far }: Fitted,
   const records = route.flatMap((station, index) => [{ station, waitConditions: waits(index) }, ...(index === gate ? [{ station: far, waitConditions: turn }] : [])]);
   const width = Math.max(bounds.minX + bounds.width, maxX + 1) + dx;
   const spatial: ShipBuild['spatial'] = {
-    id: 'ship', label: `Ship ${request.route.join('-')} +${request.turnBackKm} km, ${request.speedKmPerSec} km/s, ${request.cargoBays} bays`, width, height: bounds.minY + bounds.height + dy,
+    id: 'ship', label: shipName(request), width, height: bounds.minY + bounds.height + dy,
     entities: canvas.grid.getEntities().map((entity): CodecPlacedEntity => ({ ...entity, tx: entity.tx + dx, ty: entity.ty + dy })),
     tiles: tiles.map(([tx, ty]) => ({ prototypeId: space.foundationId, tx: tx + dx, ty: ty + dy })),
     wires: canvas.wires, platformSchedule: { hubEntityId: hub.id, records }, inputs: [], outputs: []

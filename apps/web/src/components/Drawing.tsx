@@ -82,6 +82,8 @@ export function Drawing({ blueprint, issues, compact, name, lanes, focus, intent
   skinRef.current = skin;
   const latest = useRef({ blueprint, issues });
   latest.current = { blueprint, issues };
+  /** The canvas is called what the caption above it says, not by the engine's label. */
+  const shownAs = useRef<string>();
   /** `seq` of the request this renderer has already shown; a new renderer (language, StrictMode) shows the place again. */
   const focused = useRef<number>();
   const loads = lanes?.state.status === 'done' ? lanes.state.result.loads : undefined;
@@ -93,7 +95,7 @@ export function Drawing({ blueprint, issues, compact, name, lanes, focus, intent
     const viewer = new Canvas2DRenderer(resolve, {
       empty: t('renderer.empty'),
       blueprint: (label, width, height) => t('renderer.blueprint', {
-        label: blockName(label), width: number(width), height: number(height)
+        label: shownAs.current ?? label, width: number(width), height: number(height)
       })
     }, { skin: skinRef.current, onHover: setHover, railway: railwayGraphics });
     viewer.mount(host.current!);
@@ -107,7 +109,7 @@ export function Drawing({ blueprint, issues, compact, name, lanes, focus, intent
       setHover(null);
     };
     // The canvas is recreated only when the language or data set changes; a new blueprint and styling arrive in the next effects.
-  }, [t, number, resolve, blockName]);
+  }, [t, number, resolve]);
 
   useEffect(() => {
     renderer.current?.setSkin(skin);
@@ -131,6 +133,7 @@ export function Drawing({ blueprint, issues, compact, name, lanes, focus, intent
 
   const shownName = blueprint && (previous ? t('drawing.previous') : name ?? (compact ? t('drawing.factory')
     : blockName(blockName(blueprint.id) === blueprint.id ? blueprint.label : blueprint.id)));
+  shownAs.current = shownName;
   // Export of the previous blueprint closes when a new generation starts.
   useEffect(() => {
     if (previous) setExportOpen(false);

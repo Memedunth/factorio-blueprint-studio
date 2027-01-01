@@ -1,4 +1,4 @@
-import { artifactScore, BlueprintValidationError, constraintIssueCodes, EngineOrchestrator, isLongStrip, surfaceIssueCodes } from '@fbs/engine';
+import { artifactScore, BlueprintValidationError, constraintIssueCodes, EngineOrchestrator, engineString, isLongStrip, surfaceIssueCodes } from '@fbs/engine';
 import type { EngineProgressListener, ILayoutStrategy, ModuleBuild, ModuleBuilds } from '@fbs/engine';
 import type { ExportArtifact, IGameDataCatalog, ProductionIntent } from '@fbs/ir';
 import { catalog } from '../catalog/gameCatalog';
@@ -288,11 +288,11 @@ const recordedRows = 'layout:rows';
 /** Whether recorded rows composed the blueprint. */
 const usesRows = ({ trace }: EngineResult) => Object.values(trace.selectedStamps).some(({ stampId }) => stampId === recordedRows);
 
-/** The stand run of the string the player copies; only recorded rows have one. */
+/** The stand run of the blueprint the player copies, whatever its name; only recorded rows have one. */
 async function standRunOf(result: EngineResult, { standRun }: MainRowStrategies): Promise<StandRun | undefined> {
   const [block, ...others] = result.artifact.blocks;
   if (!standRun || !block || others.length || !usesRows(result)) return undefined;
-  const sha256 = await sha256Hex(block.blueprintString).catch(() => undefined);
+  const sha256 = await sha256Hex(engineString(block)).catch(() => undefined);
   return sha256 === undefined ? undefined : standRun(sha256);
 }
 

@@ -1,6 +1,7 @@
 import type { BeltTier, CardinalDir, EntityPrototype, IGameDataCatalog, PlacedEntity, PortSpec, ValidationIssue } from '@fbs/ir';
 import type { WiredBlueprint } from '../codec/blueprintCodec.js';
 import { getEntityFootprint, TileGrid } from '../grid/tileGrid.js';
+import { flowLines } from '../naming/playerNames.js';
 import { withBlockPorts } from '../stamps/blockPorts.js';
 import {
   discoverNuclearFuel, nuclearRates, rotatedHeatConnections, selectNuclearParts, selectReactorGrid
@@ -271,7 +272,7 @@ export function buildNuclearPlant(request: NuclearPlantRequest, catalog: IGameDa
     });
   }
 
-  const label = `Nuclear power ${Number(powerMW.toFixed(3))} MW (${reactorPlan.columns}×${reactorPlan.rows})`;
+  const label = `Nuclear power ${Number(powerMW.toFixed(3))} MW, ${reactorPlan.columns}×${reactorPlan.rows} reactors`;
   const blueprint = withBlockPorts<WiredBlueprint>({
     id,
     label,
@@ -282,6 +283,7 @@ export function buildNuclearPlant(request: NuclearPlantRequest, catalog: IGameDa
     outputs,
     powerConnections: layout.powerConnections,
     description: [
+      ...flowLines({ bring: inputs, get: `${Number(powerMW.toFixed(3))} MW`, surplus: outputs }),
       `${reactorPlan.count} × ${parts.reactor.id} (${reactorPlan.columns}×${reactorPlan.rows}, ${Number(reactorPlan.thermalMW.toFixed(3))} MW thermal), ${exchangerCount} × ${parts.exchanger.id}, ${turbineCount} × ${parts.turbine.id} (${Number(capacityMW.toFixed(3))} MW), ${pumpCount} × ${parts.pump.id}.`,
       `${Number(powerMW.toFixed(3))} MW for the network and up to ${Number(ownUseMW.toFixed(4))} MW for its own arms: ${Number(totalFuelRate.toFixed(4))} ${fuelItemId}/s → ${spentFuelItemId}, ${Number(waterPerSecond.toFixed(3))} ${waterFluid}/s.`,
       ...issues.map(({ message }) => `${message}.`)
