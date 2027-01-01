@@ -647,7 +647,7 @@ const site = {
   'graph.input': 'Raw material',
   'graph.surplus': 'Surplus',
   'graph.output': 'Target output',
-  'graph.copy': 'Copy {index}',
+  'graph.part': 'Part {index}',
   'graph.zoomIn': 'Zoom in',
   'graph.zoomOut': 'Zoom out',
   'graph.fit': 'Fit graph',

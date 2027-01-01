@@ -643,7 +643,7 @@ const site: LocaleSection<'site'> = {
   'graph.input': 'Сировина',
   'graph.surplus': 'Надлишок',
   'graph.output': 'Цільовий випуск',
-  'graph.copy': 'Копія {index}',
+  'graph.part': 'Частина {index}',
   'graph.zoomIn': 'Збільшити масштаб',
   'graph.zoomOut': 'Зменшити масштаб',
   'graph.fit': 'Вмістити граф',
