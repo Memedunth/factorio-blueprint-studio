@@ -261,3 +261,20 @@ export function solarCounts(plannedMW: number, rates: SolarRates, cycle: SolarDa
   }
   return { panelCount, accumulatorCount, requiredStorageMJ };
 }
+
+/** Panels and accumulators of one plant: about half a minute of work in a browser and a string of several megabytes. */
+export const mostSolarBuildings = 500_000;
+
+/** The largest power below `tooMuchMW` that `mostSolarBuildings` give, in two significant digits. */
+export function largestSolarPowerMW(tooMuchMW: number, rates: SolarRates, cycle: SolarDayCycle): number {
+  const buildings = (powerMW: number) => {
+    const { panelCount, accumulatorCount } = solarCounts(powerMW, rates, cycle);
+    return panelCount + accumulatorCount;
+  };
+  const exact = tooMuchMW * mostSolarBuildings / buildings(tooMuchMW);
+  const step = 10 ** (Math.floor(Math.log10(exact)) - 1);
+  let steps = Math.floor(exact / step);
+  // Counts are rounded up, so a power at the very edge can be one building too much.
+  while (steps > 1 && buildings(steps * step) > mostSolarBuildings) steps--;
+  return Number((steps * step).toPrecision(2));
+}

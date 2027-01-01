@@ -6,7 +6,8 @@ import { acceptsFuel } from '../solvers/machineSelection.js';
 
 /** The request cannot be built; `code` is stable for the UI, the message explains what to change. */
 export class PowerRequestError extends Error {
-  constructor(readonly code: string, message: string) {
+  /** `params` are numbers of the message for the UI to put into its own words. */
+  constructor(readonly code: string, message: string, readonly params?: Readonly<Record<string, number>>) {
     super(message);
     this.name = 'PowerRequestError';
   }

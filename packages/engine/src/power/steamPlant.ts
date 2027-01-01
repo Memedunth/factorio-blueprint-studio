@@ -4,7 +4,8 @@ import { getEntityFootprint, TileGrid } from '../grid/tileGrid.js';
 import { isPipe } from '../grid/entityRoles.js';
 import { polePowers } from '../mining/miningModel.js';
 import { withBlockPorts } from '../stamps/blockPorts.js';
-import { maxCopperWiresPerPole } from '../validators/powerCoverageRule.js';
+import { chainOfPoles, openPoles, polesAround } from './powerPoles.js';
+import type { PoleGround } from './powerPoles.js';
 import { powerSurface, requirePlaceable, requirePumpedFluid } from './powerSurface.js';
 import {
   PowerRequestError, powerEpsilon, rotatedBoxes, rotatedWaterTile, selectFuelInserter, selectShorePump, selectSteamPair,
@@ -392,46 +393,12 @@ function placePoles(
  * The shortest chain of new poles on free tiles from a pole of `from` to a pole of `to`, by wire hops. Ties go to the
  * pole and tile that come first in row order, so the result does not depend on anything but the layout.
  */
-function bridge(
-  from: readonly PlacedEntity[], to: readonly PlacedEntity[],
-  { reach, near, wires, width, height, canPlace }: {
-    reach: number; near: (a: Tile, b: Tile) => boolean; wires: ReadonlyMap<number, number>; width: number; height: number;
-    canPlace: (tile: Tile) => boolean;
-  }
-): { from: PlacedEntity; path: Tile[]; to: PlacedEntity } | undefined {
-  const open = (entity: PlacedEntity) => wires.get(entity.id)! < maxCopperWiresPerPole;
-  const order = (a: Tile, b: Tile) => a.ty - b.ty || a.tx - b.tx;
-  const sources = from.filter(open).sort(order);
-  const targets = to.filter(open).sort(order);
-  for (const source of sources) {
+function bridge(from: readonly PlacedEntity[], to: readonly PlacedEntity[], ground: PoleGround): { from: PlacedEntity; path: Tile[]; to: PlacedEntity } | undefined {
+  const { reach, near, wires } = ground;
+  const targets = openPoles(to, wires);
+  for (const source of openPoles(polesAround(from, targets, reach), wires)) {
     const target = targets.find((entity) => near(source, entity));
     if (target) return { from: source, path: [], to: target };
   }
-  const span = Math.floor(reach);
-  const seen = new Map<string, { parent?: Tile; source: PlacedEntity }>();
-  let frontier: Array<Tile & { source: PlacedEntity }> = sources.map((source) => ({ tx: source.tx, ty: source.ty, source }));
-  const startKeys = new Set(frontier.map(({ tx, ty }) => `${tx},${ty}`));
-  while (frontier.length) {
-    const next: Array<Tile & { source: PlacedEntity }> = [];
-    for (const node of frontier) {
-      for (let dy = -span; dy <= span; dy++) for (let dx = -span; dx <= span; dx++) {
-        const tile = { tx: node.tx + dx, ty: node.ty + dy };
-        const key = `${tile.tx},${tile.ty}`;
-        if (tile.tx < 0 || tile.ty < 0 || tile.tx >= width || tile.ty >= height || seen.has(key) || startKeys.has(key)) continue;
-        if (!near(node, tile) || !canPlace(tile)) continue;
-        seen.set(key, { ...(!startKeys.has(`${node.tx},${node.ty}`) && { parent: { tx: node.tx, ty: node.ty } }), source: node.source });
-        next.push({ ...tile, source: node.source });
-      }
-    }
-    next.sort(order);
-    for (const tile of next) {
-      const target = targets.find((entity) => near(tile, entity));
-      if (!target) continue;
-      const path: Tile[] = [];
-      for (let step: Tile | undefined = tile; step; step = seen.get(`${step.tx},${step.ty}`)!.parent) path.push({ tx: step.tx, ty: step.ty });
-      return { from: tile.source, path: path.reverse(), to: target };
-    }
-    frontier = next;
-  }
-  return undefined;
+  return chainOfPoles(from, targets, ground);
 }

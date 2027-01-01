@@ -4,7 +4,7 @@ import { getEntityFootprint, TileGrid } from '../grid/tileGrid.js';
 import { withBlockPorts } from '../stamps/blockPorts.js';
 import { poleCoversEntity } from '../validators/powerCoverageRule.js';
 import {
-  DEFAULT_SOLAR_DAY_CYCLE, selectAccumulator, selectSolarPanel, solarCounts, solarPoleCandidates, solarRates,
+  DEFAULT_SOLAR_DAY_CYCLE, largestSolarPowerMW, mostSolarBuildings, selectAccumulator, selectSolarPanel, solarCounts, solarPoleCandidates, solarRates,
   validateDayCycle
 } from './solarModel.js';
 import type { Accumulator, SolarDayCycle, SolarPanel } from './solarModel.js';
@@ -105,6 +105,11 @@ export function buildSolarPlant(request: SolarPlantRequest, catalog: IGameDataCa
   const accumulator = selectAccumulator(catalog, request.accumulatorId);
   const rates = solarRates(panel, accumulator, dayCycle);
   const { panelCount, accumulatorCount, requiredStorageMJ } = solarCounts(powerMW, rates, dayCycle);
+  if (panelCount + accumulatorCount > mostSolarBuildings) {
+    const most = largestSolarPowerMW(powerMW, rates, dayCycle);
+    throw new PowerRequestError('POWER_SOLAR_TOO_LARGE',
+      `${powerMW} MW needs ${panelCount} panels and ${accumulatorCount} accumulators, more than ${mostSolarBuildings}: ask for at most ${most} MW`, { most });
+  }
 
   const failures: string[] = [];
   const candidates: SolarLayout[] = [];
