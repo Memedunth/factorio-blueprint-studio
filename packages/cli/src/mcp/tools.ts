@@ -213,7 +213,8 @@ const definitions: readonly ToolDefinition[] = [
         blueprint: source.blueprint!, path: source.path!,
         page: { type: 'integer', minimum: 1, description: 'Only this blueprint of a book, from 1. Default: every one. Needed with inputs when there are several.' },
         inputs: {
-          type: 'object', description: 'What inputs carry, by the id from an earlier answer, for example {"belt:12": {"items": ["iron-plate"], "ratePerSecond": 15}}.',
+          type: 'object', description: 'What inputs carry, by the id from an earlier answer, for example {"belt:12": {"items": ["iron-plate"], "ratePerSecond": 15}}. '
+            + 'Chests that share a line are inputs of their own, each with its own rate.',
           additionalProperties: {
             type: 'object', required: ['items'], additionalProperties: false,
             properties: {

@@ -120,6 +120,8 @@ function analysisOptions({ page, input = [] }: Values): AnalysisOptions {
     if (!match) throw new TypeError(`Cannot read the input "${value}". Write it as belt:12=iron-plate or belt:12=iron-plate,copper-plate@15.`);
     return [match[1]!.trim(), { items: names([match[2]!]), ...(match[3] && { ratePerSecond: Number(match[3]) }) }] as const;
   });
+  const repeated = inputs.find(([id], index) => inputs.findIndex(([other]) => other === id) < index);
+  if (repeated) throw new TypeError(`The input "${repeated[0]}" is given twice. Two items go into one option: belt:12=iron-plate,copper-plate.`);
   if (page !== undefined && !/^\d+$/.test(page)) throw new TypeError(`Cannot read the page "${page}": it is a number, from 1.`);
   return { ...(page !== undefined && { page: Number(page) }), inputs: Object.fromEntries(inputs) };
 }

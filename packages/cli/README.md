@@ -41,7 +41,9 @@ factorio-blueprint-studio analyse - --input belt:12=iron-plate@15 --input belt:4
 - It answers for every blueprint of a book, or for the one that `--page` names.
 - A blueprint does not always say what a belt or a chest brings. The answer marks such inputs as a guess or as unclear; `--input`
   corrects them by the id in the answer: one item, or two for the right and the left lane of a belt, and items per second after `@`.
+  Identical chests share a line with all their ids: each needs its own `--input`, with its own rate.
 - Buildings of mods are named and not counted in. Blueprints from before version 2.0 have to be exported again by the game.
+  In a book they are left out, like planners and empty pages, and not counted in the page numbers.
 - It always reads with the *Space Age* data, which hold the base game too, so it needs no `--space-age`.
 
 ## Library

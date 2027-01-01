@@ -46,8 +46,8 @@ const flowsText = (flows: readonly Flow[]) => flows.map(flowText).join(', ');
 
 /** The worst first, as on the site. */
 const stateTexts: ReadonlyArray<readonly [MachineState, string]> = [
-  ['no-recipe', 'without a recipe'], ['unknown-recipe', 'with an unknown recipe'], ['nothing-arrives', 'get nothing'], ['short', 'short of materials'],
-  ['unknown-ground', 'on an unknown field'], ['waits', 'wait: nobody takes more'], ['works', 'work at full speed']
+  ['no-recipe', 'without a recipe'], ['unknown-recipe', 'with an unknown recipe'], ['nothing-arrives', 'with nothing arriving'], ['short', 'short of materials'],
+  ['unknown-ground', 'on an unknown field'], ['waits', 'waiting: nobody takes more'], ['works', 'at full speed']
 ];
 
 /** Identical chests are one line: a large station has dozens. */
@@ -74,7 +74,9 @@ function inputLine(group: readonly AnalysedInput[]): string {
   }
   const flows = [...taken].map(([item, { rate, limit }]) => `${short(rate)}${Number.isFinite(limit) ? ` of ${short(limit)}` : ''} ${item}/s`);
   const what = status === 'ask' ? `unclear, could be ${capped(options, mostOptions).join(', ')}` : flows.join(', ') || items.join(', ');
-  return `${group.map(({ id }) => id).join(' ')} at ${tile.x},${tile.y}: ${what}${status === 'guessed' ? ' (a guess, check it)' : status === 'answered' ? ' (your answer)' : ''}`;
+  const corner = `at ${tile.x},${tile.y}`;
+  const place = group.length > 1 ? `(${group.length} chests, the first ${corner})` : corner;
+  return `${group.map(({ id }) => id).join(' ')} ${place}: ${what}${status === 'guessed' ? ' (a guess, check it)' : status === 'answered' ? ' (your answer)' : ''}`;
 }
 
 /** What the blueprint makes, or why nothing comes out. */
