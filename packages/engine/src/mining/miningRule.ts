@@ -12,6 +12,8 @@ import { ValidationPipeline } from '../validators/validationPipeline.js';
 import { sumModules } from '../productionEffects.js';
 import { drillRates, getMiningResource, rotatedDropTile, rotatedFluidBoxes } from './miningModel.js';
 import type { DrillModuleEffects, MiningDrill } from './miningModel.js';
+import { PatchGroundRule } from './patchGround.js';
+import type { PatchPlace } from './patchGround.js';
 
 export interface MiningRuleOptions {
   resourceId: string;
@@ -20,6 +22,8 @@ export interface MiningRuleOptions {
   yields?: ReadonlyMap<string, number>;
   /** Surface the field stands on: where buildings freeze, every one of them must be warm. */
   surfaceId?: string;
+  /** Where a field stands on a real patch of ore: then the ore below the drills is checked too. */
+  place?: PatchPlace;
 }
 
 /** Runs that differ by less than this are equal: planned rates are sums of fractions. */
@@ -189,5 +193,5 @@ export function createMiningValidation(options: MiningRuleOptions): ValidationPi
       const surface = options.surfaceId === undefined ? undefined : catalog.getSurface?.(options.surfaceId);
       return surface?.requiresHeating ? heating.validate(bp, catalogOnSurface(catalog, surface)) : [];
     }
-  }]);
+  }, ...(options.place ? [new PatchGroundRule(options.place)] : [])]);
 }
