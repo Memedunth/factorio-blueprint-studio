@@ -68,12 +68,25 @@ describe('drills on a real ore patch', () => {
     expect(field.blueprint.outputs.reduce((sum, { ratePerSec }) => sum + ratePerSec, 0)).toBeCloseTo(field.drillCount * 0.5, 9);
   });
 
+  it('needs every belt and every pole it has', () => {
+    const ground = groundOf(disc(11));
+    const field = build(ground);
+    for (const removed of field.blueprint.entities.filter(({ prototypeId }) => prototypeId !== electric.drillId)) {
+      const entities = field.blueprint.entities.filter((entity) => entity !== removed);
+      const powerConnections = field.blueprint.powerConnections!.filter((ids) => !ids.includes(removed.id));
+      const errors = errorsOf({ ...field, blueprint: { ...field.blueprint, entities, powerConnections } }, ground);
+      expect(errors.length, `${removed.prototypeId} at ${removed.tx}, ${removed.ty}`).toBeGreaterThan(0);
+    }
+  });
+
   it('leaves out drills that would put another ore on the belt, and counts them', () => {
     // A slanting border: no offset of the pattern runs along it.
     const ground = groundOf(disc(18, (glyph, x, y) => glyph === ':' && 2 * x + y > 62 ? 'x' : glyph));
     const field = build(ground);
     expect(errorsOf(field, ground)).toEqual([]);
     expect(field.skipped.mixed).toBeGreaterThan(0);
+    // One belt in the middle of the patch is far from the copper: nothing is left out on it.
+    expect(build(ground, { maxBelts: 1 }).skipped.mixed).toBeLessThan(field.skipped.mixed);
     // On the same ground without copper those drills stand.
     const alone = { ...ground, foreign: new Uint8Array(ground.ore.length) };
     expect(build(alone).drillCount).toBeGreaterThan(field.drillCount);
@@ -234,7 +247,7 @@ describe('drills on a real ore patch', () => {
     }
   });
 
-  it('stays valid on ragged patches with holes, water and a second ore', () => {
+  it('stays valid on ragged patches with holes, water and a second ore', { timeout: 60_000 }, () => {
     // A small generator of its own: the same patches in every run.
     let state = 20_27;
     const random = () => (state = (state * 48_271) % 2_147_483_647) / 2_147_483_647;

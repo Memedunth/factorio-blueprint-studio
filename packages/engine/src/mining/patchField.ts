@@ -132,16 +132,19 @@ function candidatesOn(ground: PatchGround, turns: number, pattern: DrillPattern,
     const base = ground.ty + ground.height - Math.floor(offset / lineWidth);
     const rows = Math.floor((base - ground.ty) / pitch);
     const topOf = (row: number) => base - (row + 1) * pitch;
-    const skipped = { mixed: 0, blocked: 0 };
+    /** Places left empty on each line, by its `left`. */
+    const skipped = new Map<number, PatchField['skipped']>();
     const all: SpotLine[] = [];
     for (let left = ground.tx + offset % lineWidth - lineWidth; left < ground.tx + ground.width; left += lineWidth) {
+      const empty = { mixed: 0, blocked: 0 };
+      skipped.set(left, empty);
       const lane = (dx: number): Spot[] => Array.from({ length: rows }, (_, row) => row).flatMap((row) => {
         const at = { tx: left + dx, ty: topOf(row) };
         const area = minedRect(at, size, areaSize);
         if (tilesIn(area) < enough) return [];
         const problem = foreignIn(area) ? 'mixed' : freeIn({ ...at, ...size }) < depth * pitch ? 'blocked' : undefined;
         if (!problem) return [{ row, ore: oreIn(area) }];
-        skipped[problem]++;
+        empty[problem]++;
         return [];
       });
       all.push({ left, west: lane(sides[0][1]), east: lane(sides[1][1]) });
@@ -178,7 +181,7 @@ function candidatesOn(ground: PatchGround, turns: number, pattern: DrillPattern,
     let run = richestRun(all, maxBelts);
     while (run.length) {
       const reaching = connected(run);
-      skipped.blocked += spotsOf(run).length - spotsOf(reaching).length;
+      for (const [index, line] of reaching.entries()) skipped.get(line.left)!.blocked += spotsOf([run[index]!]).length - spotsOf([line]).length;
       const kept = reaching.map(({ left, west, east }): SpotLine => ({ left, west: useful(west), east: useful(east) }))
         .map((line) => spotsOf([line]).length < minimumLineDrills ? { ...line, west: [], east: [] } : line);
       const isSettled = spotsOf(kept).length === spotsOf(run).length;
@@ -186,6 +189,8 @@ function candidatesOn(ground: PatchGround, turns: number, pattern: DrillPattern,
       if (isSettled) break;
     }
     if (!run.length) continue;
+    // Lines beyond the wanted number of belts are empty for that reason alone.
+    const counted = [...skipped].flatMap(([left, empty]) => maxBelts === Infinity || run.some((line) => line.left === left) ? [empty] : []);
     let [tiles, amount] = [0, 0];
     for (const { left, ...line } of run) for (const [side, dx] of sides) for (const { row } of line[side]) {
       for (const tile of groundTiles(ground, minedRect({ tx: left + dx, ty: topOf(row) }, size, areaSize))) {
@@ -195,7 +200,10 @@ function candidatesOn(ground: PatchGround, turns: number, pattern: DrillPattern,
         amount += ground.ore[tile]!;
       }
     }
-    found.push({ turns, lines: run, base, tiles, amount, skipped, isBeltLimited });
+    found.push({
+      turns, lines: run, base, tiles, amount, isBeltLimited,
+      skipped: { mixed: counted.reduce((sum, { mixed }) => sum + mixed, 0), blocked: counted.reduce((sum, { blocked }) => sum + blocked, 0) }
+    });
   }
   return found;
 }
