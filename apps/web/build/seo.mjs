@@ -13,7 +13,7 @@ export const ROBOTS_FILE = 'robots.txt';
 export const SITEMAP_FILE = 'sitemap.xml';
 
 /** @typedef {'en' | 'uk'} SeoLocale */
-/** @typedef {'belts' | 'mining' | 'power' | 'rail' | 'robots' | 'ship' | 'space-age' | 'map'} SeoTopicId */
+/** @typedef {'belts' | 'mall' | 'mining' | 'power' | 'rail' | 'robots' | 'ship' | 'space-age' | 'map'} SeoTopicId */
 
 /**
  * @typedef {{
@@ -35,7 +35,7 @@ export const SITEMAP_FILE = 'sitemap.xml';
  * @typedef {{
  *   id: SeoTopicId,
  *   slug: string,
- *   entry: { kind?: 'mining' | 'power' | 'rail' | 'robots' | 'ship', game?: 'space-age', page?: 'map' },
+ *   entry: { kind?: 'mall' | 'mining' | 'power' | 'rail' | 'robots' | 'ship', game?: 'space-age', page?: 'map' },
  *   en: LocalizedMeta,
  *   uk: LocalizedMeta
  * }} SeoTopic
@@ -107,6 +107,58 @@ export const SEO_TOPICS = [
       noscriptHeading: 'Factorio Blueprint Studio',
       noscriptSummary: 'Безкоштовний браузерний генератор перевірених креслень для Factorio 2.0 та Space Age. Вкажіть ціль виробництва — наприклад, 30 залізних пластин/с або наукові пакети — щоб збудувати конвеєрні фабрики, main bus, city blocks, видобуток, електростанції, фабрики на роботах і космічні кораблі.',
       noscriptHint: 'Увімкніть JavaScript, щоб запустити інтерактивний генератор креслень у браузері.'
+    }
+  },
+  {
+    id: 'mall',
+    slug: 'mall',
+    entry: { kind: 'mall' },
+    en: {
+      title: 'Factorio Mall Blueprint Generator — Belts, Inserters & Assemblers in Stock | Factorio Blueprint Studio',
+      description: 'Generate a Factorio 2.0 mall blueprint: choose the buildings to keep in stock, a chest limit for each in stacks, belts and assembler, and get the materials, fill time and power.',
+      ogTitle: 'Factorio Mall Blueprint Generator',
+      ogDescription: 'Choose which buildings your Factorio base keeps in stock and get a belt-fed mall with one chest and one limit per item.',
+      imageAlt: 'Factorio mall blueprint generated in Factorio Blueprint Studio',
+      keywords: [
+        'Factorio mall blueprint',
+        'Factorio mall generator',
+        'Factorio starter mall',
+        'Factorio building supply blueprint',
+        'Factorio chest limit mall'
+      ],
+      featureList: [
+        'One assembling machine and one limited chest per building item',
+        'Lists by game stage: start, logistics and oil, railway, robots',
+        'Up to four materials per belt line, chosen for the items you ask for',
+        'Calculated materials per second, order of filling, size and power'
+      ],
+      breadcrumbName: 'Malls',
+      noscriptHeading: 'Factorio Mall Blueprint Generator',
+      noscriptSummary: 'Generate a belt-fed mall for Factorio 2.0. Choose belts, inserters, machines, poles, pipes and other buildings, set a chest limit for each in stacks, and get the materials it needs, the time to fill it and the power it draws.',
+      noscriptHint: 'Enable JavaScript to choose the items and export your Factorio mall blueprint.'
+    },
+    uk: {
+      title: 'Генератор креслень мола Factorio — конвеєри, маніпулятори й автомати в запас | Factorio Blueprint Studio',
+      description: 'Створіть креслення мола для Factorio 2.0: виберіть будівлі, які мають бути в запасі, обмеження скрині для кожної, стрічки й автомат — і отримайте матеріали, час заповнення та потужність.',
+      ogTitle: 'Генератор креслень мола Factorio',
+      ogDescription: 'Виберіть, які будівлі ваша база Factorio тримає в запасі, й отримайте мол на стрічках: одна скриня та одне обмеження на предмет.',
+      imageAlt: 'Креслення мола Factorio у Factorio Blueprint Studio',
+      keywords: [
+        'мол Factorio креслення',
+        'генератор мола Factorio',
+        'стартовий мол Factorio',
+        'обмеження скрині Factorio'
+      ],
+      featureList: [
+        'Один автомат і одна скриня з обмеженням на кожен предмет',
+        'Списки за етапом гри: початок, логістика й нафта, залізниця, роботи',
+        'До чотирьох матеріалів на лінію стрічок, підібраних під ваші предмети',
+        'Розрахунок матеріалів за секунду, черговості заповнення, розміру та потужності'
+      ],
+      breadcrumbName: 'Моли',
+      noscriptHeading: 'Генератор креслень мола Factorio',
+      noscriptSummary: 'Створіть мол на стрічках для Factorio 2.0. Виберіть конвеєри, маніпулятори, машини, опори ЛЕП, труби та інші будівлі, задайте обмеження скрині в стосах і дізнайтеся, які матеріали потрібні, за скільки все заповниться та яку потужність споживає мол.',
+      noscriptHint: 'Увімкніть JavaScript, щоб вибрати предмети та скопіювати креслення мола.'
     }
   },
   {

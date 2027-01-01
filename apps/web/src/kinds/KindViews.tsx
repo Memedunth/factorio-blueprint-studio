@@ -38,7 +38,7 @@ export type SiteKind = 'belts' | FactoryKindId;
 
 /** Kind icon: the item by which it is recognised in the game. */
 const kindIcons: Readonly<Record<SiteKind, string>> = {
-  belts: 'assembling-machine-2', mining: 'electric-mining-drill', power: 'steam-turbine', robots: 'logistic-robot', rail: 'locomotive',
+  belts: 'assembling-machine-2', mall: 'iron-chest', mining: 'electric-mining-drill', power: 'steam-turbine', robots: 'logistic-robot', rail: 'locomotive',
   ship: 'space-platform-hub'
 };
 
@@ -118,13 +118,17 @@ export function KindParameters({ module, request, advanced, running, next = true
 
 const executorMessages: Readonly<Record<string, MessageKey>> = { [KIND_WORKER_START]: 'error.workerStart', [KIND_WORKER_CRASH]: 'error.workerCrash' };
 
-/** Diagnostic text: the kind's dictionary by `issue.<CODE>`, a Worker failure by the shared dictionary, otherwise raw engine text. */
-export function issueText(issue: KindIssue, ui: Ui | undefined, { t, locale, number }: Pick<Translator, 't' | 'locale' | 'number'>): string {
+/**
+ * Diagnostic text: the kind's dictionary by `issue.<CODE>`, a Worker failure by the shared dictionary, otherwise raw engine
+ * text. Substitutions that are catalog IDs, alone or as a list, are shown by name.
+ */
+export function issueText(issue: KindIssue, ui: Ui | undefined, { t, locale, item, number }: Pick<Translator, 't' | 'locale' | 'item' | 'number'>): string {
   const shared = executorMessages[issue.code];
   if (shared) return t(shared);
   const key = `issue.${issue.code}`;
   if (!ui || !hasKindText(ui.messages, locale, key)) return issue.message;
-  const params = Object.fromEntries(Object.entries(issue.params ?? {}).map(([name, value]) => [name, typeof value === 'number' ? number(value) : value]));
+  const names = (value: string) => value.split(', ').map((id) => (isKnownId(id) ? item(id) : id)).join(', ');
+  const params = Object.fromEntries(Object.entries(issue.params ?? {}).map(([name, value]) => [name, typeof value === 'number' ? number(value) : names(value)]));
   return kindText(ui.messages, locale, key, params);
 }
 
@@ -161,7 +165,8 @@ function IssueList({ issues, ui }: { issues: readonly KindIssue[]; ui: Ui | unde
  * a value to "Details". Below are the keys for which this rule is wrong.
  */
 const detailFacts: ReadonlySet<string> = new Set([
-  'fact.computedWorkshop', 'fact.delivered', 'fact.route', 'fact.sharedRoute', 'fact.entities', 'fact.roboports', 'fact.powerMW', 'fact.intakeChests'
+  'fact.computedWorkshop', 'fact.delivered', 'fact.route', 'fact.sharedRoute', 'fact.entities', 'fact.roboports', 'fact.powerMW', 'fact.intakeChests',
+  'fact.order', 'fact.stock'
 ]);
 const startFacts: ReadonlySet<string> = new Set([
   'fact.import.nauvis', 'fact.import.vulcanus', 'fact.import.gleba', 'fact.import.fulgora', 'fact.startMagazines', 'fact.magazines', 'fact.heatingFuel', 'fact.coolantFill'

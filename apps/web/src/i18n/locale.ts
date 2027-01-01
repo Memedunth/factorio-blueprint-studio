@@ -1,4 +1,5 @@
 import english from './locales/en/site';
+import englishMall from './locales/en/mall';
 import englishMining from './locales/en/mining';
 import englishPower from './locales/en/power';
 import englishRail from './locales/en/rail';
@@ -25,7 +26,7 @@ export interface GameNames {
 }
 
 const englishTexts = {
-  site: english, mining: englishMining, power: englishPower, rail: englishRail, robots: englishRobots, ship: englishShip
+  site: english, mall: englishMall, mining: englishMining, power: englishPower, rail: englishRail, robots: englishRobots, ship: englishShip
 };
 export type Section = keyof typeof englishTexts;
 export const sections = Object.keys(englishTexts) as Section[];
@@ -55,7 +56,7 @@ export function isLocale(value: unknown): value is Locale {
 }
 
 const files = import.meta.glob<Dictionary | GameNames>(
-  ['./locales/*/{site,mining,power,rail,robots,ship}.ts', './locales/*/names.json', '!./locales/en/*'], { import: 'default' }
+  ['./locales/*/{site,mall,mining,power,rail,robots,ship}.ts', './locales/*/names.json', '!./locales/en/*'], { import: 'default' }
 );
 
 const englishLocale: LocaleTexts = { ...englishTexts, names: englishNames };

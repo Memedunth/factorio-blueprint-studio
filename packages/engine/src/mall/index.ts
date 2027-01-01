@@ -2,7 +2,7 @@ export { buildMall } from './mallLayout.js';
 export type { Mall, MallStock, MallSupply } from './mallLayout.js';
 export { fillTimes } from './mallFill.js';
 export type { FillMachine, FillResult } from './mallFill.js';
-export { isMallChest, mallArms, mallPoles, MallRequestError, trunkLanes } from './mallModel.js';
+export { isMallChest, mallPoles, MallRequestError, trunkLanes } from './mallModel.js';
 export type { MallItem, MallRequest } from './mallModel.js';
 export { mallRefusals, planMall } from './mallPlan.js';
 export type { MallCell, MallPlan, MallRefusal, MallRefusalCode, MallTrunk } from './mallPlan.js';
