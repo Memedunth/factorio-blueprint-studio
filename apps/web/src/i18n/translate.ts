@@ -72,7 +72,7 @@ export function createTranslator(locale: Locale): Translator {
   };
 }
 
-const storageKey = 'fbs.locale';
+export const localeStorageKey = 'fbs.locale';
 
 /** First-visit language: the browser's own if the site has it (`de-AT` finds `de`, `zh` finds `zh-CN`), otherwise English. */
 export function firstLocale(browserLanguage: string | undefined): Locale {
@@ -85,7 +85,7 @@ export function firstLocale(browserLanguage: string | undefined): Locale {
 /** A saved choice always wins; without it, the browser language (`firstLocale`). */
 export function savedLocale(storage: Pick<Storage, 'getItem'> | undefined, browserLanguage?: string): Locale {
   try {
-    const stored = storage?.getItem(storageKey);
+    const stored = storage?.getItem(localeStorageKey);
     return isLocale(stored) ? stored : firstLocale(browserLanguage);
   } catch {
     return firstLocale(browserLanguage);
@@ -94,7 +94,7 @@ export function savedLocale(storage: Pick<Storage, 'getItem'> | undefined, brows
 
 export function saveLocale(storage: Pick<Storage, 'setItem'> | undefined, locale: Locale): void {
   try {
-    storage?.setItem(storageKey, locale);
+    storage?.setItem(localeStorageKey, locale);
   } catch {
     // Private mode or blocked storage: the choice simply will not survive a reload.
   }

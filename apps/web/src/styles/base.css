@@ -87,6 +87,11 @@ details[open] > summary:not([class])::after { margin-bottom: 0; transform: rotat
 #root { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); min-height: 100dvh; }
 main { display: grid; grid-template: 44px minmax(0, 1fr) / minmax(0, 1fr); min-width: 0; min-height: 0; }
 .page-loading { padding: 24px 16px; color: var(--muted); }
+.crash { align-content: center; justify-self: center; grid-template: none / minmax(0, 1fr); gap: 16px; width: min(640px, 100%); padding: 24px 16px; }
+.crash h1 { margin-bottom: 8px; font-size: 22px; line-height: 28px; font-weight: 600; }
+.crash-error { font: 12px/16px ui-monospace, monospace; overflow-wrap: anywhere; }
+.crash-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.crash-actions > button { min-height: 44px; white-space: normal; }
 .topbar { position: relative; z-index: 30; display: flex; align-items: center; gap: 24px; padding: 0 8px 0 16px; }
 .topbar h1 { font-size: 14px; line-height: 20px; font-weight: 600; white-space: nowrap; }
 .site-nav { display: flex; flex: 1; gap: 4px; }
