@@ -73,8 +73,17 @@ export interface BaseOutput {
   readonly amounts: readonly BaseAmount[];
 }
 
+/** An arm, what it moves and the most it can move in all. */
+export interface BaseArm {
+  readonly entityId: number;
+  readonly limit: number;
+  readonly amounts: readonly BaseAmount[];
+}
+
 export interface BaseReading {
   readonly places: readonly BasePlace[];
+  /** Arms that take from something and put into something; a source of rates that does not follow arms leaves them out. */
+  readonly arms?: readonly BaseArm[];
   /** Index in `places` by the tile of the layout (`siteCell`). */
   readonly cells: ReadonlyMap<number, number>;
   readonly inputs: readonly BaseInput[];
@@ -582,13 +591,24 @@ export function readBase(input: BaseReadingInput): BaseReading {
     output.amounts.set(itemId, (output.amounts.get(itemId) ?? 0) + rate);
   }
 
+  const moved = new Map<number, Map<string, number>>();
+  arcs.forEach(({ from, group }, index) => {
+    if (group === undefined || links[group]!.armId === undefined || result.arcs[index]! < 1e-3) return;
+    const items = moved.get(group) ?? new Map<string, number>();
+    const { itemId } = states[from]!;
+    moved.set(group, items.set(itemId, (items.get(itemId) ?? 0) + result.arcs[index]!));
+  });
+  const arms = links.flatMap(({ armId, ratePerSecond }, link): BaseArm[] => armId === undefined ? [] : [{
+    entityId: armId, limit: ratePerSecond, amounts: [...moved.get(link) ?? []].map(([itemId, rate]) => ({ itemId, ratePerSecond: round(rate) }))
+  }]);
+
   const drawn = supplies.map(() => new Map<string, { amount: number; limit: number }>());
   for (const { supply, itemId, arc: at } of supplyArcs) {
     const entry = drawn[supply]!.get(itemId) ?? { amount: 0, limit: 0 };
     drawn[supply]!.set(itemId, { amount: entry.amount + result.arcs[at]!, limit: entry.limit + arcs[at]!.limit });
   }
   return {
-    places, cells, isSettled: result.isSettled,
+    places, cells, arms, isSettled: result.isSettled,
     inputs: supplies.map(({ source: { id, kind, tx, ty, rates }, items, status, options, answer }, index) => ({
       id, kind, tx, ty, itemIds: items, status, options, isRateKnown: (answer?.ratePerSecond ?? rates) !== undefined,
       amounts: [...drawn[index]!].map(([itemId, { amount, limit }]) => ({ itemId, ratePerSecond: round(amount), ...(limit < ALL && { limit: round(limit) }) }))

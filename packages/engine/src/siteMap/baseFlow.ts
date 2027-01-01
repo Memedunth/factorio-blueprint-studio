@@ -39,9 +39,12 @@ export interface FlowResult {
   readonly isSettled: boolean;
 }
 
-const MAX_ROUNDS = 500;
+const MAX_ROUNDS = 250;
 /** With output priorities the rounds either settle soon or swing for ever. */
 const PRIORITY_ROUNDS = 150;
+/** Rounds that swing for ever mostly settle when wishes and offers go only this part of the way to their new values. */
+const SLOW_STEP = 0.5;
+const SLOW_ROUNDS = 500;
 /** A loop never starts empty: in the first rounds its machines work as if the player had put the first portion in. */
 const START_ROUNDS = 20;
 const EPSILON = 1e-6;
@@ -75,16 +78,22 @@ function shareInTurn(amount: number, limits: readonly number[], first: readonly 
  * refinery makes no more heavy oil than is cracked. An estimate, not a tick simulation.
  *
  * Where there is too little for both outputs of a splitter, its priority side is served first if the rates then settle;
- * otherwise the outputs share evenly, as without a priority.
+ * otherwise the outputs share evenly, as without a priority. Rounds that swing are tried again in smaller steps. They can
+ * then rest too low, where two machines wait for each other, which a real base does not do: the busier result counts.
  */
 export function settleFlows(problem: FlowProblem): FlowResult {
-  const even = settleRounds(problem, false, MAX_ROUNDS);
-  if (!problem.arcs.some(({ fillsFirst }) => fillsFirst)) return even;
-  const ranked = settleRounds(problem, true, PRIORITY_ROUNDS);
-  return ranked.isSettled ? ranked : even;
+  const hasPriority = problem.arcs.some(({ fillsFirst }) => fillsFirst);
+  const ranked = hasPriority && settleRounds(problem, true, PRIORITY_ROUNDS);
+  if (ranked && ranked.isSettled) return ranked;
+  const quick = settleRounds(problem, false, MAX_ROUNDS);
+  const even = quick.isSettled ? quick : settleRounds(problem, false, SLOW_ROUNDS, SLOW_STEP);
+  if (!hasPriority) return even;
+  const slow = settleRounds(problem, true, SLOW_ROUNDS, SLOW_STEP);
+  const busy = ({ work }: FlowResult) => work.reduce((all, share) => all + share, 0);
+  return slow.isSettled && (!even.isSettled || busy(slow) > busy(even)) ? slow : even;
 }
 
-function settleRounds({ places, beltLimits, groupLimits, arcs, machines }: FlowProblem, usesPriority: boolean, rounds: number): FlowResult {
+function settleRounds({ places, beltLimits, groupLimits, arcs, machines }: FlowProblem, usesPriority: boolean, rounds: number, step = 1): FlowResult {
   const count = places.length;
   const total = count + machines.length;
   const inOf: number[][] = Array.from({ length: total }, () => []);
@@ -193,14 +202,24 @@ function settleRounds({ places, beltLimits, groupLimits, arcs, machines }: FlowP
 
   let calm = 0;
   const before = new Float64Array(arcs.length);
+  const oldWant = new Float64Array(arcs.length);
+  const oldOffer = new Float64Array(arcs.length);
+  const slowDown = (now: Float64Array, old: Float64Array) => {
+    if (step < 1) for (let arc = 0; arc < now.length; arc++) now[arc] = old[arc]! + (now[arc]! - old[arc]!) * step;
+  };
+  // Smaller steps change less each round, so calm means less too.
+  const calmAt = step < 1 ? 1e-4 : 1e-3;
   for (let round = 0; round < rounds && calm < 3; round++) {
     before.set(flow);
+    oldWant.set(want);
+    oldOffer.set(offer);
     isStarting = hasLoop && round < START_ROUNDS;
     for (let at = order.length - 1; at >= 0; at--) {
       const node = order[at]!;
       if (node < count) pullPlace(node);
       else pullMachine(node - count);
     }
+    slowDown(want, oldWant);
     arcs.forEach(({ limit }, arc) => {
       if (tails[arc]! < 0) flow[arc] = Math.min(limit, want[arc]!);
     });
@@ -208,9 +227,10 @@ function settleRounds({ places, beltLimits, groupLimits, arcs, machines }: FlowP
       if (node < count) pushPlace(node);
       else pushMachine(node - count);
     }
+    slowDown(offer, oldOffer);
     let change = 0;
     for (let arc = 0; arc < flow.length; arc++) change = Math.max(change, Math.abs(flow[arc]! - before[arc]!) / Math.max(1, flow[arc]!));
-    calm = change < 1e-3 && !isStarting ? calm + 1 : 0;
+    calm = change < calmAt && !isStarting ? calm + 1 : 0;
   }
   return { arcs: flow, asked: want, work, isSettled: calm >= 3 };
 }

@@ -6,4 +6,4 @@ const scope = self as unknown as {
   onmessage: ((event: MessageEvent<AnalysisWorkerRequest>) => void) | null;
 };
 
-scope.onmessage = ({ data }) => void answerAnalysis(data).then((message) => scope.postMessage(message));
+scope.onmessage = ({ data }) => void answerAnalysis(data, (progress) => scope.postMessage({ id: data.id, progress })).then((message) => scope.postMessage(message));

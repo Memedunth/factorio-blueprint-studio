@@ -101,6 +101,8 @@ export interface BaseLink {
   /** Items it moves; without it, whatever the target takes. */
   readonly only?: ReadonlySet<string>;
   readonly except?: ReadonlySet<string>;
+  /** Number of the arm in the blueprint. */
+  readonly armId?: number;
 }
 
 /** A place where materials come from outside the blueprint. */
@@ -507,7 +509,7 @@ export function buildBaseModel(input: BaseReadingInput): BaseModel {
       if (!from || to === undefined) continue;
       const onBelt = from[0]! < 2 * nodes.length || to < 2 * nodes.length;
       const rate = (onBelt ? beltTransferRate(proto) : proto.directItemsPerSecond ?? beltTransferRate(proto)) || SLOW_ARM;
-      links.push({ from, to, ratePerSecond: rate, ...armFilter(dtos[entity.id - 1]!) });
+      links.push({ from, to, ratePerSecond: rate, armId: entity.id, ...armFilter(dtos[entity.id - 1]!) });
       filled.add(to);
       for (const holder of from) emptied.add(holder);
     } else if (isRecycler(machineOf.get(entity.id))) {

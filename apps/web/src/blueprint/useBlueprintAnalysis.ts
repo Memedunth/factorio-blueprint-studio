@@ -1,23 +1,24 @@
 import type { BlueprintAnalysis, SiteBlueprintDTO } from '@fbs/engine';
-import { useEffect, useRef, useState } from 'react';
-import type { AnalysisWorkerRequest, AnalysisWorkerResponse, Answers } from './blueprintReader';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { AnalysisAnswer, AnalysisTask, AnalysisWorkerRequest, AnalysisWorkerResponse, Answers, UpgradeAnswer, UpgradeProgress, UpgradeRequest } from './blueprintReader';
 
 export const createAnalysisWorker = () => new Worker(new URL('./blueprint.worker.ts', import.meta.url), { type: 'module' });
 
-export interface AnalysisState {
-  readonly isReading: boolean;
-  readonly failure?: string;
-  /** While an answer of the player is being counted in, the previous numbers stay. */
-  readonly analysis?: BlueprintAnalysis;
+interface TaskState {
+  readonly isRunning: boolean;
+  readonly blueprint?: SiteBlueprintDTO;
+  readonly answer?: AnalysisAnswer;
+  /** The task of `answer`: while the next one runs, it is not the last. */
+  readonly answered?: AnalysisTask;
+  readonly progress?: UpgradeProgress;
 }
 
-/** Analysis of the blueprint in its own Worker. A new blueprint or answer stops a calculation that is no longer needed. */
-export function useBlueprintAnalysis(blueprint: SiteBlueprintDTO | undefined, answers: Answers, createWorker: () => Worker): AnalysisState {
-  const [state, setState] = useState<AnalysisState>({ isReading: false });
+/** One calculation in its own Worker. A new task stops one that is no longer needed; until it ends, the last answer about the same blueprint stays. */
+function useAnalysisWorker(task: AnalysisTask | undefined, createWorker: () => Worker): TaskState {
+  const [state, setState] = useState<TaskState>({ isRunning: false });
   const worker = useRef<Worker | null>(null);
   const isBusy = useRef(false);
   const lastId = useRef(0);
-  const shown = useRef<SiteBlueprintDTO>();
 
   useEffect(() => () => {
     worker.current?.terminate();
@@ -31,31 +32,64 @@ export function useBlueprintAnalysis(blueprint: SiteBlueprintDTO | undefined, an
       worker.current = null;
       isBusy.current = false;
     }
-    if (!blueprint) {
-      shown.current = undefined;
-      setState({ isReading: false });
+    if (!task) {
+      setState({ isRunning: false });
       return;
     }
     const id = ++lastId.current;
-    const isSame = shown.current === blueprint;
-    shown.current = blueprint;
-    setState((before) => ({ isReading: true, ...(isSame && before.analysis && { analysis: before.analysis }) }));
-    const finish = (next: AnalysisState) => {
+    const { blueprint } = task;
+    setState((before) => ({ isRunning: true, blueprint, ...(before.blueprint === blueprint && before.answer && { answer: before.answer, answered: before.answered! }) }));
+    const finish = (answer: AnalysisAnswer) => {
       if (id !== lastId.current) return;
       isBusy.current = false;
-      setState(next);
+      setState({ isRunning: false, blueprint, answer, answered: task });
     };
     const active = worker.current ??= createWorker();
     active.onmessage = ({ data }: MessageEvent<AnalysisWorkerResponse>) => {
-      if (data.id === id) finish({ isReading: false, ...('analysis' in data ? { analysis: data.analysis } : { failure: data.message }) });
+      if (data.id !== id) return;
+      if ('progress' in data) setState((before) => (id === lastId.current ? { ...before, progress: data.progress } : before));
+      else finish(data);
     };
     active.onerror = () => {
       worker.current = null;
-      finish({ isReading: false, failure: 'Worker' });
+      finish({ message: 'Worker' });
     };
     isBusy.current = true;
-    active.postMessage({ id, blueprint, answers } satisfies AnalysisWorkerRequest);
-  }, [blueprint, answers, createWorker]);
+    active.postMessage({ id, ...task } satisfies AnalysisWorkerRequest);
+  }, [task, createWorker]);
 
   return state;
+}
+
+export interface AnalysisState {
+  readonly isReading: boolean;
+  readonly failure?: string;
+  /** While an answer of the player is being counted in, the previous numbers stay. */
+  readonly analysis?: BlueprintAnalysis;
+}
+
+/** What the blueprint does now. */
+export function useBlueprintAnalysis(blueprint: SiteBlueprintDTO | undefined, answers: Answers, createWorker: () => Worker): AnalysisState {
+  const task = useMemo(() => blueprint && { blueprint, answers }, [blueprint, answers]);
+  const { isRunning, answer } = useAnalysisWorker(task, createWorker);
+  return {
+    isReading: isRunning, ...(answer && 'analysis' in answer && { analysis: answer.analysis }), ...(answer && 'message' in answer && !isRunning && { failure: answer.message })
+  };
+}
+
+export interface UpgradeState {
+  readonly isRunning: boolean;
+  readonly failure?: string;
+  readonly progress?: UpgradeProgress;
+  readonly done?: UpgradeAnswer & { readonly request: UpgradeRequest };
+}
+
+/** What better parts in the same places would give; the page can show the blueprint meanwhile, so it has a Worker of its own. */
+export function useBlueprintUpgrade(
+  blueprint: SiteBlueprintDTO | undefined, answers: Answers, upgrade: UpgradeRequest | undefined, createWorker: () => Worker
+): UpgradeState {
+  const task = useMemo(() => blueprint && upgrade && { blueprint, answers, upgrade }, [blueprint, answers, upgrade]);
+  const { isRunning, answer, answered, progress } = useAnalysisWorker(task, createWorker);
+  const done = useMemo(() => (answer && 'upgrade' in answer && answered?.upgrade ? { ...answer, request: answered.upgrade } : undefined), [answer, answered]);
+  return { isRunning, ...(isRunning && progress && { progress }), ...(done && { done }), ...(answer && 'message' in answer && !isRunning && { failure: answer.message }) };
 }

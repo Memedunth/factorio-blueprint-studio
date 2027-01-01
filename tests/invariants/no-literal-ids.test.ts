@@ -19,6 +19,7 @@ const cleanPaths = [
   'packages/engine/src/validators/passingConsumerRule.ts',
   'packages/engine/src/productionEffects.ts',
   'packages/engine/src/power',
+  'packages/engine/src/upgrade',
   'packages/engine/src/mining',
   'packages/engine/src/logisticPalette.ts',
   'packages/engine/src/railway/beltTree.ts',

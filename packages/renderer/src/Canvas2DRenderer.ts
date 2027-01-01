@@ -226,7 +226,10 @@ export class Canvas2DRenderer implements IBlueprintRenderer {
   }
 
   render(bp: SpatialBlueprintIR, issues: ValidationIssue[]): void {
-    const changed = this.blueprint !== bp;
+    const before = this.blueprint;
+    const changed = before !== bp;
+    // Another version of the same drawing: the player compares one place in both.
+    const isVersion = before !== null && before.id === bp.id && before.width === bp.width && before.height === bp.height && before.entities.length === bp.entities.length;
     this.blueprint = bp;
     if (changed) {
       // Draw order: the entity's bottom edge, then the left one. Tall sprites overlap those behind them.
@@ -251,7 +254,7 @@ export class Canvas2DRenderer implements IBlueprintRenderer {
     }
     this.cache.clear();
     this.canvas?.setAttribute('aria-label', this.labels.blueprint(bp.label, bp.width, bp.height));
-    if (changed) this.resetViewport();
+    if (changed && !isVersion) this.resetViewport();
     else this.invalidate();
   }
 
