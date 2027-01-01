@@ -1,3 +1,4 @@
+import { readRichText } from '@fbs/engine';
 import type {
   AnalysedInput, BlueprintAnalysis, BlueprintCheck, BlueprintResult, BlueprintSummary, BlueprintUpgrade, Flow, Issue, MachineState, RecipeInfo, UpgradePart,
   UpgradeRaise, UpgradeRefusal
@@ -10,8 +11,11 @@ import type {
 // eslint-disable-next-line no-control-regex
 export const plain = (line: string): string => line.replace(/[\u0000-\u001f\u007f-\u009f\u2028-\u202e\u2066-\u2069]+/g, ' ');
 const longestLabel = 200;
-/** What a blueprint is called in its report. */
-export const titleOf = (label: string): string => (label.length > longestLabel ? `${plain(label.slice(0, longestLabel))}…` : plain(label)) || 'Blueprint';
+/** What a blueprint is called in its report. The game data holds no names of things but their internal ones, like the rest of a report. */
+export function titleOf(label: string): string {
+  const title = readRichText(label, (_, id) => id);
+  return (title.length > longestLabel ? `${plain(title.slice(0, longestLabel))}…` : plain(title)) || 'Blueprint';
+}
 
 export const issueLine = ({ severity, code, message, tile }: Issue) => plain(`${severity} ${code}${tile ? ` at ${tile.x},${tile.y}` : ''}: ${message}`);
 
@@ -26,7 +30,7 @@ const counts = (things: Record<string, number>) => Object.entries(things).map(([
 /** What was built, without the drawing and the warnings. */
 export function resultLines({ parts, machines, inputs }: BlueprintResult): string[] {
   return [
-    ...parts.map(({ label, width, height, entities }) => `${label}: ${width} x ${height} tiles, ${entities} entities`),
+    ...parts.map(({ label, width, height, entities }) => `${titleOf(label)}: ${width} x ${height} tiles, ${entities} entities`),
     ...(inputs.length ? [`Needs ${inputs.map(({ item, ratePerSecond }) => `${short(ratePerSecond)} ${item}/s`).join(', ')}`] : []),
     ...machines.map(({ recipe, machine, count, modules, beacons }) =>
       `${count} x ${machine}: ${recipe}${modules ? `, each with ${counts(modules)}` : ''}${beacons ? `, ${beacons} beacon(s) in reach` : ''}`)

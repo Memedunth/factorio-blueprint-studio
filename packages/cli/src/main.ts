@@ -8,7 +8,7 @@ import {
 import type {
   AnalysisOptions, BeaconDensity, Belt, BeltStackSize, BlueprintRequest, Layout, ModulePreset, OptimizationProfile, UpgradeOptions
 } from './index.js';
-import { analysisLines, analysisNote, checkLine, issueLine, plain, recipeLine, resultLines, summaryLines, upgradeLines, upgradeNote } from './report.js';
+import { analysisLines, analysisNote, checkLine, issueLine, plain, recipeLine, resultLines, summaryLines, titleOf, upgradeLines, upgradeNote } from './report.js';
 
 export const usage = `Turn a production goal into a Factorio blueprint string.
 
@@ -253,7 +253,7 @@ async function run(argv: readonly string[], io: Io): Promise<number> {
     return 0;
   }
   for (const line of resultLines(result)) io.err(line);
-  if (values.ascii) for (const { label, ascii } of result.parts) io.err(`${label}\n${ascii}\n`);
+  if (values.ascii) for (const { label, ascii } of result.parts) io.err(`${titleOf(label)}\n${ascii}\n`);
   for (const issue of result.warnings) io.err(issueLine(issue));
   io.out(result.blueprint);
   return 0;

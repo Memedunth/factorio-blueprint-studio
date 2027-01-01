@@ -21,6 +21,7 @@ export { isSeedLine, parseSeedLine, seedLines, seedRecipe } from './stamps/start
 export type { SeedItem, SeedLine } from './stamps/startSeeds.js';
 export * from './codec/blueprintCodec.js';
 export * from './siteMap/siteBlueprint.js';
+export * from './siteMap/richText.js';
 export * from './siteMap/siteLayout.js';
 export * from './siteMap/sitePlacement.js';
 export * from './siteMap/siteExport.js';
