@@ -97,8 +97,8 @@ describe('belt balancers', () => {
     }
   });
 
-  it('cover every size up to four belts, and a plain design is there only if it is smaller', () => {
-    for (let inputs = 1; inputs <= 4; inputs++) for (let outputs = 1; outputs <= 4; outputs++) {
+  it('cover every size up to eight belts, and a plain design is there only if it is smaller', () => {
+    for (let inputs = 1; inputs <= 8; inputs++) for (let outputs = 1; outputs <= 8; outputs++) {
       const designs = ownBalancers.filter((design) => design.inputs === inputs && design.outputs === outputs);
       if (inputs === 1 && outputs === 1) expect(designs).toEqual([]);
       else expect(designs.length, `${inputs}-${outputs}`).toBeGreaterThan(0);
