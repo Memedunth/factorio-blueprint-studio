@@ -11,7 +11,8 @@ What works, what comes next and what is known to be broken. Measurements are in 
 - **Mining, power and robot factories.** Ore fields, oil wells; steam, solar, nuclear and fusion plants.
 - **Space Age.** Data and machines of every planet, all six science packs, heating on Aquilo, spoilage on Gleba.
 - **Space ships.** Inner planets, Aquilo and promethium runs.
-- **Map.** Shows a map seed, reads the base you paste, and lets you place new blocks beside it.
+- **Map.** Shows a map seed, reads the base you paste, and lets you place new blocks beside it. Puts pumpjacks on the wells and
+  drills on the ore that the seed really has.
 - **Speed.** Search, validators and row layout run in Rust compiled to WebAssembly.
 - **Command line.** The engine as an npm package, [`factorio-blueprint-studio`](../packages/cli/README.md).
 
@@ -41,8 +42,10 @@ popular mods; analysis of blueprints made elsewhere.
 - Promethium factories can hatch biter eggs if the output is blocked for more than about 30 minutes.
 - Trains share a shortage by arrival order, not by the plan.
 - Of the railway city blocks only part of the junction, style and product combinations was measured in the game.
-- The mining form of the generator puts oil wells on a regular grid. Pumpjacks on the wells of a real field are built on the map
-  page, except on Aquilo, where wells lie in the ammonia ocean. These fields were not measured in the game.
+- The mining form of the generator puts oil wells on a regular grid and drills on ideal ore. Fields on a real deposit are built
+  on the map page, except on Aquilo, where wells lie in the ammonia ocean. These fields were not measured in the game.
+- A field on a real patch does not know what the player has already mined, and its lifetime is an average: the drills on the
+  edge run dry first, and the rate falls with them.
 - Game data is from 2.1.28. Some older measurements were made on 2.1.25, whose recipes and machines are the same.
 
 A blueprint that does not work is the most useful thing to report:

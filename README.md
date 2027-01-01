@@ -50,7 +50,7 @@ v.v......vv.vv.......v.v
 | Robot factories | Machines fed by logistic robots | 6 of 6 scenarios |
 | City blocks | A railway network with stations, signals, trains and schedules; 7 junctions, 6 styles | Part of the combinations |
 | Space ships | Ships for the inner planets, Aquilo and promethium runs, with turrets, fuel and a schedule | 74 ships up to Aquilo and 69 promethium ships flown without losses |
-| Map | Shows a map seed, reads the base you paste, places blocks beside it and puts pumpjacks on real wells | Nauvis ore matches the game; other planets are approximate; pumpjack fields were not run |
+| Map | Shows a map seed, reads the base you paste, places blocks beside it, puts pumpjacks on real wells and drills on real ore | Nauvis ore matches the game; other planets are approximate; fields on real deposits were not run |
 | *Space Age* | Factories for Nauvis, Vulcanus, Gleba, Fulgora, Aquilo and a space platform | See below |
 
 In the base game, all 184 items that have a buildable recipe produce a book of blocks at 0.1/s and 1/s.

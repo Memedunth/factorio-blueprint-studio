@@ -15,6 +15,13 @@ Engine version 0.1.0: the same blueprints as before.
 - Pages in English and Ukrainian that search engines can read, with a sitemap.
 - Map: click an oil field of your seed and get pumpjacks on its real wells, with pipes and poles, exactly in place. The wells
   that cannot be used are listed with the reason.
+- Map: click an ore patch and get drills that follow its real shape, with the belts, drills, modules and poles of the mining
+  form. The block shows its rate, the ore in reach of the drills and how long it lasts. Drills that would put another ore on
+  the belt, or stand on water, cliffs or buildings, are left out and counted.
+
+### Fixed
+
+- Map: the acid a field of uranium drills needs is counted for every drill, not only for those at a pipe.
 
 ### Changed
 

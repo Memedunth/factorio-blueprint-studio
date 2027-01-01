@@ -880,7 +880,7 @@ const site = {
   'map.oreBuilding': 'Placing drills…',
   'map.oreSettings': 'Belt and drills',
   'map.oreRebuild': 'Build again',
-  'map.oreNone': 'No row of drills fits on this patch: it is too small or too narrow for this drill, or another ore, water, cliffs or buildings are in the way. Try another drill.',
+  'map.oreNone': 'No row of drills fits on this patch: it is too small or too narrow for this drill, or another ore, water, cliffs, buildings or drills that already dig it are in the way. Try another drill.',
   'map.oreIdeal': 'Generate a field for ideal ore',
   'map.oreUsed': 'Drills: {drills}, belts: {belts}. Together they give {amount}.',
   'map.oreLasts': 'The drills reach {amount} of {total} ore. At full speed it lasts about {hours} h, and the drills on the edge run dry first.',

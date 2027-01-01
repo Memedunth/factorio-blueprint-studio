@@ -16,6 +16,7 @@
 .map-tools select { width: auto; border: 0; background: var(--raised); }
 .map-warning, .map-status { padding: 4px 8px; border-radius: var(--radius-small); background: var(--raised); font-size: 12px; line-height: 16px; }
 .map-warning { max-width: 620px; color: var(--warning); }
+.map-warning a { color: inherit; pointer-events: auto; }
 .map-status { position: absolute; bottom: 12px; left: 12px; max-width: min(620px, calc(100% - 220px)); pointer-events: none; }
 
 /* The hint names what this screen has. */

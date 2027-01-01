@@ -366,10 +366,18 @@ function MapWorkspace({ catalog, history, isFirst, onHistory, store, createWorke
   } });
   const { field, progress, chooseField, pickField } = fieldBlocks;
   const allLayouts = useMemo(() => [...placedBase ? [placedBase] : [], ...placed].map(({ layout }) => layout), [placedBase, placed]);
-  const gameId = useMemo(() => siteGameId(settings.planet, allLayouts, catalog), [settings.planet, allLayouts, catalog]);
   /** What the player chose for fields of drills; the rest is what their map already has. */
   const [oreChoice, setOreChoice] = useState<Partial<OreOptions>>({});
-  const oreOptions = (resourceId: string) => oreOptionsFor(catalog, { gameId, planet: settings.planet, resourceId, beltTier: siteBeltTier({ catalog }, allLayouts) }, oreChoice);
+  const oreOptions = useCallback((resourceId: string) => oreOptionsFor(catalog, {
+    gameId: siteGameId(settings.planet, allLayouts, catalog), planet: settings.planet, resourceId, beltTier: siteBeltTier({ catalog }, allLayouts)
+  }, oreChoice), [catalog, settings.planet, allLayouts, oreChoice]);
+  /** The chosen patch of solid ore with what a field on it would be built with. */
+  const chosenOre = useMemo(() => {
+    const resource = field && !field.wells ? info?.resources[field.resource] : undefined;
+    const resourceId = resource && resourceIdOf(resource);
+    const options = resourceId && oreOptions(resourceId);
+    return field && resource && resourceId && options ? { field, resource, resourceId, options } : undefined;
+  }, [field, info, oreOptions]);
   const buildField = (patch: MapPatch) => {
     // A field with pumpjacks already in place shows them instead of building others. Ore may have room for a second block.
     const known = pieces.find((piece) => piece.wells?.field.x === patch.x && piece.wells.field.y === patch.y && isHome(piece));
@@ -511,18 +519,14 @@ function MapWorkspace({ catalog, history, isFirst, onHistory, store, createWorke
   const nearest = info?.resources.map((resource, index) => ({ resource, found: patches.filter((patch) => patch.resource === index) })).filter(({ found }) => found.length) ?? [];
   const isTerrainKnown = settings.planet === 'nauvis';
 
-  /** The chosen patch of solid ore with what a field on it would be built with. */
-  const chosenOre = (() => {
-    const resource = field && !field.wells ? info?.resources[field.resource] : undefined;
-    const resourceId = resource && resourceIdOf(resource);
-    const options = resourceId && oreOptions(resourceId);
-    return field && resource && resourceId && options ? { field, resource, resourceId, options } : undefined;
-  })();
-  const idealHref = (() => {
+  /** The same ore in the generator, where a patch always has the right shape. */
+  const idealHref = () => {
     const resourceId = chosenOre?.resourceId ?? active?.ore?.resourceId;
     const itemId = resourceId && catalog.getResource(resourceId)?.results[0]?.itemId;
-    return itemId && mineHref(window.location, gameId === 'base' ? baseGameData : { id: gameId, catalog }, settings.planet, itemId, 0, chosenOre?.options.beltTier);
-  })();
+    if (!itemId) return undefined;
+    const isBase = siteGameId(settings.planet, allLayouts, catalog) === 'base';
+    return mineHref(window.location, isBase ? baseGameData : { id: 'space-age', catalog }, settings.planet, itemId, 0, (chosenOre?.options ?? active?.ore?.options)?.beltTier);
+  };
 
   const isAddOpen = addOpen ?? !placed.length;
   const isAnotherSaved = !saved.some(({ game, planet, seed }) => game === settings.game && planet === settings.planet && seed === settings.seed);
@@ -718,8 +722,8 @@ function MapWorkspace({ catalog, history, isFirst, onHistory, store, createWorke
                 </select>}
             </div>
             {field && !isBuildable && <p className="map-warning" role="status">{t('map.wellsFrozen')}</p>}
-            {progress.status === 'none-usable' && <p className="map-warning" role="alert">{t(chosenOre || active?.ore ? 'map.oreNone' : 'map.wellsNone')}
-              {idealHref && <> <a href={idealHref}>{t('map.oreIdeal')}</a></>}</p>}
+            {progress.status === 'none-usable' && <p className="map-warning" role="alert">{chosenOre || active?.ore
+              ? <>{t('map.oreNone')} <a href={idealHref()}>{t('map.oreIdeal')}</a></> : t('map.wellsNone')}</p>}
             {progress.status === 'broken' && <p className="map-warning" role="alert">{t('map.wellsFailed', { message: progress.message })}</p>}
             {!isTerrainKnown && <p className="map-warning">{t('map.planetNote')}</p>}
           </div>
