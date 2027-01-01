@@ -1,13 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
-import { forgetDraft, loadDraft, saveDraft } from './formDraft';
+import { useEffect, useRef } from 'react';
+import { forgetDraft, saveDraft } from './formDraft';
 
 /**
- * Keeps the changed form over a reload. `read` gives the form as a link hash, or nothing when it has no changes; `apply`
- * fills the form from the draft once the page has opened what its address asks for (`opened`), so that the request of the
- * address does not overwrite it.
+ * Keeps the changed form over a reload. `draft` is the one of this visit, until it is in the form or the player has changed
+ * the form first. `read` gives the form as a link hash, or nothing when it has no changes; `apply` fills the form from the
+ * draft once nothing of the address can overwrite it (`isReady`).
  */
-export function useFormDraft({ opened, read, apply }: { opened: boolean; read: () => string | undefined; apply: (hash: string) => void }): void {
-  const [draft, setDraft] = useState(loadDraft);
+export function useFormDraft({ draft, isReady, read, apply }: {
+  draft: string | undefined; isReady: boolean; read: () => string | undefined; apply: (hash: string) => void;
+}): void {
+  const applied = useRef<string>();
   const latest = useRef({ draft, read, apply });
   latest.current = { draft, read, apply };
 
@@ -33,8 +35,8 @@ export function useFormDraft({ opened, read, apply }: { opened: boolean; read: (
   }, []);
 
   useEffect(() => {
-    if (!opened || draft === undefined) return;
-    setDraft(undefined);
+    if (!isReady || draft === undefined || applied.current === draft) return;
+    applied.current = draft;
     latest.current.apply(draft);
-  }, [opened, draft]);
+  }, [isReady, draft]);
 }
