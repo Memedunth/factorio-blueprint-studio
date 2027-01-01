@@ -1,8 +1,6 @@
-import { existsSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
 import { ChannelLimitError, ChannelSolver, KERNEL_PIPE_REACH, poolSize, segmentKey } from '../../../packages/engine/src/rows/channel.js';
 import type { ChannelBackend, ChannelBackendFactory, ChannelSolution, Link, Segment } from '../../../packages/engine/src/rows/channel.js';
+import { loadNodePackage } from '../../kernel-wasm/src/nodePackage.js';
 
 /**
  * The channel problem on the Rust kernel (`crates/rows`) and the recording of problems for the differential test.
@@ -24,14 +22,12 @@ export interface ChannelKernelModule {
 }
 
 const directory = new URL('../.work/pkg/', import.meta.url);
-const files = ['fbs_rows.js', 'fbs_rows_bg.wasm', 'package.json'].map((name) => fileURLToPath(new URL(name, directory)));
 
 /** The `npm run rows:wasm` build; without it, `undefined`, and the composer runs on TypeScript. */
 export const loadChannelKernel = (): ChannelKernelModule | undefined => loadRowsKernel<ChannelKernelModule>();
 
 export function loadRowsKernel<Module>(): Module | undefined {
-  if (!files.every((file) => existsSync(file))) return undefined;
-  return createRequire(import.meta.url)(files[0]!) as Module;
+  return loadNodePackage<Module>(directory, 'fbs_rows', 'rows:wasm');
 }
 
 const side = (value: 'top' | 'bottom') => (value === 'top' ? 0 : 1);

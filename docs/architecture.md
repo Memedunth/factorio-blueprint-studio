@@ -52,6 +52,7 @@ in `packages/ir/src/ports.ts`, so a solver, a stamp or a validation rule can be 
 | `packages/mapgen` | The game's map generator | nothing |
 | `packages/solver-highs` | The HiGHS solver behind `IProductionSolver` | `ir`, `engine` |
 | `apps/web` | React interface, web workers, wiring of the parts | all of the above |
+| `packages/cli` | Command line and library for Node.js, one npm package | `ir`, `data`, `engine`, `solver-highs` |
 | `crates/` | Rust versions of the slow searches and validators | no TypeScript package |
 | `tools/` | Test stand, generators, measurements | anything; nothing imports `tools/` |
 

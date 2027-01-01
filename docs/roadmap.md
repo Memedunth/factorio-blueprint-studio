@@ -11,6 +11,7 @@ What works, what comes next and what is known to be broken. Measurements are in 
 - **Space ships.** Inner planets, Aquilo and promethium runs.
 - **Map.** Shows a map seed, reads the base you paste, and lets you place new blocks beside it.
 - **Speed.** Search, validators and row layout run in Rust compiled to WebAssembly.
+- **Command line.** The engine as an npm package, [`factorio-blueprint-studio`](../packages/cli/README.md).
 
 ## Next
 
@@ -28,8 +29,11 @@ popular mods; analysis of blueprints made elsewhere.
 - Workshops of one book joined port to port can fall short: 2 processing units/s gave 1.125/s. A main bus does not have this
   problem.
 - The validators do not catch every slow start: a long branch of a priority splitter can fill for hours.
-- On Gleba these main buses make almost nothing at 0.1/s although no error is shown: `processing-unit`, `advanced-circuit`,
-  `accumulator`, `cannon-shell`, `flying-robot-frame`, `logistic-robot`, `construction-robot`, `poison-capsule`.
+- On Gleba these main buses made almost nothing at 0.1/s in the game: `processing-unit`, `advanced-circuit`, `accumulator`,
+  `cannon-shell`, `flying-robot-frame`, `logistic-robot`, `construction-robot`, `poison-capsule`. The freshness check now reports
+  all of them on yellow belts, all but `poison-capsule` on red ones, and five on blue ones: `accumulator`, `cannon-shell` and
+  `poison-capsule` pass there. It looks at 40 minutes of game time, so a later stop, such as `fast-inserter` in its second hour,
+  can pass it too.
 - Promethium factories can hatch biter eggs if the output is blocked for more than about 30 minutes.
 - Trains share a shortage by arrival order, not by the plan.
 - Of the railway city blocks only part of the junction, style and product combinations was measured in the game.

@@ -183,17 +183,18 @@ its own sprites.
 - On Gleba, a main bus is proven in the game for the agricultural science pack, `electronic-circuit` (0.1/s, 1/s
   and 3/s) and `modular-armor` (0.1/s; for the first 30 minutes put the seed again into machines that have run out of it).
   `plastic-bar`, `copper-plate`, `sulfur`, `carbon-fiber`, `rocket-fuel`, `lubricant` and `low-density-structure` hold 0.1/s
-  too. The site checks whether spoilable items stay fresh in a single factory or main bus, but no message is not proof there:
-  `processing-unit` and `advanced-circuit` make nothing or almost nothing at 0.1/s, `fast-inserter` stops in its second hour,
-  and `logistic-science-pack` needs hours to reach its rate. Try such a factory in a test world first. Most of the remaining items were not
-  run in the game. 26 of 196 are refused as a main bus.
+  too. The site checks whether spoilable items stay fresh in a single factory or main bus, and reports, for example,
+  `processing-unit` and `advanced-circuit`, which make nothing or almost nothing at 0.1/s. No message is not proof there: on red
+  belts it is silent about `poison-capsule`, which made almost nothing in the game, and about `fast-inserter`, which stops in its
+  second hour. `logistic-science-pack` needs hours to reach its rate. Try such a factory in a test world first. Most of the
+  remaining items were not run in the game. 26 of 196 are refused as a main bus.
   The books of `jellynut-seed` and of both artificial soils were not run in the game and may not start either.
 - Promethium factories can hatch biter eggs if the output stays blocked for more than about 30 minutes.
 - Trains share a shortage by arrival order, not by the plan.
 - Large factories can take hours of game time to reach their planned rate, and eight very large ones measured at 1/s stay at
   87 to 97 % of it, for example yellow `fluid-wagon` and red `rocket-silo`: see [the results](docs/in-game-results.md).
 
-Open items are in the [roadmap](docs/roadmap.md).
+Open items are in the [roadmap](docs/roadmap.md), changes in the [changelog](CHANGELOG.md).
 
 ## Contributing
 

@@ -2,12 +2,12 @@ import { configDefaults, defineConfig } from 'vitest/config';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { DurationSequencer } from './tests/ci/durationSequencer';
-import { TIMED_TESTS, testGroupOf } from './tests/ci/groups';
+import { TIMED_TESTS, testGroupOf, wasmTests } from './tests/ci/groups';
 
 const include = ['tests/**/*.test.{ts,tsx}'];
 
 export default defineConfig(({ mode }) => {
-  // `--mode fast` / `--mode timed` are the groups for CI and `npm test` (tests/ci/groups.ts); without `--mode`, all tests together.
+  // `--mode fast`, `timed` and `wasm` are the groups for CI and `npm test` (tests/ci/groups.ts); without `--mode`, all tests together.
   const group = testGroupOf(mode);
   return {
     // The `apps/web` interface tests are written in JSX with React's automatic runtime, as in Vite.
@@ -16,7 +16,7 @@ export default defineConfig(({ mode }) => {
       setupFiles: ['tests/support/locales.ts'],
       pool: 'forks',
       poolOptions: { forks: { execArgv: ['--import', pathToFileURL(path.resolve(__dirname, 'tests/support/rpcTimeout.mjs')).href] } },
-      include: group === 'timed' ? TIMED_TESTS : include,
+      include: group === 'timed' ? TIMED_TESTS : group === 'wasm' ? wasmTests(__dirname) : include,
       exclude: group === 'fast' ? [...configDefaults.exclude, ...TIMED_TESTS] : configDefaults.exclude,
       // Wall-clock time limits are measured without neighboring test processes: one file at a time.
       fileParallelism: group !== 'timed',

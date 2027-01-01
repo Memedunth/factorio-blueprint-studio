@@ -43,7 +43,12 @@ part you changed:
 | Texts, translations | `npx vitest run tests/web/i18n.test.ts` |
 | The site | `npx vitest run tests/web/app.smoke.test.tsx` and the test of your part in `tests/web` |
 | The engine | `npx vitest run --changed origin/main` |
-| A blueprint layout | also `npx vitest run tests/golden`: hashes of complete blueprints must not change by accident |
+| A blueprint layout | also `npx vitest run tests/golden tests/invariants/blueprint-bytes.test.ts`: hashes of complete blueprints must not change by accident |
+| `crates/` | also build the cores (`npm run kernel:wasm`, `validators:wasm`, `rows:wasm`) and run `npm run test:wasm`: both versions must agree |
+
+If blueprints change on purpose, raise `ENGINE_VERSION` in `packages/engine/src/version.ts` and record the new hashes with
+`FBS_UPDATE_BYTES=1 npx vitest run tests/invariants/blueprint-bytes.test.ts`. Add a line to [`CHANGELOG.md`](CHANGELOG.md) for
+everything a user can notice.
 
 ### Pull requests
 

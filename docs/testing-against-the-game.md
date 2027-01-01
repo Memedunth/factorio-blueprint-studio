@@ -64,7 +64,8 @@ Hashes of 15 complete blueprints are kept in the tests. When one changes, somebo
 The point of an independent judge is that it disagrees. Some of what it found is still open:
 
 - Of 37 very large single factories, 7 fall short. The worst reaches 86.6 % of its rate, and no validator warns about it.
-- On the planet Gleba, where items spoil, eight main buses show no error and make almost nothing.
+- On the planet Gleba, where items spoil, eight main buses made almost nothing and showed no error. A check that simulates 40
+  minutes of the factory now reports seven of them on red belts. `poison-capsule` still passes it.
 - Blocks of one book joined port to port gave 1.125 processing units per second instead of 2.
 
 The dense single factories do better: 117 of 117 reached their rate. A pass proves one blueprint at one rate and nothing about its
