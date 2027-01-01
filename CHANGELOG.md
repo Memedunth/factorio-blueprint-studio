@@ -23,6 +23,10 @@ Engine version 0.1.0: the same blueprints as before.
 - The rates of a pasted blueprint level out in far more cases. Before, refineries beside machines that were too fast for their
   plates could read at a fraction of their real rate.
 - The form keeps its last state over a reload, and one click sets the research level up to red, green or blue science.
+- **Test run**, a new tab beside the reports and on the Analysis page: press the button, and the factory runs item by item in the browser,
+  without the game. See when the first product comes out, when the factory reaches its rate, whether it keeps its plan, and if not,
+  which machine starves first and why; a click shows it on the drawing. Choose between inputs at the planned rate and full belts.
+  It is a model, and the page says what it leaves out.
 - **Map**: click an oil field of your seed and get pumpjacks on its real wells, with pipes and poles, exactly in place. The
   wells that cannot be used are listed with the reason.
 - **Map**: click an ore patch and get drills that follow its real shape, with the belts, drills, modules and poles of the mining

@@ -829,7 +829,8 @@ export function App({ generator, checker = generator, analyzer, improver, store,
             <GameDataProvider value={previous?.context ?? resultContext}>
               <Workbench view={previous?.view ?? view} issues={previous?.issues ?? issues} tab={tab} onTab={setTab} activeId={activeId} onSelect={select}
                 hasResult={Boolean(result)} lanes={lanes} focus={focus} onShow={showOnDrawing} fuelItemId={fuelItemId}
-                sciencePacks={sciencePacks} intent={previous ? undefined : intent} analyzer={analyzer} previous={Boolean(previous)} changed={changed} />
+                sciencePacks={sciencePacks} intent={previous ? undefined : intent} analyzer={analyzer} previous={Boolean(previous)} changed={changed}
+                improving={!stored && improvement.state.status === 'running'} />
             </GameDataProvider>
           </ResultPanel>
         </GameDataProvider>

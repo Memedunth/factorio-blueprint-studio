@@ -40,6 +40,4 @@
   /* The button of this page is not the last step, so it does not take the fixed bar. */
   .is-analysis .result-bar > .secondary { align-self: stretch; }
   .is-analysis .copy-main { width: 100%; padding-left: 12px; }
-  /* Four tabs leave no room for the menu of the drawing: it goes to the row of the versions. */
-  .is-analysis .workbench:has(> .upgrade-versions) .drawing-header { top: 52px; }
 }

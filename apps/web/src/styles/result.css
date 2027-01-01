@@ -151,7 +151,7 @@
 .factory-controls { display: flex; gap: 2px; padding: 2px; border-radius: var(--radius); background: var(--raised); box-shadow: var(--float); }
 
 /* Reports */
-#view-reports, #kind-view-reports { overflow-y: auto; overscroll-behavior-y: contain; }
+#view-reports, #view-test, #kind-view-reports { overflow-y: auto; overscroll-behavior-y: contain; }
 .reports { display: grid; gap: 24px; padding: 16px; }
 .report-jumps { position: sticky; z-index: 1; top: 0; display: flex; flex-wrap: wrap; gap: 4px; margin: -16px -16px -8px; padding: 8px 6px; background: var(--bg); }
 .report { display: grid; gap: 12px; min-width: 0; }
@@ -193,7 +193,9 @@
   .result-bar { flex-wrap: wrap; justify-content: flex-end; }
   .status { flex: 1 0 100%; margin: 0 0 4px; }
 }
-@media (max-width: 1023px) {
+@media (max-width: 1139px) {
+  /* Beside four tabs there is no room for the name or the legend. */
+  .workbench:has(#tab-test) .drawing-header > span { display: none; }
   .factory-graph { display: grid; grid-template-rows: auto minmax(0, 1fr); }
   .graph-header { position: static; flex-wrap: wrap; justify-content: space-between; height: auto; padding: 4px 4px 4px 16px; white-space: normal; }
 }
@@ -217,7 +219,12 @@
   .pieces > .secondary { width: 100%; }
   .workbench { flex: none; display: block; }
   .workspace-tabs { height: 44px; }
+  /* Four tabs fill the row of a phone: the menu of the drawing lies on the drawing, and the row scrolls. */
+  .workspace-tabs { overflow-x: auto; scrollbar-width: none; }
+  .drawing { position: relative; }
   .drawing-header { right: 12px; height: 44px; }
+  .workbench:has(#tab-test) .drawing-header { top: 8px; right: 24px; }
+  .workbench:has(#tab-test) .drawing-header .menu > summary { background: var(--raised); box-shadow: var(--float); }
   .graph-header { height: auto; }
   .drawing-header > span { display: none; }
   /* Side fields leave room to scroll the page with a finger. */

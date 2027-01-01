@@ -502,6 +502,7 @@ const site = {
   'legend.circuit-green': 'Green wire',
 
   'tabs.reports': 'Reports',
+  'tabs.test': 'Test run',
   'lanes.toggle': 'Lane loads',
   'lanes.computing': 'Computing lane loads…',
   'lanes.failed': 'Could not compute lane loads.',
