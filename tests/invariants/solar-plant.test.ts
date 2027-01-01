@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { VanillaCatalog } from '@fbs/data';
 import {
   BlueprintCodec, buildSolarPlant, createPowerPlantValidation, dayCycleAverage, DEFAULT_SOLAR_DAY_CYCLE,
-  isAccumulatorProfile, isNuclearPowerPlant, isSolarPowerPlant, maxCopperWiresPerPole, poleCoversEntity, PowerRequestError,
+  isAccumulatorProfile, isNuclearPowerPlant, isSolarPowerPlant, maxCopperWiresPerPole, plainWords, poleCoversEntity, PowerRequestError,
   renderGridToAscii, selectAccumulator, selectSolarPanel, solarCounts, solarDayChargeableMJ, solarNightDeficitMJ,
   solarNightPeakDischargeMW, solarPoleCandidates, solarRates, validateSolarPlant
 } from '@fbs/engine';
@@ -186,7 +186,7 @@ describe('solar plant layouts & reference sizes', () => {
       'OOOOOOOOOOOOOOOOOO'
     ]);
     expect(one.issues.map(({ code, severity }) => [code, severity])).toEqual([['POWER_DAY_CYCLE', 'warning']]);
-    expect(one.blueprint.description).toContain(one.issues[0]!.message);
+    expect(one.blueprint.description).toContain(plainWords(one.issues[0]!.message, catalog));
     expectRoundTrip(one.blueprint);
 
     const half = buildSolarPlant({ powerMW: 0.5 }, catalog);

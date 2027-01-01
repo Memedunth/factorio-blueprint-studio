@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { VanillaCatalog, vanillaDataset } from '@fbs/data';
 import {
   BlueprintCodec, buildMiningField, buildWellField, createMiningValidation, createStampValidation, miningProductivityBonus,
-  MiningRequestError, renderGridToAscii, wellOfMap
+  MiningRequestError, plainWords, renderGridToAscii, wellOfMap
 } from '@fbs/engine';
 import type { MiningFieldRequest, Well, WellFieldRequest, WellGround, WiredBlueprint } from '@fbs/engine';
 import type { IGameDataCatalog, SpatialBlueprintIR } from '@fbs/ir';
@@ -107,7 +107,7 @@ describe('drill fields for solid ore', () => {
   it('states depletion and ore coverage instead of assuming them silently', () => {
     const { blueprint, issues } = field({ resourceId: 'iron-ore', beltTier: 'yellow', ratePerSecond: 5 });
     expect(issues.map(({ code, severity }) => [code, severity])).toEqual([['MINING_ORE_COVERAGE', 'warning'], ['MINING_DEPLETION', 'warning']]);
-    for (const { message } of issues) expect(blueprint.description).toContain(message);
+    for (const { message } of issues) expect(blueprint.description).toContain(plainWords(message, catalog));
   });
 
   it('keeps every request valid, connected and reproducible', () => {

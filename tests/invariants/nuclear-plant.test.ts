@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { VanillaCatalog } from '@fbs/data';
 import {
   BlueprintCodec, buildNuclearPlant, createNuclearValidation, createPowerPlantValidation, createStampValidation,
-  discoverNuclearFuel, isNuclearPowerPlant, nuclearReplacedIssueCodes, PowerRequestError, renderGridToAscii,
+  discoverNuclearFuel, isNuclearPowerPlant, nuclearReplacedIssueCodes, plainWords, PowerRequestError, renderGridToAscii,
   selectNuclearParts, selectReactorGrid, solveHeatTemperatures, validateNuclearPlant, waterPerSteamUnit
 } from '@fbs/engine';
 import type { NuclearPlantRequest, WiredBlueprint } from '@fbs/engine';
@@ -225,12 +225,12 @@ describe('nuclear plant sizing, layout & ASCII invariants', () => {
       ['POWER_BOOTSTRAP', 'warning'],
       ['POWER_CONTINUOUS_BURN', 'warning']
     ]);
-    for (const { message } of standard.issues) expect(standard.blueprint.description).toContain(message);
+    for (const { message } of standard.issues) expect(standard.blueprint.description).toContain(plainWords(message, catalog));
 
     const customFuel = plant({ powerMW: 39.9, fuelItemId: 'nuclear-fuel' });
     const warn = customFuel.issues.find(({ code }) => code === 'POWER_FUEL_CATEGORY');
     expect(warn?.severity).toBe('warning');
-    expect(customFuel.blueprint.description).toContain(warn!.message);
+    expect(customFuel.blueprint.description).toContain(plainWords(warn!.message, catalog));
   });
 
   it('rejects invalid requests with stable PowerRequestError codes', () => {

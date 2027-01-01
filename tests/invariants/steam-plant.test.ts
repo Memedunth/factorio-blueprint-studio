@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { VanillaCatalog, vanillaDataset } from '@fbs/data';
-import { BlueprintCodec, buildSteamPlant, createPowerPlantValidation, createStampValidation, PowerRequestError, renderGridToAscii } from '@fbs/engine';
+import { BlueprintCodec, buildSteamPlant, createPowerPlantValidation, createStampValidation, plainWords, PowerRequestError, renderGridToAscii } from '@fbs/engine';
 import type { SteamPlantRequest, WiredBlueprint } from '@fbs/engine';
 import type { IGameDataCatalog, PlacedEntity, SpatialBlueprintIR } from '@fbs/ir';
 import { buildJob, jobToLuaModule, POWER_TARGET, RESEARCH_PRESETS } from '../../tools/ingame-verify/src/job.js';
@@ -107,7 +107,7 @@ describe('steam plant of one shore pump', () => {
 
   it('states the shore and the start instead of assuming them silently', () => {
     expect(full.issues.map(({ code, severity }) => [code, severity])).toEqual([['POWER_SHORE', 'warning'], ['POWER_BOOTSTRAP', 'warning']]);
-    for (const { message } of full.issues) expect(full.blueprint.description).toContain(message);
+    for (const { message } of full.issues) expect(full.blueprint.description).toContain(plainWords(message, catalog));
   });
 
   it('refuses reactor fuel and warns about any fuel but the usual one', () => {
@@ -116,7 +116,7 @@ describe('steam plant of one shore pump', () => {
     const { issues, blueprint } = plant({ powerMW: 2, fuelItemId: 'solid-fuel' });
     const warning = issues.find(({ code }) => code === 'POWER_FUEL_CATEGORY');
     expect(warning?.severity).toBe('warning');
-    expect(blueprint.description).toContain(warning!.message);
+    expect(blueprint.description).toContain(plainWords(warning!.message, catalog));
   });
 });
 

@@ -164,7 +164,7 @@ describe('robot factory of one assembler', () => {
       ['ROBOTS_FLEET', 'warning'], ['ROBOTS_INTAKE', 'warning'], ['ROBOTS_NETWORK', 'warning']
     ]);
     expect(issues[0]!.message).toContain('21 × logistic-robot');
-    expect(blueprint.description).toContain('In on the west edge: iron-plate 2/s. Out on the east edge: iron-gear-wheel 1/s.');
+    expect(blueprint.description).toContain('In on the west edge: iron plate 2/s. Out on the east edge: iron gear wheel 1/s.');
   });
 });
 
