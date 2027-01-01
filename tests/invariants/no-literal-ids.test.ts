@@ -72,6 +72,7 @@ const cleanPaths = [
   'packages/engine/src/stamps/cells/cellRowStamp.ts',
   'packages/engine/src/rows',
   'packages/engine/src/robots',
+  'packages/engine/src/mall',
   'packages/solver-highs/src'
 ];
 

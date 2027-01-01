@@ -33,6 +33,16 @@ export const PAGE_META: Readonly<Record<SeoTopicId, Readonly<Record<'en' | 'uk',
       description: 'Генеруйте перевірені креслення для Factorio 2.0 та Space Age у браузері: конвеєрні фабрики, main bus, city blocks, потяги, видобуток, електростанції, кораблі та карта.'
     }
   },
+  mall: {
+    en: {
+      title: 'Factorio Mall Blueprint Generator — Belts, Inserters & Assemblers in Stock | Factorio Blueprint Studio',
+      description: 'Generate a Factorio 2.0 mall blueprint: choose the buildings to keep in stock, a chest limit for each in stacks, belts and assembler, and get the materials, fill time and power.'
+    },
+    uk: {
+      title: 'Генератор креслень мола Factorio — конвеєри, маніпулятори й автомати в запас | Factorio Blueprint Studio',
+      description: 'Створіть креслення мола для Factorio 2.0: виберіть будівлі, які мають бути в запасі, обмеження скрині для кожної, стрічки й автомат — і отримайте матеріали, час заповнення та потужність.'
+    }
+  },
   mining: {
     en: {
       title: 'Factorio Mining Blueprint Generator — Ore Outposts & Oil Pumpjacks | Factorio Blueprint Studio',

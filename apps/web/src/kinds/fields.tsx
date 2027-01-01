@@ -7,8 +7,10 @@ import { useI18n } from '../i18n/I18nProvider';
  * Fields of kind forms. A number keeps its own text while the person types: the request changes only to a valid value, and
  * an invalid one is marked (`setCustomValidity`), so the generate button gets the last valid one.
  */
-export function NumberField({ label, value, onChange, min, max, step = 'any', integer = false, invalidText }: {
+export function NumberField({ label, hideLabel = false, value, onChange, min, max, step = 'any', integer = false, invalidText }: {
   label: string;
+  /** The label is for screen readers only: the name stands next to the field. */
+  hideLabel?: boolean;
   value: number;
   onChange: (value: number) => void;
   /** The smallest allowed value; without `integer`, strictly greater than zero if `min` is not given. */
@@ -26,7 +28,7 @@ export function NumberField({ label, value, onChange, min, max, step = 'any', in
   const valid = (parsed: number) => Number.isFinite(parsed) && (integer ? Number.isInteger(parsed) : true)
     && (min === undefined ? parsed > 0 : parsed >= min) && (max === undefined || parsed <= max);
   return (
-    <label className="field-row number"><span>{label}</span>
+    <label className={hideLabel ? undefined : 'field-row number'}><span className={hideLabel ? 'visually-hidden' : undefined}>{label}</span>
       <input type="number" inputMode="decimal" value={text} min={min} max={max} step={integer ? 1 : step}
         onChange={(event) => {
           const next = event.currentTarget.value;

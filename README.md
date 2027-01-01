@@ -44,6 +44,7 @@ v.v......vv.vv.......v.v
 | Kind | What you get | In-game evidence |
 |---|---|---|
 | Belt factories | One compact factory, a main bus, or a book of workshops; optional modules and beacons | 117 of 117 dense factories; 30 of 37 very large ones |
+| Malls | The buildings you choose, one machine and one limited chest each, around belts of up to four materials | Not measured yet: times are calculated |
 | Mining | Ore fields and oil wells | 7 of 7 scenarios |
 | Power | Steam, solar, nuclear and fusion plants | Each type measured |
 | Robot factories | Machines fed by logistic robots | 6 of 6 scenarios |
