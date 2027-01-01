@@ -55,6 +55,10 @@ it('keeps map settings and the removed base, and a cancelled drag leaves no trac
   expect(dropped.site).toEqual(history.site);
   expect([dropped.past.length, dropped.future.length]).toEqual([history.past.length, 0]);
   expect(dropSiteStep(moved, 'drag:2')).toBe(moved);
+  // A pinch that began as a drag of a block does not cost the steps forward.
+  const undone = undoSite(move(move(openSite(empty), 0), 1));
+  expect(dropSiteStep(move(undone, 5, 'drag:3'), 'drag:3')).toMatchObject({ site: undone.site, past: undone.past, future: undone.future });
+  expect(move(move(undone, 5, 'drag:4'), 0, 'drag:4').future).toEqual(undone.future);
 });
 
 it('remembers a limited number of steps', () => {

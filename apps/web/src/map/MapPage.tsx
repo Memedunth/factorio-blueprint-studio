@@ -271,15 +271,16 @@ function MapWorkspace({ catalog, history, isFirst, onHistory, store, createWorke
   /** `group` — the step of pasting the base: finding its place belongs to it. */
   const findBase = (piece: SavedPiece, group?: string) => {
     if (!client) return;
-    setSearch({ status: 'searching' });
+    const searching: Search = { status: 'searching' };
+    setSearch(searching);
     const { bodies, parity, grid, spatial: { width, height } } = layouts.of(piece).layout;
     const part = { bodies, spatial: { width, height }, ...(parity && { parity }), ...(grid && { grid }) };
     void (async () => {
       let anchor = await client.anchor(part, 2);
       if (!anchor || anchor.matched < anchor.total * 0.6) anchor = await client.anchor(part, 4) ?? anchor;
-      // Meanwhile the base was removed or the paste undone: the place is not for what stands there now.
+      // Meanwhile the base was removed or the paste undone: the place is not for the base of now, which may have its own search.
       if (latestSite.current.base?.blueprint !== piece.blueprint) {
-        setSearch(undefined);
+        setSearch((current) => current === searching ? undefined : current);
         return;
       }
       setPositionOpen(!anchor || isUnsure(anchor));
@@ -617,13 +618,14 @@ function MapWorkspace({ catalog, history, isFirst, onHistory, store, createWorke
           }} />
           <div className="map-top">
             <div className="map-tools" role="toolbar" aria-label={t(active ? 'map.toolbar' : 'map.tools')}>
+              {/* First: several undos in a row must not move the button when the selected block goes. */}
+              <button type="button" className="icon-button" aria-label={t('map.undo')} title={t('map.undo')} disabled={!history.past.length} onClick={() => step(false)}><Icon name="undo" /></button>
+              <button type="button" className="icon-button" aria-label={t('map.redo')} title={t('map.redo')} disabled={!history.future.length} onClick={() => step(true)}><Icon name="redo" /></button>
               {active && <>
                 <button type="button" className="quiet" onClick={() => turnPiece(active.id)}>{t('map.turn')}</button>
                 <button type="button" className="quiet" onClick={() => void addPiece(active, active.turns)}>{t('map.duplicate')}</button>
                 <button type="button" className="quiet" onClick={() => removePiece(active.id)}>{t('map.remove')}</button>
               </>}
-              <button type="button" className="icon-button" aria-label={t('map.undo')} title={t('map.undo')} disabled={!history.past.length} onClick={() => step(false)}><Icon name="undo" /></button>
-              <button type="button" className="icon-button" aria-label={t('map.redo')} title={t('map.redo')} disabled={!history.future.length} onClick={() => step(true)}><Icon name="redo" /></button>
               <select aria-label={t('map.snap')} title={t('map.snap')} value={snap} onChange={(event) => setSnap(snapModes.find((id) => id === event.currentTarget.value)!)}>
                 {snapModes.map((id) => <option key={id} value={id}>{t(`map.snap.${id}`)}</option>)}
               </select>

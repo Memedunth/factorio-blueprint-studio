@@ -13,6 +13,8 @@ export interface SiteHistory {
   readonly future: readonly Content[];
   /** What the last step belongs to: changes of one drag are one step. */
   readonly group?: string;
+  /** Steps forward that the last step removed: they return if it is dropped. */
+  readonly replaced?: readonly Content[];
 }
 
 const maxSteps = 100;
@@ -32,15 +34,15 @@ const sameContent = (a: Content, b: Content) => samePiece(a.base, b.base) && a.p
 
 /** Changes with the same `group` that follow one another are one step. */
 export function changeSite(history: SiteHistory, site: SavedSite, group?: string): SiteHistory {
-  const { site: current, past } = history;
+  const { site: current, past, future, replaced } = history;
   if (site === current) return history;
   if (sameContent(site, current)) return { ...history, site };
   if (group === undefined || group !== history.group) {
-    return { site, past: [...past, contentOf(current)].slice(-maxSteps), future: [], group };
+    return { site, past: [...past, contentOf(current)].slice(-maxSteps), future: [], group, replaced: future };
   }
   // Dragged back to where it was: a step that changes nothing would look like a broken button.
   const before = past.at(-1)!;
-  return sameContent(site, before) ? { site, past: past.slice(0, -1), future: [] } : { ...history, site };
+  return sameContent(site, before) ? { site, past: past.slice(0, -1), future: replaced ?? [] } : { ...history, site };
 }
 
 export function undoSite(history: SiteHistory): SiteHistory {
@@ -57,7 +59,7 @@ export function redoSite(history: SiteHistory): SiteHistory {
 
 /** Takes back the step of `group` for good, as if it had not begun. */
 export function dropSiteStep(history: SiteHistory, group: string): SiteHistory {
-  return history.group === group ? { ...undoSite(history), future: [] } : history;
+  return history.group === group ? { ...undoSite(history), future: history.replaced ?? [] } : history;
 }
 
 /** Undo or redo by the letter; on a keyboard without Latin letters by the place of the key. */
