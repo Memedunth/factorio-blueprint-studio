@@ -5,7 +5,7 @@ export type { SteamRates } from './steamModel.js';
 export { buildSolarPlant } from './solarPlant.js';
 export type { SolarPlant, SolarPlantRequest } from './solarPlant.js';
 export {
-  dayCycleAverage, DEFAULT_SOLAR_DAY_CYCLE, isAccumulatorProfile, selectAccumulator, selectSolarPanel, solarCounts,
+  dayCycleAverage, DEFAULT_SOLAR_DAY_CYCLE, isAccumulatorProfile, mostSolarBuildings, selectAccumulator, selectSolarPanel, solarCounts,
   solarDayChargeableMJ, solarNightDeficitMJ, solarNightPeakDischargeMW, solarPoleCandidates, solarRates, validateDayCycle
 } from './solarModel.js';
 export type { Accumulator, AccumulatorProfile, SolarCounts, SolarDayCycle, SolarPanel, SolarProfile, SolarRates } from './solarModel.js';

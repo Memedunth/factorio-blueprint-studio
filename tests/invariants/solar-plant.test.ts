@@ -457,6 +457,17 @@ describe('validateSolarPlant & error handling (negative cases)', () => {
     expect(check(withBoiler, 1.0)).toContain('POWER_OUTPUT_SHORTFALL');
   });
 
+  it('takes the pole that needs the fewest, as if it laid out the plant with every one', () => {
+    for (const powerMW of [0.02, 0.1, 0.4, 1, 3.3, 10, 47, 150]) {
+      const [best] = solarPoleCandidates(catalog)
+        .map(({ id }) => buildSolarPlant({ powerMW, poleId: id }, catalog))
+        .sort((a, b) => a.poleCount - b.poleCount || a.blueprint.width * a.blueprint.height - b.blueprint.width * b.blueprint.height || (a.poleId < b.poleId ? -1 : 1));
+      const own = buildSolarPlant({ powerMW }, catalog);
+      expect(own.poleId, `${powerMW} MW`).toBe(best!.poleId);
+      expect(own.blueprint.entities).toEqual(best!.blueprint.entities);
+    }
+  });
+
   it('registers all 5 live-verify solar scenarios and validates them via createPowerPlantValidation', () => {
     const scenarios = SCENARIOS.filter(({ id, expectShortfall }) => !expectShortfall && id.startsWith('power-solar-'));
     expect(scenarios.map(({ id }) => id)).toEqual([

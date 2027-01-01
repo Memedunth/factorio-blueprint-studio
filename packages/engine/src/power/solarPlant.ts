@@ -5,7 +5,7 @@ import { flowLines, nameOfId } from '../naming/playerNames.js';
 import { withBlockPorts } from '../stamps/blockPorts.js';
 import { poleCoversEntity } from '../validators/powerCoverageRule.js';
 import {
-  DEFAULT_SOLAR_DAY_CYCLE, selectAccumulator, selectSolarPanel, solarCounts, solarPoleCandidates, solarRates,
+  DEFAULT_SOLAR_DAY_CYCLE, largestSolarPowerMW, mostSolarBuildings, selectAccumulator, selectSolarPanel, solarCounts, solarPoleCandidates, solarRates,
   validateDayCycle
 } from './solarModel.js';
 import type { Accumulator, SolarDayCycle, SolarPanel } from './solarModel.js';
@@ -106,10 +106,19 @@ export function buildSolarPlant(request: SolarPlantRequest, catalog: IGameDataCa
   const accumulator = selectAccumulator(catalog, request.accumulatorId);
   const rates = solarRates(panel, accumulator, dayCycle);
   const { panelCount, accumulatorCount, requiredStorageMJ } = solarCounts(powerMW, rates, dayCycle);
+  if (panelCount + accumulatorCount > mostSolarBuildings) {
+    const most = largestSolarPowerMW(powerMW, rates, dayCycle);
+    throw new PowerRequestError('POWER_SOLAR_TOO_LARGE',
+      `${powerMW} MW needs ${panelCount} panels and ${accumulatorCount} accumulators, more than ${mostSolarBuildings}: ask for at most ${most} MW`, { most });
+  }
 
   const failures: string[] = [];
   const candidates: SolarLayout[] = [];
-  for (const pole of solarPoleCandidates(catalog, request.poleId)) {
+  // Widest supply first: the plant takes the fewest poles, so most of the others are then out before anything is placed.
+  const poles = solarPoleCandidates(catalog, request.poleId).sort((a, b) => (b.powerSupplyRadius ?? 0) - (a.powerSupplyRadius ?? 0));
+  for (const pole of poles) {
+    const fewest = panelCount / mostSupplied(pole, panel) + accumulatorCount / mostSupplied(pole, accumulator);
+    if (candidates.some(({ poleCount }) => poleCount < fewest)) continue;
     const block = layBlockGrid(panelCount, accumulatorCount, panel, accumulator, pole, catalog);
     const band = layBandGrid(panelCount, accumulatorCount, panel, accumulator, pole, catalog);
     const valid = [block, band].filter((result): result is SolarLayout => typeof result !== 'string');
@@ -177,6 +186,13 @@ export function buildSolarPlant(request: SolarPlantRequest, catalog: IGameDataCa
     dayCycle,
     issues
   };
+}
+
+/** More entities than one pole can supply: all that touch its supply square lie in that square with one more entity on every side. */
+function mostSupplied(pole: EntityPrototype, entity: EntityPrototype): number {
+  const side = 2 * (pole.powerSupplyRadius ?? 0);
+  const { width, height } = getEntityFootprint(entity, 'N');
+  return (side + 2 * width) * (side + 2 * height) / (width * height);
 }
 
 /** Shifts draft entities to `(0, 0)`, places them onto a fresh `TileGrid`, wires the pole grid, and checks coverage. */

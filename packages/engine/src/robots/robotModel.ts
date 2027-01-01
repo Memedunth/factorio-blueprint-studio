@@ -12,6 +12,12 @@ export class RobotRequestError extends Error {
 
 export const robotEpsilon = 1e-9;
 
+/**
+ * Machines of one factory. The work grows with the square of this number, through the flights from every provider to every
+ * requester. Busy recipes stop far below it, where the roboports no longer fit beside the machines; only slow ones come near.
+ */
+export const mostRobotMachines = 16_000;
+
 /** Roboport with its logistic area and chargers. */
 export type Roboport = EntityPrototype & { roboport: RoboportProfile };
 /** A one-tile chest of the logistic network. */
@@ -172,22 +178,71 @@ const distance = (a: Point, b: Point) => {
   return Math.sqrt(dx * dx + dy * dy);
 };
 
+/** Roboports that stand in one square of the plane, by their index. */
+interface RoboportSquare {
+  row: number;
+  column: number;
+  ports: number[];
+}
+
+/**
+ * Roboports by squares of one and a half radiuses. A roboport that reaches a point stands in one of the nine squares around it,
+ * and roboports of one square always join. A large factory has thousands of roboports, and every shelf width asks about all its chests.
+ */
+export class RoboportSquares {
+  readonly all: RoboportSquare[] = [];
+  private readonly rows = new Map<number, Map<number, RoboportSquare>>();
+  private readonly side: number;
+
+  constructor(private readonly roboports: readonly Point[], radius: number) {
+    this.side = 1.5 * radius;
+    roboports.forEach((port, index) => {
+      const { row, column } = this.at(port);
+      const squares = this.rows.get(row) ?? this.rows.set(row, new Map()).get(row)!;
+      let square = squares.get(column);
+      if (!square) {
+        squares.set(column, square = { row, column, ports: [] });
+        this.all.push(square);
+      }
+      square.ports.push(index);
+    });
+  }
+
+  at({ x, y }: Point): { row: number; column: number } {
+    return { row: Math.floor(y / this.side), column: Math.floor(x / this.side) };
+  }
+
+  /** Squares with roboports at most `span` rows and columns away. */
+  around({ row, column }: { row: number; column: number }, span: number): RoboportSquare[] {
+    const found: RoboportSquare[] = [];
+    for (let y = row - span; y <= row + span; y++) {
+      const squares = this.rows.get(y);
+      for (let x = column - span; squares && x <= column + span; x++) {
+        const square = squares.get(x);
+        if (square) found.push(square);
+      }
+    }
+    return found;
+  }
+
+  /** Distance from a point to the nearest roboport. */
+  nearest(point: Point): number {
+    const near = this.around(this.at(point), 1).flatMap(({ ports }) => ports.map((port) => distance(point, this.roboports[port]!)));
+    const found = Math.min(...near);
+    // A roboport outside the nine squares is at least one side away.
+    return found <= this.side ? found : Math.min(...this.roboports.map((port) => distance(point, port)));
+  }
+}
+
 /**
  * The fleet a set of deliveries keeps busy. A robot starts at the roboport nearest to the source, carries one payload to
  * the requester and returns to the roboport nearest to it; every tile costs `energyPerTileKJ` and every second in the
  * air `energyPerSecondKW`, which chargers give back at `chargingKW` per charging place.
  */
 export function fleetNeed(deliveries: readonly Delivery[], roboports: readonly Point[], robot: RobotRates, roboport: RoboportProfile): FleetNeed {
-  const nearest = new Map<string, number>();
-  const toRoboport = (point: Point) => {
-    const key = `${point.x},${point.y}`;
-    let value = nearest.get(key);
-    if (value === undefined) {
-      value = Math.min(...roboports.map((center) => distance(point, center)));
-      nearest.set(key, value);
-    }
-    return value;
-  };
+  const squares = new RoboportSquares(roboports, roboport.logisticsRadius);
+  // The deliveries of an item share their list of sources, and a large factory has millions of pairs.
+  const fromSources = new Map<Delivery['from'], number[]>();
   let flyingRobots = 0;
   let chargingKW = 0;
   let busiestKW = 0;
@@ -197,9 +252,13 @@ export function fleetNeed(deliveries: readonly Delivery[], roboports: readonly P
   const mixedRequests = new Set(deliveries.map(({ to }) => `${to.x},${to.y}`)).size < deliveries.length;
   for (const { ratePerSecond, to, from } of deliveries) {
     const trips = ratePerSecond / robot.payload;
-    for (const source of from) {
+    const fromTarget = squares.nearest(to);
+    const toPorts = fromSources.get(from) ?? from.map((source) => squares.nearest(source));
+    fromSources.set(from, toPorts);
+    for (let index = 0; index < from.length; index++) {
+      const source = from[index]!;
       const loaded = distance(source, to);
-      const empty = toRoboport(source) + toRoboport(to);
+      const empty = toPorts[index]! + fromTarget;
       const tiles = loaded + (mixedRequests ? Math.max(loaded, empty) : empty);
       const seconds = tiles / robot.tilesPerSecond;
       flyingRobots += trips * source.share * seconds;

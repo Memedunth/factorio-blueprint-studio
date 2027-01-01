@@ -50,6 +50,7 @@ const power = {
   'issue.POWER_DAY_CYCLE': 'Sized for the day, the night and the sunlight of the surface (Nauvis when none is chosen).',
   'issue.POWER_FUEL_CATEGORY': 'The game data does not say which fuels the plant burns: check that it takes this fuel.',
   'issue.POWER_PLANT_TOO_LARGE': 'This power needs a larger plant than the site builds: lower the power.',
+  'issue.POWER_SOLAR_TOO_LARGE': 'There is too little sun here for so much power: one plant gives at most {most} MW. Build several, or take another kind of plant.',
   'issue.FUSION_COOLANT_FILL': 'The coolant loop is closed and starts empty: fill it with coolant once before the first start.',
   'issue.FUSION_FUEL_RATE': 'Fuel follows the plasma made: the neighbour bonus of the reactors adds no fuel use.',
   'issue.FUSION_SHAPE_UNSUPPORTED': 'The fusion reactor and generator of the game data do not have the connections this layout uses.',

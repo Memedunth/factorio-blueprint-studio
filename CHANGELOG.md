@@ -81,6 +81,13 @@ can give another blueprint too, see "Changed".
 - An improvement that ends while you are at another kind of factory leaves that factory's address alone, and a look at another kind no
   longer replaces a saved blueprint by the example.
 - The keyboard focus stays on "Generate" and goes from "Assemble into one factory" to the button that takes its place.
+- **Robot factories** end at any rate. One for 500 electronic circuits/s was still calculating after four minutes, also for anybody who
+  opened a link to it. Now it takes a second or two, with the same blueprints as before for every request that used to end. Beyond what one
+  network carries you get a part and the number of factories to build, and far beyond that the largest rate that works.
+- **Mining and power**: the largest fields and steam plants of the form take seconds, not minutes, and solar plants half the time. A
+  uranium field whose acid pipe would be too long, and a solar plant too large for the weak sun of Aquilo, name the largest size that
+  works. Next to nothing of an ore gives one drill, not an internal message.
+- **City blocks**: large networks are found faster, still with the same result.
 - A very short string that unpacks to gigabytes is refused instead of taking the page or the server down.
 - **Command line**: `check` no longer ends with a stack trace for a recipe or quality of a mod, for fields of a wrong shape or for a
   string nested too deep, and it does not run out of memory on two entities far apart.

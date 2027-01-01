@@ -165,7 +165,7 @@ export function buildMiningField(request: MiningFieldRequest, catalog: IGameData
   if (ratePerSecond === undefined) {
     lines = Array.from({ length: areaLines }, () => ({ west: rowsUpTo(rows), east: rowsUpTo(rows) }));
   } else {
-    const beltCount = ceil(ratePerSecond / (2 * Math.min(rows * rates.outputPerSecond, laneCapacity)));
+    const beltCount = Math.max(1, ceil(ratePerSecond / (2 * Math.min(rows * rates.outputPerSecond, laneCapacity))));
     if (beltCount > areaLines) {
       throw new MiningRequestError('MINING_AREA_TOO_SMALL',
         `${ratePerSecond}/s needs ${beltCount} belts of drills, area ${area!.width}×${area!.height} fits ${areaLines}`);
@@ -174,7 +174,7 @@ export function buildMiningField(request: MiningFieldRequest, catalog: IGameData
       const count = Math.floor(drills / beltCount) + Number(index < drills % beltCount);
       return { west: rowsUpTo(Math.ceil(count / 2)), east: rowsUpTo(Math.floor(count / 2)) };
     });
-    let drills = ceil(ratePerSecond / rates.outputPerSecond);
+    let drills = Math.max(1, ceil(ratePerSecond / rates.outputPerSecond));
     lines = spread(drills);
     while (deliver(lines) < ratePerSecond - rateEpsilon) lines = spread(++drills);
   }

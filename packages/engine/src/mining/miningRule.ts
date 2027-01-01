@@ -68,6 +68,8 @@ export class MiningRule implements IValidationRule {
       const { nodes, edges, byTile, tileKey } = buildLaneNetwork(bp, catalog);
       const loads = new Map<LaneNode, [number, number]>();
       const laneLoad = (node: LaneNode) => loads.get(node) ?? [0, 0];
+      const leaving = new Map<LaneNode, typeof edges>();
+      for (const edge of edges) leaving.set(edge.from, [...(leaving.get(edge.from) ?? []), edge]);
       for (const { entity, drill, rate } of drills) {
         const { dx, dy } = rotatedDropTile(drill, entity.dir);
         let node = byTile.get(tileKey(entity.tx + dx, entity.ty + dy));
@@ -83,7 +85,7 @@ export class MiningRule implements IValidationRule {
           load[lane] += rate;
           loads.set(node, load);
           const current: LaneNode = node;
-          const next = edges.filter(({ from }) => from === current);
+          const next = leaving.get(current) ?? [];
           if (next.length > 1) break;
           if (next[0] && next[0].mapping !== 'keep') lane = next[0].mapping;
           node = next[0]?.to;

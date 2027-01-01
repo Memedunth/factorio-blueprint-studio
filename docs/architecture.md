@@ -298,7 +298,9 @@ through `packages/data/src/balancers.ts`. `balancerLayout` puts a design on belt
 - **Links.** `#f=` holds the whole request and works everywhere. `?r=` points to a stored result and works only in the browser
   that made it.
 - **Kinds.** Belt factories, malls, balancers, mining, power, city blocks, robots and ships are modules in `apps/web/src/kinds`
-  with one contract: a form, a generator and texts.
+  with one contract: a form, a generator and texts. A shared link starts its work by itself, so a kind must end for everything that
+  its form and `decode` let through: it builds, or refuses before the work with the nearest size that builds. Limits count what the
+  work grows with (machines, buildings), never the clock: `mostRobotMachines`, `mostSolarBuildings`, `miningLimits`.
 - **Drawing.** `Canvas2DRenderer` handles camera, order and caching; an `EntitySkin` draws the entities. The site ships its own
   sprites. A player who owns the game can load the original ones from their folder; they never leave the browser.
 - **Map.** `packages/mapgen` computes the terrain of a seed. `packages/engine/src/siteMap` reads a pasted base, even with

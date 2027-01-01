@@ -115,30 +115,47 @@ export function placePowerPoles(
   return { count: placed.length, connections };
 }
 
+/** Where new poles may stand and how far a wire reaches. */
+export interface PoleGround {
+  reach: number;
+  near: (a: GridTile, b: GridTile) => boolean;
+  wires: ReadonlyMap<number, number>;
+  width: number;
+  height: number;
+  canPlace: (tile: GridTile) => boolean;
+}
+
+const rowOrder = (a: GridTile, b: GridTile) => a.ty - b.ty || a.tx - b.tx;
+
+/** Poles with a wire left, in row order. */
+export const openPoles = (poles: readonly PlacedEntity[], wires: ReadonlyMap<number, number>) =>
+  poles.filter(({ id }) => (wires.get(id) ?? 0) < maxCopperWiresPerPole).sort(rowOrder);
+
+/** The poles at most `distance` tiles away from the box around `targets`: a large plant has thousands of others. */
+export function polesAround(poles: readonly PlacedEntity[], targets: readonly GridTile[], distance: number): PlacedEntity[] {
+  const box = { west: Infinity, east: -Infinity, north: Infinity, south: -Infinity };
+  for (const { tx, ty } of targets) {
+    box.west = Math.min(box.west, tx - distance);
+    box.east = Math.max(box.east, tx + distance);
+    box.north = Math.min(box.north, ty - distance);
+    box.south = Math.max(box.south, ty + distance);
+  }
+  return poles.filter(({ tx, ty }) => tx >= box.west && tx <= box.east && ty >= box.north && ty <= box.south);
+}
+
 /**
  * Shortest chain of new poles on free tiles linking a pole in `from` to one in `to` by wire hops,
  * strictly enforcing `maxCopperWiresPerPole`. Deterministic tie-breaking by row-major tile order.
  */
 export function bridgeGroups(
-  from: readonly PlacedEntity[],
-  to: readonly PlacedEntity[],
-  { reach, near, wires, width, height, canPlace }: {
-    reach: number;
-    near: (a: GridTile, b: GridTile) => boolean;
-    wires: ReadonlyMap<number, number>;
-    width: number;
-    height: number;
-    canPlace: (tile: GridTile) => boolean;
-  }
+  from: readonly PlacedEntity[], to: readonly PlacedEntity[], ground: PoleGround
 ): { from: PlacedEntity; path: GridTile[]; to: PlacedEntity } | undefined {
-  const open = (entity: PlacedEntity) => (wires.get(entity.id) ?? 0) < maxCopperWiresPerPole;
-  const order = (a: GridTile, b: GridTile) => a.ty - b.ty || a.tx - b.tx;
-  const sources = from.filter(open).sort(order);
-  const targets = to.filter(open).sort(order);
+  const { reach, near, wires } = ground;
+  const targets = openPoles(to, wires);
 
   // Direct wire if any open source reaches any open target (preferring lower degree to leave headroom).
   let bestDirect: { from: PlacedEntity; to: PlacedEntity; score: number } | undefined;
-  for (const source of sources) {
+  for (const source of openPoles(polesAround(from, targets, reach), wires)) {
     for (const target of targets) {
       if (!near(source, target)) continue;
       const distSq = (source.tx - target.tx) ** 2 + (source.ty - target.ty) ** 2;
@@ -146,14 +163,27 @@ export function bridgeGroups(
       if (!bestDirect || score < bestDirect.score) bestDirect = { from: source, to: target, score };
     }
   }
-  if (bestDirect) return { from: bestDirect.from, path: [], to: bestDirect.to };
+  return bestDirect ? { from: bestDirect.from, path: [], to: bestDirect.to } : chainOfPoles(from, targets, ground);
+}
 
+/** The shortest chain of new poles between poles that no wire joins directly. */
+export function chainOfPoles(
+  from: readonly PlacedEntity[], targets: readonly PlacedEntity[], ground: PoleGround
+): { from: PlacedEntity; path: GridTile[]; to: PlacedEntity } | undefined {
+  // One new pole is enough only beside a pole within two wires of a target, so those are asked first.
+  return searchChain(openPoles(polesAround(from, targets, 2 * ground.reach), ground.wires), targets, ground, 1)
+    ?? searchChain(openPoles(from, ground.wires), targets, ground, Infinity);
+}
+
+function searchChain(
+  sources: readonly PlacedEntity[], targets: readonly PlacedEntity[], { reach, near, width, height, canPlace }: PoleGround, longest: number
+): { from: PlacedEntity; path: GridTile[]; to: PlacedEntity } | undefined {
   const span = Math.floor(reach);
   const seen = new Map<string, { parent?: GridTile; source: PlacedEntity }>();
   let frontier: Array<GridTile & { source: PlacedEntity }> = sources.map((source) => ({ tx: source.tx, ty: source.ty, source }));
   const startKeys = new Set(frontier.map(({ tx, ty }) => `${tx},${ty}`));
 
-  while (frontier.length) {
+  for (let length = 1; frontier.length && length <= longest; length++) {
     const next: Array<GridTile & { source: PlacedEntity }> = [];
     for (const node of frontier) {
       for (let dy = -span; dy <= span; dy++) {
@@ -170,7 +200,7 @@ export function bridgeGroups(
         }
       }
     }
-    next.sort(order);
+    next.sort(rowOrder);
     for (const tile of next) {
       const target = targets.find((entity) => near(tile, entity));
       if (!target) continue;

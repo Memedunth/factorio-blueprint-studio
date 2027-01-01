@@ -83,18 +83,27 @@ export function robotsIntent(request: RobotsRequest, catalog: IGameDataCatalog):
 
 const error = (code: string, message: string): ValidationIssue => ({ code, severity: 'error', message });
 const round = (value: number) => Number(value.toFixed(3));
+/** Three digits, never more than the value: the page promises that this rate works. */
+function roundDown(value: number): number {
+  const step = 10 ** (Math.floor(Math.log10(value)) - 2);
+  return Number((Math.floor(value / step) * step).toPrecision(3));
+}
 const errorsOf = (issues: readonly ValidationIssue[]) => issues.filter(({ severity }) => severity === 'error');
 const warningsOf = (issues: readonly ValidationIssue[]) => issues.filter(({ severity }) => severity !== 'error');
 
 /** Codes the kind produces itself, before the engine. */
-export const robotsKindIssueCodes = { target: 'ROBOTS_TARGET_INVALID', fluid: 'ROBOTS_FLUID_TARGET', imports: 'ROBOTS_IMPORTS', smaller: 'ROBOTS_SMALLER' } as const;
+export const robotsKindIssueCodes = { target: 'ROBOTS_TARGET_INVALID', fluid: 'ROBOTS_FLUID_TARGET', imports: 'ROBOTS_IMPORTS', smaller: 'ROBOTS_SMALLER', copies: 'ROBOTS_TOO_MANY_COPIES' } as const;
 
 function checkAbort(signal: AbortSignal | undefined) {
   if (signal?.aborted) throw signal.reason ?? new Error('Aborted');
 }
 
-/** This many times the site tries a factory half the size when the whole one's roboports do not fit next to the machines. */
-const MOST_HALVES = 4;
+/** This many times the site tries a factory half the size when the roboports do not fit next to the machines. */
+const MOST_HALVES = 6;
+/** And this many times in all: a plan with too many machines is refused before any work, so those tries cost little. */
+const MOST_TRIES = 40;
+/** Nobody places more factories than this: such a request gets the largest rate that works instead. */
+const MOST_COPIES = 1024;
 
 /** A factory for the whole request or its largest halving that builds: the player places several of them, each with its own network. */
 async function runWholeOrPart(request: RobotsRequest, catalog: IGameDataCatalog, options: KindRunOptions = {}): Promise<KindResult> {
@@ -102,29 +111,39 @@ async function runWholeOrPart(request: RobotsRequest, catalog: IGameDataCatalog,
   let furthest = -1;
   const { onProgress } = options;
   const steady: KindRunOptions = { ...options, ...(onProgress && { onProgress: (part: number) => { if (part > furthest) onProgress(furthest = part); } }) };
+  /** The largest factory that was laid out and did not fit. */
+  let unfit: KindResult | undefined;
   const whole = await runRobots(request, catalog, steady);
-  if (!isTooLarge(whole)) return whole;
-  for (let halves = 1; halves <= MOST_HALVES; halves++) {
+  let result = whole;
+  for (let halves = 1, unfitTries = 0; halves <= MOST_TRIES; halves++) {
+    if (hasIssue(result, 'ROBOTS_LAYOUT')) {
+      unfit ??= result;
+      if (++unfitTries > MOST_HALVES) return unfit;
+    } else if (!hasIssue(result, 'ROBOTS_TOO_LARGE')) return result;
     const count = 2 ** halves;
     const targets = request.targets.map((target) => ({ ...target, ratePerSecond: target.ratePerSecond / count }));
-    const part = await runRobots({ ...request, targets }, catalog, steady);
-    if (part.kind === 'success') {
+    result = await runRobots({ ...request, targets }, catalog, steady);
+    if (result.kind === 'success') {
+      const [{ itemId: item, ratePerSecond: each }] = targets as [RobotsTarget];
+      if (count > MOST_COPIES) {
+        const rate = roundDown(each * MOST_COPIES);
+        return { kind: 'failure', issues: [{ ...error(robotsKindIssueCodes.copies, `${MOST_COPIES} factories are not enough; they make ${rate} ${item}/s`), params: { count: MOST_COPIES, item, rate } }] };
+      }
       return {
-        ...part,
-        issues: [{ code: robotsKindIssueCodes.smaller, severity: 'warning', message: `No layout was found for the whole request: build ${count} of these` }, ...part.issues],
+        ...result,
+        issues: [{ code: robotsKindIssueCodes.smaller, severity: 'warning', message: `No layout was found for the whole request: build ${count} of these` }, ...result.issues],
         facts: [
           { key: 'fact.copies', value: count, params: { count } },
           ...targets.map(({ itemId, ratePerSecond }): KindFact => ({ key: 'fact.each', value: round(ratePerSecond), params: { item: itemId, rate: round(ratePerSecond) } })),
-          ...part.facts
+          ...result.facts
         ]
       };
     }
-    if (!isTooLarge(part)) return part;
   }
   return whole;
 }
 
-const isTooLarge = (result: KindResult): boolean => result.kind === 'failure' && result.issues.some(({ code }) => code === 'ROBOTS_LAYOUT');
+const hasIssue = (result: KindResult, wanted: string): boolean => result.kind === 'failure' && result.issues.some(({ code }) => code === wanted);
 
 async function runRobots(request: RobotsRequest, gameCatalog: IGameDataCatalog, options: KindRunOptions = {}): Promise<KindResult> {
   const { signal, onProgress } = options;

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { VanillaCatalog, vanillaDataset } from '@fbs/data';
 import {
   BlueprintCodec, buildRobotFactory, createRobotFactoryValidation, createStampValidation, DagProductionSolver, renderGridToAscii,
-  RobotRequestError, robotReplacedIssueCodes
+  robotNetworkGaps, RobotRequestError, robotReplacedIssueCodes
 } from '@fbs/engine';
 import type { CodecPlacedEntity, RobotFactory, RobotFactoryRequest, WiredBlueprint } from '@fbs/engine';
 import type { IGameDataCatalog, ProductionGraphIR, ProductionIntent, SpatialBlueprintIR } from '@fbs/ir';
@@ -286,6 +286,38 @@ describe('factories of several recipes', () => {
     expect(errors(small)).toEqual([]);
   });
 
+  it('finds the chests and roboports outside the network as if it asked every pair', () => {
+    const radius = 25;
+    let seed = 7;
+    const next = (limit: number) => (seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) % limit;
+    const points = (count: number, side: number, offset: number) => Array.from({ length: count }, () => ({ x: next(side) + offset, y: next(side) + offset }));
+    for (let round = 0; round < 60; round++) {
+      const side = 60 + round * 12;
+      const roboports = points(1 + next(30), side, 2);
+      const chests = points(40, side, 0.5);
+      const within = (a: { x: number; y: number }, b: { x: number; y: number }, reach: number) => Math.abs(a.x - b.x) <= reach && Math.abs(a.y - b.y) <= reach;
+      const joined = new Set([0]);
+      for (const from of joined) roboports.forEach((port, index) => within(roboports[from]!, port, 2 * radius) && joined.add(index));
+      expect(robotNetworkGaps(chests, roboports, radius)).toEqual({
+        uncovered: chests.flatMap((chest, index) => (roboports.some((port) => within(port, chest, radius)) ? [] : [index])),
+        detached: roboports.flatMap((_, index) => (joined.has(index) ? [] : [index]))
+      });
+    }
+  });
+
+  it('asks about the network of a large factory in work that grows with its size, not with the square of it', () => {
+    let reads = 0;
+    const roboports = Array.from({ length: 4000 }, (_, index) => ({
+      y: 4 * (index % 10),
+      get x() {
+        reads++;
+        return 5 * Math.floor(index / 10);
+      }
+    }));
+    expect(robotNetworkGaps([], roboports, 25)).toEqual({ uncovered: [], detached: [] });
+    expect(reads).toBeLessThan(200 * roboports.length);
+  });
+
   it('rejects plans it cannot build, each with its own code', async () => {
     const code = async (run: () => Promise<unknown> | unknown) => {
       try {
@@ -297,6 +329,10 @@ describe('factories of several recipes', () => {
     };
     const gears = await plan([{ itemId: 'iron-gear-wheel', ratePerSecond: 1 }], ['iron-plate']);
     expect(await code(() => buildRobotFactory({ nodes: [], edges: [], rawInputs: [] }, {}, catalog))).toBe('ROBOTS_EMPTY_PLAN');
+    for (const machines of [20_000, 1e12, Infinity]) {
+      const many = { ...gears, nodes: gears.nodes.map((node) => ({ ...node, ceilMachineCount: machines })) };
+      expect(await code(() => buildRobotFactory(many, {}, catalog))).toBe('ROBOTS_TOO_LARGE');
+    }
     expect(await code(() => buildRobotFactory({ ...gears, nodes: gears.nodes.map((node) => ({ ...node, beaconCount: 1 })) }, {}, catalog)))
       .toBe('ROBOTS_BEACONS_UNSUPPORTED');
     const both = await plan([{ itemId: 'iron-gear-wheel', ratePerSecond: 1 }, { itemId: 'automation-science-pack', ratePerSecond: 1 }], plates);

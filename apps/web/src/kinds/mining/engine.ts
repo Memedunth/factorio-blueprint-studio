@@ -42,9 +42,14 @@ export interface MiningRequest {
 }
 
 export const MINING_SCHEMA = 1;
-/** Limits of form and link fields: the site does not build more in reasonable time. */
-/** `ratePerSecond`: a link starts its work by itself, and a field for more would keep the browser busy for minutes. */
+/**
+ * Limits of form and link fields: a link starts its work by itself, so it must not ask for hours of it. The largest fields
+ * inside them take a few seconds.
+ */
 export const miningLimits = { wells: 100, productivityLevel: 100, areaSide: 500, ratePerSecond: 5_000 } as const;
+
+/** The pipe that feeds the drills would be longer than the game allows, for a field by rate and for one by area. */
+const miningPipeIssueCodes = { rate: 'MINING_PIPE_TOO_LONG', area: 'MINING_AREA_TOO_WIDE' } as const;
 
 /** Free tiles between neighbouring wells of the grid: enough for pipes and poles between pumpjacks. */
 const wellGap = 4;
@@ -253,18 +258,42 @@ function build(request: MiningRequest, catalog: IGameDataCatalog, spaceAge: Spac
   };
 }
 
+/** The pipe across the drills has a longest length. The largest rate, or the widest area of this height, in whole numbers; 0 without any. */
+function mostOnOnePipe(request: MiningRequest, catalog: IGameDataCatalog, spaceAge: SpaceAgeField | undefined): number {
+  const field = request.target === 'rate' ? 'ratePerSecond' : 'areaWidth';
+  let most = 0;
+  let tooMuch = Math.ceil(request[field]);
+  while (tooMuch - most > 1) {
+    const middle = Math.floor((most + tooMuch) / 2);
+    const smaller = { ...request, [field]: middle };
+    if (validationFailure(validate(smaller, catalog, build(smaller, catalog, spaceAge)))) tooMuch = middle;
+    else most = middle;
+  }
+  return most;
+}
+
+const validate = (request: MiningRequest, catalog: IGameDataCatalog, { blueprint, yields }: Built) => createMiningValidation({
+  resourceId: request.resourceId, productivityBonus: miningProductivityBonus(catalog, request.productivityLevel), ...(yields && { yields }),
+  ...(request.surfaceId !== undefined && { surfaceId: request.surfaceId })
+}).run(blueprint, catalog);
+
 async function run(request: MiningRequest, catalog: IGameDataCatalog, { signal, onProgress }: KindRunOptions = {}): Promise<KindResult> {
   try {
     signal?.throwIfAborted();
     onProgress?.(0);
     const spaceAge = await spaceAgeField(request, catalog);
     signal?.throwIfAborted();
-    const { blueprint, issues: assumptions, yields, facts } = build(request, catalog, spaceAge);
+    const built = build(request, catalog, spaceAge);
+    const { blueprint, issues: assumptions, facts } = built;
     onProgress?.(0.4);
-    const checked = createMiningValidation({
-      resourceId: request.resourceId, productivityBonus: miningProductivityBonus(catalog, request.productivityLevel), ...(yields && { yields }),
-      ...(request.surfaceId !== undefined && { surfaceId: request.surfaceId })
-    }).run(blueprint, catalog);
+    const checked = validate(request, catalog, built);
+    if (checked.some(({ code }) => code === 'THROUGHPUT_PIPE_SEGMENT')) {
+      const most = mostOnOnePipe(request, catalog, spaceAge);
+      if (most > 0) {
+        const [code, size] = request.target === 'rate' ? [miningPipeIssueCodes.rate, `gives at most ${most}/s`] : [miningPipeIssueCodes.area, `of this height is at most ${most} tiles wide`];
+        return { kind: 'failure', issues: [{ code, severity: 'error', message: `The fluid pipe of this field is too long: one field ${size}`, params: { most } }] };
+      }
+    }
     const struck = request.surfaceId !== undefined && surfaceLightning(await loadSpaceAgeDataset(), request.surfaceId) !== undefined;
     const issues = uniqueIssues([...checked, ...assumptions, ...(struck ? [{
       code: 'MINING_LIGHTNING', severity: 'warning' as const, blockId: blueprint.id,

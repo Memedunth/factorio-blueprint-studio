@@ -85,6 +85,11 @@ on the size of a blueprint and a choice of sides for inputs and outputs; quality
 - The names of generated blueprints in the game are in English and made from internal names, so a few differ from what the game
   calls the item ("Stone wall" is "Wall" there). They have no icons. They are part of the bytes of a blueprint, so other
   ones need a new engine version.
+- A robot factory that one network cannot carry is halved until it works, so it comes in 2, 4, 8 or more equal parts, even where three
+  larger ones would do.
+- City blocks for far more than one field holds take one to six minutes, because several smaller fields are tried one after another.
+  They always end: every search there counts its steps.
+- The largest solar plants of the form take one to two minutes: on Fulgora and Aquilo they have more than a million buildings.
 - The test run does not see power, robots, trains, drills, heat or pipe throughput, and refuses blueprints with items that spoil or with recyclers (so nearly all of Fulgora). Other kinds of factories have no test run: the products of a mall stay in
   its chests, and mining, power, robots, city blocks and ships run on what it does not model.
 - The mining form of the generator puts oil wells on a regular grid and drills on ideal ore. Fields on a real deposit are built
