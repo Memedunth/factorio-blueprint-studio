@@ -19,7 +19,8 @@ What works, what comes next and what is known to be broken. Measurements are in 
 - **Test run.** Runs a belt factory or a pasted blueprint item by item in the browser and says when it reaches its rate and what
   starves first. A model, compared with the game.
 - **Speed.** Search, validators and row layout run in Rust compiled to WebAssembly.
-- **Command line.** The engine as an npm package, [`factorio-blueprint-studio`](../packages/cli/README.md).
+- **Command line.** The engine as an npm package, [`factorio-blueprint-studio`](../packages/cli/README.md): generation, analysis and the
+  upgrade in place, also as a library and for AI assistants.
 
 ## Next
 

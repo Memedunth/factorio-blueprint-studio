@@ -72,6 +72,7 @@ export function siteDirection(entity: SiteEntityDTO, catalog: IGameDataCatalog):
 const modulo = (value: number, size: number) => ((value % size) + size) % size;
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
 const text = (value: unknown) => typeof value === 'string' && value ? value : undefined;
+const areStacks = (value: unknown) => value === undefined || (Array.isArray(value) && value.every(isRecord));
 const sideOf = (value: unknown) => value === 'left' || value === 'right' ? value : undefined;
 
 /** Quality, modules and splitter settings: what flows and the power depend on them. A strange value of a mod is left out, not an error. */
@@ -81,7 +82,8 @@ function detailed(entity: PlacedEntity, dto: SiteEntityDTO, catalog: IGameDataCa
   const quality = text(dto.quality);
   const input = sideOf(dto.input_priority);
   const output = sideOf(dto.output_priority);
-  const items = Array.isArray(dto.items) && dto.items.every((plan) => isRecord(plan) && isRecord(plan.id) && typeof plan.id.name === 'string' && isRecord(plan.items))
+  const items = Array.isArray(dto.items) && dto.items.every((plan) => isRecord(plan) && isRecord(plan.id) && typeof plan.id.name === 'string' && isRecord(plan.items)
+    && areStacks(plan.items.in_inventory))
     ? (dto.items as BlueprintInsertPlan[]).filter(({ id }) => !id.quality || isKnown(id.quality)) : undefined;
   return {
     ...entity, ...(quality && quality !== 'normal' && isKnown(quality) && { quality }), ...(items && { items }), ...(filter && { splitterFilterItemId: filter }),
@@ -143,7 +145,8 @@ export function siteLayout(blueprint: SiteBlueprintDTO, { catalog, footprints }:
     }
     const proto = prototypeOf(name);
     const dir = DIRS[Math.round(modulo(direction, 16) / 4) % 4]!;
-    const table = footprints[name];
+    // The string may name an entity "constructor", which every object has.
+    const table = Object.hasOwn(footprints, name) ? footprints[name] : undefined;
     let size = { width: 1, height: 1 };
     if (proto) size = getEntityFootprint(proto, dir);
     else if (table) size = dir === 'E' || dir === 'W' ? { width: table[1]!, height: table[0]! } : { width: table[0]!, height: table[1]! };
@@ -202,7 +205,7 @@ export function siteLayout(blueprint: SiteBlueprintDTO, { catalog, footprints }:
   for (const { prototypeId, tx, ty } of placedTiles) floor.set(siteCell(tx, ty), prototypeId);
 
   const { 'snap-to-grid': snap, 'absolute-snapping': absolute, 'position-relative-to-grid': relative } = blueprint;
-  const hasGrid = snap !== undefined && Number.isInteger(snap.x) && Number.isInteger(snap.y) && snap.x > 0 && snap.y > 0;
+  const hasGrid = isRecord(snap) && Number.isInteger(snap.x) && Number.isInteger(snap.y) && snap.x > 0 && snap.y > 0;
   return {
     spatial: {
       id, label, width: maxX - minX, height: maxY - minY, inputs: [], outputs: [],

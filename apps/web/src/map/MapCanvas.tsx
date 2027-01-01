@@ -21,7 +21,7 @@ export function siteResolver(catalog: IGameDataCatalog) {
     try {
       return known(id, dir);
     } catch {
-      const [width = 1, height = 1] = buildingFootprints[id] ?? [];
+      const [width = 1, height = 1] = Object.hasOwn(buildingFootprints, id) ? buildingFootprints[id]! : [];
       const turned = dir === 'E' || dir === 'W';
       return { width: turned ? height : width, height: turned ? width : height, category: 'unknown' };
     }

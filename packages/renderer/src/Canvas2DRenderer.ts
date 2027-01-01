@@ -28,7 +28,7 @@ export const floorColor = '#5c6977';
 const floorColors: Readonly<Record<string, string>> = {
   concrete: '#454b50', 'refined-concrete': '#565b5f', 'stone-path': '#4f463a', 'refined-hazard-concrete-left': '#a5842c'
 };
-export const floorColorOf = (prototypeId: string): string => floorColors[prototypeId] ?? floorColor;
+export const floorColorOf = (prototypeId: string): string => (Object.hasOwn(floorColors, prototypeId) ? floorColors[prototypeId]! : floorColor);
 const floorSeamColor = '#46515d';
 
 const defaultLabels: RendererLabels = {

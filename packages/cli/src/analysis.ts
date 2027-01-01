@@ -1,9 +1,8 @@
-import { buildingFootprints } from '@fbs/data';
-import { analyseBlueprint as analyse, readSiteBlueprints, SiteBlueprintError } from '@fbs/engine';
-import type { AnalysisDoubt, BaseInput, BlueprintAnalysis as EngineAnalysis, Bottleneck, SiteBlueprint } from '@fbs/engine';
-import { catalogOf, oneOf } from './catalog.js';
+import type { BlueprintAnalysis as EngineAnalysis, Bottleneck } from '@fbs/engine';
+import { catalogOf } from './catalog.js';
 import type { Flow } from './index.js';
-import { BlueprintError } from './request.js';
+import { analysePage, checkedAnswers, doubtsOf, isChangeable, isRough, openPages, pagesOf } from './reading.js';
+import type { Page } from './reading.js';
 
 /** What an input carries when the blueprint does not say it, or when the guess is wrong. */
 export interface InputAnswer {
@@ -121,69 +120,18 @@ export interface BlueprintAnalysis {
   unknown: Record<string, number>;
 }
 
-const problems: Readonly<Record<SiteBlueprintError['problem'], string>> = {
-  unreadable: 'This is not a readable blueprint string.',
-  'nothing-to-place': 'The string has no blueprints with buildings.',
-  'old-version': 'The blueprint was saved before version 2.0. Open it in the game and export it again.',
-  planner: 'This is an upgrade or deconstruction planner: it holds no buildings. Copy a blueprint or a book instead.'
-};
-
 /**
  * What any blueprint makes, what it needs and what holds it back: the "Analysis" page of the site, one answer per blueprint.
  * It always reads with the *Space Age* data, which hold the base game too.
  * @throws {BlueprintError} when the string cannot be read, or a page, an input or an item does not exist
  */
-export async function analyseBlueprint(blueprint: string, { page, inputs = {} }: AnalysisOptions = {}): Promise<BlueprintAnalysis[]> {
-  const found = read(blueprint);
-  if (page !== undefined && !(Number.isInteger(page) && page >= 1 && page <= found.length)) {
-    throw new BlueprintError(`There is no page ${page}: the string has ${found.length === 1 ? 'one blueprint' : `${found.length} blueprints, from 1 to ${found.length}`}.`);
-  }
-  const answers = answersOf(inputs);
-  if (found.length > 1 && page === undefined && Object.keys(answers).length) {
-    throw new BlueprintError(`The book has ${found.length} blueprints, and inputs belong to one of them: choose it with page.`);
-  }
+export async function analyseBlueprint(blueprint: string, options: AnalysisOptions = {}): Promise<BlueprintAnalysis[]> {
+  const found = openPages(blueprint);
+  const answers = checkedAnswers(found, options);
   const catalog = await catalogOf(true);
-  const known = catalog.dataset.items.map(({ id }) => id);
-  for (const { items } of Object.values(answers)) for (const item of items) oneOf('item', item, known);
-  return found.map((entry, index) => ({ entry, number: index + 1 })).filter(({ number }) => page === undefined || number === page)
-    .map(({ entry, number }) => {
-      let analysis: EngineAnalysis;
-      try {
-        analysis = analyse({ blueprint: entry.blueprint, catalog, footprints: buildingFootprints, recipes: catalog.listRecipes(), answers });
-      } catch (error) {
-        throw new BlueprintError(`The blueprint${found.length > 1 ? ` on page ${number}` : ''} could not be read: ${error instanceof Error ? error.message : String(error)}`);
-      }
-      const changeable = analysis.reading.inputs.filter(isChangeable).map(({ id }) => id);
-      for (const id of Object.keys(answers)) {
-        if (!changeable.length) throw new BlueprintError(`Unknown input "${id}": this blueprint has no input that can be changed.`);
-        oneOf('input', id, changeable);
-      }
-      return resultOf(entry, { page: number, pages: found.length }, analysis);
-    });
+  return pagesOf(found, options.page).map((page) => resultOf(page, analysePage(page, answers, catalog)));
 }
 
-function read(text: string): SiteBlueprint[] {
-  try {
-    return readSiteBlueprints(text);
-  } catch (error) {
-    throw new BlueprintError(problems[error instanceof SiteBlueprintError ? error.problem : 'unreadable']);
-  }
-}
-
-function answersOf(inputs: Readonly<Record<string, InputAnswer>>): Record<string, InputAnswer> {
-  return Object.fromEntries(Object.entries(inputs).map(([id, { items, ratePerSecond }]) => {
-    const own = [...new Set(items)];
-    if (own.length < 1 || own.length > 2) throw new BlueprintError(`The input "${id}" needs one item, or two: for a belt its right and its left lane.`);
-    if (ratePerSecond !== undefined && !(Number.isFinite(ratePerSecond) && ratePerSecond > 0)) throw new BlueprintError(`The rate of the input "${id}" must be more than 0.`);
-    return [id, { items: own, ...(ratePerSecond !== undefined && { ratePerSecond }) }];
-  }));
-}
-
-/** What a pipe or robots bring is known from the blueprint; the site asks about the rest. */
-const isChangeable = ({ kind }: BaseInput) => kind !== 'fluid' && kind !== 'robots';
-
-/** Doubts that touch the rates themselves, as on the site. */
-const roughKinds: ReadonlySet<AnalysisDoubt['kind']> = new Set(['mixed', 'recyclers', 'unsettled', 'uncertain', 'loops', 'full']);
 /** Machines in these states could work, and something is missing for them. */
 const lackingStates: ReadonlySet<MachineState> = new Set(['no-recipe', 'unknown-recipe', 'nothing-arrives', 'short']);
 
@@ -199,15 +147,15 @@ function sumFlows(places: ReadonlyArray<{ readonly amounts: readonly EngineFlow[
     .sort((a, b) => b.ratePerSecond - a.ratePerSecond || (a.item < b.item ? -1 : 1));
 }
 
-function resultOf({ label, blueprint }: SiteBlueprint, place: Pick<BlueprintAnalysis, 'page' | 'pages'>, analysis: EngineAnalysis): BlueprintAnalysis {
-  const { spatial, reading, guessed, doubts, power, unknown } = analysis;
+function resultOf({ label, blueprint, page, pages }: Page, analysis: EngineAnalysis): BlueprintAnalysis {
+  const { spatial, reading, guessed, power, unknown } = analysis;
   const machines = new Map(reading.places.flatMap((place) => (place.kind === 'machine' ? [[place.entityId, place] as const] : [])));
   const tilesOf = (entityIds: readonly number[]): AnalysisTile[] => entityIds.map((id) => machines.get(id)!.box).map(({ x, y }) => ({ x, y }));
   return {
-    ...place, label, width: spatial.width, height: spatial.height, entities: blueprint.entities?.length ?? 0,
+    page, pages, label, width: spatial.width, height: spatial.height, entities: blueprint.entities?.length ?? 0,
     products: sumFlows(reading.outputs),
     needs: sumFlows(reading.inputs.filter(({ kind }) => kind !== 'drills')),
-    rough: doubts.some(({ kind }) => roughKinds.has(kind)),
+    rough: isRough(analysis),
     bottlenecks: analysis.bottlenecks.map((entry) => ({
       kind: entry.kind, item: entry.itemId, products: [...entry.productIds], at: tilesOf(entry.entityIds), message: bottleneckText(entry)
     })),
@@ -225,7 +173,7 @@ function resultOf({ label, blueprint }: SiteBlueprint, place: Pick<BlueprintAnal
     outputs: reading.outputs.map(({ kind, tx, ty, amounts }) => ({ kind, tile: { x: tx, y: ty }, flows: amounts.map(flowOf) })),
     totals: reading.totals.filter(({ made, used }) => made > 0 || used > 0).map(({ itemId, made, used }) => ({ item: itemId, madePerSecond: made, usedPerSecond: used })),
     power: { needsMW: power.needsMW, givesMW: power.givesMW },
-    doubts: doubts.map(({ kind, count }) => ({ kind, count, message: doubtText[kind](count, [...unknown.keys()]) })),
+    doubts: doubtsOf(analysis),
     unknown: Object.fromEntries(unknown)
   };
 }
@@ -242,19 +190,3 @@ function bottleneckText({ kind, itemId: item, productIds, entityIds: { length: c
     case 'exit': return `${products}: the finished product does not leave fast enough.`;
   }
 }
-
-/** More names of mods than this say nothing new. */
-const mostNames = 4;
-const doubtText: Readonly<Record<AnalysisDoubt['kind'], (count: number, unknown: readonly string[]) => string>> = {
-  unknown: (count, names) => `Unknown entities, probably of mods: ${count} (${names.slice(0, mostNames).join(', ')}${names.length > mostNames ? ', …' : ''}). They are not counted in.`,
-  uncertain: (count) => `Machines behind an input nobody has named: ${count}. Their numbers are not final.`,
-  unsettled: () => 'The flows never quite level out, so the numbers are approximate.',
-  circuits: (count) => `Buildings switched by circuits: ${count}. They are taken for always on, with the recipe and filters they have now.`,
-  mixed: (count) => `Belt tiles with three or more items on a lane: ${count}. In the game such a belt may jam; the calculation does not see it.`,
-  recyclers: (count) => `Recyclers with a mixed stream: ${count}. They are taken to share their time evenly between the items, so what comes after them is approximate.`,
-  spoilage: (count) => `Kinds of items that spoil: ${count}. They are taken for fresh.`,
-  loops: (count) => `Machines that need their own product, as in Kovarex enrichment: ${count}. They are taken for started. A loop through several machines may read too low, or as standing still.`,
-  full: (count) => `Machines with a product that nothing takes out: ${count}. In the game they stop when they are full; here somebody is expected to empty them.`,
-  ground: (count) => `Drills or pumpjacks on an unknown field: ${count}. The blueprint does not tell what they bring.`,
-  quality: (count) => `Machines with quality modules or quality recipes: ${count}. Items of better quality are counted as ordinary ones.`
-};

@@ -93,6 +93,16 @@ describe('analysis page', () => {
     expect(screen.getByRole('tab', { name: 'Blueprint' }).getAttribute('aria-selected')).toBe('true');
   });
 
+  it('shows entities of a mod whose names every object knows', { timeout: 30_000 }, async () => {
+    open();
+    paste(encodeBlueprintJson(blueprintOf('Odd', [...furnace.blueprint.entities, entity('constructor', 9.5, 0.5), entity('__proto__', 11.5, 0.5), entity('assembling-machine-2', 15.5, 3.5, { recipe: 'constructor' })])));
+    expect(await screen.findByText(/^Unknown entities, probably of mods: 2 \(constructor, __proto__\)/, {}, slow)).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'Machines' }));
+    expect(screen.getByRole('row', { name: /^Constructor 1 × Assembling machine 2/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'Materials' }));
+    expect(screen.getByText('17 × 7 tiles')).toBeTruthy();
+  });
+
   it('marks its guesses and counts in the answer of the player', { timeout: 30_000 }, async () => {
     open();
     paste(encodeBlueprintJson(furnace));

@@ -500,7 +500,7 @@ export class BlueprintCodec {
 
   /** Ordinary buildings use cardinal directions. Rail and signal directions bypass this conversion. */
   static directionFromFactorio(dir?: number): CardinalDir {
-    const cardinal = FACTORIO_2_0_TO_DIR[dir ?? 0];
+    const cardinal = typeof (dir ?? 0) === 'number' ? FACTORIO_2_0_TO_DIR[dir ?? 0] : undefined;
     if (!cardinal) throw new Error(`Factorio direction ${String(dir)} is not N, E, S or W`);
     return cardinal;
   }

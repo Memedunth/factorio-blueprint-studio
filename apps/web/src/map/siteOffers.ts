@@ -161,7 +161,7 @@ export function blockMaterials(parts: Blueprints, already: ReadonlySet<string>, 
   for (const { entity: { name, items }, key } of placesOf(parts)) {
     if (already.has(key) || seen.has(key)) continue;
     seen.add(key);
-    const rails = railPieces[name];
+    const rails = Object.hasOwn(railPieces, name) ? railPieces[name] : undefined;
     const item = placing.get(rails ? 'straight-rail' : name);
     if (item) add(item, rails ?? 1);
     if (!Array.isArray(items)) continue;

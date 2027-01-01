@@ -103,6 +103,9 @@ describe('mcp server process', () => {
     expect(checked.content[0]!.text).toContain('0 errors, 0 warnings');
     expect((await mcp.call('describe_blueprint', { blueprint })).content[0]!.text).toContain('iron-gear-wheel in');
     expect((await mcp.call('analyse_blueprint', { blueprint })).content[0]!.text).toMatch(/Makes 2(\.\d+)? iron-gear-wheel\/s/);
+    const raised = await mcp.call('upgrade_blueprint', { blueprint, levels: { belts: 'fast-transport-belt' } });
+    expect(raised.content[0]!.text).toContain('x fast-transport-belt');
+    expect((await mcp.call('describe_blueprint', { blueprint: raised.content[1]!.text })).content[0]!.text).not.toMatch(/\d transport-belt/);
   }, 60_000);
 
   it('survives malformed input and says what was wrong', async () => {

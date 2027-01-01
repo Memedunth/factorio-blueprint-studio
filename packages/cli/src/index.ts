@@ -4,7 +4,7 @@ import {
   freshnessIssues, NoOverlapRule, PowerCoverageRule, renderGridToAscii, ValidationPipeline
 } from '@fbs/engine';
 import type { FactorioBlueprintDTO } from '@fbs/engine';
-import type { BlueprintInsertPlan, ExportArtifact, PipelineTrace, ProductionIntent, ProductionNode, SpatialBlueprintIR } from '@fbs/ir';
+import type { ExportArtifact, PipelineTrace, ProductionIntent, ProductionNode, SpatialBlueprintIR } from '@fbs/ir';
 import { catalogOf, requestableItems, selectableRecipes } from './catalog.js';
 import { intentOf } from './intent.js';
 import { BlueprintError } from './request.js';
@@ -17,6 +17,10 @@ export type {
   AnalysedBottleneck, AnalysedDoubt, AnalysedInput, AnalysedMachines, AnalysedOutput, AnalysisOptions, AnalysisTile, BlueprintAnalysis,
   InputAnswer, MachineState
 } from './analysis.js';
+export { upgradeBlueprint } from './upgrade.js';
+export type {
+  BlueprintUpgrade, UpgradeGroup, UpgradeLimit, UpgradeOptions, UpgradePart, UpgradeRaise, UpgradeRate, UpgradeRefusal, UpgradeStep
+} from './upgrade.js';
 export type {
   BeaconDensity, Belt, BeltStackSize, BlueprintRequest, Issue, Layout, ModulePreset, OptimizationProfile, Target
 } from './request.js';
@@ -164,7 +168,6 @@ export function decodeBlueprint(blueprint: string): object {
   return json;
 }
 
-
 export interface BlueprintSummary {
   label: string;
   /** Entities by name, the most frequent first. */
@@ -204,11 +207,17 @@ export function summarizeBlueprint(blueprint: string): BlueprintSummary[] {
   });
 }
 
+const numberIn = (value: unknown, otherwise: number) => (typeof value === 'number' ? value : otherwise);
+
 /** Since version 2.0 a list of stacks with their slots, before it the counts by name. */
 function itemsIn(items: unknown): Array<readonly [string, number]> {
   if (!Array.isArray(items)) return Object.entries(items ?? {}).filter((entry): entry is [string, number] => typeof entry[1] === 'number');
-  return (items as BlueprintInsertPlan[]).flatMap(({ id, items: { in_inventory: slots = [], grid_count: grid = 0 } = {} }) =>
-    id?.name ? [[id.name, slots.reduce((sum, { count = 1 }) => sum + count, grid)] as const] : []);
+  return items.flatMap((plan) => {
+    if (!isObject(plan) || !isObject(plan.id) || typeof plan.id.name !== 'string') return [];
+    const { in_inventory: slots, grid_count: grid } = (plan.items ?? {}) as Fields;
+    const counts = Array.isArray(slots) ? slots.filter(isObject).map(({ count }) => numberIn(count, 1)) : [];
+    return [[plan.id.name, counts.reduce((sum, count) => sum + count, numberIn(grid, 0))] as const];
+  });
 }
 
 function blueprintsOf(text: string): FactorioBlueprintDTO[] {
@@ -216,6 +225,8 @@ function blueprintsOf(text: string): FactorioBlueprintDTO[] {
   if (!found.length) throw new BlueprintError('The string holds no blueprint.');
   return found;
 }
+
+const damaged = 'The blueprint in the string is damaged.';
 
 type Fields = Record<string, unknown>;
 const isObject = (value: unknown): value is Fields => typeof value === 'object' && value !== null;
@@ -227,7 +238,7 @@ function blueprintsIn(dto: unknown): FactorioBlueprintDTO[] {
   if (!isObject(blueprint)) return inside;
   // The game leaves out empty lists: a blueprint of floor tiles has no entities.
   const { entities = [], tiles = [] } = blueprint;
-  if (![entities, tiles].every((things) => Array.isArray(things) && things.every(isPlaced))) throw new BlueprintError('The blueprint in the string is damaged.');
+  if (![entities, tiles].every((things) => Array.isArray(things) && things.every(isPlaced))) throw new BlueprintError(damaged);
   return [{ blueprint: { ...blueprint, entities } } as FactorioBlueprintDTO, ...inside];
 }
 
@@ -263,15 +274,16 @@ export async function checkBlueprint(blueprint: string, { spaceAge = false } = {
   // A space platform powers everything on it without poles.
   const onPlatform = new ValidationPipeline(geometry);
   return dtos.map((dto) => {
-    let spatial: SpatialBlueprintIR;
     try {
-      spatial = fromCorner(codec.fromDto(dto, catalog));
+      const spatial = fromCorner(codec.fromDto(dto, catalog));
+      return {
+        label: spatial.label, width: spatial.width, height: spatial.height, entities: spatial.entities.length,
+        ascii: renderGridToAscii(spatial, catalog), issues: (isPlatform(spatial) ? onPlatform : onGround).run(spatial, catalog).map(issueOf)
+      };
     } catch (error) {
+      // A field of another shape than the game writes: the words of JavaScript about it help nobody.
+      if (error instanceof TypeError) throw new BlueprintError(damaged);
       throw new BlueprintError(`${error instanceof Error ? error.message : String(error)}${spaceAge ? '' : ' (a Space Age blueprint needs the spaceAge option)'}`);
     }
-    return {
-      label: spatial.label, width: spatial.width, height: spatial.height, entities: spatial.entities.length,
-      ascii: renderGridToAscii(spatial, catalog), issues: (isPlatform(spatial) ? onPlatform : onGround).run(spatial, catalog).map(issueOf)
-    };
   });
 }

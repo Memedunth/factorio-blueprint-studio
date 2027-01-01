@@ -1,7 +1,7 @@
 import { getRotatedSize, VanillaCatalog } from '@fbs/data';
 import type { CardinalDir, PlacedEntity, SpatialBlueprintIR } from '@fbs/ir';
 import {
-  beltVariant, Canvas2DRenderer, detailLevel, pipeVariant, SpatialIndex, SpriteSkin
+  beltVariant, Canvas2DRenderer, detailLevel, floorColorOf, pipeVariant, SpatialIndex, SpriteSkin
 } from '@fbs/renderer';
 import type { DrawEntity, EntityHover, GameGraphicsManifest } from '@fbs/renderer';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -135,6 +135,22 @@ describe('game skin', () => {
     const sources = vi.mocked(ctx.drawImage).mock.calls.map((call) => [call[1], call[6]]);
     // A straight belt, start on the tile behind (y + 1) and end on the tile ahead (y − 1).
     expect(sources).toEqual([[0, 3], [128, 4], [192, 2]]);
+  });
+
+  it('takes names that every object knows for names the atlas does not have', () => {
+    const skin = new SpriteSkin(manifest, [{} as CanvasImageSource]);
+    const odd = { ...belt(0, 0, 'N', 1), prototypeId: 'constructor', recipeId: 'constructor', splitterFilterItemId: '__proto__', width: 3, height: 3 };
+    const unknown = { ...odd, prototypeId: 'some-mod-machine' };
+    const painted = (entity: DrawEntity) => {
+      const ctx = { fillStyle: '', drawImage: vi.fn(), beginPath: vi.fn(), arc: vi.fn(), fill: vi.fn(), fillRect: vi.fn(), strokeRect: vi.fn(), moveTo: vi.fn(), lineTo: vi.fn(), stroke: vi.fn(), closePath: vi.fn(), save: vi.fn(), restore: vi.fn(), translate: vi.fn(), rotate: vi.fn() };
+      const frame = { level: 'near' as const, pxPerTile: 64, devicePxPerTile: 64 };
+      skin.prepare([entity], lookupOf([entity]));
+      skin.drawObject(ctx as never, entity, frame);
+      skin.drawOverlay(ctx as never, entity, frame);
+      return [ctx.fillRect.mock.calls.length, ctx.drawImage.mock.calls.length, ctx.arc.mock.calls.length, skin.mapColor(entity)];
+    };
+    expect(painted(odd)).toEqual(painted(unknown));
+    expect(floorColorOf('constructor')).toBe(floorColorOf('some-mod-floor'));
   });
 });
 

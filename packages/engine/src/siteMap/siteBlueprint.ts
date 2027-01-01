@@ -54,13 +54,15 @@ export class SiteBlueprintError extends Error {
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 const isPoint = (value: unknown): value is Point => isObject(value) && Number.isFinite(value.x) && Number.isFinite(value.y);
+const isTurn = (value: unknown) => value === undefined || value === null || Number.isFinite(value);
 
 /** Major version of the game that wrote a blueprint: the highest of its four 16-bit fields. */
 const majorVersion = (version: unknown) => typeof version === 'number' ? Math.floor(version / 2 ** 48) : 0;
 
 function isReadable({ entities, tiles }: Record<string, unknown>): boolean {
   const lists = [entities, tiles].map((list) => list === undefined || list === null ? [] : list);
-  return lists.every((list) => Array.isArray(list) && list.every((entry) => isObject(entry) && typeof entry.name === 'string' && isPoint(entry.position)));
+  return lists.every((list) => Array.isArray(list) && list.every((entry) => isObject(entry) && typeof entry.name === 'string' && isPoint(entry.position)
+    && isTurn(entry.direction) && isTurn(entry.orientation)));
 }
 
 /**

@@ -1,4 +1,7 @@
-import type { AnalysedInput, BlueprintAnalysis, BlueprintCheck, BlueprintResult, BlueprintSummary, Flow, Issue, MachineState, RecipeInfo } from './index.js';
+import type {
+  AnalysedInput, BlueprintAnalysis, BlueprintCheck, BlueprintResult, BlueprintSummary, BlueprintUpgrade, Flow, Issue, MachineState, RecipeInfo, UpgradePart,
+  UpgradeRaise, UpgradeRefusal
+} from './index.js';
 
 export const issueLine = ({ severity, code, message, tile }: Issue) => `${severity} ${code}${tile ? ` at ${tile.x},${tile.y}` : ''}: ${message}`;
 
@@ -7,7 +10,7 @@ export function capped(lines: readonly string[], most: number): string[] {
   return lines.length <= most ? [...lines] : [...lines.slice(0, most), `… and ${lines.length - most} more`];
 }
 
-const short = (value: number) => Number(value.toFixed(3));
+export const short = (value: number) => Number(value.toFixed(3));
 const counts = (things: Record<string, number>) => Object.entries(things).map(([name, count]) => `${count} ${name}`).join(', ');
 
 /** What was built, without the drawing and the warnings. */
@@ -86,10 +89,13 @@ function productsLine({ products, rough, machines }: BlueprintAnalysis): string 
   return machines.every(({ states }) => states['unknown-ground']) ? 'What comes out depends on the field under it' : 'As it stands, nothing comes out';
 }
 
+const sectionOf = (most: number) => (title: string, lines: readonly string[]) =>
+  (lines.length ? [`  ${title}:`, ...capped(lines, most).map((line) => `    ${line}`)] : []);
+
 /** `most`: lines of one list; the rest is counted. */
 export function analysisLines(analysis: BlueprintAnalysis, most = Infinity): string[] {
   const { page, pages, label, width, height, entities, needs, bottlenecks, machines, inputs, outputs, totals, power, doubts } = analysis;
-  const section = (title: string, lines: readonly string[]) => (lines.length ? [`  ${title}:`, ...capped(lines, most).map((line) => `    ${line}`)] : []);
+  const section = sectionOf(most);
   return [
     `${label || 'Blueprint'}${pages > 1 ? ` (page ${page} of ${pages})` : ''}: ${width} x ${height} tiles, ${entities} entities`,
     `  ${productsLine(analysis)}`,
@@ -110,3 +116,36 @@ export function analysisLines(analysis: BlueprintAnalysis, most = Infinity): str
 /** Under every analysis for people: the numbers look more exact than they are. */
 export const analysisNote = 'A calculation with steady flows, not a run of the game: belts at the edge are taken for full, chests at the end for emptied; research '
   + 'bonuses and power shortages are left out.';
+
+const raiseText = ({ count, from, to }: UpgradeRaise) => `${count} x ${from} -> ${to}`;
+const partText = ({ item, quality, count }: UpgradePart) => `${count} x ${item}${quality ? ` (${quality})` : ''}`;
+/** Tiles named for one reason, as on the site. */
+const mostTiles = 6;
+
+function refusalLine({ message, at, ...raise }: UpgradeRefusal): string {
+  const tiles = at.slice(0, mostTiles).map(({ x, y, meets }) => `${x},${y}${meets ? ` (meets ${meets.x},${meets.y})` : ''}`);
+  return `${raiseText(raise)}: ${message} At ${tiles.join('; ')}${at.length > mostTiles ? ` and ${at.length - mostTiles} more` : ''}`;
+}
+
+/** What an upgrade gives, without the string. `most`: lines of one list; the rest is counted. */
+export function upgradeLines(upgrade: BlueprintUpgrade, most = Infinity): string[] {
+  const { page, pages, label, changed, message, limitMessage, warnings, rates, steps, add, free, extraPowerMW, refusals, doubts } = upgrade;
+  const section = sectionOf(most);
+  return [
+    `${label || 'Blueprint'}${pages > 1 ? ` (page ${page} of ${pages})` : ''}: ${changed ? `${changed} building${changed > 1 ? 's' : ''} replaced` : 'nothing is replaced'}`,
+    `  ${message}`,
+    ...(limitMessage ? [`  ${limitMessage}`] : []),
+    ...warnings.map((warning) => `  Warning: ${warning}`),
+    ...section('What leaves the blueprint', rates.length > 1 ? rates.map(({ item, beforePerSecond, afterPerSecond }) => `${item}: ${short(beforePerSecond)} -> ${short(afterPerSecond)}/s`) : []),
+    ...section('In this order', steps.length > 1 ? steps.map(({ raises, ratePerSecond }) => `${raises.map(raiseText).join(', ')}: ${short(ratePerSecond)}/s`) : []),
+    ...section('Parts to put in', add.map(partText)),
+    ...section('You get back', free.map(partText)),
+    ...(changed ? [`  Electricity: ${extraPowerMW > 0 ? '+' : ''}${short(extraPowerMW)} MW with all machines at once`] : []),
+    ...section('What stays as it is, and why', refusals.map(refusalLine)),
+    ...section('Doubts', doubts.map(({ message: doubt }) => doubt))
+  ];
+}
+
+/** Under every upgrade for people. */
+export const upgradeNote = 'A calculation with steady flows, not a run of the game; a difference of a few percent is within its error. Belts from outside bring no '
+  + 'more than before unless they are counted as raised too. Only names of buildings change: wires, modules and settings stay.';

@@ -36,6 +36,14 @@ describe('library', () => {
     for (const text of ['iron-plate', '30 iron-plate', '-1 iron-plate/s', '30 iron plate/s']) expect(() => parseTarget(text)).toThrow(TypeError);
   });
 
+  it('ships the types of everything it exports', () => {
+    const read = (name: string) => readFileSync(`${import.meta.dirname}/../../packages/cli/${name}`, 'utf8');
+    const { files } = JSON.parse(read('package.json')) as { files: string[] };
+    const sources = [...read('src/index.ts').matchAll(/^(?:export|\}) .*from '\.\/([\w]+)\.js';$/gm)].map(([, name]) => name);
+    expect(sources).toContain('upgrade');
+    for (const name of new Set(sources)) expect(files).toContain(`dist/${name}.d.ts`);
+  });
+
   it('offers the same items as the site', async () => {
     expect(new Set(await listItems())).toEqual(new Set(catalogItems.map(({ id }) => id)));
   });
@@ -230,6 +238,23 @@ describe('strings from elsewhere', () => {
     expect(summarizeBlueprint(encodeBlueprintJson({ blueprint: { entities } }))).toMatchObject([{
       items: { 'speed-module': 2 }, recipes: [{ recipe: 'iron-gear-wheel', machine: 'assembling-machine-2' }, { recipe: 'odd recipe', machine: 'my big machine' }]
     }]);
+  });
+
+  it('calls fields of a wrong shape damaged and names an unknown recipe, without words of JavaScript', async () => {
+    const machine = { entity_number: 1, name: 'assembling-machine-2', position: { x: 1.5, y: 1.5 }, recipe: 'iron-gear-wheel' };
+    const textOf = (more: object, fields = {}) => encodeBlueprintJson({ blueprint: { version: 562954250027018, entities: [{ ...machine, ...more }], ...fields } });
+    for (const fields of [{ wires: 1 }, { wires: [null] }, { schedules: 'x' }, { 'position-relative-to-grid': null, 'snap-to-grid': { x: 3, y: 3 } }]) {
+      await expect(checkBlueprint(textOf({}, fields))).rejects.toThrow(new BlueprintError('The blueprint in the string is damaged.'));
+    }
+    // Both are in strings of players with mods.
+    const fed = [{ name: 'transport-belt', position: { x: 1.5, y: -1.5 } }, { name: 'inserter', position: { x: 1.5, y: -0.5 } }, { ...machine, recipe: 'my-mod-thing' },
+      { name: 'inserter', position: { x: 1.5, y: 3.5 } }, { name: 'transport-belt', position: { x: 1.5, y: 4.5 } }];
+    await expect(checkBlueprint(textOf({}, { entities: fed.map((entity, index) => ({ ...entity, entity_number: index + 1 })) }))).rejects.toThrow(new BlueprintError('Unknown recipe: my-mod-thing (a Space Age blueprint needs the spaceAge option)'));
+    await expect(checkBlueprint(textOf({ quality: 'my-mod-quality' }))).rejects.toThrow(BlueprintError);
+    const module = (items: unknown) => textOf({ items: [{ id: { name: 'speed-module' }, items }, null] });
+    for (const [items, count] of [[{ in_inventory: null }, 0], [{ in_inventory: [null, { stack: 1 }] }, 1], [null, 0], [{ grid_count: 2 }, 2]] as const) {
+      expect(summarizeBlueprint(module(items))[0]!.items).toEqual({ 'speed-module': count });
+    }
   });
 
   it('reads a blueprint that has only floor tiles', async () => {
