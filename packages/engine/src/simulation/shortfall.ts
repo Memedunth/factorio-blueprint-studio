@@ -38,8 +38,11 @@ export interface Shortfall {
   causeItemId: string;
 }
 
-/** Walks from the product that falls short the most to its makers, to what they wait for, and so on up. */
-export function traceShortfall(report: Pick<FactoryReport, 'outputs' | 'ports' | 'machines'>, catalog: IGameDataCatalog): Shortfall | undefined {
+/**
+ * Walks from the product that falls short the most to its makers, to what they wait for, and so on up. Without a plan
+ * (a pasted blueprint) machines are measured against their full speed: makers that reach it are too few, not badly connected.
+ */
+export function traceShortfall(report: Pick<FactoryReport, 'outputs' | 'ports' | 'machines'>, catalog: IGameDataCatalog, hasPlan = true): Shortfall | undefined {
   const short = report.outputs.filter(({ planned, rate }) => planned > 0 && rate < planned * shortShare)
     .sort((a, b) => a.rate / a.planned - b.rate / b.planned || (a.itemId < b.itemId ? -1 : 1))[0];
   if (!short) return undefined;
@@ -68,7 +71,7 @@ export function traceShortfall(report: Pick<FactoryReport, 'outputs' | 'ports' |
     const waited = new Map<string, number>();
     for (const { waits } of machines) for (const wait of waits) waited.set(wait.reason, (waited.get(wait.reason) ?? 0) + wait.share);
     const [reason, total] = [...waited].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0] ?? ['', 0];
-    if (made >= shortShare && itemId !== short.itemId) return end('transport');
+    if (hasPlan && made >= shortShare && itemId !== short.itemId) return end('transport');
     if (total < idleShare * machines.length) return end('capacity');
     if (reason === 'output') return end('transport');
     if (reason === 'circuit') return end('circuit');

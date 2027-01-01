@@ -170,7 +170,7 @@ export function simulateFactory(bp: SpatialBlueprintIR, catalog: IGameDataCatalo
     seconds: clock.now / TPS, measuredSeconds, settled, complete, events: clock.events, outputs, ports, machines: reports,
     belts: new Map([...world.belts].map(([id, segment]) => [id, flows[index.get(segment)!]!]))
   };
-  const shortfall = measured ? traceShortfall(report, catalog) : undefined;
+  const shortfall = measured ? traceShortfall(report, catalog, validationDomains(bp).some(({ production }) => production?.length)) : undefined;
   return shortfall ? { ...report, shortfall } : report;
 }
 

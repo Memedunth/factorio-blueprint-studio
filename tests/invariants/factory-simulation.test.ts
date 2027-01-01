@@ -7,6 +7,7 @@ import type { FactoryReport, FactorySimulationOptions } from '@fbs/engine';
 import type { PlacedEntity, ProductionIntent, SpatialBlueprintIR } from '@fbs/ir';
 import { SCENARIOS } from '../../tools/ingame-verify/src/scenarios';
 import { recordedCases } from '../../tools/simulate/src/recorded';
+import { exampleBlueprint } from '../../apps/web/src/blueprint/exampleBlueprint';
 import { reportText } from '../../tools/simulate/src/text';
 
 /**
@@ -210,6 +211,12 @@ describe('the report', () => {
     const { outputs, shortfall } = simulateFactory(blueprint, catalog, { supply: 'unlimited', ports, maxSeconds: 1_200 });
     expect(outputs).toMatchObject([{ itemId: 'rocket-part', rate: 0 }]);
     expect(shortfall).toMatchObject({ itemId: 'rocket-part', cause: 'supply' });
+  });
+
+  it('makers of a pasted blueprint at full speed are too few, not badly connected', () => {
+    const { blueprint, ports } = paste(exampleBlueprint);
+    const { shortfall } = simulateFactory(blueprint, catalog, { supply: 'unlimited', ports });
+    expect(shortfall).toMatchObject({ itemId: 'electronic-circuit', cause: 'capacity', causeItemId: 'copper-cable' });
   });
 
   it('a pasted string gives the same flows as the blueprint it was made from', () => {
