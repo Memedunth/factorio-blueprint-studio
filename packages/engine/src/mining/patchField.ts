@@ -18,7 +18,7 @@ export interface PatchFieldRequest extends FieldOptions {
 const sideAfter = ['S', 'W', 'N', 'E'] as const satisfies readonly CardinalDir[];
 
 export interface PatchField extends Omit<MiningField, 'oreArea'> {
-  /** Quarter turns clockwise the blueprint needs: its belts run south, those on the map where the patch suits them best. */
+  /** Quarter turns clockwise the blueprint needs on the map: in the blueprint itself the belts run south. */
   turns: number;
   /** Map tile of the top-left corner of the turned blueprint. */
   origin: { tx: number; ty: number };
