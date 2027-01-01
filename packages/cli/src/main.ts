@@ -1,25 +1,51 @@
 import { parseArgs } from 'node:util';
-import { BlueprintError, checkBlueprint, decodeBlueprint, generateBlueprint, listItems, parseTarget } from './index.js';
-import type { Belt, Issue, Layout } from './index.js';
+import { similar } from './catalog.js';
+import {
+  BlueprintError, checkBlueprint, decodeBlueprint, generateBlueprint, listItems, listRecipes, parseTarget, summarizeBlueprint
+} from './index.js';
+import type { BeaconDensity, Belt, BeltStackSize, BlueprintRequest, Layout, ModulePreset, OptimizationProfile } from './index.js';
+import { checkLine, issueLine, recipeLine, resultLines, summaryLines } from './report.js';
 
 export const usage = `Turn a production goal into a Factorio blueprint string.
 
 Usage:
   factorio-blueprint-studio "<rate> <item>/<s|min>" [more goals] [options]
-  factorio-blueprint-studio check  <blueprint string | - >
-  factorio-blueprint-studio decode <blueprint string | - >
-  factorio-blueprint-studio items  [part of a name]
+  factorio-blueprint-studio check    <blueprint string | - >   check the geometry
+  factorio-blueprint-studio describe <blueprint string | - >   count what is inside
+  factorio-blueprint-studio decode   <blueprint string | - >   print the JSON inside
+  factorio-blueprint-studio items    [part of a name]
+  factorio-blueprint-studio recipes  [part of a name]
+  factorio-blueprint-studio mcp                                tools for AI assistants (MCP server on stdin and stdout)
 
-Options:
+Factory:
   --layout <single|bus|workshops>   one compact factory (default), a main bus, or a book of blocks to connect
   --belt <yellow|red|blue|turbo>    belt tier (default yellow)
-  --machine <id>                    prefer this machine; may be repeated
+  --machine <id>                    prefer this machine
+  --modules <none|prod-only|beaconed-t3>
+                                    productivity modules, or tier 3 modules and beacons (default none)
+  --beacons <auto|1|4|8>            beacons around each machine with beaconed-t3 (default auto)
+  --profile <compact|cheap|ups>     small area (default), few materials, or few entities to update
+  --supply <item>                   this item arrives ready-made
+  --snap-to-grid                    give the blueprint a grid, so that copies fit together
+
+Research:
+  --science <packs|none>            science packs you already make: use only what they unlock (default everything)
+  --enable-recipe <id>              also consider this recipe, for example basic-oil-processing
+  --disable-recipe <id>             never use this recipe
+
+Space Age:
   --space-age                       use Space Age recipes and machines
   --surface <id>                    nauvis, vulcanus, gleba, fulgora, aquilo or space-platform; implies --space-age
-  --ascii                           also draw the layout
-  --json                            print the whole result as JSON
-  -h, --help                        show this text
+  --technology <id>=<level>         researched level of a technology that raises recipe productivity
+  --stack <1|2|3|4>                 height of item stacks on belts (default: higher only where it is needed)
 
+Output:
+  --ascii                           also draw the layout
+  --json                            print the result as JSON (not for decode, which always does)
+  -h, --help                        show this text
+  --version                         show the version
+
+Options that name things may be repeated or take a list: --supply iron-plate,copper-plate
 The blueprint string goes to stdout, everything else to stderr. "-" reads the string from stdin.
 
 Example:
@@ -29,6 +55,9 @@ export interface Io {
   out: (text: string) => void;
   err: (text: string) => void;
   stdin: () => Promise<string>;
+  version: string;
+  /** Serves MCP until stdin ends and returns the exit code. */
+  serveMcp: () => Promise<number>;
 }
 
 /** Runs one command and returns the exit code: 0 done, 1 cannot be built or has errors, 2 wrong usage. */
@@ -38,7 +67,7 @@ export async function main(argv: readonly string[], io: Io): Promise<number> {
   } catch (error) {
     if (error instanceof BlueprintError) {
       io.err(`Error: ${error.message}`);
-      for (const issue of error.issues) if (issue.message !== error.message) io.err(lineOf(issue));
+      for (const issue of error.issues) if (issue.message !== error.message) io.err(issueLine(issue));
       return 1;
     }
     if (error instanceof TypeError) {
@@ -49,78 +78,129 @@ export async function main(argv: readonly string[], io: Io): Promise<number> {
   }
 }
 
+const list = { type: 'string', multiple: true } as const;
+const options = {
+  layout: { type: 'string' }, belt: { type: 'string' }, machine: list, modules: { type: 'string' }, beacons: { type: 'string' },
+  profile: { type: 'string' }, supply: list, 'snap-to-grid': { type: 'boolean' }, science: list, 'enable-recipe': list,
+  'disable-recipe': list, 'space-age': { type: 'boolean' }, surface: { type: 'string' }, technology: list, stack: { type: 'string' },
+  ascii: { type: 'boolean' }, json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, version: { type: 'boolean' }
+} as const;
+type Values = ReturnType<typeof parseArgs<typeof options>>['values'];
+
+const names = (values: readonly string[]) => values.flatMap((value) => value.split(',')).map((value) => value.trim()).filter(Boolean);
+
+/** Words stay as they are: the library refuses them together with the known values. */
+const numberOr = (value: string) => (/^\d+$/.test(value) ? Number(value) : value);
+
+function technologyLevels(values: readonly string[]): Record<string, number> {
+  return Object.fromEntries(names(values).map((value) => {
+    const match = /^([a-z0-9-]+)=(\d+)$/.exec(value);
+    if (!match) throw new TypeError(`Cannot read the technology "${value}". Write it as steel-plate-productivity=3.`);
+    return [match[1]!, Number(match[2])];
+  }));
+}
+
+function sciencePacks(values: readonly string[]): string[] {
+  const packs = names(values);
+  // An empty shell variable must not mean a game without research.
+  if (!packs.length) throw new TypeError('--science needs science packs, or "none".');
+  return packs.length === 1 && packs[0] === 'none' ? [] : packs;
+}
+
+/** The library checks the values, so that its callers get the same messages. */
+function requestOf(goals: readonly string[], values: Values, spaceAge: boolean): BlueprintRequest {
+  return {
+    targets: goals.map(parseTarget), spaceAge,
+    ...(values.layout !== undefined && { layout: values.layout as Layout }),
+    ...(values.belt !== undefined && { belt: values.belt as Belt }),
+    ...(values.machine && { machines: names(values.machine) }),
+    ...(values.modules !== undefined && { modulePreset: values.modules as ModulePreset }),
+    ...(values.beacons !== undefined && { beaconDensity: numberOr(values.beacons) as BeaconDensity }),
+    ...(values.profile !== undefined && { optimizationProfile: values.profile as OptimizationProfile }),
+    ...(values.supply && { suppliedItems: names(values.supply) }),
+    ...(values['snap-to-grid'] && { snapToGrid: true }),
+    ...(values.science && { sciencePacks: sciencePacks(values.science) }),
+    ...(values['enable-recipe'] && { enabledRecipes: names(values['enable-recipe']) }),
+    ...(values['disable-recipe'] && { disabledRecipes: names(values['disable-recipe']) }),
+    ...(values.surface !== undefined && { surface: values.surface }),
+    ...(values.technology && { technologyLevels: technologyLevels(values.technology) }),
+    ...(values.stack !== undefined && { beltStackSize: numberOr(values.stack) as BeltStackSize })
+  };
+}
+
+const commands = ['check', 'describe', 'decode', 'items', 'recipes', 'mcp'];
+
 async function run(argv: readonly string[], io: Io): Promise<number> {
-  const { values, positionals } = parseArgs({
-    args: [...argv], allowPositionals: true,
-    options: {
-      layout: { type: 'string' }, belt: { type: 'string' }, machine: { type: 'string', multiple: true },
-      'space-age': { type: 'boolean' }, surface: { type: 'string' }, ascii: { type: 'boolean' }, json: { type: 'boolean' },
-      help: { type: 'boolean', short: 'h' }
-    }
-  });
+  const { values, positionals } = parseArgs({ args: [...argv], allowPositionals: true, options });
   if (values.help) {
     io.out(usage);
+    return 0;
+  }
+  if (values.version) {
+    io.out(io.version);
     return 0;
   }
   const spaceAge = values['space-age'] ?? values.surface !== undefined;
   const [command, argument] = positionals;
   if (command === undefined) throw new TypeError('No goal given.');
-  if (command === 'items') {
-    io.out((await listItems({ spaceAge })).filter((id) => id.includes(argument ?? '')).join('\n'));
-    return 0;
+  if (command === 'mcp') {
+    if (argv.length > 1) throw new TypeError('"mcp" takes no options: every request brings its own.');
+    return io.serveMcp();
   }
-  if (command === 'check' || command === 'decode') {
+  if (command === 'items' || command === 'recipes') {
+    if (positionals.length > 2) throw new TypeError(`"${command}" takes one part of a name, for example: ${command} iron-plate`);
+    return command === 'items' ? items(argument ?? '', spaceAge, values, io) : recipes(argument ?? '', spaceAge, values, io);
+  }
+  if (command === 'check' || command === 'describe' || command === 'decode') {
     if (argument === undefined) throw new TypeError(`"${command}" needs a blueprint string, or - for stdin.`);
     const text = argument === '-' ? await io.stdin() : argument;
-    return command === 'check' ? await check(text, spaceAge, values, io) : decode(text, io);
+    if (command === 'check') return check(text, spaceAge, values, io);
+    if (command === 'describe') return describe(text, values, io);
+    io.out(JSON.stringify(decodeBlueprint(text), null, 2));
+    return 0;
+  }
+  if (/^[a-z]+$/.test(command)) {
+    const near = similar(command, commands, 1);
+    throw new TypeError(`Unknown command "${command}".${near.length ? ` Did you mean "${near[0]}"?` : ` Known: ${commands.join(', ')}.`}`);
   }
 
-  const result = await generateBlueprint({
-    targets: positionals.map(parseTarget), spaceAge,
-    ...(values.layout !== undefined && { layout: values.layout as Layout }),
-    ...(values.belt !== undefined && { belt: values.belt as Belt }),
-    ...(values.machine && { machines: values.machine }),
-    ...(values.surface !== undefined && { surface: values.surface })
-  });
+  const result = await generateBlueprint(requestOf(positionals, values, spaceAge));
   if (values.json) {
     io.out(JSON.stringify(result, null, 2));
     return 0;
   }
-  for (const { recipe, machine, count } of result.machines) io.err(`${count} x ${machine}: ${recipe}`);
-  if (result.inputs.length) io.err(`Needs ${result.inputs.map(({ item, ratePerSecond }) => `${Number(ratePerSecond.toFixed(3))} ${item}/s`).join(', ')}`);
-  for (const { label, width, height, entities, ascii } of result.parts) {
-    io.err(`${label}: ${width} x ${height} tiles, ${entities} entities`);
-    if (values.ascii) io.err(`${ascii}\n`);
-  }
-  for (const issue of result.warnings) io.err(lineOf(issue));
+  for (const line of resultLines(result)) io.err(line);
+  if (values.ascii) for (const { label, ascii } of result.parts) io.err(`${label}\n${ascii}\n`);
+  for (const issue of result.warnings) io.err(issueLine(issue));
   io.out(result.blueprint);
   return 0;
 }
 
-const lineOf = ({ severity, code, message, tile }: Issue) => `${severity} ${code}${tile ? ` at ${tile.x},${tile.y}` : ''}: ${message}`;
-
-function parsed<T>(read: () => T): T {
-  try {
-    return read();
-  } catch (error) {
-    throw error instanceof BlueprintError ? error : new BlueprintError('This is not a readable blueprint string.');
-  }
-}
-
-function decode(text: string, io: Io): number {
-  io.out(JSON.stringify(parsed(() => decodeBlueprint(text)), null, 2));
+async function items(part: string, spaceAge: boolean, { json }: Values, io: Io): Promise<number> {
+  const found = (await listItems({ spaceAge })).filter((id) => id.includes(part));
+  io.out(json ? JSON.stringify(found, null, 2) : found.join('\n'));
   return 0;
 }
 
-async function check(text: string, spaceAge: boolean, { ascii, json }: { ascii?: boolean; json?: boolean }, io: Io): Promise<number> {
-  parsed(() => decodeBlueprint(text));
+async function recipes(part: string, spaceAge: boolean, { json }: Values, io: Io): Promise<number> {
+  const found = (await listRecipes({ spaceAge })).filter(({ recipe }) => recipe.includes(part));
+  io.out(json ? JSON.stringify(found, null, 2) : found.map(recipeLine).join('\n'));
+  return 0;
+}
+
+function describe(text: string, { json }: Values, io: Io): number {
+  const summaries = summarizeBlueprint(text);
+  io.out(json ? JSON.stringify(summaries, null, 2) : summaries.flatMap(summaryLines).join('\n'));
+  return 0;
+}
+
+async function check(text: string, spaceAge: boolean, { ascii, json }: Values, io: Io): Promise<number> {
   const checks = await checkBlueprint(text, { spaceAge });
   if (json) io.out(JSON.stringify(checks, null, 2));
   else for (const part of checks) {
-    const errors = part.issues.filter(({ severity }) => severity === 'error').length;
-    io.out(`${part.label}: ${part.width} x ${part.height} tiles, ${part.entities} entities, ${errors} errors, ${part.issues.length - errors} warnings`);
+    io.out(checkLine(part));
     if (ascii) io.out(part.ascii);
-    for (const issue of part.issues) io.out(`  ${lineOf(issue)}`);
+    for (const issue of part.issues) io.out(`  ${issueLine(issue)}`);
   }
   return checks.some(({ issues }) => issues.some(({ severity }) => severity === 'error')) ? 1 : 0;
 }
