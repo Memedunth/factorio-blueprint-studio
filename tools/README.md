@@ -5,6 +5,7 @@ Nothing here is part of the site. Run every command from the repository root.
 | Folder | What it does | Main command | Needs |
 |---|---|---|---|
 | [`ingame-verify`](ingame-verify/README.md) | Builds blueprints in the real game and measures their output | `npm run verify:ingame -- --list` | Factorio |
+| [`simulate`](../docs/architecture.md#factory-simulation) | Runs a request or a blueprint string without the game: output against plan, what starves and why | `npm run simulate -- "1 logistic-science-pack/s"` | |
 | [`engine-bench`](engine-bench/README.md) | Area, entities and time of the engine on reference requests | `npm run bench:engine` | |
 | [`catalog-gen`](catalog-gen/README.md) | Game data for `packages/data` from a prototype dump | `npm run catalog:gen` | Factorio dump |
 | [`fixture-gen`](fixture-gen/README.md) | Reference blueprints for `tests/fixtures`, exported by the game | `npm run fixtures:gen` | Factorio |

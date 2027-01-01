@@ -12,6 +12,7 @@ them exchange only four immutable data structures. Everything runs in the browse
 - [One factory from many blocks](#one-factory-from-many-blocks)
 - [Rows](#rows)
 - [Validation](#validation)
+- [Factory simulation](#factory-simulation)
 - [Rust cores](#rust-cores)
 - [Railway city blocks](#railway-city-blocks)
 - [Malls](#malls)
@@ -137,6 +138,73 @@ records which layouts were measured in the game, for which rates, and their SHA-
 The validator is a model written by the authors of the generator, so it can be wrong in the same way. The
 [test stand](#the-in-game-test-stand) is the judge.
 
+## Factory simulation
+
+`packages/engine/src/simulation` lives through a factory item by item instead of solving for its flows. The rules of
+`ValidationPipeline` stay as they are; nobody calls the simulation during generation, and it raises no errors on the site.
+The freshness check of Gleba factories (`freshnessIssues`) reads the same core.
+
+```ts
+const report = simulateFactory(blueprint, catalog, { supply: 'planned', maxSeconds: 4 * 3_600, maxEvents: 50_000_000, onSegment });
+```
+
+| In the report | Contents |
+|---|---|
+| `outputs` | Each product: planned and simulated rate, and the rate of every minute from the start. Labs and silos count what they make |
+| `ports` | Flow of each item port by lane |
+| `machines` | Share of time at work, and what the machine waits for the rest: an item, `fuel`, `output` (its product has no way out), `circuit` |
+| `belts` | Average flow of each belt tile by lane |
+| `shortfall` | Present when a product is more than 2.5 % short: the chain from it to the first machine that starves, and the kind of cause: `supply`, `transport`, `capacity`, `circuit`, `loop` |
+| `measuredSeconds` | What the rates are averages of: ten minutes, and up to an hour when a product looks short, because many factories work in waves |
+| `settled`, `complete` | `settled: false`: still filling or working in waves. `complete: false`: the event limit cut the run short. Neither is a verdict |
+
+- `supply: 'planned'` gives every input its planned rate, `'unlimited'` full belts. A factory can hold its plan with the second
+  and not with the first.
+- A pasted blueprint has no ports and no plan: `pastedFactory(source, layout, reading, catalog)` works them out from `readBase`, and the
+  report then compares a product with its machines at full speed, less what other machines of the blueprint take. Pass its `ports`
+  in the options. A fluid counts as a product when no recipe of the blueprint takes it.
+- The function runs to the end in one call. In the browser call it in a worker and end the worker to cancel. A core does about
+  2–4 million events per second: 750 entities settle in 1–2 s, 6,000 entities in about 20 s, and two hours of a factory of 16,000
+  entities take half a minute. `maxEvents` is the deterministic limit; do not use the clock.
+
+**How it works.** An event wheel in whole ticks. A lane is a queue in which an item never comes closer than a quarter of a tile to
+the one ahead, so its place follows from the time it came in. Arms and side belts squeeze items into gaps, splitters alternate
+per lane or follow their priorities, hands fill over a belt, machines stock ingredients for the crafts of one arm turn, pipes
+are bodies of fluid with a level that circuit conditions read. Numbers come from the catalog; the sources of the rest are
+named in the code.
+
+**How far to trust it.** One rule was chosen by records (see below), nothing else was fitted to them.
+`npm run simulate:calibrate -- --large` prints simulated against measured for every blueprint with a stand record:
+
+| Blueprint | In the game | Simulated |
+|---|---:|---:|
+| Red `cargo-wagon` 0.6/s, 39×60 | 81.7 % | 81.0 % |
+| Red `cargo-wagon` 0.6/s, 55×62 | 101.7 % | 101.9 % |
+| Red `car` 1/s, 81×67 | 89.7 % | 88.7 % |
+| Red `car` 1/s, 84×66 | 102.2 % | 100.0 % |
+| Yellow `fluid-wagon` 1/s, planned input | 86.6 %, in waves | 83.6 %, in waves |
+| Yellow `locomotive` 1/s, planned input | 96.8 % | 96.7 % |
+| Red `efficiency-module-3` 1/s, planned input | 96.2 % | 96.1 %, in waves, after four hours |
+| Yellow `research` 1/s, planned input | 74.5 % | 75.0 %, after four hours |
+| Yellow `research` 1/s, full belts | full rate | 100.0 % |
+| 30 `plastic-bar`/s with fast arms, with bulk arms | 28.0/s, 29.3/s | 28.0/s, 29.3/s |
+| 118 factories of the row library | all pass | all pass; mean difference 0.5 points, 116 within 5 |
+
+- On these cases the error is **at most 3.5 points where a factory falls short of its plan**. Do not show a difference below 5 points as a
+  fact. The two largest misses, 9 and 10 points, are above the plan. In one, an arm at the end of a belt moves 1.12 plates/s in the game
+  and 1.23 here; the other makes more than its plan in waves.
+- The large requests were generated again with today's engine. Nobody recorded whether the measured blueprints were the same bytes.
+- One rule was chosen by these records and not by a source: which lane of a side belt wins when both press onto one lane. The red
+  `car` and the yellow `fluid-wagon` depend on it.
+- Even more than 5 points can be wrong: red `production-science-pack` 1/s as a compact factory passes on the stand and reads 94 % here.
+- Not calibrated: loops of spoilable items on Gleba, where a small error decides whether a loop dies. Use `freshnessIssues` there.
+- Not modelled: power, robots, trains, drills, heat, pipe throughput, circuits other than belt limiters and conditions on a fluid level.
+
+It is a model by the authors of the generator, like the validator. The stand stays the judge.
+
+The steady-state model (`strainsLanes`) agrees with the game on the red wagon, the red cars and the yellow `locomotive`. It reports
+nothing for the yellow `fluid-wagon` and `research` with planned input, which fall short in the simulation and in the game.
+
 ## Rust cores
 
 The slowest parts exist twice: in TypeScript, which is the reference and the fallback, and in Rust.
@@ -223,6 +291,7 @@ not touch the player's saves or mods. It needs an installed game, so it is not p
 
 ## Offline tools
 
-[`tools/README.md`](../tools/README.md) lists them all. `tools/foundry` (Python, OR-Tools CP-SAT) and `tools/cell-synth` search
+[`tools/README.md`](../tools/README.md) lists them all. `tools/simulate` runs a request or a blueprint string through the
+[factory simulation](#factory-simulation) without Factorio. `tools/foundry` (Python, OR-Tools CP-SAT) and `tools/cell-synth` search
 for machine cells, `tools/row-composer` for row workshops, `tools/rail-junctions` for junctions. Each writes plain data into
 the engine; none is part of the site.

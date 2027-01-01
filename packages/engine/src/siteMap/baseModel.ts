@@ -181,7 +181,7 @@ const SLOW_ARM = 0.6;
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
 const text = (value: unknown) => typeof value === 'string' && value ? value : undefined;
 
-function armFilter(dto: SiteEntityDTO): Pick<BaseLink, 'only' | 'except'> {
+export function armFilter(dto: SiteEntityDTO): Pick<BaseLink, 'only' | 'except'> {
   if (dto.use_filters !== true || !Array.isArray(dto.filters)) return {};
   const names = new Set(dto.filters.flatMap((entry) => isRecord(entry) && text(entry.name) ? [entry.name as string] : []));
   if (!names.size) return {};
@@ -222,18 +222,24 @@ export function itemsInName(name: string, isMaterial: (id: string) => boolean): 
   return last ? [last] : [];
 }
 
+/** The entities of a layout that the catalog knows. */
+export function knownEntities({ spatial, unknown }: SiteLayout, catalog: IGameDataCatalog): PlacedEntity[] {
+  return spatial.entities.filter(({ prototypeId }) => {
+    if (unknown.has(prototypeId)) return false;
+    try {
+      catalog.getEntity(prototypeId);
+      return true;
+    } catch {
+      return false;
+    }
+  });
+}
+
 /** Who takes, makes and moves what in a base: read from the blueprint and the map alone, without guessing. */
 export function buildBaseModel(input: BaseReadingInput): BaseModel {
   const { blueprint, layout, catalog, recipes, ores = {}, mining: { wellYield = 1, productivityBonus = 0 } = {} } = input;
   const dtos = blueprint.entities ?? [];
-  const entities = layout.spatial.entities.filter(({ prototypeId }) => !layout.unknown.has(prototypeId)).flatMap((entity) => {
-    try {
-      catalog.getEntity(entity.prototypeId);
-    } catch {
-      return [];
-    }
-    return [entity];
-  });
+  const entities = knownEntities(layout, catalog);
   const spatial: SpatialBlueprintIR = { ...layout.spatial, entities };
   const network = buildLaneNetwork(spatial, catalog);
   const { nodes, edges, byTile, tileKey } = network;
