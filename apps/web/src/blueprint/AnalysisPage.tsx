@@ -28,7 +28,7 @@ import '../styles/analysis.css';
 import type { PastedSubject } from '../testRun/testRun';
 import type { Answers, UpgradeRequest } from './blueprintReader';
 import { loadAnalysis, saveAnalysis } from './lastAnalysis';
-import type { UpgradeWish } from './lastAnalysis';
+import type { LastAnalysis, UpgradeWish } from './lastAnalysis';
 import { MachinesReport } from './MachinesReport';
 import { UpgradeForm } from './UpgradeForm';
 import { UpgradeReport, useLimitLine, useResultLine } from './UpgradeReport';
@@ -110,15 +110,35 @@ export default function AnalysisPage({ createWorker = createAnalysisWorker }: { 
     };
   }, []);
 
+  const isSettled = Boolean(shown) && !isReading && !upgrade.isRunning;
+  const last = useMemo((): LastAnalysis | undefined => picked && { text: picked.source.text, page: picked.source.page, label: picked.label, answers, ...(wish && { upgrade: wish }) },
+    [picked, answers, wish]);
+  const latest = useRef(last);
+  latest.current = last;
+  // A blueprint is kept only once its answer is on the page: one that breaks the page must not break it after every reload.
+  useEffect(() => saveAnalysis(undefined), [picked]);
   useEffect(() => {
-    saveAnalysis(picked && { text: picked.source.text, page: picked.source.page, label: picked.label, answers, ...(wish && { upgrade: wish }) });
-  }, [picked, answers, wish]);
+    if (isSettled) saveAnalysis(last);
+  }, [isSettled, last]);
+  // Leaving while it is still being read is not a failure; a phone may close a hidden page without `pagehide`.
+  useEffect(() => {
+    const save = () => saveAnalysis(latest.current);
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') save();
+    };
+    window.addEventListener('pagehide', save);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('pagehide', save);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, []);
 
   useEffect(() => {
     setView((before) => ({ ...before, version: done ? 'after' : 'before', ...(done && { tab: 'upgrade' as const }) }));
   }, [done]);
 
-  const isAnswered = Boolean(shown) && !isReading && !upgrade.isRunning && (!wish || Boolean(done));
+  const isAnswered = isSettled && (!wish || Boolean(done));
   useEffect(() => {
     if (!isAnswered || !isAwaited.current) return;
     isAwaited.current = false;

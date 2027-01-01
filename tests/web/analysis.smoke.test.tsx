@@ -234,6 +234,24 @@ describe('the blueprint of this tab', () => {
     open();
     expect(screen.getByRole('button', { name: 'Show an example' })).toBeTruthy();
   });
+
+  it('comes back when the page is left before the answer, but not when the page broke on it', async () => {
+    open();
+    paste(encodeBlueprintJson(gears));
+    fireEvent(window, new Event('pagehide'));
+    cleanup();
+    open();
+    expect(screen.queryByRole('button', { name: 'Show an example' })).toBeNull();
+    // The page goes without a word, as after a crash.
+    cleanup();
+    open();
+    expect(screen.getByRole('button', { name: 'Show an example' })).toBeTruthy();
+    paste(encodeBlueprintJson(gears));
+    expect(await screen.findByText('Makes Iron gear wheel 1.15 items/s', {}, slow)).toBeTruthy();
+    cleanup();
+    open();
+    expect(screen.queryByRole('button', { name: 'Show an example' })).toBeNull();
+  });
 });
 
 describe('blueprints of this site that the model follows badly', () => {
