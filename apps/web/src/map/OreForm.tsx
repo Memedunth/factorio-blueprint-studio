@@ -16,6 +16,15 @@ const messages = kindMessages('mining');
 const beltLimits = [1, 2, 3, 4, 5, 6];
 const sideKeys = { N: 'map.oreSide.N', E: 'map.oreSide.E', S: 'map.oreSide.S', W: 'map.oreSide.W' } as const satisfies Record<CardinalDir, MessageKey>;
 
+/**
+ * Belts of a field that must give a rate; `undefined` — the whole patch. Lines on a real patch are short, so each is taken
+ * for half a belt.
+ */
+export function beltsFor(catalog: DatasetCatalog, { beltTier }: OreOptions, ratePerSecond: number): number | undefined {
+  const count = Math.ceil(ratePerSecond / (catalog.getBeltThroughput(beltTier) / 2));
+  return beltLimits.includes(count) ? count : undefined;
+}
+
 /** What a field on this resource is built with: the player's choices where they fit, and usual things of their game. */
 export function oreOptionsFor(catalog: DatasetCatalog, { gameId, planet, resourceId, beltTier }: {
   gameId: GameDataId; planet: string; resourceId: string; beltTier: BeltTier | undefined;

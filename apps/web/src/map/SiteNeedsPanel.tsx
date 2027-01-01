@@ -38,7 +38,7 @@ export function SiteNeedsPanel({ catalog, planet, base, pieces, readings, patche
   client: MapClient | null;
   onShow: (at: Point) => void;
   /** Builds on a real deposit; without it there is only a field on ideal ore or an even grid from the generator. */
-  onBuild?: (patch: MapPatch) => void;
+  onBuild?: (patch: MapPatch, ratePerSecond: number) => void;
 }) {
   const { t, item } = useI18n();
   const amounts = useAmounts(catalog);
@@ -152,7 +152,7 @@ export function SiteNeedsPanel({ catalog, planet, base, pieces, readings, patche
               <span><GameIcon graphics={graphics} id={need.itemId} size={24} /></span><span>{item(need.itemId)}</span><b>{amount(need)}</b>
               {askedBy(need)}
               <RawPlace source={source} rate={need.missing} from={from} patches={patches} info={info} client={client} drills={drills} compact={compact} onShow={onShow} />
-              {isOffered && <button type="button" className="link-button" onClick={() => onBuild(field)}>{t(source.kind === 'wells' ? 'map.needWellsBuild' : 'map.needOreBuild')}</button>}
+              {isOffered && <button type="button" className="link-button" onClick={() => onBuild(field, need.missing)}>{t(source.kind === 'wells' ? 'map.needWellsBuild' : 'map.needOreBuild')}</button>}
               {/* A mine for this very rate is still useful on a patch that gives much more. */}
               {source.kind !== 'pumps' && !(isOffered && source.kind === 'wells') && game && <a href={mineHref(place, game, planet, need.itemId, need.missing, beltTier)}>
                   {t(source.kind === 'wells' ? 'map.needWellsGenerate' : 'map.needMineGenerate')}</a>}

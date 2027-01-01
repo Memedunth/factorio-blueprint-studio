@@ -30,7 +30,7 @@ import type { MapIdentity } from './mapRoute';
 import { defaultMapSettings } from './mapSettings';
 import type { MapSettings } from './mapSettings';
 import { MapSettingsForm } from './MapSettingsForm';
-import { OreForm, oreOptionsFor } from './OreForm';
+import { beltsFor, OreForm, oreOptionsFor } from './OreForm';
 import { PasteBlueprint } from './PasteBlueprint';
 import { changeSite, dropSiteStep, historyKey, isTextField, openSite, redoSite, undoSite } from './siteHistory';
 import type { SiteHistory } from './siteHistory';
@@ -378,13 +378,15 @@ function MapWorkspace({ catalog, history, isFirst, onHistory, store, createWorke
     const options = resourceId && oreOptions(resourceId);
     return field && resource && resourceId && options ? { field, resource, resourceId, options } : undefined;
   }, [field, info, oreOptions]);
-  const buildField = (patch: MapPatch) => {
+  /** `ratePerSecond` — what is missing: then a part of a large patch can be enough. */
+  const buildField = (patch: MapPatch, ratePerSecond?: number) => {
     // A field with pumpjacks already in place shows them instead of building others. Ore may have room for a second block.
     const known = pieces.find((piece) => piece.wells?.field.x === patch.x && piece.wells.field.y === patch.y && isHome(piece));
     chooseField(known ? undefined : patch);
     setSelected(known?.id ?? null);
     const options = info && oreOptions(resourceIdOf(info.resources[patch.resource]!));
-    if (!known && options) fieldBlocks.build(patch, options);
+    const maxBelts = options && (options.maxBelts ?? (ratePerSecond && beltsFor(catalog, options, ratePerSecond)));
+    if (!known && options) fieldBlocks.build(patch, { ...options, ...(maxBelts && { maxBelts }) });
     const { x, y, width, height } = patch;
     view.current?.focus({ x0: x - width / 2 - 10, y0: y - height / 2 - 10, x1: x + width / 2 + 10, y1: y + height / 2 + 10 });
   };

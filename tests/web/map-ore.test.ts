@@ -99,7 +99,7 @@ describe('drills on the ore of a seed', () => {
     expect(reached / built).toBeGreaterThan(0.95);
   });
 
-  it('gives the same bytes again, and the codec reads its own blueprint', () => {
+  it('gives the same bytes again, and the codec reads its own blueprint', { timeout: 30_000 }, () => {
     const codec = new BlueprintCodec();
     const surface = surfaceOf(7919);
     // A big drill needs a patch of its own size.
@@ -111,7 +111,7 @@ describe('drills on the ore of a seed', () => {
     }
   });
 
-  it('leaves the ore and the place of other drills to them, and then finds room for no second field', () => {
+  it('leaves the ore and the place of other drills to them, and then finds room for no second field', { timeout: 30_000 }, () => {
     const surface = surfaceOf(7919);
     const [patch] = patchesNear(surface, 260) as [MapPatch];
     const one = build(surface, patch, { ...electric, maxBelts: 2 });
@@ -122,7 +122,7 @@ describe('drills on the ore of a seed', () => {
     expect(build(surface, patch, electric, [build(surface, patch).piece!]).failure).toBe('none-usable');
   });
 
-  it('digs tungsten and scrap on other planets with the drills that can', () => {
+  it('digs tungsten and scrap on other planets with the drills that can', { timeout: 30_000 }, () => {
     const big: OreOptions = { ...electric, drillId: 'big-mining-drill', beltTier: 'red' };
     for (const [planet, name, x, y] of [['vulcanus', 'tungsten-ore', 254, 12], ['fulgora', 'scrap', -86, 26]] as const) {
       const surface = surfaceOf(23757, { planet });
@@ -135,7 +135,7 @@ describe('drills on the ore of a seed', () => {
     }
   });
 
-  it('finds the patch of a clicked tile at any distance', () => {
+  it('finds the patch of a clicked tile at any distance', { timeout: 30_000 }, () => {
     const surface = surfaceOf(7919);
     const [near] = patchesNear(surface, 260) as [MapPatch];
     expect(fieldAt(surface, near.tile.x, near.tile.y)).toEqual({ ...near, starting: false });

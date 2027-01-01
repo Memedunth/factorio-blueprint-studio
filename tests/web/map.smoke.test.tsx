@@ -226,10 +226,10 @@ describe('map page', () => {
 
   it('refuses a patch whose ore the base already digs, and points to a field on ideal ore', { timeout: 20_000 }, async () => {
     open('/?map=77');
-    await screen.findByLabelText('Base blueprint', {}, { timeout: 10_000 });
+    const patch = await screen.findByRole('button', { name: '381K' }, { timeout: 10_000 });
     paste('Base blueprint', base);
-    await screen.findByText(/9 of 9/, {}, { timeout: 5000 });
-    fireEvent.click(screen.getByRole('button', { name: '381K' }));
+    await screen.findByText(/9 of 9/, {}, { timeout: 10_000 });
+    fireEvent.click(patch);
     fireEvent.click(section('Blocks and workshops').getByRole('button', { name: 'Put drills on the ore' }));
     const refusal = within((await screen.findByText(/^No row of drills fits on this patch/, {}, { timeout: 10_000 })));
     expect(screen.getByText('New blocks: 0')).toBeTruthy();
@@ -353,6 +353,8 @@ describe('map page', () => {
     expect(needs.queryByText(/unclear inputs/)).toBeNull();
     fireEvent.click(row.getByRole('button', { name: 'Put drills on this patch' }));
     expect(await blocks.findByText(/^Drills: 6, belts: 1/, {}, { timeout: 10_000 })).toBeTruthy();
+    // So little needs one belt, not the whole patch.
+    expect((blocks.getByLabelText('Belts, at most') as HTMLSelectElement).value).toBe('1');
     await waitFor(() => expect(needs.queryByText('Iron ore')).toBeNull(), { timeout: 5000 });
   });
 

@@ -56,7 +56,8 @@
 .map-need { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 0 8px; }
 .map-need > span:first-child { min-height: 24px; }
 .map-need > b { max-width: 160px; text-align: right; }
-.map-need > .small, .map-need > a { grid-column: 2 / -1; }
+.map-need > :is(.small, a, button) { grid-column: 2 / -1; }
+.map-need > button { justify-self: start; text-align: left; }
 .map-need > .small .link-button { min-height: 0; }
 .map-need a, .map-link { justify-self: start; color: var(--muted); line-height: 28px; }
 .map-need a:hover, .map-link:hover { color: var(--accent-hover); }
