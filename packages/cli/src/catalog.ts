@@ -23,6 +23,16 @@ export function selectableRecipes(catalog: DatasetCatalog): Array<{ id: string; 
     .map(({ id, results }) => ({ id, usual: results.some((item) => catalog.getRecipesProducing(item.id).some((recipe) => recipe.id === id)) }));
 }
 
+/** Science packs that technologies use, in the order of the game data. */
+export function sciencePacksOf(catalog: DatasetCatalog): string[] {
+  const spent = new Set(catalog.listTechnologies().flatMap(({ unit }) => unit?.ingredients.map(({ itemId }) => itemId) ?? []));
+  return catalog.dataset.items.map(({ id }) => id).filter((id) => spent.has(id));
+}
+
+/** Names of items, fluids and recipes; the site tells by them what is from *Space Age* (`isKnownId` in `apps/web/src/catalog/gameData.ts`). */
+export const knownIds = ({ dataset: { items, fluids, recipes }, profile }: DatasetCatalog): Set<string> =>
+  new Set([...items, ...fluids, ...recipes, ...profile.extraRecipes].map(({ id }) => id));
+
 /** Levenshtein distance. */
 function distance(a: string, b: string): number {
   let row = Array.from({ length: b.length + 1 }, (_, i) => i);

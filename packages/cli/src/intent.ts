@@ -2,7 +2,7 @@ import { spaceAgePreferredMachines, spaceAgeSurfaceIds } from '@fbs/data';
 import type { DatasetCatalog, SpaceAgeSurfaceId } from '@fbs/data';
 import { meetsSurfaceConditions, recipeProductivityEffect } from '@fbs/engine';
 import type { ProductionIntent, UserConstraints } from '@fbs/ir';
-import { oneOf, requestableItems, selectableRecipes, similar } from './catalog.js';
+import { oneOf, requestableItems, sciencePacksOf, selectableRecipes, similar } from './catalog.js';
 import { beaconDensities, BlueprintError, belts, beltStackSizes, layouts, modulePresets, optimizationProfiles } from './request.js';
 import type { BlueprintRequest, Layout } from './request.js';
 
@@ -70,8 +70,7 @@ const unique = <T>(list: readonly T[]) => [...new Set(list)];
 function constraintsOf(request: BlueprintRequest, catalog: DatasetCatalog): UserConstraints | undefined {
   const { sciencePacks, technologyLevels = {}, enabledRecipes = [], disabledRecipes = [], spaceAge = false } = request;
   const technologies = catalog.listTechnologies();
-  const spent = new Set(technologies.flatMap(({ unit }) => unit?.ingredients.map(({ itemId }) => itemId) ?? []));
-  const packs = catalog.dataset.items.map(({ id }) => id).filter((id) => spent.has(id));
+  const packs = sciencePacksOf(catalog);
   for (const pack of sciencePacks ?? []) oneOf('science pack', pack, packs);
 
   const recipes = selectableRecipes(catalog).map(({ id }) => id);

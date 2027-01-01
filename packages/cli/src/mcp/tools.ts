@@ -1,9 +1,12 @@
-import { readFileSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, isAbsolute } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { isAbsolute } from 'node:path';
 import { similar } from '../catalog.js';
-import { analyseBlueprint, BlueprintError, checkBlueprint, generateBlueprint, listItems, listRecipes, summarizeBlueprint } from '../index.js';
-import type { AnalysisOptions, BlueprintRequest } from '../index.js';
-import { analysisLines, analysisNote, capped, checkLine, issueLine, recipeLine, resultLines, summaryLines } from '../report.js';
+import { checkOutput, save, statOf } from '../files.js';
+import {
+  analyseBlueprint, BlueprintError, checkBlueprint, generateBlueprint, listItems, listRecipes, summarizeBlueprint, upgradeBlueprint
+} from '../index.js';
+import type { AnalysisOptions, BlueprintRequest, UpgradeOptions } from '../index.js';
+import { analysisLines, analysisNote, capped, checkLine, issueLine, recipeLine, resultLines, summaryLines, upgradeLines, upgradeNote } from '../report.js';
 import { beaconDensities, belts, beltStackSizes, layouts, modulePresets, optimizationProfiles } from '../request.js';
 import type { Tool, ToolResult } from './protocol.js';
 import { problems } from './schema.js';
@@ -24,6 +27,27 @@ const source: Record<string, Schema> = {
   blueprint: { type: 'string', description: 'The blueprint string, beginning with "0". Give this or path.' },
   path: { type: 'string', description: 'Absolute path of a text file that holds the blueprint string. Better than copying a long string.' },
   spaceAge
+};
+
+const answers: Schema = {
+  type: 'object', description: 'What inputs carry, by the id from an earlier answer, for example {"belt:12": {"items": ["iron-plate"], "ratePerSecond": 15}}. '
+    + 'Chests that share a line are inputs of their own, each with its own rate.',
+  additionalProperties: {
+    type: 'object', required: ['items'], additionalProperties: false,
+    properties: {
+      items: { type: 'array', minItems: 1, items: { type: 'string' }, description: 'One internal name, or two: the right and the left lane of a belt.' },
+      ratePerSecond: { type: 'number', exclusiveMinimum: 0, description: 'Items per second in all. Leave out when the input is full.' }
+    }
+  }
+};
+const output: Record<string, Schema> = {
+  outputPath: {
+    type: 'string',
+    description: 'Absolute path of a new text file for the blueprint string, which is then left out of the answer. Only a path the user gave. An existing file is never overwritten.'
+  },
+  maxStringLength: {
+    type: 'integer', minimum: 0, description: `A longer blueprint string is left out of the answer. Default ${defaultStringLimit} characters.`
+  }
 };
 
 const requestProperties: Record<string, Schema> = {
@@ -62,6 +86,7 @@ interface ToolDefinition extends Tool {
   run: (args: never) => Promise<ToolResult>;
 }
 
+const writes = { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const reads = { readOnlyHint: true, openWorldHint: false };
 const text = (...parts: string[]): ToolResult => ({ content: parts.map((part) => ({ type: 'text', text: part })) });
 
@@ -84,50 +109,36 @@ function absolute(path: string): void {
   if (!isAbsolute(path)) throw new BlueprintError(`"${path}" is not an absolute path: the server does not know your current directory.`);
 }
 
-function statOf(path: string): ReturnType<typeof statSync> | undefined {
-  try {
-    return statSync(path);
-  } catch {
-    return undefined;
-  }
+interface OutputArgs { outputPath?: string; maxStringLength?: number }
+
+function checkPath({ outputPath }: OutputArgs): void {
+  if (outputPath === undefined) return;
+  absolute(outputPath);
+  checkOutput(outputPath);
 }
 
-/** Before the work, because a large factory takes minutes. */
-function checkOutput(path: string): void {
-  absolute(path);
-  if (statOf(path)) throw new BlueprintError(alreadyThere(path));
-  if (!statOf(dirname(path))?.isDirectory()) throw new BlueprintError(`There is no folder ${dirname(path)}.`);
-}
-
-const alreadyThere = (path: string) => `The file ${path} already exists and was not changed.`;
-
-function save(path: string, blueprint: string): void {
-  try {
-    writeFileSync(path, `${blueprint}\n`, { flag: 'wx' });
-  } catch (error) {
-    const { code } = error as { code?: string };
-    throw new BlueprintError(code === 'EEXIST' ? alreadyThere(path) : `Cannot write the file ${path} (${code}).`);
-  }
-}
-
-interface GenerateArgs extends BlueprintRequest { drawing?: boolean; outputPath?: string; maxStringLength?: number }
-
-async function generate({ drawing: draw, outputPath, maxStringLength = defaultStringLimit, ...request }: GenerateArgs): Promise<ToolResult> {
-  if (outputPath !== undefined) checkOutput(outputPath);
-  const result = await generateBlueprint(request);
-  const { blueprint, parts, warnings } = result;
-  const summary = [...capped(resultLines(result), longestList), ...capped(warnings.map(issueLine), 10)];
-  const drawings = draw ? [drawn(parts)] : [];
+/** The answer with a new string: in a file, as the last item, or left out when it is too long for the model. */
+function withString(blueprint: string, summary: readonly string[], { outputPath, maxStringLength = defaultStringLimit }: OutputArgs, drawings: readonly string[] = []): ToolResult {
+  const size = `The blueprint string (${blueprint.length} characters)`;
   if (outputPath !== undefined) {
     save(outputPath, blueprint);
-    return text([...summary, `The blueprint string (${blueprint.length} characters) is saved to ${outputPath}.`].join('\n'), ...drawings);
+    return text([...summary, `${size} is saved to ${outputPath}.`].join('\n'), ...drawings);
   }
   if (blueprint.length > maxStringLength) {
-    summary.push(`The blueprint string has ${blueprint.length} characters and is left out. Ask the user for a file and pass it as outputPath, `
-      + 'or raise maxStringLength. The same request gives the same string.');
-    return text(summary.join('\n'), ...drawings);
+    return text([...summary, `The blueprint string has ${blueprint.length} characters and is left out. Ask the user for a file and pass it as outputPath, `
+      + 'or raise maxStringLength. The same request gives the same string.'].join('\n'), ...drawings);
   }
-  return text([...summary, `The blueprint string (${blueprint.length} characters) is the last item of this answer.`].join('\n'), ...drawings, blueprint);
+  return text([...summary, `${size} is the last item of this answer.`].join('\n'), ...drawings, blueprint);
+}
+
+interface GenerateArgs extends BlueprintRequest, OutputArgs { drawing?: boolean }
+
+async function generate({ drawing: draw, outputPath, maxStringLength, ...request }: GenerateArgs): Promise<ToolResult> {
+  const output = { ...(outputPath !== undefined && { outputPath }), ...(maxStringLength !== undefined && { maxStringLength }) };
+  checkPath(output);
+  const result = await generateBlueprint(request);
+  const { blueprint, parts, warnings } = result;
+  return withString(blueprint, [...capped(resultLines(result), longestList), ...capped(warnings.map(issueLine), 10)], output, draw ? [drawn(parts)] : []);
 }
 
 function drawn(parts: ReadonlyArray<{ label: string; ascii: string }>): string {
@@ -147,6 +158,17 @@ async function analyse({ page, inputs, ...from }: SourceArgs & AnalysisOptions):
   const analyses = await analyseBlueprint(inputOf(from), { ...(page !== undefined && { page }), ...(inputs && { inputs }) });
   const lines = analyses.flatMap((analysis) => analysisLines(analysis, longestList));
   return text([...capped(lines, 200), ...(lines.length > 200 ? ['Ask for one blueprint of the book with page.'] : []), analysisNote].join('\n'));
+}
+
+type UpgradeArgs = Omit<SourceArgs, 'drawing'> & UpgradeOptions & OutputArgs;
+
+async function upgrade({ blueprint, path, outputPath, maxStringLength, ...options }: UpgradeArgs): Promise<ToolResult> {
+  const output = { ...(outputPath !== undefined && { outputPath }), ...(maxStringLength !== undefined && { maxStringLength }) };
+  checkPath(output);
+  const result = await upgradeBlueprint(inputOf({ ...(blueprint !== undefined && { blueprint }), ...(path !== undefined && { path }) }), options);
+  const summary = [...upgradeLines(result, longestList), upgradeNote];
+  // The string is the one that came in: nothing to copy or to save.
+  return result.changed ? withString(result.blueprint, summary, output) : text([...summary, 'The blueprint stays as it was, so there is no new string.'].join('\n'));
 }
 
 async function describe(from: SourceArgs): Promise<ToolResult> {
@@ -189,16 +211,10 @@ const definitions: readonly ToolDefinition[] = [
       properties: {
         ...requestProperties,
         drawing,
-        outputPath: {
-          type: 'string',
-          description: 'Absolute path of a new text file for the blueprint string, which is then left out of the answer. Only a path the user gave. An existing file is never overwritten.'
-        },
-        maxStringLength: {
-          type: 'integer', minimum: 0, description: `A longer blueprint string is left out of the answer. Default ${defaultStringLimit} characters.`
-        }
+        ...output
       }
     },
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: writes,
     run: generate
   },
   {
@@ -212,21 +228,43 @@ const definitions: readonly ToolDefinition[] = [
       properties: {
         blueprint: source.blueprint!, path: source.path!,
         page: { type: 'integer', minimum: 1, description: 'Only this blueprint of a book, from 1. Default: every one. Needed with inputs when there are several.' },
-        inputs: {
-          type: 'object', description: 'What inputs carry, by the id from an earlier answer, for example {"belt:12": {"items": ["iron-plate"], "ratePerSecond": 15}}. '
-            + 'Chests that share a line are inputs of their own, each with its own rate.',
-          additionalProperties: {
-            type: 'object', required: ['items'], additionalProperties: false,
-            properties: {
-              items: { type: 'array', minItems: 1, items: { type: 'string' }, description: 'One internal name, or two: the right and the left lane of a belt.' },
-              ratePerSecond: { type: 'number', exclusiveMinimum: 0, description: 'Items per second in all. Leave out when the input is full.' }
-            }
-          }
-        }
+        inputs: answers
       }
     },
     annotations: reads,
     run: analyse
+  },
+  {
+    name: 'upgrade_blueprint',
+    title: 'Upgrade a blueprint in place',
+    description: 'Replaces belts, inserters, assemblers and furnaces of a blueprint by better ones on the same tiles and compares the rates before and after. '
+      + 'Without ratePerSecond and levels it finds the largest useful upgrade; with ratePerSecond the smallest one that reaches it; with levels it raises whole groups. '
+      + 'The answer is a summary, then the new string; of a book, the whole book with that page changed. Parts that would break the blueprint stay, with the reason. '
+      + 'A calculation, not a run of the game: read the warnings and the doubts to the user. Use analyse_blueprint first when inputs may be unclear.',
+    inputSchema: {
+      type: 'object', additionalProperties: false,
+      properties: {
+        blueprint: source.blueprint!, path: source.path!,
+        page: { type: 'integer', minimum: 1, description: 'Which blueprint of a book, from 1. Needed when there are several.' },
+        ratePerSecond: { type: 'number', exclusiveMinimum: 0, description: 'Items per second the product should reach. Not together with levels.' },
+        levels: {
+          type: 'object', additionalProperties: false,
+          description: 'Raise whole groups up to a building, by its internal name, for example {"belts": "fast-transport-belt", "inserters": "bulk-inserter"}.',
+          properties: {
+            belts: { type: 'string', description: 'Also underground belts and splitters.' }, inserters: { type: 'string' }, assemblers: { type: 'string' },
+            furnaces: { type: 'string' }, others: { type: 'string' }
+          }
+        },
+        product: { type: 'string', description: 'Internal name of the product to count by. Default: the main one.' },
+        raiseFeeds: { type: 'boolean', description: 'The belts that lead to the blueprint are raised too. Default false: no belt from outside brings more than now.' },
+        sciencePacks: requestProperties.sciencePacks!,
+        spaceAge: { type: 'boolean', description: 'Use parts of Space Age. Default: only when something in the blueprint is from there.' },
+        inputs: answers,
+        ...output
+      }
+    },
+    annotations: writes,
+    run: upgrade
   },
   {
     name: 'check_blueprint',
