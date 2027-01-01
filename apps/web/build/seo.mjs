@@ -65,6 +65,7 @@ export const SEO_TOPICS = [
       ],
       featureList: [
         'Belt factories, compact layouts, main bus and workshop blueprint books',
+        'Malls with one limited chest per building, and belt balancers up to 8 to 8',
         'Mining outposts and crude oil pumpjack blueprints',
         'Steam, solar, nuclear and Space Age fusion power plants',
         'Railway city blocks with 7 junction types, stations, signals and train schedules',
@@ -96,12 +97,13 @@ export const SEO_TOPICS = [
       ],
       featureList: [
         'Конвеєрні фабрики, компактні схеми, main bus та книги цехів',
+        'Моли з окремою обмеженою скринею для кожної будівлі та балансири стрічок до 8 на 8',
         'Креслення видобутку руди та нафтових свердловин',
         'Парові, сонячні, атомні та термоядерні електростанції Space Age',
         'Залізничні city blocks із 7 типами перехресть, станціями, світлофорами та потягами',
         'Фабрики на логістичних роботах із розрахунком флоту та робопортів',
-        'Перевірені космічні кораблі Space Age для Наувісу, Вулкану, Гліби, Фульгори, Аквіло та прометію',
-        'Перегляд карти Factorio по сіду та планування бази',
+        'Перевірені космічні кораблі Space Age для Наувісу, Вулкануса, Глеби, Фульгори, Аквіло та прометію',
+        'Перегляд карти Factorio за сідом та планування бази',
         'Аналіз будь-якого креслення: швидкості, завантаження машин і вузьке місце',
         'Імпорт із FactorioLab, аналіз завантаження конвеєрів, список матеріалів та експорт PNG'
       ],
@@ -452,7 +454,7 @@ export const SEO_TOPICS = [
     },
     uk: {
       title: 'Генератор креслень кораблів Factorio Space Age — Аквіло, прометій і планети | Factorio Blueprint Studio',
-      description: 'Генеруйте перевірені у польоті космічні платформи та кораблі Factorio Space Age для Наувісу, Вулкану, Гліби, Фульгори, Аквіло та прометію з турелями, паливом і розкладом.',
+      description: 'Генеруйте перевірені у польоті космічні платформи та кораблі Factorio Space Age для Наувісу, Вулкануса, Глеби, Фульгори, Аквіло та прометію з турелями, паливом і розкладом.',
       ogTitle: 'Генератор кораблів Factorio Space Age — космічні платформи',
       ogDescription: 'Створюйте перевірені у польоті космічні кораблі Space Age для внутрішніх планет, Аквіло та прометію з двигунами, турелями й живленням.',
       imageAlt: 'Креслення космічного корабля Factorio Space Age у Factorio Blueprint Studio',
@@ -463,7 +465,7 @@ export const SEO_TOPICS = [
         'корабель для прометію Factorio'
       ],
       featureList: [
-        'Перевірені у польоті кораблі для Наувісу, Вулкану, Гліби, Фульгори, Аквіло та прометію',
+        'Перевірені у польоті кораблі для Наувісу, Вулкануса, Глеби, Фульгори, Аквіло та прометію',
         'Збір і дроблення астероїдів, виробництво палива та окислювача',
         'Оборона турелями під небезпеку обраного маршруту',
         'Сонячне, атомне або термоядерне живлення та готовий розклад польоту'
@@ -504,27 +506,27 @@ export const SEO_TOPICS = [
       noscriptHint: 'Enable JavaScript to generate Space Age factory blueprints in your browser.'
     },
     uk: {
-      title: 'Генератор креслень фабрик Factorio Space Age — Вулкан, Гліба, Фульгора, Аквіло | Factorio Blueprint Studio',
-      description: 'Плануйте й генеруйте креслення фабрик Factorio Space Age для Наувісу, Вулкану, Гліби (з псуванням), Фульгори, Аквіло та космічних платформ із LP-оптимізатором HiGHS.',
+      title: 'Генератор креслень фабрик Factorio Space Age — Вулканус, Глеба, Фульгора, Аквіло | Factorio Blueprint Studio',
+      description: 'Плануйте й генеруйте креслення фабрик Factorio Space Age для Наувісу, Вулкануса, Глеби (з псуванням), Фульгори, Аквіло та космічних платформ із LP-оптимізатором HiGHS.',
       ogTitle: 'Генератор фабрик Factorio Space Age — усі планети',
-      ogDescription: 'Генеруйте перевірені креслення Space Age для ливарень Вулкану, біокамер Гліби, електромагнітних заводів Фульгори, Аквіло та космічних платформ.',
+      ogDescription: 'Генеруйте перевірені креслення Space Age для ливарень Вулкануса, біокамер Глеби, електромагнітних заводів Фульгори, Аквіло та космічних платформ.',
       imageAlt: 'Креслення фабрики Factorio Space Age у Factorio Blueprint Studio',
       keywords: [
         'Factorio Space Age фабрика креслення',
-        'Factorio Гліба креслення',
-        'Factorio Вулкан ливарня креслення',
+        'Factorio Глеба креслення',
+        'Factorio Вулканус ливарня креслення',
         'Factorio Фульгора переробка брухту',
         'Factorio Аквіло креслення'
       ],
       featureList: [
         'LP-оптимізатор HiGHS для циклічних рецептів і побічних продуктів Space Age',
-        'Підтримка Наувісу, Вулкану, Гліби, Фульгори, Аквіло та космічних платформ',
-        'Аналіз свіжості та псування продуктів на Глібі',
+        'Підтримка Наувісу, Вулкануса, Глеби, Фульгори, Аквіло та космічних платформ',
+        'Аналіз свіжості та псування продуктів на Глебі',
         'Машини Space Age: ливарня, електромагнітний завод, біокамера та кріогенний завод'
       ],
       breadcrumbName: 'Фабрики Space Age',
       noscriptHeading: 'Генератор креслень фабрик Factorio Space Age',
-      noscriptSummary: 'Плануйте й генеруйте перевірені креслення фабрик Factorio Space Age для Наувісу, Вулкану, Гліби, Фульгори, Аквіло та космічних платформ у браузері.',
+      noscriptSummary: 'Плануйте й генеруйте перевірені креслення фабрик Factorio Space Age для Наувісу, Вулкануса, Глеби, Фульгори, Аквіло та космічних платформ у браузері.',
       noscriptHint: 'Увімкніть JavaScript, щоб генерувати креслення фабрик Space Age.'
     }
   },
@@ -549,6 +551,7 @@ export const SEO_TOPICS = [
         'Preview Factorio 2.0 and 2.1 map seeds directly in the browser',
         'Terrain and resource deposits for Nauvis, Vulcanus, Gleba, Fulgora and Aquilo',
         'Paste an existing base blueprint to inspect inputs and place new blocks beside it',
+        'Drills on the real shape of an ore patch and pumpjacks on the real wells of your seed',
         'Collision checks for water, cliffs, occupied tiles and offshore pumps'
       ],
       breadcrumbName: 'Map Seed Viewer',
@@ -557,26 +560,27 @@ export const SEO_TOPICS = [
       noscriptHint: 'Enable JavaScript to preview Factorio map seeds in your browser.'
     },
     uk: {
-      title: 'Перегляд карти Factorio по сіду онлайн — планувальник бази | Factorio Blueprint Studio',
-      description: 'Переглядайте карти Factorio 2.0 та Space Age по сіду онлайн для Наувісу, Вулкану, Гліби, Фульгори й Аквіло, вставляйте свою базу та розміщуйте нові блоки поруч.',
-      ogTitle: 'Перегляд карти Factorio по сіду онлайн',
+      title: 'Перегляд карти Factorio за сідом онлайн — планувальник бази | Factorio Blueprint Studio',
+      description: 'Переглядайте карти Factorio 2.0 та Space Age за сідом онлайн для Наувісу, Вулкануса, Глеби, Фульгори й Аквіло, вставляйте свою базу та розміщуйте нові блоки поруч.',
+      ogTitle: 'Перегляд карти Factorio за сідом онлайн',
       ogDescription: 'Введіть будь-який сід карти Factorio, щоб побачити рельєф і родовища ресурсів, знайти свою базу та спланувати нові цехи поруч.',
-      imageAlt: 'Перегляд карти Factorio по сіду у Factorio Blueprint Studio',
+      imageAlt: 'Перегляд карти Factorio за сідом у Factorio Blueprint Studio',
       keywords: [
-        'карта Factorio по сіду онлайн',
+        'карта Factorio за сідом онлайн',
         'перегляд сіду Factorio',
         'генератор карти Factorio',
         'планувальник бази Factorio'
       ],
       featureList: [
         'Перегляд карт Factorio 2.0 та 2.1 за сідом безпосередньо у браузері',
-        'Рельєф і родовища для Наувісу, Вулкану, Гліби, Фульгори та Аквіло',
+        'Рельєф і родовища для Наувісу, Вулкануса, Глеби, Фульгори та Аквіло',
         'Вставка креслення наявної бази для планування нових блоків поруч',
+        'Бури за справжньою формою покладу та качалки на справжніх свердловинах вашого сіда',
         'Перевірка перетинів із водою, скелями, будівлями та помпами'
       ],
-      breadcrumbName: 'Карта по сіду',
-      noscriptHeading: 'Перегляд карти Factorio по сіду онлайн',
-      noscriptSummary: 'Переглядайте карти Factorio 2.0 та Space Age по сіду онлайн для Наувісу, Вулкану, Гліби, Фульгори й Аквіло, вставляйте свою базу та плануйте розміщення нових блоків.',
+      breadcrumbName: 'Карта за сідом',
+      noscriptHeading: 'Перегляд карти Factorio за сідом онлайн',
+      noscriptSummary: 'Переглядайте карти Factorio 2.0 та Space Age за сідом онлайн для Наувісу, Вулкануса, Глеби, Фульгори й Аквіло, вставляйте свою базу та плануйте розміщення нових блоків.',
       noscriptHint: 'Увімкніть JavaScript, щоб переглядати карти Factorio у браузері.'
     }
   },
@@ -601,6 +605,8 @@ export const SEO_TOPICS = [
         'Output and input rates of any pasted Factorio 2.0 or Space Age blueprint or book',
         'Machine load by recipe, with the machines that lack materials and the bottleneck',
         'Drawing of the blueprint with a tooltip for every belt and machine',
+        'Upgrade in place: better belts, inserters and machines on the same tiles, with the calculated rate before and after',
+        'Test run of the blueprint item by item, without the game',
         'Bill of materials, raw cost, size and electricity'
       ],
       breadcrumbName: 'Blueprint Analysis',
@@ -624,6 +630,8 @@ export const SEO_TOPICS = [
         'Вихід і входи будь-якого креслення чи книги Factorio 2.0 та Space Age',
         'Завантаження машин за рецептами, машини, яким бракує матеріалів, і вузьке місце',
         'Малюнок креслення з підказкою для кожної стрічки й машини',
+        'Покращення на місці: кращі стрічки, маніпулятори й машини на тих самих тайлах, із розрахунком до і після',
+        'Пробний запуск креслення предмет за предметом, без гри',
         'Список матеріалів, сировина на будівництво, розмір і електрика'
       ],
       breadcrumbName: 'Аналіз креслення',
