@@ -194,6 +194,16 @@ describe('the report', () => {
     expect(simulateFactory(plates, catalog).shortfall).toBeUndefined();
   });
 
+  it('a Kovarex loop that still fills its stock is not settled', async () => {
+    const options: ProductionIntent['options'] = { gameVersion: 'vanilla-2.0', beltTier: 'yellow', furnaceTier: 'steel', assemblerTier: 2, outputMode: 'blueprint-book' };
+    const loop = (await new EngineOrchestrator().run({ targets: [{ itemId: 'uranium-235', ratePerSecond: 0.1 }], options, layoutMode: 'compact-factory' }, catalog)).artifact.blocks[0]!.spatial;
+    // For three hours nearly all of the uranium-235 goes into the belts and the centrifuges.
+    expect(simulateFactory(loop, catalog, { maxSeconds: 9_000 })).toMatchObject({ settled: false });
+    const report = simulateFactory(loop, catalog, { maxSeconds: 21_600 });
+    expect(report.settled).toBe(true);
+    expect(points(report, 'uranium-235')).toBeGreaterThan(97.5);
+  });
+
   const paste = (text: string) => {
     const source = readSiteBlueprints(text)[0]!.blueprint;
     const layout = siteLayout(source, { catalog, footprints: buildingFootprints });
