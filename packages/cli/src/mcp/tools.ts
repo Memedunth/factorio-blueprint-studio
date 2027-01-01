@@ -6,7 +6,7 @@ import {
   analyseBlueprint, BlueprintError, checkBlueprint, generateBlueprint, listItems, listRecipes, summarizeBlueprint, upgradeBlueprint
 } from '../index.js';
 import type { AnalysisOptions, BlueprintRequest, UpgradeOptions } from '../index.js';
-import { analysisLines, analysisNote, capped, checkLine, issueLine, recipeLine, resultLines, summaryLines, upgradeLines, upgradeNote } from '../report.js';
+import { analysisLines, analysisNote, capped, checkLine, issueLine, plain, recipeLine, resultLines, summaryLines, titleOf, upgradeLines, upgradeNote } from '../report.js';
 import { beaconDensities, belts, beltStackSizes, layouts, modulePresets, optimizationProfiles } from '../request.js';
 import type { Tool, ToolResult } from './protocol.js';
 import { problems } from './schema.js';
@@ -141,8 +141,8 @@ async function generate({ drawing: draw, outputPath, maxStringLength, ...request
   return withString(blueprint, [...capped(resultLines(result), longestList), ...capped(warnings.map(issueLine), 10)], output, draw ? [drawn(parts)] : []);
 }
 
-function drawn(parts: ReadonlyArray<{ label: string; ascii: string }>): string {
-  const whole = parts.map(({ label, ascii }) => `${label}\n${ascii}`).join('\n\n');
+function drawn(parts: ReadonlyArray<{ label: string; width: number; height: number; ascii: string }>): string {
+  const whole = parts.map(({ label, width, height, ascii }) => `${titleOf(label)}\n${ascii || `${width} x ${height} tiles are too many to draw.`}`).join('\n\n');
   return whole.length <= longestDrawing ? whole : `The drawing has ${whole.length} characters, more than ${longestDrawing}, and is left out.`;
 }
 
@@ -314,8 +314,8 @@ export async function runTool(name: string, args: Record<string, unknown>): Prom
   try {
     return await definition.run(args as never);
   } catch (error) {
-    if (!(error instanceof BlueprintError)) return toolError(`The tool failed: ${error instanceof Error ? error.message : String(error)}`);
+    if (!(error instanceof BlueprintError)) return toolError(plain(`The tool failed: ${error instanceof Error ? error.message : String(error)}`));
     const more = error.issues.filter(({ message }) => message !== error.message).map(issueLine);
-    return toolError([`Error: ${error.message}`, ...capped(more, 10)].join('\n'));
+    return toolError([plain(`Error: ${error.message}`), ...capped(more, 10)].join('\n'));
   }
 }

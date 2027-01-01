@@ -3,7 +3,17 @@ import type {
   UpgradeRaise, UpgradeRefusal
 } from './index.js';
 
-export const issueLine = ({ severity, code, message, tile }: Issue) => `${severity} ${code}${tile ? ` at ${tile.x},${tile.y}` : ''}: ${message}`;
+/**
+ * One line for a terminal or a model. Labels and names of mods come from whoever made the blueprint: control characters in
+ * them could drive the terminal, and line breaks could forge lines of this report.
+ */
+// eslint-disable-next-line no-control-regex
+export const plain = (line: string): string => line.replace(/[\u0000-\u001f\u007f-\u009f\u2028-\u202e\u2066-\u2069]+/g, ' ');
+const longestLabel = 200;
+/** What a blueprint is called in its report. */
+export const titleOf = (label: string): string => (label.length > longestLabel ? `${plain(label.slice(0, longestLabel))}…` : plain(label)) || 'Blueprint';
+
+export const issueLine = ({ severity, code, message, tile }: Issue) => plain(`${severity} ${code}${tile ? ` at ${tile.x},${tile.y}` : ''}: ${message}`);
 
 /** The first lines of a long list, and how many are left out. */
 export function capped(lines: readonly string[], most: number): string[] {
@@ -26,17 +36,17 @@ export function resultLines({ parts, machines, inputs }: BlueprintResult): strin
 export function summaryLines({ label, entities, recipes, items, tiles }: BlueprintSummary): string[] {
   const line = (name: string, value: string) => (value ? [`  ${name}: ${value}`] : []);
   return [
-    `${label || 'Blueprint'}: ${Object.values(entities).reduce((sum, count) => sum + count, 0)} entities`,
+    `${titleOf(label)}: ${Object.values(entities).reduce((sum, count) => sum + count, 0)} entities`,
     ...line('Entities', counts(entities)),
     ...line('Recipes', recipes.map(({ recipe, machine, count }) => `${recipe} in ${count} ${machine}`).join(', ')),
     ...line('Items to insert', counts(items)),
     ...line('Tiles', counts(tiles))
-  ];
+  ].map(plain);
 }
 
 export function checkLine({ label, width, height, entities, issues }: BlueprintCheck): string {
   const errors = issues.filter(({ severity }) => severity === 'error').length;
-  return `${label || 'Blueprint'}: ${width} x ${height} tiles, ${entities} entities, ${errors} errors, ${issues.length - errors} warnings`;
+  return `${titleOf(label)}: ${width} x ${height} tiles, ${entities} entities, ${errors} errors, ${issues.length - errors} warnings`;
 }
 
 const amounts = (flows: RecipeInfo['results']) => flows.map(({ item, amount }) => `${short(amount)} ${item}`).join(' + ') || 'nothing';
@@ -83,8 +93,9 @@ function inputLine(group: readonly AnalysedInput[]): string {
 }
 
 /** What the blueprint makes, or why nothing comes out. */
-function productsLine({ products, rough, machines }: BlueprintAnalysis): string {
+function productsLine({ products, rough, calculated, machines }: BlueprintAnalysis): string {
   if (products.length) return `Makes ${rough ? 'very roughly ' : ''}${flowsText(products)}`;
+  if (!calculated) return 'Its rates cannot be worked out here';
   if (!machines.length) return 'There are no machines in this blueprint';
   return machines.every(({ states }) => states['unknown-ground']) ? 'What comes out depends on the field under it' : 'As it stands, nothing comes out';
 }
@@ -97,7 +108,7 @@ export function analysisLines(analysis: BlueprintAnalysis, most = Infinity): str
   const { page, pages, label, width, height, entities, needs, bottlenecks, machines, inputs, outputs, totals, power, doubts } = analysis;
   const section = sectionOf(most);
   return [
-    `${label || 'Blueprint'}${pages > 1 ? ` (page ${page} of ${pages})` : ''}: ${width} x ${height} tiles, ${entities} entities`,
+    `${titleOf(label)}${pages > 1 ? ` (page ${page} of ${pages})` : ''}: ${width} x ${height} tiles, ${entities} entities`,
     `  ${productsLine(analysis)}`,
     ...(needs.length ? [`  Needs ${flowsText(needs)}`] : []),
     `  Electricity: ${short(power.needsMW)} MW with all machines at once${power.givesMW > 0 ? `, makes ${short(power.givesMW)} MW` : ''}`,
@@ -110,7 +121,7 @@ export function analysisLines(analysis: BlueprintAnalysis, most = Infinity): str
     ...section('Outputs', outputs.map(({ kind, tile, flows }) => `${kind === 'machine' ? 'stays in the machine' : kind} at ${tile.x},${tile.y}: ${flowsText(flows)}`)),
     ...section('All items', totals.map(({ item, madePerSecond, usedPerSecond }) => `${item}: ${short(madePerSecond)}/s made, ${short(usedPerSecond)}/s used`)),
     ...section('Doubts', doubts.map(({ message }) => message))
-  ];
+  ].map(plain);
 }
 
 /** Under every analysis for people: the numbers look more exact than they are. */
@@ -132,7 +143,7 @@ export function upgradeLines(upgrade: BlueprintUpgrade, most = Infinity): string
   const { page, pages, label, changed, message, limitMessage, warnings, rates, steps, add, free, extraPowerMW, refusals, doubts } = upgrade;
   const section = sectionOf(most);
   return [
-    `${label || 'Blueprint'}${pages > 1 ? ` (page ${page} of ${pages})` : ''}: ${changed ? `${changed} building${changed > 1 ? 's' : ''} replaced` : 'nothing is replaced'}`,
+    `${titleOf(label)}${pages > 1 ? ` (page ${page} of ${pages})` : ''}: ${changed ? `${changed} building${changed > 1 ? 's' : ''} replaced` : 'nothing is replaced'}`,
     `  ${message}`,
     ...(limitMessage ? [`  ${limitMessage}`] : []),
     ...warnings.map((warning) => `  Warning: ${warning}`),
@@ -143,7 +154,7 @@ export function upgradeLines(upgrade: BlueprintUpgrade, most = Infinity): string
     ...(changed ? [`  Electricity: ${extraPowerMW > 0 ? '+' : ''}${short(extraPowerMW)} MW with all machines at once`] : []),
     ...section('What stays as it is, and why', refusals.map(refusalLine)),
     ...section('Doubts', doubts.map(({ message: doubt }) => doubt))
-  ];
+  ].map(plain);
 }
 
 /** Under every upgrade for people. */

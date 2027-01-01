@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
+import { deflateSync } from 'node:zlib';
 import { buildingFootprints, landfillTiles, loadSpaceAgeCatalog } from '@fbs/data';
 import {
-  anchorBase, BlueprintCodec, checkSitePlacement, decodeBlueprintJson, encodeBlueprintJson, exportSitePieces, readSiteBlueprints, renderGridToAscii, SITE_TERRAIN,
+  anchorBase, BlueprintCodec, checkSitePlacement, decodeBlueprintJson, encodeBlueprintJson, exportSitePieces, inflateText, readSiteBlueprints, renderGridToAscii, SITE_TERRAIN,
   siteLayout, snapSiteCorner, turnSiteBlueprint
 } from '@fbs/engine';
 import type { SiteBlueprintDTO, SiteLayout, SiteTerrain } from '@fbs/engine';
@@ -61,8 +62,18 @@ describe('blueprints pasted on the map page', () => {
     expect(problem(encodeBlueprintJson({ blueprint: { ...page.blueprint, version: 281479275675648 } }))).toBe('old-version');
     for (const turned of [{ direction: 'north' }, { direction: {} }, { orientation: 'up' }]) {
       const entities = [{ entity_number: 1, name: 'stone-furnace', position: { x: 1, y: 1 }, ...turned }];
-      expect(problem(encodeBlueprintJson({ blueprint: { version, entities } }))).toBe('unreadable');
+      expect(problem(encodeBlueprintJson({ blueprint: { version, entities } }))).toBe('damaged');
     }
+    // No map is that large, and a picture of it would fill the memory.
+    expect(problem(encodeBlueprintJson({ blueprint: { version, entities: [{ entity_number: 1, name: 'stone-furnace', position: { x: 1e15, y: 1 } }] } }))).toBe('damaged');
+    const whole = encodeBlueprintJson(page);
+    expect(problem(whole.slice(0, whole.length - 20))).toBe('damaged');
+  });
+
+  it('stops unpacking at its limit', () => {
+    const packed = deflateSync('{"a":1}'.padEnd(100_000));
+    expect(inflateText(packed)).toHaveLength(100_000);
+    expect(() => inflateText(packed, 50_000)).toThrow(/more than 50000 bytes/);
   });
 
   it.each(['constructor', '__proto__', 'toString'])('lays out an entity named %s as any unknown one', (name) => {

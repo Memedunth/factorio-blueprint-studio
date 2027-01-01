@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { deflateSync } from 'node:zlib';
 import { VanillaCatalog } from '@fbs/data';
 import { encodeBlueprintJson, EngineOrchestrator } from '@fbs/engine';
 import {
@@ -229,6 +230,7 @@ describe('options', () => {
 
 describe('strings from elsewhere', () => {
   const at = { x: 1.5, y: 1.5 };
+  const packed = (json: string) => `0${deflateSync(json).toString('base64')}`;
 
   it('counts items of old blueprints and keeps names with spaces whole', () => {
     const entities = [
@@ -267,6 +269,34 @@ describe('strings from elsewhere', () => {
     { blueprint_book: { blueprints: [null] } }, { blueprint: null }, { upgrade_planner: {} }])('refuses %j as a wrong string', async (json) => {
     const text = encodeBlueprintJson(json);
     for (const name of ['check', 'describe']) expect(await command([name, text])).toMatchObject({ code: 1, err: expect.stringMatching(/damaged|holds no blueprint/) });
+  });
+
+  it('does not draw two belts at the ends of the map, and refuses a place outside of it', async () => {
+    const belts = (x: number) => encodeBlueprintJson({ blueprint: { version: 562954250027018, entities: [0.5, x].map((place, index) => ({ entity_number: index + 1, name: 'transport-belt', position: { x: place, y: place } })) } });
+    expect(await checkBlueprint(belts(1_000_000.5))).toMatchObject([{ width: 1_000_001, ascii: '' }]);
+    expect((await command(['check', belts(1_000_000.5), '--ascii'])).out).toContain('1000001 x 1000001 tiles are too many to draw.');
+    for (const name of ['check', 'analyse']) expect(await command([name, belts(1e15)])).toMatchObject({ code: 1, err: expect.stringContaining('damaged') });
+  });
+
+  it('calls a string nested too deep damaged', async () => {
+    const page = { blueprint: { version: 562954250027018, entities: [{ entity_number: 1, name: 'lab', position: at }] } };
+    const json = `${'{"blueprint_book":{"blueprints":['.repeat(20_000)}${JSON.stringify(page)}${']}}'.repeat(20_000)}`;
+    const nested = packed(json);
+    for (const name of ['check', 'describe', 'decode', 'analyse', 'upgrade']) expect(await command([name, nested])).toMatchObject({ code: 1, err: expect.stringContaining('damaged') });
+    const field = packed(`{"blueprint":{"version":562954250027018,"entities":[{"entity_number":1,"name":"transport-belt","position":{"x":0.5,"y":0.5},"odd":${'['.repeat(20_000)}${']'.repeat(20_000)}}]}}`);
+    expect(await command(['decode', field])).toMatchObject({ code: 1, err: expect.stringContaining('damaged') });
+    expect(await command(['upgrade', field, '--raise', 'belts=fast-transport-belt'])).toMatchObject({ code: 1, err: expect.stringContaining('damaged') });
+  });
+
+  it('prints labels and names without control characters and line breaks', async () => {
+    const evil = '\u001b]0;pwned\u0007\u001b[2J\nFAKE: 0 errors\u202e';
+    const text = encodeBlueprintJson({ blueprint: { label: evil, version: 562954250027018, entities: [{ entity_number: 1, name: `belt${evil}`, position: at }, { entity_number: 2, name: 'lab', position: { x: 6.5, y: 1.5 } }] } });
+    for (const name of ['describe', 'analyse', 'check']) {
+      const { out, err } = await command([name, text]);
+      expect(`${out}${err}`).toContain('FAKE');
+      // eslint-disable-next-line no-control-regex
+      expect(`${out}${err}`).not.toMatch(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u202e]|^FAKE/m);
+    }
   });
 });
 
@@ -328,6 +358,11 @@ describe('command line', () => {
     expect((await command(['1 steel-plate/s', '--technology', 'steel'])).code).toBe(2);
     expect((await command(['1 steel-plate/s', '--science', ''])).code).toBe(2);
     expect((await command(['--version'])).out).toBe('1.2.3');
+    // An option that does nothing would look as if it had worked.
+    expect(await command(['upgrade', '-', '--belt', 'blue'])).toMatchObject({ code: 2, err: expect.stringContaining('--raise belts=fast-transport-belt') });
+    for (const [name, option] of [['analyse', '--ascii'], ['describe', '--supply=iron-plate'], ['check', '--layout=bus'], ['recipes', '--science=none'], ['check', '--rate=5']]) {
+      expect(await command([name!, '-', option!])).toMatchObject({ code: 2, err: expect.stringContaining(`${option!.split('=')[0]} belongs to`) });
+    }
     expect(await command(['--help'])).toMatchObject({ code: 0, out: expect.stringContaining('Usage:') });
     expect((await command(['items', 'circuit'])).out.split('\n')).toContain('electronic-circuit');
   });

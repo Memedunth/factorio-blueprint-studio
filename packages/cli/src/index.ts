@@ -1,7 +1,7 @@
 import type { DatasetCatalog } from '@fbs/data';
 import {
-  BeltRoutingRule, BlueprintCodec, BlueprintValidationError, CircuitRule, decodeBlueprintJson, EngineOrchestrator, FluidRoutingRule,
-  freshnessIssues, NoOverlapRule, PowerCoverageRule, renderGridToAscii, ValidationPipeline
+  BeltRoutingRule, BlueprintCodec, BlueprintValidationError, CircuitRule, decodeBlueprintJson, DEEPEST_BOOK, EngineOrchestrator, FluidRoutingRule,
+  freshnessIssues, isMapPoint, NoOverlapRule, PowerCoverageRule, renderGridToAscii, ValidationPipeline
 } from '@fbs/engine';
 import type { FactorioBlueprintDTO } from '@fbs/engine';
 import type { ExportArtifact, PipelineTrace, ProductionIntent, ProductionNode, SpatialBlueprintIR } from '@fbs/ir';
@@ -37,7 +37,7 @@ export interface BlueprintPart {
   width: number;
   height: number;
   entities: number;
-  /** The layout as text, one character per tile. */
+  /** The layout as text, one character per tile; empty when it covers too many tiles to draw. */
   ascii: string;
 }
 
@@ -141,13 +141,17 @@ export async function generateBlueprint(request: BlueprintRequest): Promise<Blue
   }
 }
 
+/** Two belts far apart are a short string and a drawing of gigabytes. */
+const mostDrawnTiles = 10_000_000;
+const drawingOf = (spatial: SpatialBlueprintIR, catalog: DatasetCatalog) => (spatial.width * spatial.height > mostDrawnTiles ? '' : renderGridToAscii(spatial, catalog));
+
 function partsOf({ mode, blocks }: ExportArtifact, { issues }: PipelineTrace, catalog: DatasetCatalog, spaceAge: boolean): { parts: BlueprintPart[]; freshness: Issue[] } {
   // A whole factory can stop because its items spoil on the way; blocks that the player connects are not judged.
   const whole = (blocks.length === 1 && mode !== 'blueprint-book') || issues.some(({ code }) => code === 'FACTORY_SPLIT');
   return {
     parts: blocks.map(({ label, blueprintString, spatial }) => ({
       label, blueprint: blueprintString, width: spatial.width, height: spatial.height, entities: spatial.entities.length,
-      ascii: renderGridToAscii(spatial, catalog)
+      ascii: drawingOf(spatial, catalog)
     })),
     freshness: spaceAge && whole ? freshnessIssues(blocks[0]!.spatial, catalog).map(issueOf) : []
   };
@@ -231,10 +235,11 @@ const damaged = 'The blueprint in the string is damaged.';
 type Fields = Record<string, unknown>;
 const isObject = (value: unknown): value is Fields => typeof value === 'object' && value !== null;
 
-function blueprintsIn(dto: unknown): FactorioBlueprintDTO[] {
+function blueprintsIn(dto: unknown, depth = 0): FactorioBlueprintDTO[] {
   if (!isObject(dto)) return [];
+  if (depth > DEEPEST_BOOK) throw new BlueprintError(damaged);
   const { blueprint, blueprint_book: book } = dto;
-  const inside = isObject(book) && Array.isArray(book.blueprints) ? book.blueprints.flatMap(blueprintsIn) : [];
+  const inside = isObject(book) && Array.isArray(book.blueprints) ? book.blueprints.flatMap((page) => blueprintsIn(page, depth + 1)) : [];
   if (!isObject(blueprint)) return inside;
   // The game leaves out empty lists: a blueprint of floor tiles has no entities.
   const { entities = [], tiles = [] } = blueprint;
@@ -242,8 +247,7 @@ function blueprintsIn(dto: unknown): FactorioBlueprintDTO[] {
   return [{ blueprint: { ...blueprint, entities } } as FactorioBlueprintDTO, ...inside];
 }
 
-const isPlaced = (thing: unknown) => isObject(thing) && typeof thing.name === 'string' && isObject(thing.position)
-  && typeof thing.position.x === 'number' && typeof thing.position.y === 'number';
+const isPlaced = (thing: unknown) => isObject(thing) && typeof thing.name === 'string' && isMapPoint(thing.position);
 
 const isPlatform = ({ entities, tiles }: SpatialBlueprintIR) =>
   entities.some(({ prototypeId }) => prototypeId === 'space-platform-hub') || !!tiles?.some(({ prototypeId }) => prototypeId === 'space-platform-foundation');
@@ -278,7 +282,7 @@ export async function checkBlueprint(blueprint: string, { spaceAge = false } = {
       const spatial = fromCorner(codec.fromDto(dto, catalog));
       return {
         label: spatial.label, width: spatial.width, height: spatial.height, entities: spatial.entities.length,
-        ascii: renderGridToAscii(spatial, catalog), issues: (isPlatform(spatial) ? onPlatform : onGround).run(spatial, catalog).map(issueOf)
+        ascii: drawingOf(spatial, catalog), issues: (isPlatform(spatial) ? onPlatform : onGround).run(spatial, catalog).map(issueOf)
       };
     } catch (error) {
       // A field of another shape than the game writes: the words of JavaScript about it help nobody.

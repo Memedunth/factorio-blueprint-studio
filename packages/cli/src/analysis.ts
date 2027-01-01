@@ -1,3 +1,4 @@
+import { isBeyondModel, lackingMachines, sumAmounts } from '@fbs/engine';
 import type { BlueprintAnalysis as EngineAnalysis, Bottleneck } from '@fbs/engine';
 import { catalogOf } from './catalog.js';
 import type { Flow } from './index.js';
@@ -83,7 +84,7 @@ export interface AnalysedBottleneck {
 
 /** A part of the blueprint that the calculation follows badly or not at all. */
 export interface AnalysedDoubt {
-  kind: 'circuits' | 'mixed' | 'recyclers' | 'spoilage' | 'unsettled' | 'uncertain' | 'unknown' | 'loops' | 'full' | 'ground' | 'quality';
+  kind: 'circuits' | 'mixed' | 'recyclers' | 'spoilage' | 'unsettled' | 'uncertain' | 'unknown' | 'loops' | 'full' | 'ground' | 'quality' | 'robots' | 'platform' | 'mall';
   /** Buildings, or kinds of items for `spoilage`. */
   count: number;
   message: string;
@@ -106,6 +107,8 @@ export interface BlueprintAnalysis {
   needs: Flow[];
   /** The doubts touch the rates themselves. */
   rough: boolean;
+  /** `false`: robots or a space platform move the goods, and no rate could be worked out; `doubts` say which. */
+  calculated: boolean;
   /** Empty for a blueprint with many products. */
   bottlenecks: AnalysedBottleneck[];
   machines: AnalysedMachines[];
@@ -132,37 +135,28 @@ export async function analyseBlueprint(blueprint: string, options: AnalysisOptio
   return pagesOf(found, options.page).map((page) => resultOf(page, analysePage(page, answers, catalog)));
 }
 
-/** Machines in these states could work, and something is missing for them. */
-const lackingStates: ReadonlySet<MachineState> = new Set(['no-recipe', 'unknown-recipe', 'nothing-arrives', 'short']);
-
 interface EngineFlow { readonly itemId: string; readonly ratePerSecond: number }
 const flowOf = ({ itemId, ratePerSecond }: EngineFlow): Flow => ({ item: itemId, ratePerSecond });
 const ofFull = ({ fullRate, ...flow }: EngineFlow & { readonly fullRate: number }) => ({ ...flowOf(flow), fullRatePerSecond: fullRate });
 
-/** Sums of an item over all places where it enters or leaves. */
-function sumFlows(places: ReadonlyArray<{ readonly amounts: readonly EngineFlow[] }>): Flow[] {
-  const all = new Map<string, number>();
-  for (const { amounts } of places) for (const { itemId, ratePerSecond } of amounts) all.set(itemId, (all.get(itemId) ?? 0) + ratePerSecond);
-  return [...all].map(([item, ratePerSecond]) => ({ item, ratePerSecond })).filter(({ ratePerSecond }) => ratePerSecond > 0)
-    .sort((a, b) => b.ratePerSecond - a.ratePerSecond || (a.item < b.item ? -1 : 1));
-}
-
 function resultOf({ label, blueprint, page, pages }: Page, analysis: EngineAnalysis): BlueprintAnalysis {
   const { spatial, reading, guessed, power, unknown } = analysis;
+  const lacking = new Set(lackingMachines(analysis));
   const machines = new Map(reading.places.flatMap((place) => (place.kind === 'machine' ? [[place.entityId, place] as const] : [])));
   const tilesOf = (entityIds: readonly number[]): AnalysisTile[] => entityIds.map((id) => machines.get(id)!.box).map(({ x, y }) => ({ x, y }));
   return {
     page, pages, label, width: spatial.width, height: spatial.height, entities: blueprint.entities?.length ?? 0,
-    products: sumFlows(reading.outputs),
-    needs: sumFlows(reading.inputs.filter(({ kind }) => kind !== 'drills')),
+    products: sumAmounts(reading.outputs).map(flowOf),
+    needs: sumAmounts(reading.inputs.filter(({ kind }) => kind !== 'drills')).map(flowOf),
     rough: isRough(analysis),
+    calculated: !isBeyondModel(analysis),
     bottlenecks: analysis.bottlenecks.map((entry) => ({
       kind: entry.kind, item: entry.itemId, products: [...entry.productIds], at: tilesOf(entry.entityIds), message: bottleneckText(entry)
     })),
     machines: analysis.machines.map(({ prototypeId, recipeId, entityIds, work, states, takes, gives, lacks }) => ({
       machine: prototypeId, ...(recipeId && { recipe: recipeId }), count: entityIds.length, load: work, states: { ...states },
       makes: gives.map(ofFull), uses: takes.map(ofFull), lacks: lacks.map(flowOf),
-      lackingAt: tilesOf(entityIds.filter((id) => lackingStates.has(machines.get(id)!.state)))
+      lackingAt: tilesOf(entityIds.filter((id) => lacking.has(id)))
     })),
     inputs: reading.inputs.flatMap((input) => (input.status === 'unused' ? [] : [{
       id: input.id, kind: input.kind, tile: { x: input.tx, y: input.ty }, status: guessed.includes(input.id) ? 'guessed' : input.status,
