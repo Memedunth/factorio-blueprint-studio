@@ -112,6 +112,6 @@ ones.
   and the rails get the rest. A second brick row has its own belt. Once the brick belts are full, the first row makes more than its
   share of the bricks: it takes 3.75 stone/s instead of 3.33, and 1.25 instead of 1.67 is left for the rails, three quarters. With full
   input belts nothing runs short. A rate limiter on that branch, or no second consumer behind a row with spare furnaces, should help.
-- **Red `efficiency-module-3` 1/s**: 97.0 %, the game gave 96.2 %. Processing units wait for circuits, and circuits for copper cable.
+- **Red `efficiency-module-3` 1/s**: 96.1 % after four hours, the game gave 96.2 %. Processing units wait for circuits, and circuits for copper cable.
 - **Yellow `locomotive` 1/s**: 96.7 %, the game gave 96.8 %. Engine units wait for pipes.
 - Not run: yellow `destroyer-capsule` and `cargo-landing-pad`, red `productivity-module-3`, `speed-module-3` and `rocket-silo`.

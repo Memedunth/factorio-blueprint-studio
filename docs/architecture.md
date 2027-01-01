@@ -182,7 +182,7 @@ named in the code.
 | Red `car` 1/s, 84×66 | 102.2 % | 100.0 % |
 | Yellow `fluid-wagon` 1/s, planned input | 86.6 %, in waves | 83.6 %, in waves |
 | Yellow `locomotive` 1/s, planned input | 96.8 % | 96.7 % |
-| Red `efficiency-module-3` 1/s, planned input | 96.2 % | 97.0 %, in waves |
+| Red `efficiency-module-3` 1/s, planned input | 96.2 % | 96.1 %, in waves, after four hours |
 | Yellow `research` 1/s, planned input | 74.5 % | 75.0 %, after four hours |
 | Yellow `research` 1/s, full belts | full rate | 100.0 % |
 | 30 `plastic-bar`/s with fast arms, with bulk arms | 28.0/s, 29.3/s | 28.0/s, 29.3/s |
