@@ -39,12 +39,12 @@ describe('prefilled GitHub issues', () => {
   it('stay short: a long link is replaced by a request to paste it, a long error is cut', () => {
     const long = `${link}${'A'.repeat(20_000)}`;
     for (const issue of [brokenBlueprintIssue({ link: long, ...facts, improved: true }),
-      crashIssue({ address: long, engine: '0.1.0', error: 'ї'.repeat(20_000), browser: 'ї'.repeat(20_000) })]) {
+      crashIssue({ address: long, engine: '0.1.0', error: '错'.repeat(20_000), browser: '错'.repeat(20_000) })]) {
       expect(issue.linkLeftOut).toBe(true);
       expect(issue.url).toContain('paste+it+here');
       expect(issue.url).not.toContain('AAAA');
+      expect(issue.url.length).toBeLessThanOrEqual(maxIssueUrlLength);
     }
-    expect(brokenBlueprintIssue({ link: long, ...facts }).url.length).toBeLessThan(maxIssueUrlLength);
   });
 
   it('carry the same hash as other tools give', async () => {
