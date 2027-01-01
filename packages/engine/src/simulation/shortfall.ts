@@ -43,7 +43,7 @@ export interface Shortfall {
  * (a pasted blueprint) machines are measured against their full speed: makers that reach it are too few, not badly connected.
  */
 export function traceShortfall(report: Pick<FactoryReport, 'outputs' | 'ports' | 'machines'>, catalog: IGameDataCatalog, hasPlan = true): Shortfall | undefined {
-  const short = report.outputs.filter(({ planned, rate }) => planned > 0 && rate < planned * shortShare)
+  const short = report.outputs.filter(({ planned, rate, surplus }) => !surplus && planned > 0 && rate < planned * shortShare)
     .sort((a, b) => a.rate / a.planned - b.rate / b.planned || (a.itemId < b.itemId ? -1 : 1))[0];
   if (!short) return undefined;
   const groups = new Map<string, MachineReport[]>();

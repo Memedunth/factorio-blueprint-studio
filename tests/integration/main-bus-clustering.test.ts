@@ -6,6 +6,7 @@ import type { BlockPort, ProductionIntent } from '@fbs/ir';
 import { allocateBusLanes } from '../../packages/engine/src/assemblers/mainBus/laneAllocation.js';
 import type { LaneMatching, SuperblockPortIndex } from '../../packages/engine/src/assemblers/mainBus/laneAllocation.js';
 import { busLayoutConfigs } from '../../packages/engine/src/assemblers/mainBus/busLayout.js';
+import { mergeSlots } from '../../packages/engine/src/assemblers/mainBus/types.js';
 import type { BoundaryRates, ConsumerPortRef } from '../../packages/engine/src/assemblers/mainBus/types.js';
 import type { PlacedSuperblock, Superblock } from '../../packages/engine/src/assemblers/superblocks.js';
 
@@ -178,6 +179,28 @@ describe('Main Bus clustering — lane locality and wing configurations', () => 
     expect(finalLane.finalOutRate).toBe(10);
     // The far consumer shares the lane that runs to the east edge anyway.
     expect(finalLane.taps.filter(({ isMergedConsumer }) => !isMergedConsumer).map(({ consumer }) => consumer.port.id)).toEqual(['farB']);
+  });
+
+  it('gives every maker of a by-product its own way out, and the first of them precedence at a merge', () => {
+    const maker = (blockId: string, rate: number, x: number): ConsumerPortRef =>
+      ({ placement: { superblock: { blockIds: [blockId] } } as unknown as PlacedSuperblock, port: port(blockId, 'out', rate), worldPortX: x, side: 'N' });
+    const consumer = ref(port('bricks', 'in', 20), 40);
+    const idx: SuperblockPortIndex = {
+      producersByItem: new Map([['iron-plate', [maker('copper', 18, 10), maker('iron', 4, 20)]]]), consumersByItem: new Map([['iron-plate', [consumer]]]),
+      fluidPortsByResource: new Map(), portXsN: new Set(), portXsS: new Set()
+    };
+    const withSurplus = (outlets?: BoundaryRates['outlets']) => {
+      const { busLanes, mergeInputsByConsumer } = allocateBusLanes(idx, { ...rates(), surplusItem: new Map([['iron-plate', 2]]), ...(outlets && { outlets }) }, 30);
+      return {
+        surplus: Object.fromEntries(busLanes.map(({ producer, surplusOutRate }) => [producer!.port.id, surplusOutRate])),
+        slots: mergeSlots(mergeInputsByConsumer.get(consumer)!, consumer, undefined).slots.map(({ lane }) => lane.producer!.port.id)
+      };
+    };
+    // Any one lane takes the whole surplus, and the maker on the other lane has no way out.
+    expect(Object.values(withSurplus().surplus).sort()).toEqual([0, 2]);
+    expect(withSurplus(new Map([['iron-plate', new Map([['iron', 0.5], ['copper', 1.5]])]]))).toEqual({ surplus: { iron: 0.5, copper: 1.5 }, slots: ['iron', 'copper'] });
+    // A maker without an outlet of its own is emptied first.
+    expect(withSurplus(new Map([['iron-plate', new Map([['iron', 2]])]]))).toEqual({ surplus: { iron: 2, copper: 0 }, slots: ['copper', 'iron'] });
   });
 
   it('enumerates the clustering configurations deterministically from the superblock heights', () => {

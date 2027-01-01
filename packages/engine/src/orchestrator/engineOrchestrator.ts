@@ -51,6 +51,7 @@ import { evaluateBlueprintQuality } from '../blueprintQualityEvaluator.js';
 import { analyzeUserConstraints } from '../constraints/userConstraints.js';
 import { analyzeSurface } from '../surfaces/surfaceAnalysis.js';
 import { analyzeTechnologyLevels } from '../constraints/technologyLevels.js';
+import { coproductOutletWarnings } from '../solvers/coproductOutlet.js';
 import { withScrapMargin } from '../solvers/scrapMargin.js';
 import { spoilageStepIssue, spoilageStepNodes, withoutSpoilageSteps } from './spoilageSteps.js';
 import { SpoilageBufferStamp } from '../stamps/spoilageBufferStamp.js';
@@ -454,7 +455,7 @@ export class EngineOrchestrator {
       });
     }
     const requestWarnings = (graph: ProductionGraphIR): ValidationIssue[] =>
-      [...(constraints?.warnings(graph) ?? []), ...(research?.warnings ?? []), ...(supplied?.warnings(graph) ?? [])];
+      [...(constraints?.warnings(graph) ?? []), ...(research?.warnings ?? []), ...(supplied?.warnings(graph) ?? []), ...coproductOutletWarnings(graph)];
     const assembler = intent.layoutMode === 'compact-factory'
       ? this.compact
       : intent.layoutMode === 'main-bus'

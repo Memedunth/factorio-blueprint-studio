@@ -15,6 +15,33 @@ export const isPoleCol = (x: number): boolean => x >= firstPoleX && (x - firstPo
 
 export type BusSide = 'N' | 'S';
 
+/**
+ * Whether this lane still owes something to the outside after its consumers. The outlet of its maker does not count: it gets
+ * what is left, and a consumer that takes more than planned harms no one.
+ */
+export const isClaimedOutside = ({ finalOutRate, surplusOutRate, outletRank }: BusLane): boolean =>
+  finalOutRate + (outletRank === undefined ? surplusOutRate : 0) > epsilon;
+
+/** Tap order of a lane: west -> east, then port id. */
+export const tapOrder = (a: ConsumerPortRef, b: ConsumerPortRef): number => a.worldPortX - b.worldPortX || a.port.id.localeCompare(b.port.id);
+
+/**
+ * Input slots of a corridor merge: the lanes that end there first, the lane that runs on last, as the lowest-priority input.
+ * Lanes that run on only as the outlet of their maker stand between them in their order, and the last of them yields when no
+ * other does.
+ */
+export function mergeSlots<T extends { lane: BusLane; rate: number }>(inputs: readonly T[], consumer: ConsumerPortRef, entry: MergeUnit['entry']): { slots: T[]; donors: number } {
+  const ending = inputs.filter(({ lane }) => !isClaimedOutside(lane)
+    && lane.taps.every((tap) => tap.consumer === consumer || tapOrder(tap.consumer, consumer) < 0));
+  const outlets = ending.filter(({ lane }) => lane.outletRank !== undefined).sort((a, b) => a.lane.outletRank! - b.lane.outletRank!);
+  const drained = ending.filter(({ lane }) => lane.outletRank === undefined);
+  const donors = inputs.filter((input) => !ending.includes(input));
+  // For >=3 drained lanes feeding a balanced entry, put the heaviest drained lane in slot 0 (straight into the final
+  // 2-output balancer splitter) so intermediate 1-output staircase splitters never exceed single-lane capacity.
+  if (drained.length >= 3 && (entry === 'wide-straight' || entry === 'balancer')) drained.sort((a, b) => b.rate - a.rate);
+  return { slots: [...drained, ...outlets, ...donors], donors: donors.length || Math.min(outlets.length, 1) };
+}
+
 /** A superblock perimeter port projected onto the bus (producer or consumer). */
 export interface SuperblockPortRef {
   placement: PlacedSuperblock;
@@ -44,6 +71,8 @@ export interface BusLane {
   taps: LaneTap[];
   finalOutRate: number;
   surplusOutRate: number;
+  /** The surplus of this lane is the outlet of its own maker (`BoundaryRates.outlets`), and this is its place at a merge. */
+  outletRank?: number;
   rawPortId?: string;
   /** Assigned after track packing. */
   trackIndex: number;
@@ -175,6 +204,10 @@ export interface BoundaryRates {
   rawItem: Map<string, number>;
   finalItem: Map<string, number>;
   surplusItem: Map<string, number>;
+  /** The part of `surplusItem` that has to leave by the lane of its own maker, the first maker first: item, block, rate. */
+  outlets?: ReadonlyMap<string, ReadonlyMap<string, number>>;
+  /** Blocks that share no raw lane with others (`fillerBlocks`). */
+  fillers?: ReadonlySet<string>;
   rawFluid: Map<string, number>;
   finalFluid: Map<string, number>;
   surplusFluid: Map<string, number>;

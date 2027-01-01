@@ -69,6 +69,7 @@ const testRun: Readonly<Partial<Record<keyof typeof english, string>>> = {
   'product.asFull': 'на повну',
   'product.none': 'нічого',
   'product.share': '{rate} ({percent})',
+  'product.surplus': 'Побічний продукт, який треба відводити. Скільки його виходить, не важливо, аби лише стрічка ніколи не заповнювалася.',
   'product.first': 'Перша продукція',
   'product.steady': 'Вихід на свою швидкість',
   'product.within': 'за {time}',

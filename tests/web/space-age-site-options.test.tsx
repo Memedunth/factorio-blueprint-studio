@@ -335,12 +335,24 @@ describe('issue texts', () => {
     for (const code of issueTemplates.keys()) expect(keys.some((key) => key === `issue.${code}` || key.startsWith(`issue.${code}.`)), code).toBe(true);
   });
 
+  it('tells the player to take the stone and the copper away on Vulcanus', { timeout }, async () => {
+    const result = await runEngine(simpleIntent('vulcanus', 'military-science-pack', '0.3'));
+    if (result.kind !== 'success') throw new Error(result.code);
+    expect(result.trace.issues).toMatchObject([{ code: 'COPRODUCT_OUTLET', severity: 'warning' }, { code: 'COPRODUCT_OUTLET', severity: 'warning' }]);
+    const [english, ukrainian] = both(result.trace.issues[0]!);
+    expect(english).toMatch(/^There is surplus Stone: “Molten iron from lava, Molten copper from lava” makes it/);
+    expect(ukrainian).toMatch(/^Надлишок — Камінь: «Розплавлене залізо з лави, /);
+    const [leftover, leftoverUk] = both(result.trace.issues[1]!);
+    expect(leftover).toMatch(/^There is surplus Copper plate: it is left over from making enough Stone\. /);
+    expect(leftoverUk).toMatch(/^Надлишок — .+ \(Камінь\)\. Забирайте все/);
+  });
+
   it('gives a text to every Space Age code the engine raises', async () => {
     // Surface codes are shown by `SurfaceNotes` in its own words; the rest by template.
     const collected = [
       'SPOILAGE_STEP_NOT_BUILT', 'SPOILAGE_BUFFER_CAPACITY', 'CATALYST_GROSS_PORTS', ...technologyLevelIssueCodes,
       'SUPPLIED_ITEM_UNKNOWN', 'SUPPLIED_ITEM_IS_TARGET', 'SUPPLIED_FLUID_UNSUPPORTED', 'SUPPLIED_MATERIAL_UNSUPPORTED',
-      'SUPPLIED_ITEM_DUPLICATE', 'SUPPLIED_ITEM_UNUSED'
+      'SUPPLIED_ITEM_DUPLICATE', 'SUPPLIED_ITEM_UNUSED', 'COPRODUCT_OUTLET', 'COPRODUCT_NO_OUTLET'
     ];
     for (const code of collected) expect(issueTemplates.has(code), code).toBe(true);
     expect([...surfaceIssueCodes, 'SURFACE_CONDITION'].every((code) => !issueTemplates.has(code))).toBe(true);

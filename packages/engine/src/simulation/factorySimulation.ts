@@ -53,6 +53,8 @@ export interface OutputReport {
   itemId: string;
   planned: number;
   rate: number;
+  /** A by-product that leaves through surplus ports only: less of it than planned is no fault. */
+  surplus?: true;
   /** Rate in each minute from the start. */
   series: readonly number[];
 }
@@ -142,7 +144,7 @@ export function simulateFactory(bp: SpatialBlueprintIR, catalog: IGameDataCatalo
     onSegment?.(end);
     // What follows the two segments that agreed is the measurement.
     const now = marks.length - 1;
-    const isShort = () => products.some(({ planned }, k) => marks[now]!.outputs[k]! - marks[from]!.outputs[k]! < shortShare * planned * (now - from) * segmentSeconds);
+    const isShort = () => products.some(({ planned, surplus }, k) => !surplus && marks[now]!.outputs[k]! - marks[from]!.outputs[k]! < shortShare * planned * (now - from) * segmentSeconds);
     // Two segments of a loop that fills in jumps can agree by chance; over the whole measurement the stock shows it.
     if ((now - from >= shortSegments || (now > from && end >= maxSeconds)) && piles(marks[from]!, marks[now]!, now - from, madeIn(machines, history, world, marks))) from = Infinity;
     if (end >= maxSeconds || (now > from && (now - from >= shortSegments || !isShort()))) break;
@@ -156,7 +158,7 @@ export function simulateFactory(bp: SpatialBlueprintIR, catalog: IGameDataCatalo
   const last = marks.at(-1)!;
   const first = marks[lived - measured]!;
   const rate = (now: number, before: number) => measured ? (now - before) / measuredSeconds : 0;
-  const outputs = products.map(({ itemId, planned }, k) => ({ itemId, planned, rate: rate(last.outputs[k]!, first.outputs[k]!), series: series[k]! }));
+  const outputs = products.map(({ itemId, planned, surplus }, k) => ({ itemId, planned, ...(surplus && { surplus }), rate: rate(last.outputs[k]!, first.outputs[k]!), series: series[k]! }));
   const laneRates = (k: number): [number, number] => [rate(last.belts[k]![0], first.belts[k]![0]), rate(last.belts[k]![1], first.belts[k]![1])];
   const portReport = ({ port }: PortLink, direction: 'in' | 'out', now: readonly [number, number], before: readonly [number, number]): PortReport => {
     const lanes = [rate(now[0], before[0]), rate(now[1], before[1])] as const;
@@ -179,7 +181,10 @@ export function simulateFactory(bp: SpatialBlueprintIR, catalog: IGameDataCatalo
 
 const amountOf = (list: RecipePrototype['results'] | RecipePrototype['ingredients'], id: string) => list.find(({ itemId }) => itemId === id)?.amount ?? 0;
 
-interface Product { itemId: string; planned: number; count: () => number }
+interface Product { itemId: string; planned: number; surplus?: true; count: () => number }
+
+/** Composers name the ports of a surplus after where the plan sends it. */
+const isSurplus = ({ id }: { id: string }): boolean => id.startsWith('SURPLUS_OUTPUT:');
 
 /** Products by item: what arrives at the ports, what a fluid has left, and what labs and silos make. */
 function productsOf(bp: SpatialBlueprintIR, catalog: IGameDataCatalog, world: World, fluidOutputs: readonly string[]): Product[] {
@@ -212,7 +217,9 @@ function productsOf(bp: SpatialBlueprintIR, catalog: IGameDataCatalog, world: Wo
   // A pasted blueprint has no plan: the product is measured against its machines at full speed, less what other machines here take.
   const fullSpeed = (itemId: string) => Math.max(0, [...world.machines.values()].reduce((sum, { recipe, plannedCrafts, productivity }) =>
     sum + plannedCrafts * ((1 + productivity) * amountOf(recipe.results, itemId) - amountOf(recipe.ingredients, itemId)), 0));
-  return [...found.values()].map(({ itemId, planned, count }) => ({ itemId, planned: planned || fullSpeed(itemId), count }));
+  const wanted = new Set([...bp.outputs, ...fluidOutputs.map((id) => ({ id, itemId: id })), ...world.outputs.map(({ port }) => port)].filter((port) => !isSurplus(port)).map(({ itemId }) => itemId));
+  const surplus = new Set(bp.outputs.filter((port) => isSurplus(port) && !wanted.has(port.itemId)).map(({ itemId }) => itemId));
+  return [...found.values()].map(({ itemId, planned, count }) => ({ itemId, planned: planned || fullSpeed(itemId), ...(surplus.has(itemId) && { surplus: true as const }), count }));
 }
 
 function stockOf(segments: readonly Segment[], { fluids, items, machines }: World): Map<number, number> {
