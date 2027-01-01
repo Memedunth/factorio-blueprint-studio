@@ -13,6 +13,8 @@ What works, what comes next and what is known to be broken. Measurements are in 
 - **Space ships.** Inner planets, Aquilo and promethium runs.
 - **Map.** Shows a map seed, reads the base you paste, and lets you place new blocks beside it.
 - **Analysis.** Reads any pasted blueprint by itself: rates, machine load, bottleneck, materials and power.
+- **Upgrade in place.** Raises belts, inserters, assemblers and furnaces of a pasted blueprint and compares the rates.
+  Calculated, not measured in the game.
 - **Speed.** Search, validators and row layout run in Rust compiled to WebAssembly.
 - **Command line.** The engine as an npm package, [`factorio-blueprint-studio`](../packages/cli/README.md).
 
@@ -26,8 +28,8 @@ What works, what comes next and what is known to be broken. Measurements are in 
 - **Large factories.** Eight very large ones stay at 87 to 97 % of their rate without a warning; the cause is not known yet.
 - **Balancers.** The repository has two balancer designs; the search in `tools/foundry` should find the other sizes.
 
-Later, no order yet: a limit on the size of a blueprint and a choice of sides for inputs and outputs; quality as a goal;
-popular mods.
+Later, no order yet: an upgrade planner as the result of an upgrade (it needs a string exported from the game first); a limit
+on the size of a blueprint and a choice of sides for inputs and outputs; quality as a goal; popular mods.
 
 ## Known defects
 
@@ -42,9 +44,13 @@ popular mods.
 - Promethium factories can hatch biter eggs if the output is blocked for more than about 30 minutes.
 - Trains share a shortage by arrival order, not by the plan.
 - Of the railway city blocks only part of the junction, style and product combinations was measured in the game.
-- The analysis of a pasted blueprint is a model of steady flows. It was compared with the plans of generated factories,
-  not with the game or with designs of players. Mixed belts, sorting with recyclers and large Kovarex loops read several times too low,
-  and circuits and quality are ignored; the page says so.
+- The analysis of a pasted blueprint is a model of steady flows. It was compared with the plans of generated factories, not
+  with the game or with designs of players. Mixed belts, sorting with recyclers and large Kovarex loops read several times
+  too low, and circuits and quality are ignored; the page says so. Sometimes the flows never level out: a generated main bus
+  for 0.5/s production science on stone furnaces reads 0.07/s. The page then calls its numbers approximate.
+- The upgrade in place uses the same model. It leaves an underground belt as it is when a newly raised end would stand
+  between its ends, because nobody has measured what the game does then. Modules are not added to the new slots of a better
+  assembler.
 - Oil wells on the site stand on a regular grid, not at the positions of a real field.
 - Game data is from 2.1.28. Some older measurements were made on 2.1.25, whose recipes and machines are the same.
 

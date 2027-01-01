@@ -16,6 +16,10 @@ Engine version 0.1.0: the same blueprints as before.
   limit in stacks. Calculated, not measured in the game yet.
 - **Analysis**, a new page: paste any blueprint and see what it makes, how fast, and what limits it. Calculated from the drawing, with
   the doubts named.
+- **Upgrade in place**, on the Analysis page: raise belts, inserters, assemblers and furnaces of a pasted blueprint and
+  compare the rate before and after. It finds the smallest upgrade for a rate or the largest useful one within your research
+  level, says what limits next, lists the parts, and refuses what would break the blueprint. Calculated, not measured in the
+  game.
 - The form keeps its last state over a reload, and one click sets the research level up to red, green or blue science.
 - **Map**: undo and redo, zoom with two fingers, and the whole view from the keyboard. The drawing of a blueprint has the same zoom
   and keys, and a tap shows a building.

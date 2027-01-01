@@ -52,6 +52,7 @@ v.v......vv.vv.......v.v
 | Space ships | Ships for the inner planets, Aquilo and promethium runs, with turrets, fuel and a schedule | 74 ships up to Aquilo and 69 promethium ships flown without losses |
 | Map | Shows a map seed, reads the base you paste and places blocks beside it | Nauvis ore matches the game; other planets are approximate |
 | Analysis | Reads any blueprint or book you paste: what it makes and needs, machine load, the bottleneck, materials and power | A calculation, not measured; within 1.5 % of the plans of 25 generated factories, spare machines counted |
+| Upgrade in place | On the same page: better belts, inserters, assemblers and furnaces on the same tiles, with the rate before and after. Finds the smallest upgrade for a rate or the largest useful one | The same calculation, not measured; only names in the blueprint change, and what would break it is refused |
 | *Space Age* | Factories for Nauvis, Vulcanus, Gleba, Fulgora, Aquilo and a space platform | See below |
 
 In the base game, all 184 items that have a buildable recipe produce a book of blocks at 0.1/s and 1/s.

@@ -196,6 +196,14 @@ Malls, mining, power plants, robot factories and space ships have their own fold
 - **Analysis.** `analyseBlueprint` in the same folder runs that reader on one blueprint without a map. It guesses what unclear
   inputs carry, groups the machines, looks for the bottleneck and lists what the flow model does not see. `readBase` is the only
   source of rates there, so a more exact one can take its place by filling a `BaseReading`.
+- **Upgrade in place.** `packages/engine/src/upgrade` changes names of entities and nothing else. The ladder is
+  `next_upgrade` of the game data (`upgradeLadder` of `packages/data`, a parameter of the engine, because the catalog
+  interface does not have it). `upgradeChecks.ts` refuses a replacement that would break the blueprint; underground belts are
+  compared all together, since a longer reach or a common tier can join other ends. `upgradeBlueprint` reads the rates again
+  with the inputs fixed as they were. A search raises the machines, arms or belts that limit the product, step by step, and
+  then takes back every step that gave nothing. It counts calculations, not seconds, so it always gives the same answer.
+  `renameSiteEntities` writes the names into the JSON of the pasted string, so the rest of a book and every unknown field
+  stay.
 
 ## The in-game test stand
 
