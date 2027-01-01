@@ -107,6 +107,12 @@ export class MapClient implements MapTerrain {
     });
   }
 
+  /** The oil field with a well on the tile, however far from the start. */
+  async field(x: number, y: number): Promise<MapPatch | undefined> {
+    const result = await this.run({ type: 'field', x, y });
+    return result.type === 'field' ? result.patch : undefined;
+  }
+
   /** Looks for the base's place in a square of side `2 × tiles × 256` around the start. */
   async anchor(base: AnchorBase, tiles: number): Promise<BaseAnchor | undefined> {
     const side = 2 * tiles;

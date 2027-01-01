@@ -1,9 +1,23 @@
 import type { BaseAnswer, SiteBlueprintDTO } from '@fbs/engine';
 import type { MapIdentity } from './mapRoute';
 import type { MapSettings } from './mapSettings';
+import type { LeftWell } from './wellBuilder';
 
 /** Block input by the generator's plan: `x`, `y` is a tile of the blueprint itself. */
 export interface PieceInput { readonly x: number; readonly y: number; readonly itemId: string; readonly ratePerSecond: number }
+
+/** What a block on the wells of the map was built for. */
+export interface PieceWells {
+  readonly resourceId: string;
+  /** The field, by its middle on the map. */
+  readonly field: { readonly x: number; readonly y: number };
+  /** The only corner, unturned, where the pumpjacks stand on the wells. */
+  readonly home: { readonly x: number; readonly y: number };
+  readonly used: number;
+  /** At the yields of a field nobody has pumped yet, without mining research. */
+  readonly ratePerSecond: number;
+  readonly left: readonly LeftWell[];
+}
 
 /** Blueprint on the map. `x`, `y` is the map tile under its top-left corner. */
 export interface SavedPiece {
@@ -16,6 +30,8 @@ export interface SavedPiece {
   readonly y: number;
   /** Block from the generator: what enters it and where. */
   readonly inputs?: readonly PieceInput[];
+  /** Pumpjacks on the wells of this map. */
+  readonly wells?: PieceWells;
   /** What the player said about inputs, by input key (`BaseInput.id`). */
   readonly answers?: Readonly<Record<string, BaseAnswer>>;
 }

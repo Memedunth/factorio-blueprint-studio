@@ -129,6 +129,22 @@ function scanned(surface: MapSurface, x0: number, y0: number, x1: number, y1: nu
     .sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y));
 }
 
+function patchOf(surface: MapSurface, measured: PatchMeasure, starting: boolean): MapPatch {
+  const { wells, normalYield } = surface.resources[measured.resource]!;
+  return {
+    resource: measured.resource, starting, width: measured.width, height: measured.height, wells: wells ? Math.max(1, Math.round(measured.entities)) : 0,
+    x: Math.round(measured.x0 + measured.width / 2), y: Math.round(measured.y0 + measured.height / 2),
+    amount: wells && normalYield ? measured.amount / normalYield : measured.amount,
+    ...(wells && { places: measured.wells.map(({ x, y, amount }) => ({ x, y, amount })) })
+  };
+}
+
+/** The field of the well that covers the tile. */
+export function fieldAt(surface: MapSurface, x: number, y: number): MapPatch | undefined {
+  const measured = surface.measurePatch(x, y);
+  return measured?.wells.length ? patchOf(surface, measured, false) : undefined;
+}
+
 /** Deposits with a centre in the rectangle, measured tile by tile. */
 export function patchesIn(surface: MapSurface, x0: number, y0: number, x1: number, y1: number): MapPatch[] {
   const patches: MapPatch[] = [];
@@ -138,14 +154,9 @@ export function patchesIn(surface: MapSurface, x0: number, y0: number, x1: numbe
     boxes.push(measured);
     // Two centres can merge into one deposit.
     const key = `${resource}:${measured.x0}:${measured.y0}:${measured.tiles}`;
-    const { wells, normalYield } = surface.resources[resource]!;
-    if (seen.has(key) || (wells && !measured.entities)) return;
+    if (seen.has(key) || (surface.resources[resource]!.wells && !measured.entities)) return;
     seen.add(key);
-    patches.push({
-      resource, starting, width: measured.width, height: measured.height, wells: wells ? Math.max(1, Math.round(measured.entities)) : 0,
-      x: Math.round(measured.x0 + measured.width / 2), y: Math.round(measured.y0 + measured.height / 2),
-      amount: wells && normalYield ? measured.amount / normalYield : measured.amount
-    });
+    patches.push(patchOf(surface, measured, starting));
   };
   for (const { resource, x, y, radius, starting } of surface.resourcePatches(x0, y0, x1, y1)) {
     let measured: PatchMeasure | null = surface.measurePatch(Math.round(x), Math.round(y));

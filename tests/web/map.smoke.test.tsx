@@ -10,9 +10,12 @@ import type { BaseWorkerRequest, BaseWorkerResponse } from '../../apps/web/src/m
 import { mapTileSize } from '../../apps/web/src/map/mapProtocol';
 import type { MapWorkerRequest, MapWorkerResponse } from '../../apps/web/src/map/mapProtocol';
 import MapPage from '../../apps/web/src/map/MapPage';
+import { answerWellBlock } from '../../apps/web/src/map/wellBlock';
+import type { WellBlockAnswer, WellBlockRequest } from '../../apps/web/src/map/wellBuilder';
 import { SiteReader } from '../../apps/web/src/map/siteReader';
 import { IndexedDbSiteStore } from '../../apps/web/src/map/siteStore';
 import { decodeFactoryHash, decodeKindHash } from '../../apps/web/src/share/factoryLink';
+import { loadSpaceAgeCatalog } from '@fbs/data';
 import { linkVersions } from '../../apps/web/src/share/linkVersions';
 
 /** Map: ore is a 9 × 9 square from (40, 50), a lake is everything left of x = -100. */
@@ -63,6 +66,32 @@ class SameThreadReader {
 }
 const createReader = () => new SameThreadReader() as unknown as Worker;
 
+/** The same map with an oil field: two of its three wells are too close for two pumpjacks. */
+class OilMapWorker extends SmallMapWorker {
+  override postMessage(request: MapWorkerRequest): void {
+    const answer = (message: MapWorkerResponse) => setTimeout(() => this.onmessage?.({ data: message }), 0);
+    const { generation } = request;
+    if (request.type === 'open') {
+      answer({ type: 'opened', generation, info: { resources: [{ name: 'crude-oil', color: '#c3c', wells: true }], presets: ['default'], startingArea: 1, controls: [] } });
+    } else if (request.job.type === 'patches') {
+      const places = [{ x: 10, y: 20, amount: 600_000 }, { x: 12, y: 21, amount: 300_000 }, { x: 25, y: 24, amount: 300_000 }];
+      answer({ type: 'done', generation, id: request.id, result: { type: 'patches', patches: [
+        { resource: 0, x: 18, y: 22, amount: 4, wells: 3, places, starting: false, width: 18, height: 8 }
+      ] } });
+    } else super.postMessage(request);
+  }
+}
+/** The Worker of pumpjacks without a separate thread. */
+class SameThreadBuilder {
+  onmessage: ((event: { data: WellBlockAnswer }) => void) | null = null;
+  onerror: (() => void) | null = null;
+  postMessage(request: WellBlockRequest & { id: number }): void {
+    void loadSpaceAgeCatalog().then((catalog) => this.onmessage?.({ data: answerWellBlock(request, catalog) }));
+  }
+  terminate(): void {}
+}
+const createBuilder = () => new SameThreadBuilder() as unknown as Worker;
+
 const version = 562954250027018;
 const entity = (name: string, x: number, y: number, more = {}) => ({ name, position: { x, y }, ...more });
 const blueprint = (label: string, entities: object[]) => encodeBlueprintJson({
@@ -91,13 +120,13 @@ afterEach(() => {
   window.history.replaceState(null, '', '/');
 });
 
-function open(url: string) {
+function open(url: string, createMap = createWorker) {
   window.history.replaceState(null, '', url);
   return render(
     <StrictMode>
       <GameAssetsProvider load={false}>
         <I18nProvider initialLocale="en">
-          <MapPage store={store} createWorker={createWorker} createReader={createReader} />
+          <MapPage store={store} createWorker={createMap} createReader={createReader} createBuilder={createBuilder} />
         </I18nProvider>
       </GameAssetsProvider>
     </StrictMode>
@@ -108,6 +137,30 @@ const paste = (label: string, text: string) => fireEvent.paste(screen.getByLabel
 const section = (name: string) => within(screen.getByRole('region', { name }));
 
 describe('map page', () => {
+  it('puts pumpjacks on the wells of a chosen field, and says which well is left and why', { timeout: 20_000 }, async () => {
+    open('/?map=77', () => new OilMapWorker() as unknown as Worker);
+    fireEvent.click(await screen.findByRole('button', { name: 'wells: 3' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Put pumpjacks on the wells: 3' }));
+    const blocks = section('Blocks and workshops');
+    expect(await blocks.findByText(/^Pumpjacks stand on 2 of 3 wells/, {}, { timeout: 10_000 })).toBeTruthy();
+    expect(blocks.getByText(/Crude oil 30 /)).toBeTruthy();
+    expect(blocks.getByText('12, 21 (100 %): too close to a richer well for two pumpjacks')).toBeTruthy();
+    const x = () => blocks.getByLabelText('X of the left edge') as HTMLInputElement;
+    // The left pumpjack is the left edge: its centre is on the well.
+    expect(x().value).toBe('9');
+    fireEvent.change(x(), { target: { value: '30' } });
+    expect(blocks.getByText(/^The block is not in its place/)).toBeTruthy();
+    fireEvent.click(blocks.getByRole('button', { name: 'Back to the wells' }));
+    expect([x().value, blocks.queryByText(/^The block is not in its place/)]).toEqual(['9', null]);
+    // The same field again shows its block.
+    fireEvent.click(screen.getByRole('button', { name: 'wells: 3' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Put pumpjacks on the wells: 3' }));
+    expect(blocks.getAllByRole('button', { pressed: true })).toHaveLength(1);
+    await waitFor(async () => expect((await store.load({ seed: 77, planet: 'nauvis', game: '2.1' }))?.pieces.map(({ wells }) => wells?.used)).toEqual([2]), { timeout: 3000 });
+    for (let steps = 0; steps < 3; steps++) fireEvent.click(screen.getByRole('button', { name: 'Undo (Ctrl+Z)' }));
+    expect(screen.getByText('New blocks: 0')).toBeTruthy();
+  });
+
   it('shows the map of a seed and moves the address to another one', { timeout: 20_000 }, async () => {
     open('/?map=77&r=abc');
     expect((await screen.findByLabelText('Seed') as HTMLInputElement).value).toBe('77');

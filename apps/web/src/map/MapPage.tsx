@@ -4,7 +4,7 @@ import type { BaseAnchor, BaseAnswer, BaseInput, SiteBlueprint, SiteLayout, Site
 import { cameraKey, zoomStep } from '@fbs/renderer';
 import type { SiteMapLabel, SiteMapLayer, SiteMapOutline, SiteMapRenderer } from '@fbs/renderer';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { KeyboardEvent } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
 import { loadGameCatalog } from '../catalog/gameDataId';
 import { Fold } from '../components/Fold';
 import { Icon } from '../components/Icon';
@@ -34,6 +34,9 @@ import { SiteNeedsPanel } from './SiteNeedsPanel';
 import { IndexedDbSiteStore } from './siteStore';
 import type { PieceInput, SavedPiece, SavedSite, SiteStore } from './siteStore';
 import { useMapNames } from './useMapNames';
+import { canBuildWells, useWellBlocks } from './useWellBlocks';
+import { createWellWorker } from './wellBuilder';
+import { isHome, WellNotes } from './WellNotes';
 
 const baseId = 'base';
 /** Radius within which the page names deposits. */
@@ -63,10 +66,11 @@ const freeId = (pieces: readonly SavedPiece[]) => {
 };
 
 /** The "Map" page: map by seed, the player's base and the blocks they place themselves. A separate lazy chunk. */
-export default function MapPage({ store = defaultStore, createWorker = createMapWorker, createReader = createBaseWorker }: {
+export default function MapPage({ store = defaultStore, createWorker = createMapWorker, createReader = createBaseWorker, createBuilder = createWellWorker }: {
   store?: SiteStore;
   createWorker?: () => Worker;
   createReader?: () => Worker;
+  createBuilder?: () => Worker;
 }) {
   const { t, locale } = useI18n();
   const [catalog, setCatalog] = useState<DatasetCatalog>();
@@ -105,7 +109,7 @@ export default function MapPage({ store = defaultStore, createWorker = createMap
       <SiteHeader page="map" />
       {catalog && history
         ? <MapWorkspace catalog={catalog} history={history} isFirst={isFirst} onHistory={setHistory} store={store} createWorker={createWorker} createReader={createReader}
-          storageFailed={storageFailed} onStorageFailed={() => setStorageFailed(true)} />
+          createBuilder={createBuilder} storageFailed={storageFailed} onStorageFailed={() => setStorageFailed(true)} />
         : <p className={failure ? 'page-loading error-text' : 'page-loading'} role={failure ? 'alert' : 'status'}>
           {failure ? t('game.loadFailed', { message: failure }) : t('map.loading')}
         </p>}
@@ -113,7 +117,7 @@ export default function MapPage({ store = defaultStore, createWorker = createMap
   );
 }
 
-function MapWorkspace({ catalog, history, isFirst, onHistory, store, createWorker, createReader, storageFailed, onStorageFailed }: {
+function MapWorkspace({ catalog, history, isFirst, onHistory, store, createWorker, createReader, createBuilder, storageFailed, onStorageFailed }: {
   catalog: DatasetCatalog;
   history: SiteHistory;
   isFirst: boolean;
@@ -121,6 +125,7 @@ function MapWorkspace({ catalog, history, isFirst, onHistory, store, createWorke
   store: SiteStore | undefined;
   createWorker: () => Worker;
   createReader: () => Worker;
+  createBuilder: () => Worker;
   storageFailed: boolean;
   onStorageFailed: () => void;
 }) {
@@ -227,6 +232,7 @@ function MapWorkspace({ catalog, history, isFirst, onHistory, store, createWorke
   const openMap = (next: MapSettings, isSaved = false) => {
     setMapOpen(false);
     setSelected(null);
+    chooseField(undefined);
     setSearch(undefined);
     camera.current = undefined;
     const isSame = next.seed === settings.seed && next.planet === settings.planet && next.game === settings.game;
@@ -347,6 +353,24 @@ function MapWorkspace({ catalog, history, isFirst, onHistory, store, createWorke
     // A second read finds nothing.
   }, [store, client, addPiece]);
 
+  const wellBlocks = useWellBlocks({ client, info, layouts, latestSite, createWorker: createBuilder, onBuilt: (piece) => {
+    const { pieces: placedNow } = latestSite.current;
+    const id = freeId(placedNow);
+    update((current) => ({ ...current, pieces: [...current.pieces, { ...piece, id }] }));
+    setSelected(id);
+  } });
+  const { field, progress, chooseField, pickField } = wellBlocks;
+  /** A field with its block already in place shows the block instead of building a second one. */
+  const buildWells = (patch: MapPatch) => {
+    const known = pieces.find((piece) => piece.wells?.field.x === patch.x && piece.wells.field.y === patch.y && isHome(piece, piece.wells));
+    chooseField(known ? undefined : patch);
+    setSelected(known?.id ?? null);
+    if (!known) wellBlocks.build(patch);
+    const { x, y, width, height } = patch;
+    view.current?.focus({ x0: x - width / 2 - 10, y0: y - height / 2 - 10, x1: x + width / 2 + 10, y1: y + height / 2 + 10 });
+  };
+  const isBuildable = canBuildWells(catalog, settings.planet);
+
   const movePiece = (id: string, x: number, y: number, { isFree = false, group }: { isFree?: boolean; group?: string } = {}) => update((current) => {
     if (id === baseId) {
       if (!current.base) return current;
@@ -359,6 +383,9 @@ function MapWorkspace({ catalog, history, isFirst, onHistory, store, createWorke
       return at.x === piece.x && at.y === piece.y ? piece : { ...piece, ...at };
     }) };
   }, group);
+
+  const returnToWells = (id: string) => update((current) => ({ ...current, pieces: current.pieces.map((piece) =>
+    piece.id === id && piece.wells ? { ...piece, ...piece.wells.home, turns: 0 } : piece) }));
 
   const turnPiece = (id: string) => update((current) => ({ ...current, pieces: current.pieces.map((piece) => {
     if (piece.id !== id) return piece;
@@ -419,8 +446,9 @@ function MapWorkspace({ catalog, history, isFirst, onHistory, store, createWorke
         .map(({ tx, ty }) => ({ x: x + tx, y: y + ty, width: 1, height: 1, kind: 'question' as const }));
     });
     const { box } = pickedPlace ?? {};
-    return [...asked, ...base && box ? [{ ...box, x: base.x + box.x, y: base.y + box.y, kind: 'selected' as const }] : []];
-  }, [base, pieces, readings, pickedPlace]);
+    const chosen = field && { x: Math.round(field.x - field.width / 2), y: Math.round(field.y - field.height / 2), width: field.width, height: field.height, kind: 'selected' as const };
+    return [...asked, ...chosen ? [chosen] : [], ...base && box ? [{ ...box, x: base.x + box.x, y: base.y + box.y, kind: 'selected' as const }] : []];
+  }, [base, pieces, readings, pickedPlace, field]);
 
   const blockedPieces = placed.filter(({ id }) => reports.get(id)?.blocked.length).length;
   const exportPieces = () => exportSitePieces(placed, t('map.exportLabel', { seed: settings.seed }), catalog);
@@ -562,7 +590,9 @@ function MapWorkspace({ catalog, history, isFirst, onHistory, store, createWorke
           )}
           {active && <ActivePiece piece={active} layout={active.layout} report={reports.get(active.id)} onMove={(x, y) => movePiece(active.id, x, y, { isFree: true, group: runOf(`fields:${active.id}`, performance.now()) })}
             state={readings.get(active.id)} catalog={catalog} onAnswer={(ids, answer) => answerInputs(active.id, ids, answer)}
-            onShow={({ tx, ty }) => view.current?.setCamera({ x: active.x + tx, y: active.y + ty, scale: 16 })} />}
+            onShow={({ tx, ty }) => view.current?.setCamera({ x: active.x + tx, y: active.y + ty, scale: 16 })}>
+            {active.wells && <WellNotes piece={active} wells={active.wells} catalog={catalog} onReturn={() => returnToWells(active.id)} />}
+          </ActivePiece>}
           <Fold name={t('map.add')} open={isAddOpen} onToggle={(open) => {
             // The event also comes from the page itself (a block appeared, the row collapsed): only a change is the player's choice.
             if (open !== isAddOpen) setAddOpen(open);
@@ -574,22 +604,31 @@ function MapWorkspace({ catalog, history, isFirst, onHistory, store, createWorke
         </section>
 
         <SiteNeedsPanel catalog={catalog} planet={settings.planet} base={placedBase} pieces={placed} readings={readings} patches={found} info={info} client={client}
+          onBuildWells={isBuildable ? buildWells : undefined}
           onShow={({ x, y }) => view.current?.setCamera({ x, y, scale: 6 })} />
 
         <section className="fields more" aria-labelledby="map-patches-heading">
           <Fold name={<span id="map-patches-heading">{t('map.patches')}</span>}>
             {!nearest.length && <p className="small muted" role="status">{t(found ? 'map.patchesNone' : 'map.patchesLoading')}</p>}
+            {isBuildable && patches.some(({ places }) => places?.length) && <p className="small muted">{t('map.wellsHint')}</p>}
             <ul className="map-patches">
               {nearest.map(({ resource, found }) => (
                 <li key={resource.name}>
                   <span className="map-swatch" style={{ background: resource.color }} aria-hidden="true" />
                   <span>{resourceName(resource.name)}</span>
                   <span className="map-patch-links">
-                    {found.slice(0, 3).map(({ x, y, amount, wells }) => (
-                      <button key={`${x}:${y}`} type="button" className="link-button" title={`${x}, ${y}`} onClick={() => view.current?.setCamera({ x, y, scale: 6 })}>
-                        {wells ? t('map.wells', { count: wells }) : compact(amount)}
-                      </button>
-                    ))}
+                    {found.slice(0, 3).map((patch) => {
+                      const { x, y, amount, wells } = patch;
+                      return (
+                        <button key={`${x}:${y}`} type="button" className="link-button" title={`${x}, ${y}`} onClick={() => {
+                          view.current?.setCamera({ x, y, scale: 6 });
+                          setSelected(null);
+                          chooseField(wells ? patch : undefined);
+                        }}>
+                          {wells ? t('map.wells', { count: wells }) : compact(amount)}
+                        </button>
+                      );
+                    })}
                   </span>
                 </li>
               ))}
@@ -603,6 +642,8 @@ function MapWorkspace({ catalog, history, isFirst, onHistory, store, createWorke
           <MapCanvas catalog={catalog} terrain={client} layers={layers} marks={marks} labels={labels} outlines={outlines} grid={grid} view={view} events={{
             onSelect: (id, tile) => {
               setSelected(id === baseId ? null : id);
+              if (id === null) pickField(tile, patches);
+              else chooseField(undefined);
               const isOnBase = base && baseLayout && (id === null || id === baseId) && tile.x >= base.x && tile.y >= base.y
                 && tile.x < base.x + baseLayout.spatial.width && tile.y < base.y + baseLayout.spatial.height;
               setPicked(isOnBase ? { x: tile.x - base.x, y: tile.y - base.y } : null);
@@ -626,10 +667,16 @@ function MapWorkspace({ catalog, history, isFirst, onHistory, store, createWorke
                 <button type="button" className="quiet" onClick={() => void addPiece(active, active.turns)}>{t('map.duplicate')}</button>
                 <button type="button" className="quiet" onClick={() => removePiece(active.id)}>{t('map.remove')}</button>
               </>}
-              <select aria-label={t('map.snap')} title={t('map.snap')} value={snap} onChange={(event) => setSnap(snapModes.find((id) => id === event.currentTarget.value)!)}>
-                {snapModes.map((id) => <option key={id} value={id}>{t(`map.snap.${id}`)}</option>)}
-              </select>
+              {field && !active && isBuildable
+                ? <button type="button" className="secondary" disabled={progress.status === 'building'} onClick={() => buildWells(field)}>
+                  {progress.status === 'building' ? t('map.wellsBuilding') : t('map.wellsBuild', { count: number(field.wells) })}</button>
+                : <select aria-label={t('map.snap')} title={t('map.snap')} value={snap} onChange={(event) => setSnap(snapModes.find((id) => id === event.currentTarget.value)!)}>
+                  {snapModes.map((id) => <option key={id} value={id}>{t(`map.snap.${id}`)}</option>)}
+                </select>}
             </div>
+            {field && !isBuildable && <p className="map-warning" role="status">{t('map.wellsFrozen')}</p>}
+            {progress.status === 'none-usable' && <p className="map-warning" role="alert">{t('map.wellsNone')}</p>}
+            {progress.status === 'broken' && <p className="map-warning" role="alert">{t('map.wellsFailed', { message: progress.message })}</p>}
             {!isTerrainKnown && <p className="map-warning">{t('map.planetNote')}</p>}
           </div>
           <p className="map-status">{hover ? `${hover.x}, ${hover.y}${hoverText ? ` · ${hoverText}` : ''}` : <>
@@ -684,7 +731,7 @@ function PlaceFields({ x, y, onChange }: { x: number; y: number; onChange: (x: n
 }
 
 /** The chosen block below the list; rotating, copying and removing it are on the map panel. */
-function ActivePiece({ piece, layout, report, state, catalog, onMove, onAnswer, onShow }: {
+function ActivePiece({ piece, layout, report, state, catalog, onMove, onAnswer, onShow, children }: {
   piece: SavedPiece;
   layout: SiteLayout;
   report: SiteReport | undefined;
@@ -693,6 +740,7 @@ function ActivePiece({ piece, layout, report, state, catalog, onMove, onAnswer, 
   catalog: DatasetCatalog;
   onAnswer: (ids: readonly string[], answer: BaseAnswer | undefined) => void;
   onShow: (input: BaseInput) => void;
+  children?: ReactNode;
 }) {
   const { t, number } = useI18n();
   const amounts = useAmounts(catalog);
@@ -708,6 +756,7 @@ function ActivePiece({ piece, layout, report, state, catalog, onMove, onAnswer, 
   return (
     <div className="map-active" ref={panel}>
       <p className="small muted">{t('drawing.size', { width: number(layout.spatial.width), height: number(layout.spatial.height) })}</p>
+      {children}
       <ul className="issues small">
         {[...counts].map(([problem, count]) => <li key={problem} className="error-text">{t(problemKeys[problem], { count: number(count) })}</li>)}
         {!!report?.shared && <li className="muted">{t('map.shared', { count: number(report.shared) })}</li>}

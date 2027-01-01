@@ -7,6 +7,7 @@ import { baseGameData } from '../../catalog/gameData';
 import type { GameData } from '../../catalog/gameData';
 import { GameDataSwitch } from '../../components/GameDataSwitch';
 import { useI18n } from '../../i18n/I18nProvider';
+import { mapHref } from '../../map/mapRoute';
 import type { FactoryKindUi, KindFormProps } from '../contract';
 import { IdSelect, KindMoreSettings, NumberField } from '../fields';
 import { useKindGameData } from '../useKindGameData';
@@ -102,7 +103,7 @@ function MiningForm({ value, onChange, advanced }: KindFormProps<MiningRequest>)
           <NumberField label={kt('form.wells')} value={value.wellCount} integer min={1} max={miningLimits.wells} invalidText={invalid}
             onChange={(wellCount) => set({ wellCount })} />
           {resource?.infinite && <NumberField label={kt('form.yield')} value={value.yieldPercent} invalidText={invalid} onChange={(yieldPercent) => set({ yieldPercent })} />}
-          <p className="small muted">{kt('form.wellsHint')}</p>
+          <p className="small muted">{kt('form.wellsHint')} <a href={mapHref(window.location)}>{kt('form.wellsMap')}</a></p>
         </> : <>
           <div className="field-row">
             <span aria-hidden="true">{kt('form.target')}</span>

@@ -1,4 +1,4 @@
-import type { AnchorBase, AnchorMap, BaseAnchor } from '@fbs/engine';
+import type { AnchorBase, AnchorMap, BaseAnchor, MapWell } from '@fbs/engine';
 import type { MapControl, MapSettings } from './mapSettings';
 
 /** Side of a terrain picture in pixels; matches the renderer's `terrainTilePx`. */
@@ -26,6 +26,8 @@ export interface MapPatch {
   /** Amount of ore; for wells, the total yield where 100 % is `1`. */
   readonly amount: number;
   readonly wells: number;
+  /** The wells themselves; only for a resource of wells. */
+  readonly places?: readonly MapWell[];
   readonly starting: boolean;
   /** Rectangle of the deposit around `x`, `y`. */
   readonly width: number;
@@ -42,6 +44,8 @@ export type MapJob =
   | { readonly type: 'tile'; readonly level: number; readonly cx: number; readonly cy: number }
   /** Deposits whose centre lies in a row band: Workers split the map among themselves. */
   | { readonly type: 'patches'; readonly x0: number; readonly y0: number; readonly x1: number; readonly y1: number }
+  /** The oil field that has a well on the tile. */
+  | { readonly type: 'field'; readonly x: number; readonly y: number }
   | { readonly type: 'anchor'; readonly base: AnchorBase; readonly map: AnchorMap }
   /** What lies under the drills. */
   | { readonly type: 'ores'; readonly areas: readonly MapArea[] }
@@ -59,6 +63,7 @@ export interface MapTileResult {
 export type MapJobResult =
   | MapTileResult
   | { readonly type: 'patches'; readonly patches: readonly MapPatch[] }
+  | { readonly type: 'field'; readonly patch: MapPatch | undefined }
   | { readonly type: 'anchor'; readonly anchor: BaseAnchor | undefined }
   | { readonly type: 'ores'; readonly ores: AreaOres }
   | { readonly type: 'shore'; readonly at: { readonly x: number; readonly y: number } | undefined };

@@ -27,7 +27,7 @@ const powers = new WeakMap<SiteLayout, SitePower>();
 const shownMaterials = 8;
 
 /** What the base and placed blocks lack: items, ore and water, electricity and construction materials. */
-export function SiteNeedsPanel({ catalog, planet, base, pieces, readings, patches, info, client, onShow }: {
+export function SiteNeedsPanel({ catalog, planet, base, pieces, readings, patches, info, client, onShow, onBuildWells }: {
   catalog: DatasetCatalog;
   planet: string;
   base: PlacedPart | undefined;
@@ -37,6 +37,8 @@ export function SiteNeedsPanel({ catalog, planet, base, pieces, readings, patche
   info: MapInfo | undefined;
   client: MapClient | null;
   onShow: (at: Point) => void;
+  /** Builds on the wells of a field; without it a field is only an even grid from the generator. */
+  onBuildWells?: (patch: MapPatch) => void;
 }) {
   const { t, item } = useI18n();
   const amounts = useAmounts(catalog);
@@ -143,15 +145,17 @@ export function SiteNeedsPanel({ catalog, planet, base, pieces, readings, patche
         <h3>{t('map.needsRaw')}</h3>
         {!raw.length && <p className="small muted">{t('map.needsRawNothing')}</p>}
         {raw.length > 0 && <ul className="map-need-list">
-          {raw.map(({ need, source }) => (
-            <li className="map-need" key={need.itemId}>
+          {raw.map(({ need, source }) => {
+            const field = onBuildWells && source.kind === 'wells' && info && patches && nearestPatch(patches, info.resources, source.resourceId, from, drills);
+            return <li className="map-need" key={need.itemId}>
               <span><GameIcon graphics={graphics} id={need.itemId} size={24} /></span><span>{item(need.itemId)}</span><b>{amount(need)}</b>
               {askedBy(need)}
               <RawPlace source={source} rate={need.missing} from={from} patches={patches} info={info} client={client} drills={drills} compact={compact} onShow={onShow} />
-              {source.kind !== 'pumps' && game && <a href={mineHref(place, game, planet, need.itemId, need.missing, beltTier)}>
-                {t(source.kind === 'wells' ? 'map.needWellsGenerate' : 'map.needMineGenerate')}</a>}
-            </li>
-          ))}
+              {field && !field.isMined ? <button type="button" className="link-button" onClick={() => onBuildWells(field)}>{t('map.needWellsBuild')}</button>
+                : source.kind !== 'pumps' && game && <a href={mineHref(place, game, planet, need.itemId, need.missing, beltTier)}>
+                  {t(source.kind === 'wells' ? 'map.needWellsGenerate' : 'map.needMineGenerate')}</a>}
+            </li>;
+          })}
         </ul>}
         {result.outside.length > 0 && <Fold name={t('map.needOutside', { count: result.outside.length })}>
           <p className="small muted">{t('map.needOutsideHint')}</p>
