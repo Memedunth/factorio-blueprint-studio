@@ -435,6 +435,56 @@ describe('map page', () => {
     await waitFor(async () => expect((await store.load({ seed: 5, planet: 'nauvis', game: '2.1' }))?.settings.preset).toBe('rail-world'), { timeout: 3000 });
   });
 
+  it('takes the block along to the seed a new player names, and leaves no copy behind', { timeout: 20_000 }, async () => {
+    await store.sendBlueprint({ label: 'My smelter', text: smelter });
+    open('/?map=');
+    await screen.findByRole('button', { name: /^My smelter/ }, { timeout: 5000 });
+    expect((screen.getByLabelText('Seed') as HTMLInputElement).value).toBe('123456');
+    await waitFor(async () => expect(await store.list()).toHaveLength(1), { timeout: 3000 });
+    cleanup();
+    // The address names the sample map now, but the player still has not.
+    open('/?map=123456');
+    await screen.findByRole('button', { name: /^My smelter/ }, { timeout: 5000 });
+    fireEvent.change(screen.getByLabelText('Seed'), { target: { value: '777' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Show the map' }));
+    await waitFor(async () => expect(await store.list()).toEqual([{ seed: 777, planet: 'nauvis', game: '2.1' }]), { timeout: 3000 });
+    expect(screen.getByRole('button', { name: /^My smelter/ })).toBeTruthy();
+    // From now on another seed is another map.
+    fireEvent.change(screen.getByLabelText('Seed'), { target: { value: '5' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Show the map' }));
+    await waitFor(() => expect(screen.queryByRole('button', { name: /^My smelter/ })).toBeNull());
+  });
+
+  it('loses neither a passed block nor the last move when the page is left at once', { timeout: 20_000 }, async () => {
+    await store.sendBlueprint({ label: 'My smelter', text: smelter });
+    const leave = () => {
+      fireEvent(window, new Event('pagehide'));
+      cleanup();
+    };
+    open('/?map=77');
+    await screen.findByText('Looking for a free place for “My smelter”…', {}, { timeout: 5000 });
+    leave();
+    expect(await store.passedBlueprint()).toBeDefined();
+    open('/?map=77');
+    await screen.findByRole('button', { name: /^My smelter/ }, { timeout: 5000 });
+    fireEvent.change(section('Blocks and workshops').getByLabelText('X of the left edge'), { target: { value: '30' } });
+    leave();
+    await waitFor(async () => expect((await store.load({ seed: 77, planet: 'nauvis', game: '2.1' }))?.pieces).toMatchObject([{ label: 'My smelter', x: 30 }]));
+    expect(await store.passedBlueprint()).toBeUndefined();
+  });
+
+  it('does not search for the place of a base without drills and pumps', { timeout: 20_000 }, async () => {
+    open('/?map=77');
+    await screen.findByLabelText('Base blueprint');
+    paste('Base blueprint', smelter);
+    expect(screen.getByText(/^This blueprint does not tell its place/)).toBeTruthy();
+    expect(screen.queryByText(/^Looking for the place of the base/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    paste('Block or workshop blueprint', smelter);
+    // Nobody can cover anything without a base.
+    expect(await screen.findByText('Nothing: the blocks take no items from outside.', {}, { timeout: 5000 })).toBeTruthy();
+  });
+
   it('refuses a space platform', { timeout: 20_000 }, async () => {
     open('/?map=77');
     await screen.findByLabelText('Block or workshop blueprint');

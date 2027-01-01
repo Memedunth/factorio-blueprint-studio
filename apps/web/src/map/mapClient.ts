@@ -66,6 +66,11 @@ export class MapClient implements MapTerrain {
     }
   }
 
+  /** Something of this map can be drawn. */
+  get isDrawn(): boolean {
+    return this.images.size > 0;
+  }
+
   dispose(): void {
     for (const { worker } of this.slots) worker.terminate();
     for (const image of this.images.values()) image.close();

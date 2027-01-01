@@ -58,6 +58,8 @@ export interface SavedSite {
   readonly base?: SavedPiece & { readonly locked: boolean };
   readonly pieces: readonly SavedPiece[];
   readonly camera?: { readonly x: number; readonly y: number; readonly scale: number };
+  /** The player has not named a seed yet: this is the map the site showed, and the blocks wait for their own. */
+  readonly isSample?: true;
 }
 
 /** A blueprint another page of the site passes to the map. */
@@ -73,12 +75,13 @@ export interface SiteStore {
   load(identity: MapIdentity): Promise<SavedSite | undefined>;
   /** The map opened last. */
   last(): Promise<SavedSite | undefined>;
-  save(site: SavedSite): Promise<void>;
+  /** `placed`: the passed blueprint is now on this map, so it is not passed again. */
+  save(site: SavedSite, placed?: IncomingBlueprint): Promise<void>;
   /** Maps with a base or blocks. */
   list(): Promise<MapIdentity[]>;
   sendBlueprint(incoming: IncomingBlueprint): Promise<void>;
-  /** Takes the passed blueprint: a second time it is no longer there. */
-  takeBlueprint(): Promise<IncomingBlueprint | undefined>;
+  /** The passed blueprint. It stays until `save` has it on a map: the page may be left before that. */
+  passedBlueprint(): Promise<IncomingBlueprint | undefined>;
 }
 
 const mapsStore = 'maps';
@@ -92,43 +95,44 @@ export class IndexedDbSiteStore implements SiteStore {
   constructor(private readonly factory: IDBFactory = indexedDB, private readonly name = 'fbs-site-maps') {}
 
   async load(identity: MapIdentity): Promise<SavedSite | undefined> {
-    return known(await this.run<SavedSite | undefined>(mapsStore, 'readonly', (store) => store.get(idOf(identity))));
+    return known(await this.run<SavedSite | undefined>('readonly', ({ maps }) => maps.get(idOf(identity))));
   }
 
   async last(): Promise<SavedSite | undefined> {
-    const id = await this.run<string | undefined>(metaStore, 'readonly', (store) => store.get('last'));
-    return id ? known(await this.run<SavedSite | undefined>(mapsStore, 'readonly', (store) => store.get(id))) : undefined;
+    const id = await this.run<string | undefined>('readonly', ({ meta }) => meta.get('last'));
+    return id ? known(await this.run<SavedSite | undefined>('readonly', ({ maps }) => maps.get(id))) : undefined;
   }
 
-  async save(site: SavedSite): Promise<void> {
+  async save(site: SavedSite, placed?: IncomingBlueprint): Promise<void> {
     const id = idOf(site.settings);
-    await this.run(mapsStore, 'readwrite', (store) => store.put(site, id));
-    await this.run(metaStore, 'readwrite', (store) => store.put(id, 'last'));
+    // One transaction: a page that is being left must not keep the block twice or lose it.
+    await this.run('readwrite', ({ maps, meta }) => {
+      meta.put(id, 'last');
+      const passed = placed && (meta.get('incoming') as IDBRequest<IncomingBlueprint | undefined>);
+      // Another page may have passed the next one meanwhile.
+      if (passed) passed.onsuccess = () => passed.result?.text === placed.text && passed.result.label === placed.label && meta.delete('incoming');
+      return maps.put(site, id);
+    });
   }
 
   async list(): Promise<MapIdentity[]> {
-    const sites = await this.run<SavedSite[]>(mapsStore, 'readonly', (store) => store.getAll());
+    const sites = await this.run<SavedSite[]>('readonly', ({ maps }) => maps.getAll());
     return sites.filter((site) => known(site) && (site.base || site.pieces.length)).map(({ settings: { seed, planet, game } }) => ({ seed, planet, game }));
   }
 
   async sendBlueprint(incoming: IncomingBlueprint): Promise<void> {
-    await this.run(metaStore, 'readwrite', (store) => store.put(incoming, 'incoming'));
+    await this.run('readwrite', ({ meta }) => meta.put(incoming, 'incoming'));
   }
 
-  async takeBlueprint(): Promise<IncomingBlueprint | undefined> {
-    // Read and delete are one transaction: two pages will not take the same blueprint.
-    return this.run<IncomingBlueprint | undefined>(metaStore, 'readwrite', (store) => {
-      const request = store.get('incoming');
-      store.delete('incoming');
-      return request;
-    });
+  async passedBlueprint(): Promise<IncomingBlueprint | undefined> {
+    return this.run<IncomingBlueprint | undefined>('readonly', ({ meta }) => meta.get('incoming'));
   }
 
-  private async run<T>(store: string, mode: IDBTransactionMode, act: (store: IDBObjectStore) => IDBRequest): Promise<T> {
+  private async run<T>(mode: IDBTransactionMode, act: (stores: { maps: IDBObjectStore; meta: IDBObjectStore }) => IDBRequest): Promise<T> {
     const db = await this.open();
     return new Promise<T>((resolve, reject) => {
-      const tx = db.transaction(store, mode);
-      const request = act(tx.objectStore(store));
+      const tx = db.transaction([mapsStore, metaStore], mode);
+      const request = act({ maps: tx.objectStore(mapsStore), meta: tx.objectStore(metaStore) });
       tx.oncomplete = () => resolve(request.result as T);
       tx.onerror = () => reject(tx.error ?? new Error('IndexedDB transaction failed'));
       tx.onabort = () => reject(tx.error ?? new Error('IndexedDB transaction aborted'));
