@@ -25,6 +25,8 @@
 .upgrade-steps li > b { display: block; }
 .upgrade-tiles { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
 
+/* The side panel names the blueprint and its size; over the five tabs of an upgrade there is no room for them. */
+.is-analysis .drawing-header > span { display: none; }
 @media (max-width: 860px) {
   .is-analysis .result { margin-top: 8px; }
   .analysis-empty { min-height: 120px; margin: 0 16px; }

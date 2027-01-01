@@ -67,9 +67,11 @@
 .fold-body legend { margin-bottom: 8px; }
 .fold-body > .machine-options > legend { margin-top: 8px; }
 .supplied-items legend, .recipe-choice legend, .science-options legend { margin-bottom: 4px; color: var(--muted); font-weight: 400; }
-.check-option:has(> small) { flex-wrap: wrap; gap: 0 8px; }
-.check-option > small { flex: 0 0 100%; padding-left: 26px; color: var(--muted); }
-.check-option > .off-surface { flex: none; padding-left: 0; }
+.check-option:has(> .off-surface) { flex-wrap: wrap; gap: 0 8px; }
+.check-option > small { color: var(--muted); }
+/* A hint stands under its label, also where the label takes two lines. */
+.check-option:has(> small:not(.off-surface)) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 8px; }
+.check-option > small:not(.off-surface) { grid-column: 2; }
 .target-adds summary { display: flex; align-items: center; }
 .target-adds .secondary { justify-self: start; }
 .flab-row, .target-item { display: flex; gap: 8px; }
