@@ -41,7 +41,8 @@ popular mods; analysis of blueprints made elsewhere.
 - Promethium factories can hatch biter eggs if the output is blocked for more than about 30 minutes.
 - Trains share a shortage by arrival order, not by the plan.
 - Of the railway city blocks only part of the junction, style and product combinations was measured in the game.
-- Oil wells on the site stand on a regular grid, not at the positions of a real field.
+- The mining form of the generator puts oil wells on a regular grid. Pumpjacks on the wells of a real field are built on the map
+  page, except on Aquilo, where wells lie in the ammonia ocean. These fields were not measured in the game.
 - Game data is from 2.1.28. Some older measurements were made on 2.1.25, whose recipes and machines are the same.
 
 A blueprint that does not work is the most useful thing to report:

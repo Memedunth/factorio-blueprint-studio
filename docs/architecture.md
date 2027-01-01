@@ -193,6 +193,10 @@ Malls, mining, power plants, robot factories and space ships have their own fold
   sprites. A player who owns the game can load the original ones from their folder; they never leave the browser.
 - **Map.** `packages/mapgen` computes the terrain of a seed. `packages/engine/src/siteMap` reads a pasted base, even with
   unknown entities, finds its place, and works out what it makes, uses and lacks.
+- **Pumpjacks on real wells.** The map generator replays which wells the game places in a field. `buildWellField` gets them with
+  the ground around them (`WellGround`), leads pipes and poles round water, cliffs and buildings, and names each well it leaves
+  out with the reason: of two wells too close together the richer one gets the drill. `origin` puts the block on its tiles. The
+  wells are only as exact as the generator: see `chunkResources` in `packages/mapgen/src/surface.ts`.
 
 ## The in-game test stand
 

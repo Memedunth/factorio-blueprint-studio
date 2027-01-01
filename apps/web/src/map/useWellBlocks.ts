@@ -87,8 +87,8 @@ export function useWellBlocks({ client, info, layouts, latestSite, createWorker,
   const start = (patch: MapPatch) => {
     build(patch).catch((error: unknown) => {
       // Another map was opened: the field is gone with the old one.
-      const isGone = error instanceof DOMException && error.name === 'AbortError';
-      setProgress(isGone ? { status: 'idle' } : { status: 'broken', message: error instanceof Error ? error.message : String(error) });
+      if (error instanceof DOMException && error.name === 'AbortError') return;
+      setProgress({ status: 'broken', message: error instanceof Error ? error.message : String(error) });
     });
   };
   return { field, progress, chooseField, pickField, build: start };

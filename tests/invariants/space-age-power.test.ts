@@ -206,6 +206,15 @@ describe('wells on Aquilo', () => {
     }
   });
 
+  it('a heat pipe outside the edge keeps the yields and the origin on their wells', () => {
+    // Two vents of a generated Aquilo map.
+    const vents = [{ tx: 0, ty: 15, yieldPercent: 66 }, { tx: 22, ty: 0, yieldPercent: 205 }];
+    const field = buildWellField({ resourceId: 'fluorine-vent', wells: vents, surfaceId: 'aquilo', heatingFuelItemId: 'rocket-fuel' }, catalog);
+    const pumps = field.blueprint.entities.filter(({ prototypeId }) => prototypeId === field.drillId);
+    expect(pumps.map(({ tx, ty }) => [tx + field.origin.tx, ty + field.origin.ty, field.yields.get(`${tx},${ty}`)]).sort()).toEqual([[0, 15, 0.66], [22, 0, 2.05]]);
+    expect(errors(createMiningValidation({ resourceId: 'fluorine-vent', yields: field.yields, surfaceId: 'aquilo' }).run(field.blueprint, catalog))).toEqual([]);
+  });
+
   it('wells too close for heat pipes are refused, not left to freeze', () => {
     const build = (pitch: number) => () => buildWellField({ resourceId: 'crude-oil', wells: wells(9, pitch), surfaceId: 'aquilo', heatingFuelItemId: 'rocket-fuel' }, catalog);
     expect(build(6)).not.toThrow();

@@ -13,6 +13,8 @@ Engine version 0.1.0: the same blueprints as before.
 ### Added
 
 - Pages in English and Ukrainian that search engines can read, with a sitemap.
+- Map: click an oil field of your seed and get pumpjacks on its real wells, with pipes and poles, exactly in place. The wells
+  that cannot be used are listed with the reason.
 
 ### Changed
 

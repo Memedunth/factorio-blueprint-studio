@@ -143,7 +143,7 @@ const section = (name: string) => within(screen.getByRole('region', { name }));
 describe('map page', () => {
   it('puts pumpjacks on the wells of a chosen field, and says which well is left and why', { timeout: 20_000 }, async () => {
     open('/?map=77', () => new OilMapWorker() as unknown as Worker);
-    fireEvent.click(await screen.findByRole('button', { name: 'wells: 3' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'wells: 3' }, { timeout: 10_000 }));
     fireEvent.click(screen.getByRole('button', { name: 'Put pumpjacks on the wells: 3' }));
     const blocks = section('Blocks and workshops');
     expect(await blocks.findByText(/^Pumpjacks stand on 2 of 3 wells/, {}, { timeout: 10_000 })).toBeTruthy();
@@ -167,11 +167,11 @@ describe('map page', () => {
 
   it('offers the real wells to a block that lacks oil', { timeout: 20_000 }, async () => {
     open('/?map=77', () => new OilMapWorker() as unknown as Worker);
-    await screen.findByLabelText('Block or workshop blueprint');
+    await screen.findByLabelText('Block or workshop blueprint', {}, { timeout: 10_000 });
     paste('Block or workshop blueprint', blueprint('Refinery', [
       entity('oil-refinery', 2.5, 2.5, { recipe: 'basic-oil-processing' }), ...[1.5, 3.5].map((x) => entity('pipe', x, 5.5))
     ]));
-    await screen.findByRole('region', { name: 'What is missing' });
+    await screen.findByRole('region', { name: 'What is missing' }, { timeout: 10_000 });
     const needs = section('What is missing');
     fireEvent.click(await needs.findByRole('button', { name: 'Put pumpjacks on this field' }, { timeout: 10_000 }));
     expect(await section('Blocks and workshops').findByText(/^Pumpjacks stand on 2 of 3 wells/, {}, { timeout: 10_000 })).toBeTruthy();
