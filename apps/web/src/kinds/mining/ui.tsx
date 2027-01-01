@@ -16,8 +16,9 @@ import { drillChoices, isFluidResource, miningResources, miningSurfaces, moduleC
 import { miningEngine, miningLimits } from './engine';
 import type { MiningRequest } from './engine';
 import { kindMessages } from '../../i18n/locale';
+import english from '../../i18n/locales/en/mining';
 
-const messages = kindMessages('mining');
+const messages = kindMessages('mining', english);
 
 /** What the form shows from the data set: resources (for Space Age, the surface's deposits), belts, poles, modules. */
 function formChoices(game: GameData, surfaceId: string | undefined) {

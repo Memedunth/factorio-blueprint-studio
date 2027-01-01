@@ -16,8 +16,9 @@ import { useKindText } from '../useKindText';
 import { defaultStacks, inListOrder, mallGroups, mallItemIds, mallPrototypeFields, mallPrototypes, openPresets, presetItems } from './choices';
 import { automaticChoice, engineRequest, mallKind, mallLimits, mallMachines } from './engine';
 import type { MallRequest } from './engine';
+import english from '../../i18n/locales/en/mall';
 
-const messages = kindMessages('mall');
+const messages = kindMessages('mall', english);
 const prototypes = mallPrototypes(catalog);
 
 /** The request without the field if `next` is "automatic": so the link has no empty keys. */

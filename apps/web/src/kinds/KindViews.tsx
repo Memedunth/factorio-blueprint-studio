@@ -1,4 +1,4 @@
-import { BlueprintCodec, ENGINE_VERSION } from '@fbs/engine';
+import { ENGINE_VERSION } from '@fbs/engine';
 import type { SpatialBlueprintIR } from '@fbs/ir';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { FormEvent, ReactNode, RefObject } from 'react';
@@ -235,11 +235,20 @@ function KindStatus({ state, result, text, blocks, hasStart, changed, goal, elap
   );
 }
 
-/** Blueprint string of the chosen city block: for copying and for the map. */
+/** Blueprint string of the chosen city block: for copying and for the map. Only city blocks need the encoder here, so it is not in the start bundle. */
 function usePartString(view: KindView): string | undefined {
   const { catalog } = useGameData();
   const part = view.parts?.[view.index]?.spatial;
-  return useMemo(() => part && new BlueprintCodec().encode(part, catalog), [part, catalog]);
+  const [encoded, setEncoded] = useState<{ part: SpatialBlueprintIR; text: string }>();
+  useEffect(() => {
+    if (!part) return;
+    let live = true;
+    void import('./partString').then(({ partString }) => live && setEncoded({ part, text: partString(part, catalog) }), () => undefined);
+    return () => {
+      live = false;
+    };
+  }, [part, catalog]);
+  return encoded?.part === part ? encoded?.text : undefined;
 }
 
 /** City blocks above the blueprint: the chosen one is on the canvas. Right of a list with blocks only: copying the chosen one and composing into one field. */

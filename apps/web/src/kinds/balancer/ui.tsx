@@ -10,7 +10,7 @@ import { balancerFor, balancerTiers, mostBelts, nearestSizes, portColumns, promi
 import { balancerKind, sizeText } from './engine';
 import type { BalancerRequest } from './engine';
 
-const messages = kindMessages('balancer', undefined, english);
+const messages = kindMessages('balancer', english);
 const counts = Array.from({ length: mostBelts }, (_, index) => index + 1);
 
 /** Sizes, belt colour and throughput; under them what the chosen design guarantees, or which sizes stand nearest to a missing one. */

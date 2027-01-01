@@ -9,6 +9,7 @@ import { runKind } from '../../apps/web/src/kinds/generation';
 import { robotsKind } from '../../apps/web/src/kinds/robots/engine';
 import type { RobotsRequest } from '../../apps/web/src/kinds/robots/engine';
 import { kindMessages } from '../../apps/web/src/i18n/locale';
+import robotsEnglish from '../../apps/web/src/i18n/locales/en/robots';
 
 // Node does not read WASM at a Vite URL: the same solver from the package.
 vi.mock('../../apps/web/src/generation/highsPlanner', async () => {
@@ -27,7 +28,7 @@ const request = (surfaceId: string, itemId: string, ratePerSecond: number, suppl
   ({ targets: [{ itemId, ratePerSecond }], gameData: 'space-age', surfaceId, ...(suppliedItems && { suppliedItems }) });
 const run = (value: RobotsRequest): Promise<KindResult> => runKind('robots', value, catalog);
 const codesKnown = (issues: KindResult['issues']) => {
-  for (const { code } of issues) for (const locale of ['en', 'uk'] as const) expect(Object.keys(kindMessages('robots')[locale]!)).toContain(`issue.${code}`);
+  for (const { code } of issues) for (const locale of ['en', 'uk'] as const) expect(Object.keys(kindMessages('robots', robotsEnglish)[locale]!)).toContain(`issue.${code}`);
 };
 
 describe('robot factories of the planets', () => {

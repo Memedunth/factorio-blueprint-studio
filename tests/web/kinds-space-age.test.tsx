@@ -21,8 +21,10 @@ import { powerChoices } from '../../apps/web/src/kinds/power/choices';
 import { powerEngine } from '../../apps/web/src/kinds/power/engine';
 import type { PowerRequest } from '../../apps/web/src/kinds/power/engine';
 import { decodeKindHash, encodeKindHash } from '../../apps/web/src/share/factoryLink';
-const { en: miningEn, uk: miningUk } = kindMessages('mining') as Record<'en' | 'uk', Record<string, string>>;
-const { en: powerEn, uk: powerUk } = kindMessages('power') as Record<'en' | 'uk', Record<string, string>>;
+import miningEnglish from '../../apps/web/src/i18n/locales/en/mining';
+import powerEnglish from '../../apps/web/src/i18n/locales/en/power';
+const { en: miningEn, uk: miningUk } = kindMessages('mining', miningEnglish) as Record<'en' | 'uk', Record<string, string>>;
+const { en: powerEn, uk: powerUk } = kindMessages('power', powerEnglish) as Record<'en' | 'uk', Record<string, string>>;
 
 /**
  * Site forms for the big mining drill and the fusion plant. The proof is byte equality with the stand scenarios

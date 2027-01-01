@@ -13,8 +13,9 @@ import type { PowerChoiceField, PowerPlantType } from './choices';
 import { maxPowerMW } from './engine';
 import type { PowerRequest } from './engine';
 import { kindMessages } from '../../i18n/locale';
+import english from '../../i18n/locales/en/power';
 
-const messages = kindMessages('power');
+const messages = kindMessages('power', english);
 
 /**
  * Another data set. A plant the new set lacks (fusion without Space Age) becomes the set's first plant, and machine IDs are

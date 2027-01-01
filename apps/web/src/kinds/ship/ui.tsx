@@ -12,8 +12,9 @@ import {
   shortestRoute, speedPresets, speedRange, thrusterQualities
 } from './request';
 import type { ShipKindRequest, ShipProposal, ShipSpeed } from './request';
+import english from '../../i18n/locales/en/ship';
 
-const messages = kindMessages('ship');
+const messages = kindMessages('ship', english);
 const speeds = Object.keys(shipSpeeds) as ShipSpeed[];
 
 /**
