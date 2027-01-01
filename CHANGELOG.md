@@ -82,7 +82,8 @@ can give another blueprint too, see "Changed".
   a main bus", "Iron ore mining 15/s", and each page of a book what it makes or which train it is. They were words of the engine,
   such as "Single factory". The description begins with what to bring and what you get, surplus to take away included. The
   names are in English and the same on the site, in the command line and for AI assistants; the site shows its own, in your language.
-- The file with a blueprint string is named after the product, and a block sent to the map after what it makes.
+- The file with a blueprint string is named after the product, and a block sent to the map after what it makes. In the list of a pasted
+  book every page has its own name only, without that of the book in front.
 - The site is published only after all checks of a commit have passed. The checks now compare every Rust core that the site uses
   with its TypeScript reference.
 - **Map**: a pasted base is read more exactly. Refineries, splitters with priorities, recyclers, crushers, Kovarex enrichment, sorting

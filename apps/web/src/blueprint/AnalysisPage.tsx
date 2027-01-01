@@ -20,7 +20,7 @@ import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/I18nProvider';
 import { InputList, machineKeys, placeLine, useAmounts } from '../map/BaseSummary';
 import { siteResolver } from '../map/MapCanvas';
-import { PasteBlueprint } from '../map/PasteBlueprint';
+import { pageLabels, PasteBlueprint } from '../map/PasteBlueprint';
 import type { PastedSource } from '../map/PasteBlueprint';
 import { PlaceOnMap } from '../map/PlaceOnMap';
 import { applyPageMeta } from '../seo/pageEntry';
@@ -180,7 +180,7 @@ export default function AnalysisPage({ createWorker = createAnalysisWorker }: { 
             <PasteBlueprint label={t('analysis.paste')} onRead={pick} onFail={() => setPicked(undefined)} />
             {picked?.source.isBook && <label className="field-row"><span>{t('map.paste.page')}</span>
               <select value={picked.source.page} onChange={(event) => pick(picked.pages, picked.source.text, Number(event.currentTarget.value))}>
-                {picked.pages.map((entry, i) => <option key={i} value={i}>{entry.label || t('map.unnamed')}</option>)}
+                {pageLabels(picked.pages).map((label, i) => <option key={i} value={i}>{label || t('map.unnamed')}</option>)}
               </select>
             </label>}
             {!picked && <button type="button" className="link-button" onClick={showExample}>{t('analysis.example')}</button>}

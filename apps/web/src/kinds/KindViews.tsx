@@ -393,6 +393,8 @@ export function KindResultPanel({ state, view, elapsedMs, onCancel, ui, notices,
   const flows = (side: NonNullable<KindFact['flow']>): FlowRate[] => (built?.facts ?? []).filter(({ flow }) => flow === side)
     .map(({ value, params }) => ({ itemId: String(params?.item), rate: `${typeof value === 'number' ? number(shortRate(value)) : value}${t('unit.perSecond')}` }));
   const book = built !== undefined && view.pages.length > 1;
+  /** Robot factories and fields of city blocks are told apart by their products, also in the folder with the downloads. */
+  const made = new Set(built?.facts.flatMap(({ key, params }) => key === 'fact.goal' || key === 'fact.delivered' ? [params?.item] : []));
   const all: readonly KindIssue[] = failure?.issues ?? built?.issues ?? [];
   const issues = all.filter((issue) => !isNote(issue));
   const noticed = notices.length > 0 || failure !== undefined || issues.length > 0;
@@ -434,7 +436,7 @@ export function KindResultPanel({ state, view, elapsedMs, onCancel, ui, notices,
             seconds={fixed(elapsedMs / 1000, 1)} open={detailsOpen} onToggle={setDetailsOpen} stringOpen={stringOpen} onString={setStringOpen} field={stringField} />
         )}
         {link && state.status === 'done' && <CopyLink link={link} />}
-        <CopyMain text={text} file={book ? 'book' : layouts[0]?.id} label={t(book ? 'copy.book' : 'copy.drawing')} done={book ? 'copy.bookDone' : 'copy.drawingDone'}
+        <CopyMain text={text} file={[book ? 'book' : layouts[0]?.id ?? 'blueprint', ...[...made].slice(0, 2)].join('-')} label={t(book ? 'copy.book' : 'copy.drawing')} done={book ? 'copy.bookDone' : 'copy.drawingDone'}
           next={built !== undefined && !changed} onFailed={() => showString()} />
       </div>
     </section>

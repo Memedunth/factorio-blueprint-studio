@@ -85,6 +85,9 @@ describe('kind result', () => {
     render(<GameAssetsProvider load={false}><I18nProvider initialLocale="uk"><Result result={{ ...mined, pages }} /></I18nProvider></GameAssetsProvider>);
     const tabs = within(screen.getByRole('tablist', { name: 'Сторінки креслення' })).getAllByRole('tab');
     expect(tabs.map(({ textContent }) => textContent)).toEqual(['Поле', 'Потяг 1: Вугілля', 'Потяг 2: Залізна руда']);
+    expect(document.querySelector('canvas')!.getAttribute('aria-label')).toMatch(/^Креслення «Поле»/);
+    fireEvent.click(tabs[1]!);
+    expect(document.querySelector('canvas')!.getAttribute('aria-label')).toMatch(/^Креслення «Потяг 1: Вугілля»/);
   });
 
   it('gives neither PNG nor reports of the previous drawing while a new one is generated', () => {

@@ -85,6 +85,7 @@ describe('analysis page', () => {
     paste(encodeBlueprintJson({ blueprint_book: { item: 'blueprint-book', label: 'Friend', version, blueprints: [{ index: 0, ...furnace }, { index: 1, ...gears }] } }));
     // The first page opens at once, and the list stays for the others.
     expect(await screen.findByText(/^Makes Iron plate/, {}, slow)).toBeTruthy();
+    expect([...(screen.getByLabelText('Blueprint of the book') as HTMLSelectElement).options].map(({ text }) => text)).toEqual(['Smelter', 'Gears']);
     fireEvent.change(screen.getByLabelText('Blueprint of the book'), { target: { value: '1' } });
     expect(await screen.findByText('Makes Iron gear wheel 1.15 items/s', {}, slow)).toBeTruthy();
     expect((screen.getByLabelText('Blueprint of the book') as HTMLSelectElement).value).toBe('1');
