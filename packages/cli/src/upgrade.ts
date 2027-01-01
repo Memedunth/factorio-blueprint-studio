@@ -115,7 +115,7 @@ export interface BlueprintUpgrade {
  */
 export async function upgradeBlueprint(blueprint: string, options: UpgradeOptions = {}): Promise<BlueprintUpgrade> {
   const { ratePerSecond, levels, sciencePacks, raiseFeeds: areFeedsRaised = false } = options;
-  if (ratePerSecond !== undefined && levels) throw new BlueprintError('Choose either ratePerSecond or levels: a rate finds by itself what to raise.');
+  if (ratePerSecond !== undefined && levels) throw new BlueprintError('Choose either ratePerSecond (--rate) or levels (--raise): a rate finds by itself what to raise.');
   if (ratePerSecond !== undefined && !(Number.isFinite(ratePerSecond) && ratePerSecond > 0)) throw new BlueprintError('The rate must be a positive number.');
   const found = openPages(blueprint);
   const answers = checkedAnswers(found, options);
@@ -139,10 +139,10 @@ export async function upgradeBlueprint(blueprint: string, options: UpgradeOption
   const names = before.spatial.entities.map(({ prototypeId }) => prototypeId);
   const [expansion, rungs] = [catalog, own].map((game) => upgradeRungs(upgradeLadder(game.dataset), game)) as [UpgradeRungs, UpgradeRungs];
   const isHopeless = !upgradeOptions(names, expansion, catalog, isResearched).length;
-  const goal: UpgradeGoal = levels ? { kind: 'chosen', levels: chosenLevels(levels, upgradeOptions(names, rungs, own, isResearched), rungs, expansion) }
+  const goal: UpgradeGoal = levels ? { kind: 'chosen', levels: chosenLevels(levels, upgradeOptions(names, rungs, own, isResearched), rungs, expansion, isHopeless) }
     : ratePerSecond !== undefined ? { kind: 'rate', ratePerSecond } : { kind: 'largest' };
   if (!levels && productId === undefined && !isHopeless) {
-    throw new BlueprintError('Nothing known leaves this blueprint, so there is no rate to compare. Choose what to raise with levels, or say with inputs what its inputs carry.');
+    throw new BlueprintError('Nothing known leaves this blueprint, so there is no rate to compare. Choose what to raise with levels (--raise), or say with inputs (--input) what its inputs carry.');
   }
   const result = upgrade({
     ...engineInput(page, answers, catalog), before, goal, ladder: upgradeLadder(own.dataset), isResearched, areFeedsRaised,
@@ -163,12 +163,14 @@ async function ownCatalog({ spatial: { entities } }: BlueprintAnalysis, spaceAge
   return spaceAge;
 }
 
+const nothingBetter = 'There is nothing to upgrade here: the game has no better parts for the same places.';
+
 /** Levels by the building that the player names, and only what the site would offer. */
-function chosenLevels(levels: NonNullable<UpgradeOptions['levels']>, options: readonly UpgradeOption[], rungs: UpgradeRungs, expansion: UpgradeRungs): Extract<UpgradeGoal, { kind: 'chosen' }>['levels'] {
+function chosenLevels(levels: NonNullable<UpgradeOptions['levels']>, options: readonly UpgradeOption[], rungs: UpgradeRungs, expansion: UpgradeRungs, isHopeless: boolean): Extract<UpgradeGoal, { kind: 'chosen' }>['levels'] {
   const wanted = Object.entries(levels).filter((entry): entry is [string, string] => entry[1] !== undefined);
-  if (!wanted.length) throw new BlueprintError('Name at least one group in levels, for example belts.');
+  if (!wanted.length) throw new BlueprintError('Name at least one group in levels (--raise), for example belts.');
   return Object.fromEntries(wanted.map(([group, building]) => {
-    if (!options.length) throw new BlueprintError('There is nothing to upgrade here: the game has no better parts for the same places.');
+    if (!options.length) throw new BlueprintError(isHopeless ? nothingBetter : 'There is nothing to upgrade here without spaceAge: the base game has no better parts for the same places.');
     oneOf('group of this blueprint', group, options.map((option) => option.group));
     const list = options.find((option) => option.group === group)!.levels;
     const rung = rungs.get(building);
@@ -206,7 +208,8 @@ function resultOf(result: EngineUpgrade, asked: Asked): BlueprintUpgrade {
     ...(productId !== undefined && { product: productId }),
     rates: rates.map(({ itemId, before: old, after }) => ({ item: itemId, beforePerSecond: old, afterPerSecond: after })),
     steps: steps.map(({ raises, ratePerSecond }) => ({ raises: raises.map((raise) => ({ ...raise })), ratePerSecond })),
-    ...(isReached !== undefined && { reached: isReached }), ...(mostRate !== undefined && { mostPerSecond: mostRate }),
+    // Without a known product no rate is reached.
+    ...(asked.goal.kind === 'rate' && { reached: isReached ?? false }), ...(mostRate !== undefined && { mostPerSecond: mostRate }),
     cut: isCut, rough: isRoughNow(result, asked),
     ...(limit && { limit: {
       kind: limit.kind, item: limit.itemId, buildings: [...limit.prototypeIds], at: limit.entityIds.map(tileOf),
@@ -232,7 +235,7 @@ function refusalsOf({ refusals }: EngineUpgrade): UpgradeRefusal[] {
 }
 
 function resultText({ productId, rates, names, steps, isReached }: EngineUpgrade, { isHopeless }: Asked): string {
-  if (isHopeless) return 'There is nothing to upgrade here: the game has no better parts for the same places.';
+  if (isHopeless) return nothingBetter;
   const rate = rates.find(({ itemId }) => itemId === productId);
   if (!rate) return 'Nothing leaves this blueprint, so there is no rate to compare.';
   const [old, now] = [short(rate.before), short(rate.after)];

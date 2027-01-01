@@ -31,6 +31,7 @@ const sixGears = blueprintOf('Six', [...belt(0.5, 18), ...belt(6.5, 18), ...[1.5
 ])]);
 const best = blueprintOf('Best', row('bulk-inserter', entity('electric-furnace', 1.5, 3.5)).map((e) => ('name' in e && e.name === 'transport-belt' ? { ...e, name: 'express-transport-belt' } : e)));
 const foundry = blueprintOf('Foundry', [...row('fast-inserter', entity('assembling-machine-2', 1.5, 3.5, { recipe: 'iron-gear-wheel' })), entity('foundry', 12.5, 3.5)]);
+const ofMod = blueprintOf('Mod', [...row('fast-inserter', entity('assembling-machine-2', 1.5, 3.5, { recipe: 'iron-gear-wheel' })), entity('mod-lamp', 12.5, 3.5)]);
 /** A tunnel that a red one would run through once it is red too. */
 const crossing = blueprintOf('Crossing', [entity('underground-belt', 0.5, 0.5, { direction: 4, type: 'input' }), entity('fast-underground-belt', 1.5, 0.5, { direction: 4, type: 'input' }),
   entity('underground-belt', 4.5, 0.5, { direction: 4, type: 'output' }), entity('fast-underground-belt', 6.5, 0.5, { direction: 4, type: 'output' })]);
@@ -76,7 +77,10 @@ function expectSame(own: BlueprintUpgrade, { upgrade, text }: UpgradeAnswer, { g
   if (limit && !(limit.kind === 'input' && own.limitMessage.includes('raiseFeeds'))) {
     expect(own.limitMessage).toBe([t(`upgrade.limit.${limit.kind}`, { item: limit.itemId, names: limit.prototypeIds.join(', '), count: limit.entityIds.length }),
       ...(limit.block ? [t(`upgrade.block.${limit.block}`, { name: limit.next ?? '' })] : [])].join(' ').replace(/[“”]/g, '').replace('the Upgrade tab says', 'the list of what stays says'));
-  } else if (limit) expect(areFeedsRaised).toBe(false);
+  } else if (limit) {
+    expect(areFeedsRaised).toBe(false);
+    expect(own.limitMessage.split(', set ')[0]).toBe(t('upgrade.limit.inputBelt', { item: limit.itemId }).replace(/[“”]/g, '').split(', tick ')[0]);
+  }
 }
 
 interface Case { text: string; page?: number; answers?: Record<string, BaseAnswer>; goal: UpgradeGoal; options: UpgradeOptions; game?: 'base' | 'space-age' }
@@ -178,14 +182,13 @@ describe('the form of the page', () => {
   });
 
   it('calls the same blueprints ones of Space Age', { timeout: 60_000 }, async () => {
-    for (const [text, isBase] of [[encodeBlueprintJson(gears), true], [encodeBlueprintJson(foundry), false], [fixture('quality'), undefined]] as const) {
-      const heading = await open(text);
+    for (const [text, isBase] of [[encodeBlueprintJson(gears), true], [encodeBlueprintJson(foundry), false], [encodeBlueprintJson(ofMod), true], [fixture('quality'), undefined]] as const) {
+      await open(text);
       // Only where there is a choice the page shows it.
       const offers = screen.queryAllByLabelText('Base game').length > 0;
       if (isBase !== undefined) expect(offers).toBe(isBase);
       const refused = await upgradeBlueprint(text, { spaceAge: false }).then(() => false, (error: unknown) => /needs Space Age/.test(String(error)));
       expect(refused).toBe(!offers);
-      expect(heading).toBeTruthy();
       cleanup();
     }
   });
@@ -197,7 +200,7 @@ describe('what it says', () => {
     [book, { page: 3 }, /^There is no page 3/],
     ['nonsense', {}, /^This is not a readable blueprint string\.$/],
     [encodeBlueprintJson(planner), {}, /^This is an upgrade or deconstruction planner/],
-    [encodeBlueprintJson(gears), { ratePerSecond: 1, levels: { belts: 'fast-transport-belt' } }, /^Choose either ratePerSecond or levels/],
+    [encodeBlueprintJson(gears), { ratePerSecond: 1, levels: { belts: 'fast-transport-belt' } }, /^Choose either ratePerSecond \(--rate\) or levels \(--raise\)/],
     [encodeBlueprintJson(gears), { ratePerSecond: 0 }, /^The rate must be a positive number/],
     [encodeBlueprintJson(gears), { levels: {} }, /^Name at least one group/],
     [encodeBlueprintJson(gears), { levels: { furnaces: 'steel-furnace' } }, /^Unknown group of this blueprint "furnaces"\. Known: inserters, assemblers, belts\.$/],
@@ -210,7 +213,7 @@ describe('what it says', () => {
     [encodeBlueprintJson(gears), { inputs: { 'belt:2': { items: ['coal'] } } }, /^Unknown input "belt:2"/],
     [encodeBlueprintJson(foundry), { spaceAge: false }, /^The blueprint needs Space Age \(foundry\), so it cannot be upgraded without spaceAge\.$/],
     [encodeBlueprintJson(crossing), {}, /^Nothing known leaves this blueprint, so there is no rate to compare/],
-    [encodeBlueprintJson(best), { levels: { furnaces: 'steel-furnace' } }, /^There is nothing to upgrade here|^Unknown group/]
+    [encodeBlueprintJson(best), { levels: { furnaces: 'steel-furnace' } }, /^There is nothing to upgrade here without spaceAge: the base game/]
   ])('refuses case %#', async (text, options, message) => {
     const error = await upgradeBlueprint(text, options).catch((reason: unknown) => reason);
     expect(error).toBeInstanceOf(BlueprintError);
@@ -228,11 +231,16 @@ describe('what it says', () => {
     }
   });
 
+  it('does not call a rate reached when nothing can be raised', async () => {
+    const pole = encodeBlueprintJson(blueprintOf('Pole', [entity('small-electric-pole', 0.5, 0.5)]));
+    expect(await command(['upgrade', pole, '--rate', '5'])).toMatchObject({ code: 1, out: pole });
+  });
+
   it('warns about a rate out of reach, a very rough reading and a search that ended early', { timeout: 120_000 }, async () => {
     expect((await upgradeBlueprint(encodeBlueprintJson(gears), { ratePerSecond: 90 })).warnings).toEqual([expect.stringMatching(/^The rate you asked for, 90 iron-gear-wheel\/s, cannot be reached in place: the most is [\d.]+ iron-gear-wheel\/s\.$/)]);
     const chest = blueprintOf('Chest', [entity('steel-chest', 1.5, 0.5), entity('inserter', 1.5, 1.5, { direction: 0 }), entity('assembling-machine-1', 1.5, 3.5, { recipe: 'iron-gear-wheel' })]);
     const rough = await upgradeBlueprint(encodeBlueprintJson(chest), { inputs: { 'chest:1': { items: ['iron-plate'] } } });
-    expect(rough).toMatchObject({ rough: true, warnings: ['The rates of this blueprint are very rough (see the doubts), and so is the gain.'], doubts: [{ kind: 'full' }] });
+    expect(rough).toMatchObject({ rough: true, warnings: [t('upgrade.rough').replace('“How exact this is”', 'the doubts')], doubts: [{ kind: 'full' }] });
     // Entities of a mod leave the search of a large blueprint few calculations, and twenty copies have many lines to try.
     const lamps = Array.from({ length: 7000 }, (_, i) => entity('mod-lamp', 30.5 + i % 100, 0.5 + Math.floor(i / 100)));
     const copies = Array.from({ length: 20 }, (_, i) => sixGears.blueprint.entities.map(({ position: { x, y }, ...rest }) => ({ ...rest, position: { x, y: y + 10 * i } })));
