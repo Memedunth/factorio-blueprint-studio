@@ -10,6 +10,7 @@ What works, what comes next and what is known to be broken. Measurements are in 
 - **Space Age.** Data and machines of every planet, all six science packs, heating on Aquilo, spoilage on Gleba.
 - **Space ships.** Inner planets, Aquilo and promethium runs.
 - **Map.** Shows a map seed, reads the base you paste, and lets you place new blocks beside it.
+- **Analysis.** Reads any pasted blueprint by itself: rates, machine load, bottleneck, materials and power.
 - **Speed.** Search, validators and row layout run in Rust compiled to WebAssembly.
 
 ## Next
@@ -21,7 +22,7 @@ What works, what comes next and what is known to be broken. Measurements are in 
 - **Balancers.** The repository has two balancer designs; the search in `tools/foundry` should find the other sizes.
 
 Later, no order yet: a limit on the size of a blueprint and a choice of sides for inputs and outputs; quality as a goal;
-popular mods; analysis of blueprints made elsewhere.
+popular mods.
 
 ## Known defects
 
@@ -33,6 +34,9 @@ popular mods; analysis of blueprints made elsewhere.
 - Promethium factories can hatch biter eggs if the output is blocked for more than about 30 minutes.
 - Trains share a shortage by arrival order, not by the plan.
 - Of the railway city blocks only part of the junction, style and product combinations was measured in the game.
+- The analysis of a pasted blueprint is a model of steady flows. It was compared with the plans of generated factories,
+  not with the game or with designs of players. Mixed belts and sorting with recyclers read several times too low, and circuits
+  are ignored; the page says so.
 - Oil wells on the site stand on a regular grid, not at the positions of a real field.
 - Game data is from 2.1.28. Some older measurements were made on 2.1.25, whose recipes and machines are the same.
 
