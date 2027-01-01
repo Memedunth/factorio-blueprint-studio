@@ -15,6 +15,7 @@ them exchange only four immutable data structures. Everything runs in the browse
 - [Rust cores](#rust-cores)
 - [Railway city blocks](#railway-city-blocks)
 - [Malls](#malls)
+- [Balancers](#balancers)
 - [The site](#the-site)
 - [The in-game test stand](#the-in-game-test-stand)
 - [Offline tools](#offline-tools)
@@ -179,6 +180,18 @@ Malls, mining, power plants, robot factories and space ships have their own fold
 - `MallRule` reads the finished blueprint and follows every lane, arm and chest: one material on a lane, one arm for an
   ingredient, one item and a limit in a chest, and no arm that takes from a chest.
 
+## Balancers
+
+Belt balancers are data, not code: `packages/data/src/generated/balancerDesigns.json`, found offline by `tools/foundry` and read
+through `packages/data/src/balancers.ts`. `balancerLayout` puts a design on belts of any colour; the site only looks one up.
+
+- Every design says what it promises: full throughput for every set of belts or only part of it, the worst case as a number, and
+  whether its inputs are emptied evenly. It also says how it was found: model, solver, status and how far the area proof goes.
+- `tests/invariants/balancer-proofs.test.ts` proves each promise over all sets of full inputs and open outputs. Its belt model
+  (`tests/support/balancerModel.ts`) reads only the tiles and shares no code with the search or the engine.
+- Nothing is side-loaded, so the two lanes of a belt never meet and the proof for a belt holds for each lane. The underground
+  belts are short enough for yellow belts, and no other end stands between two that belong together.
+
 ## The site
 
 - **Workers.** Generation, improvement, analysis and the map each run in web workers. The page only draws.
@@ -187,8 +200,8 @@ Malls, mining, power plants, robot factories and space ships have their own fold
   browser (IndexedDB) and opened by its ID; it cannot be recomputed from the request.
 - **Links.** `#f=` holds the whole request and works everywhere. `?r=` points to a stored result and works only in the browser
   that made it.
-- **Kinds.** Belt factories, malls, mining, power, city blocks, robots and ships are modules in `apps/web/src/kinds` with one
-  contract: a form, a generator and texts.
+- **Kinds.** Belt factories, malls, balancers, mining, power, city blocks, robots and ships are modules in `apps/web/src/kinds`
+  with one contract: a form, a generator and texts.
 - **Drawing.** `Canvas2DRenderer` handles camera, order and caching; an `EntitySkin` draws the entities. The site ships its own
   sprites. A player who owns the game can load the original ones from their folder; they never leave the browser.
 - **Map.** `packages/mapgen` computes the terrain of a seed. `packages/engine/src/siteMap` reads a pasted base, even with
@@ -215,5 +228,5 @@ not touch the player's saves or mods. It needs an installed game, so it is not p
 ## Offline tools
 
 [`tools/README.md`](../tools/README.md) lists them all. `tools/foundry` (Python, OR-Tools CP-SAT) and `tools/cell-synth` search
-for machine cells, `tools/row-composer` for row workshops, `tools/rail-junctions` for junctions. Each writes plain data into
-the engine; none is part of the site.
+for machine cells, the foundry also for belt balancers, `tools/row-composer` for row workshops, `tools/rail-junctions` for
+junctions. Each writes plain data into the packages; none is part of the site.

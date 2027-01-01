@@ -45,6 +45,7 @@ v.v......vv.vv.......v.v
 |---|---|---|
 | Belt factories | One compact factory, a main bus, or a book of workshops; optional modules and beacons | 117 of 117 dense factories; 30 of 37 very large ones |
 | Malls | The buildings you choose, one machine and one limited chest each, around belts of up to four materials | Not measured yet: times are calculated |
+| Balancers | Belt balancers of every size from 1 to 8 belts on each side, on belts of any colour, with what each one guarantees; 34 of the 63 sizes have full throughput for any belts | Not measured yet: a belt model checked every set of full inputs and open outputs |
 | Mining | Ore fields and oil wells | 7 of 7 scenarios |
 | Power | Steam, solar, nuclear and fusion plants | Each type measured |
 | Robot factories | Machines fed by logistic robots | 6 of 6 scenarios |
@@ -107,8 +108,8 @@ optional two-minute search is limited by time.
 reference and as a fallback, and recorded cases check that both give the same results. The site loads three cores (route
 search, validators and row layout); a fourth (railway traffic) serves offline tools.
 
-**Offline foundry.** `tools/foundry` is a Python tool that searches for small repeating machine cells with the OR-Tools
-CP-SAT solver. It is not part of the site.
+**Offline foundry.** `tools/foundry` is a Python tool that searches for small repeating machine cells and for belt balancers
+with the OR-Tools CP-SAT solver. It is not part of the site; the balancers it found are data that the site looks up.
 
 ## How correctness is checked
 

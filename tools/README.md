@@ -14,7 +14,7 @@ Nothing here is part of the site. Run every command from the repository root.
 | [`row-composer`](row-composer/README.md) | Searches row workshops and writes the row library | `npm run rows:probe` | Rust |
 | [`rail-junctions`](rail-junctions/README.md) | Designs and measures railway junctions | `npm run rail:junctions` | Rust, Factorio |
 | [`cell-synth`](cell-synth/README.md) | Exhaustive search of machine cells | `npm run cells:synth` | |
-| [`foundry`](foundry/README.md) | The same search with a constraint solver | see its README | Python |
+| [`foundry`](foundry/README.md) | The same search with a constraint solver, and the search for belt balancers | see its README | Python |
 | [`kernel-parity`](kernel-parity/README.md), [`validator-parity`](validator-parity/README.md) | Recorded cases that prove Rust and TypeScript agree | `npm run kernel:record` | Rust |
 | `kernel-wasm`, `validators-wasm` | Build and load the Rust cores | `npm run kernel:web` | Rust |
 | `factoriolab-hash` | Identifier table for FactorioLab links | `npm run factoriolab:hash` | |
