@@ -202,8 +202,8 @@ export function App({ generator, checker = generator, analyzer, improver, store,
   }, []);
   const [siteKind, setSiteKind] = useState<SiteKind>(() => kindGenerator ? (draft !== undefined && kindOfHash(draft)) || addressKind() : 'belts');
   const activeKind = siteKind === 'belts' ? undefined : siteKind;
-  /** Kinds whose form holds a request of its own (a link, a draft, a generated one): a data set chosen elsewhere does not change it. */
-  const settled = useRef(new Set<SiteKind | undefined>([draft !== undefined ? kindOfHash(draft) : undefined]));
+  /** Kinds whose form holds a request of its own (a link, a saved or a generated one): a data set chosen elsewhere does not change it. */
+  const settled = useRef(new Set<SiteKind>());
   /** The production style the player saw last: belts or city blocks. */
   const production = useRef<'belts' | 'rail'>('belts');
   const kindModule = useKindModule(activeKind);
@@ -325,7 +325,8 @@ export function App({ generator, checker = generator, analyzer, improver, store,
       setGameLoad(undefined);
       return game;
     }, (error: unknown) => {
-      if (gameIdRef.current === id) setGameLoad({ status: 'error', message: error instanceof Error ? error.message : String(error) });
+      // A set the form does not show (carried over from another kind) is not missed by anybody: the form stays as it is.
+      setGameLoad(gameIdRef.current === id ? { status: 'error', message: error instanceof Error ? error.message : String(error) } : undefined);
       throw error;
     });
   }, []);
@@ -408,7 +409,6 @@ export function App({ generator, checker = generator, analyzer, improver, store,
    */
   const fillForm = useCallback((linked: ProductionIntent, linkedPlanner: PlannerId, game: GameData = baseGameData) => {
     const form = formFromIntent(linked, game);
-    settled.current.add('belts');
     setRows(form.rows);
     setOptions(form.options);
     setGameId(game.id);
@@ -484,6 +484,7 @@ export function App({ generator, checker = generator, analyzer, improver, store,
     setNotices([...extra, ...linkNotices(decoded)]);
     if (decoded.kind !== 'ok') return false;
     if (!keepsKind) setSiteKind('belts');
+    settled.current.add('belts');
     withGameOf(decoded.intent, (game) => {
       fillForm(decoded.intent, decoded.planner, game);
       run(decoded.intent, false, decoded.planner);
@@ -495,6 +496,7 @@ export function App({ generator, checker = generator, analyzer, improver, store,
 
   /** Saved improved result: the same bytes, without generation. */
   const openStored = useCallback((id: string, record: StoredResult) => {
+    settled.current.add('belts');
     withGameOf(record.intent, (game) => {
       fillForm(record.intent, record.planner, game);
       setActiveId(undefined);
@@ -537,7 +539,8 @@ export function App({ generator, checker = generator, analyzer, improver, store,
    */
   const carryGame = useCallback(() => {
     const next = chosenGame('belts');
-    if (next === undefined || next === gameIdRef.current || settled.current.has('belts')) return;
+    const isDraftComing = waitingDraft.current !== undefined && kindOfHash(waitingDraft.current) === 'belts';
+    if (next === undefined || next === gameIdRef.current || settled.current.has('belts') || isDraftComing) return;
     const opening = openings.current.belts;
     ensureGame(next).then((game) => {
       const { isChanged, hasOwnMachines } = formNow.current;

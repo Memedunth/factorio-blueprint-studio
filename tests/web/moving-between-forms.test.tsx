@@ -188,7 +188,12 @@ describe('the address and the blueprint of belts beside another factory kind', (
     open({ store });
     await screen.findAllByText(/Saved improved blueprint/, {}, { timeout });
     fireEvent.click(radio('Mining'));
+    await waitFor(() => expect(screen.getByRole('radio', { name: 'Space Age' })).toBeTruthy(), { timeout });
+    fireEvent.click(radio('Space Age'));
     fireEvent.click(radio('Production'));
+    // A saved result has its own data set.
+    await gameData.loadGameData('space-age');
+    expect(radio('Base game').checked).toBe(true);
     expect(screen.getAllByText(/Saved improved blueprint/).length).toBeGreaterThan(0);
     expect(screen.queryByText(/This is an example/)).toBeNull();
     expect(window.location.search).toContain('r=');
@@ -244,6 +249,46 @@ describe('a request that is still loading', () => {
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(rate().value).toBe('3');
     expect(radio('Base game').checked).toBe(true);
+  }, timeout);
+
+  it('follows the choice in another kind after a reload too', async () => {
+    const isSpaceAge = (expected: boolean) => waitFor(() => expect(radio('Space Age').checked).toBe(expected), { timeout });
+    open();
+    await ready();
+    fireEvent.click(radio('Mining'));
+    await isSpaceAge(false);
+    leave();
+    open({ type: 'reload' });
+    expect(await screen.findByText(restored)).toBeTruthy();
+    fireEvent.click(radio('Power'));
+    await isSpaceAge(false);
+    fireEvent.click(radio('Space Age'));
+    fireEvent.click(radio('Mining'));
+    await isSpaceAge(true);
+  }, timeout);
+
+  it('carries the choice to an edited form that came back after a reload', async () => {
+    open();
+    await ready();
+    fireEvent.change(rate(), { target: { value: '12' } });
+    leave();
+    open({ type: 'reload' });
+    expect(await screen.findByText(restored)).toBeTruthy();
+    fireEvent.click(radio('Mining'));
+    await waitFor(() => expect(radio('Base game').checked).toBe(true), { timeout });
+    fireEvent.click(radio('Space Age'));
+    fireEvent.click(radio('Production'));
+    await waitFor(() => expect(radio('Space Age').checked).toBe(true), { timeout });
+    expect(rate().value).toBe('12');
+  }, timeout);
+
+  it('leaves the form as it is when the data of a set chosen elsewhere does not come', async () => {
+    localStorage.setItem('fbs.gameData', 'space-age');
+    vi.spyOn(gameData, 'loadGameData').mockRejectedValue(new Error('offline'));
+    open();
+    await ready();
+    expect(radio('Base game').checked).toBe(true);
+    expect(screen.queryByText(/Space Age data/)).toBeNull();
   }, timeout);
 
   it('takes its error away with the choice of the base game', async () => {
