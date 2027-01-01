@@ -18,7 +18,7 @@ Engine version 0.1.0: the same blueprints as before.
 
 - The site is published only after all checks of a commit have passed. The checks now compare every Rust core that the site uses
   with its TypeScript reference.
-- Changed blueprints without a new engine version fail the tests, so a link or a saved result cannot silently mean something else.
+- The tests lock 15 complete blueprints to the engine version: if one of them changes, the version has to change too.
 
 ## 0.1.0 (2026-12-30)
 
