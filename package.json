@@ -26,6 +26,7 @@
     "test": "npm run test:fast && npm run test:timed",
     "test:fast": "vitest run --mode fast",
     "test:timed": "vitest run --mode timed",
+    "test:wasm": "vitest run --mode wasm",
     "test:timings": "vitest run --mode fast --reporter=json --outputFile=node_modules/.cache/vitest-fast.json && vitest run --mode timed --reporter=json --outputFile=node_modules/.cache/vitest-timed.json && vite-node tests/ci/update-timings.ts node_modules/.cache/vitest-fast.json node_modules/.cache/vitest-timed.json",
     "verify:ingame": "vite-node tools/ingame-verify/src/cli.ts",
     "verify:requests": "vite-node tools/ingame-verify/src/requests.ts --",

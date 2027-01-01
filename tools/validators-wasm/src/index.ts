@@ -1,7 +1,5 @@
-import { existsSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
 import type { ValidatorKernelFactory, ValidatorKernelOutput } from '@fbs/engine';
+import { loadNodePackage } from '../../kernel-wasm/src/nodePackage.js';
 
 interface WasmOutput {
   ints(): Int32Array;
@@ -40,14 +38,10 @@ export interface WasmValidators {
 }
 
 const directory = new URL('../../validator-parity/.work/pkg/', import.meta.url);
-const jsFile = fileURLToPath(new URL('fbs_validators.js', directory));
-const wasmFile = fileURLToPath(new URL('fbs_validators_bg.wasm', directory));
-const packageFile = fileURLToPath(new URL('package.json', directory));
 
 /** Loading the Node bindings compiles and instantiates the module. */
 export function loadValidatorsModule(): WasmValidators | undefined {
-  if (!existsSync(jsFile) || !existsSync(wasmFile) || !existsSync(packageFile)) return undefined;
-  return createRequire(import.meta.url)(jsFile) as WasmValidators;
+  return loadNodePackage<WasmValidators>(directory, 'fbs_validators', 'validators:wasm');
 }
 
 /** Copies the output out of WASM memory and frees it. */
