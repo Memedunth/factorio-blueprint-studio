@@ -201,7 +201,7 @@ its own sprites.
   belts it is silent about `poison-capsule`, which made almost nothing in the game, and about `fast-inserter`, which stops in its
   second hour. `logistic-science-pack` needs hours to reach its rate. Try such a factory in a test world first. Most of the
   remaining items were not run in the game. 26 of 196 are refused as a main bus.
-  The books of `jellynut-seed` and of both artificial soils were not run in the game and may not start either.
+  The books of `jellynut-seed` and of both artificial soils start and keep their plan in the game at 0.1/s.
 - Promethium factories can hatch biter eggs if the output stays blocked for more than about 30 minutes.
 - Trains share a shortage by arrival order, not by the plan.
 - Large factories can take hours of game time to reach their planned rate, and eight very large ones measured at 1/s stay at
