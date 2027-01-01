@@ -1,16 +1,31 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { VanillaCatalog } from '@fbs/data';
 import { EngineOrchestrator } from '@fbs/engine';
-import { BlueprintError, checkBlueprint, decodeBlueprint, generateBlueprint, listItems, parseTarget } from 'factorio-blueprint-studio';
+import {
+  BlueprintError, checkBlueprint, decodeBlueprint, generateBlueprint, listItems, listRecipes, parseTarget, summarizeBlueprint
+} from 'factorio-blueprint-studio';
+import type { BlueprintRequest } from 'factorio-blueprint-studio';
+import { catalogOf } from '../../packages/cli/src/catalog';
+import { intentOf } from '../../packages/cli/src/intent';
 import { main } from '../../packages/cli/src/main';
 import { buildIntent, defaultOptions, newRow } from '../../apps/web/src/form/factoryForm';
+import type { FactoryOptions } from '../../apps/web/src/form/factoryForm';
 import { catalogItems } from '../../apps/web/src/catalog/gameCatalog';
+import { loadGameData } from '../../apps/web/src/catalog/gameData';
+import { machineGroupsFor } from '../../apps/web/src/catalog/surfaceMachines';
 import { loadMainRowStrategy } from '../../apps/web/src/generation/rowStrategy';
+import { runEngine } from '../../apps/web/src/generation/runEngine';
+
+// The site takes the WASM file from the Vite build; here the solver finds it by itself.
+vi.mock('../../apps/web/src/generation/highsPlanner', async () => {
+  const { HighsProductionSolver: Solver } = await import('@fbs/solver-highs');
+  return { createHighsSolver: () => new Solver({ selectLoadouts: true }) };
+});
 
 async function command(args: string[], input = '') {
   const [out, err]: [string[], string[]] = [[], []];
-  const code = await main(args, { out: (text) => out.push(text), err: (text) => err.push(text), stdin: async () => input });
+  const code = await main(args, { out: (text) => out.push(text), err: (text) => err.push(text), stdin: async () => input, version: '1.2.3', serveMcp: async () => 0 });
   return { code, out: out.join('\n'), err: err.join('\n') };
 }
 
@@ -72,6 +87,132 @@ describe('library', () => {
   });
 });
 
+/** One choice as the site's form holds it and as the package takes it. */
+interface SameRequest {
+  name: string;
+  item: string;
+  rate: number;
+  form: Partial<FactoryOptions>;
+  request: Omit<BlueprintRequest, 'targets'>;
+  supplied?: string[];
+}
+const earlyPacks = ['automation-science-pack', 'logistic-science-pack'];
+const sameRequests: SameRequest[] = [
+  { name: 'productivity modules', item: 'electronic-circuit', rate: 2, form: { modulePreset: 'prod-only' }, request: { modulePreset: 'prod-only' } },
+  { name: 'beacons', item: 'electronic-circuit', rate: 5, form: { modulePreset: 'beaconed-t3', beltTier: 'red' }, request: { modulePreset: 'beaconed-t3', belt: 'red' } },
+  {
+    name: 'one beacon and the UPS profile', item: 'iron-gear-wheel', rate: 2,
+    form: { modulePreset: 'beaconed-t3', beaconDensity: 1, optimizationProfile: 'ups' },
+    request: { modulePreset: 'beaconed-t3', beaconDensity: 1, optimizationProfile: 'ups' }
+  },
+  { name: 'the cheap profile', item: 'logistic-science-pack', rate: 0.5, form: { optimizationProfile: 'cheap' }, request: { optimizationProfile: 'cheap' } },
+  {
+    name: 'early science and supplied items', item: 'logistic-science-pack', rate: 0.5, supplied: ['inserter'],
+    form: { sciencePacks: earlyPacks }, request: { sciencePacks: [...earlyPacks].reverse(), suppliedItems: ['inserter', 'inserter'] }
+  },
+  {
+    name: 'chosen machines', item: 'automation-science-pack', rate: 1,
+    form: { machines: { ...defaultOptions.machines, furnace: 'electric-furnace', assembler: 'assembling-machine-3' } },
+    request: { machines: ['electric-furnace', 'assembling-machine-3'] }
+  },
+  {
+    name: 'chosen recipes', item: 'plastic-bar', rate: 1, form: { enabledRecipes: ['basic-oil-processing'], disabledRecipes: ['advanced-oil-processing'] },
+    request: { enabledRecipes: ['basic-oil-processing'], disabledRecipes: ['advanced-oil-processing'] }
+  },
+  { name: 'a grid', item: 'iron-plate', rate: 5, form: { snapToGrid: true }, request: { snapToGrid: true } }
+];
+
+describe('the same request as on the site', () => {
+  it.each(sameRequests)('gives the same blueprint: $name', async ({ item, rate, form, request, supplied }) => {
+    const game = await loadGameData('base');
+    const siteIntent = buildIntent([newRow(item, String(rate))], { ...defaultOptions, layoutMode: 'compact-factory', ...form }, 'advanced',
+      supplied && { game, suppliedItems: supplied });
+    const own = { ...request, targets: [{ item, ratePerSecond: rate }] };
+    expect(intentOf(own, await catalogOf(false))).toEqual(siteIntent);
+    // The whole path of the site, without its Rust kernels; a later smaller layout replaces only larger factories than these.
+    const site = await runEngine(siteIntent);
+    if (site.kind !== 'success') throw new Error(JSON.stringify(site));
+    expect((await generateBlueprint(own)).blueprint).toBe(site.artifact.blueprintString);
+  }, 120_000);
+
+  it('sends the same Space Age request for every surface and machine', async () => {
+    const [game, catalog] = [await loadGameData('space-age'), await catalogOf(true)];
+    for (const surface of ['nauvis', 'vulcanus', 'gleba', 'fulgora', 'aquilo', 'space-platform']) {
+      const choices = machineGroupsFor(game, surface).flatMap(({ role, machines }) => machines.map((id) => ({ role, id })));
+      expect(choices.length).toBeGreaterThan(3);
+      for (const { role, id } of choices) {
+        const site = buildIntent([newRow('iron-gear-wheel', '1')], { ...defaultOptions, machines: { [role]: id } }, 'advanced', { game, surfaceId: surface });
+        expect(intentOf({ targets: [{ item: 'iron-gear-wheel', ratePerSecond: 1 }], layout: 'workshops', spaceAge: true, surface, machines: [id] }, catalog)).toEqual(site);
+      }
+    }
+  });
+
+  it('gives the same Space Age blueprint with levels, stacks and modules', async () => {
+    const game = await loadGameData('space-age');
+    const levels = { 'steel-plate-productivity': 3, 'plastic-bar-productivity': 0 };
+    const own: BlueprintRequest = {
+      targets: [{ item: 'steel-plate', ratePerSecond: 2 }], spaceAge: true, surface: 'fulgora', technologyLevels: levels, beltStackSize: 2, modulePreset: 'prod-only',
+      suppliedItems: ['iron-plate']
+    };
+    const siteIntent = buildIntent([newRow('steel-plate', '2')], {
+      ...defaultOptions, machines: {}, layoutMode: 'compact-factory', technologyLevels: levels, beltStackSize: 2, modulePreset: 'prod-only'
+    }, 'advanced', { game, surfaceId: 'fulgora', suppliedItems: ['iron-plate'] });
+    expect(intentOf(own, await catalogOf(true))).toEqual(siteIntent);
+    const site = await runEngine(siteIntent);
+    if (site.kind !== 'success') throw new Error(JSON.stringify(site));
+    expect((await generateBlueprint(own)).blueprint).toBe(site.artifact.blueprintString);
+  }, 120_000);
+});
+
+describe('options', () => {
+  const targets = [{ item: 'steel-plate', ratePerSecond: 1 }];
+
+  it.each<[string, Partial<BlueprintRequest>, RegExp]>([
+    ['modules', { modulePreset: 'speed' as never }, /Unknown module preset "speed"\. Known: none, prod-only, beaconed-t3/],
+    ['beacons', { modulePreset: 'beaconed-t3', beaconDensity: 2 as never }, /Unknown beacon density "2"\. Known: auto, 1, 4, 8/],
+    ['beacons without modules', { beaconDensity: 4 }, /need the module preset/],
+    ['profile', { optimizationProfile: 'small' as never }, /Known: compact, cheap, ups/],
+    ['science pack', { sciencePacks: ['red'] }, /Known: automation-science-pack/],
+    ['supplied item', { suppliedItems: ['iron-plat'] }, /Similar: iron-plate/],
+    ['recipe', { disabledRecipes: ['basic-oil'] }, /Similar: basic-oil-processing/],
+    ['technology in the base game', { technologyLevels: { 'steel-plate-productivity': 1 } }, /need Space Age/],
+    ['technology', { spaceAge: true, technologyLevels: { automation: 1 } }, /Unknown productivity technology "automation"/],
+    ['level', { spaceAge: true, technologyLevels: { 'steel-plate-productivity': 1.5 } }, /whole numbers/],
+    ['stacks in the base game', { beltStackSize: 2 }, /need Space Age/],
+    ['stack size', { spaceAge: true, beltStackSize: 5 as never }, /Known: 1, 2, 3, 4/],
+    ['a target that is supplied', { suppliedItems: ['steel-plate'] }, /both a production target and a supplied item/],
+    ['unresearched modules', { sciencePacks: ['automation-science-pack'], modulePreset: 'prod-only' }, /Modules and beacons .* need research/]
+  ])('explains a wrong %s', async (_, options, message) => {
+    await expect(generateBlueprint({ targets, ...options })).rejects.toThrow(message);
+    await expect(generateBlueprint({ targets, ...options })).rejects.toThrow(BlueprintError);
+  });
+
+  it('reports modules and beacons of the machines', async () => {
+    const { machines } = await generateBlueprint({ targets: [{ item: 'electronic-circuit', ratePerSecond: 5 }], belt: 'red', modulePreset: 'beaconed-t3' });
+    const circuits = machines.find(({ recipe }) => recipe === 'electronic-circuit')!;
+    expect(circuits.modules).toEqual({ 'productivity-module-3': 2 });
+    expect(circuits.beacons).toBeGreaterThan(0);
+  });
+
+  it('lists the recipes the options accept', async () => {
+    const recipes = await listRecipes();
+    expect(recipes.find(({ recipe }) => recipe === 'electronic-circuit')).toEqual({
+      recipe: 'electronic-circuit', seconds: 0.5, ingredients: [{ item: 'iron-plate', amount: 1 }, { item: 'copper-cable', amount: 3 }],
+      results: [{ item: 'electronic-circuit', amount: 1 }], machines: ['assembling-machine-1', 'assembling-machine-2', 'assembling-machine-3']
+    });
+    expect(recipes.find(({ recipe }) => recipe === 'basic-oil-processing')).toMatchObject({ needsEnabling: true });
+  });
+
+  it('summarises its own blueprint', async () => {
+    const { blueprint, parts } = await generateBlueprint({ targets: [{ item: 'iron-gear-wheel', ratePerSecond: 2 }], modulePreset: 'prod-only' });
+    const [summary] = summarizeBlueprint(blueprint);
+    expect(Object.values(summary!.entities).reduce((sum, count) => sum + count, 0)).toBe(parts[0]!.entities);
+    expect(summary!.recipes.map(({ recipe }) => recipe)).toContain('iron-gear-wheel');
+    expect(summary!.items).toHaveProperty('productivity-module');
+    expect(() => summarizeBlueprint('0nonsense')).toThrow(BlueprintError);
+  });
+});
+
 describe('command line', () => {
   it('prints only the string to stdout and the summary to stderr', async () => {
     const { code, out, err } = await command(['30 iron-plate/s', '--layout', 'workshops', '--ascii']);
@@ -92,11 +233,43 @@ describe('command line', () => {
     expect(await command(['check', 'nonsense'])).toMatchObject({ code: 1, err: expect.stringContaining('not a readable') });
   });
 
+  it('passes every option to the library', async () => {
+    const { out } = await command(['1 electronic-circuit/s', '--json', '--belt', 'red', '--modules', 'beaconed-t3', '--beacons', '1', '--profile', 'ups',
+      '--supply', 'iron-plate,copper-plate']);
+    expect(JSON.parse(out)).toEqual(await generateBlueprint({
+      targets: [{ item: 'electronic-circuit', ratePerSecond: 1 }], belt: 'red', modulePreset: 'beaconed-t3', beaconDensity: 1, optimizationProfile: 'ups',
+      suppliedItems: ['iron-plate', 'copper-plate']
+    }));
+    const early = await command(['1 plastic-bar/s', '--json', '--science', `${earlyPacks.join()},chemical-science-pack`, '--enable-recipe', 'basic-oil-processing',
+      '--disable-recipe', 'advanced-oil-processing', '--snap-to-grid']);
+    expect(JSON.parse(early.out)).toEqual(await generateBlueprint({
+      targets: [{ item: 'plastic-bar', ratePerSecond: 1 }], sciencePacks: [...earlyPacks, 'chemical-science-pack'],
+      enabledRecipes: ['basic-oil-processing'], disabledRecipes: ['advanced-oil-processing'], snapToGrid: true
+    }));
+    const space = await command(['1 steel-plate/s', '--json', '--space-age', '--technology', 'steel-plate-productivity=2', '--stack', '2']);
+    expect(JSON.parse(space.out)).toEqual(await generateBlueprint({
+      targets: [{ item: 'steel-plate', ratePerSecond: 1 }], spaceAge: true, technologyLevels: { 'steel-plate-productivity': 2 }, beltStackSize: 2
+    }));
+  }, 60_000);
+
+  it('prints lists, checks and summaries as JSON', async () => {
+    expect(JSON.parse((await command(['items', 'circuit', '--json'])).out)).toContain('electronic-circuit');
+    expect(JSON.parse((await command(['recipes', 'electronic-circuit', '--json'])).out)[0]).toMatchObject({ seconds: 0.5 });
+    const { blueprint } = await generateBlueprint({ targets: [{ item: 'iron-gear-wheel', ratePerSecond: 1 }] });
+    expect(JSON.parse((await command(['check', blueprint, '--json'])).out)[0]).toMatchObject({ issues: [] });
+    expect(JSON.parse((await command(['describe', blueprint, '--json'])).out)).toEqual(summarizeBlueprint(blueprint));
+    expect((await command(['describe', blueprint])).out).toContain('iron-gear-wheel in');
+  });
+
   it('tells wrong usage from a request that cannot be built', async () => {
     expect((await command([])).code).toBe(2);
     expect((await command(['--colour', 'red'])).code).toBe(2);
     expect((await command(['thirty plates'])).code).toBe(2);
     expect((await command(['1 unobtainium/s'])).code).toBe(1);
+    expect(await command(['chek', '-'])).toMatchObject({ code: 2, err: expect.stringContaining('Did you mean "check"?') });
+    expect((await command(['mcp', '--json'])).code).toBe(2);
+    expect((await command(['1 steel-plate/s', '--technology', 'steel'])).code).toBe(2);
+    expect((await command(['--version'])).out).toBe('1.2.3');
     expect(await command(['--help'])).toMatchObject({ code: 0, out: expect.stringContaining('Usage:') });
     expect((await command(['items', 'circuit'])).out.split('\n')).toContain('electronic-circuit');
   });

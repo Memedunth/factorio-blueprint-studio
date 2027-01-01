@@ -1,0 +1,241 @@
+import { readFileSync, statSync, writeFileSync } from 'node:fs';
+import { isAbsolute } from 'node:path';
+import { similar } from '../catalog.js';
+import { BlueprintError, checkBlueprint, generateBlueprint, listItems, listRecipes, summarizeBlueprint } from '../index.js';
+import type { BlueprintRequest } from '../index.js';
+import { checkLine, issueLine, recipeLine, resultLines, summaryLines } from '../report.js';
+import { beaconDensities, belts, beltStackSizes, layouts, modulePresets, optimizationProfiles } from '../request.js';
+import type { Tool, ToolResult } from './protocol.js';
+import { problems } from './schema.js';
+import type { Schema } from './schema.js';
+
+/** Longer strings are left out of the answer unless the client asks for them: they fill the context of a model. */
+const defaultStringLimit = 20_000;
+/** The largest blueprint string a tool reads, in characters. */
+const largestInput = 8_000_000;
+/** Lines of one list in a summary; the rest is counted. */
+const longestList = 25;
+const longestDrawing = 20_000;
+
+const list = (description: string): Schema => ({ type: 'array', items: { type: 'string' }, description });
+const spaceAge: Schema = { type: 'boolean', description: 'Use the data of the Space Age expansion. Default false: the base game, version 2.0 and later.' };
+const drawing: Schema = { type: 'boolean', description: 'Also draw each layout as text, one character per tile. Default false; a large factory takes many tokens.' };
+const source: Record<string, Schema> = {
+  blueprint: { type: 'string', description: 'The blueprint string, beginning with "0". Give this or path.' },
+  path: { type: 'string', description: 'Absolute path of a text file that holds the blueprint string. Better than copying a long string.' },
+  spaceAge
+};
+
+const requestProperties: Record<string, Schema> = {
+  targets: {
+    type: 'array', minItems: 1, description: 'What the factory makes.',
+    items: {
+      type: 'object', required: ['item', 'ratePerSecond'], additionalProperties: false,
+      properties: {
+        item: { type: 'string', description: 'Internal name of an item or fluid, for example "iron-plate" or "automation-science-pack" (red science). find_items finds it.' },
+        ratePerSecond: { type: 'number', exclusiveMinimum: 0, description: 'Items per second (fluids: units per second). Divide a rate per minute by 60.' }
+      }
+    }
+  },
+  layout: { type: 'string', enum: layouts, description: 'single (default): one compact factory. bus: a main bus. workshops: a book of blocks the player connects.' },
+  belt: { type: 'string', enum: belts, description: 'Belt tier, default yellow. turbo needs spaceAge.' },
+  machines: list('Machines to prefer over the defaults, for example ["electric-furnace", "assembling-machine-3"].'),
+  modulePreset: { type: 'string', enum: modulePresets, description: 'none (default), prod-only: productivity modules, beaconed-t3: tier 3 modules and beacons.' },
+  beaconDensity: { enum: beaconDensities, description: 'Beacons around each machine, only with modulePreset beaconed-t3. auto (default) takes the densest that fits.' },
+  optimizationProfile: { type: 'string', enum: optimizationProfiles, description: 'compact (default): small area. cheap: few materials. ups: few entities to update.' },
+  sciencePacks: list('Science packs the player already makes: only what they unlock is used; an empty list means no research. Leave out when everything is researched.'),
+  technologyLevels: {
+    type: 'object', additionalProperties: { type: 'integer', minimum: 0 },
+    description: 'Researched levels of technologies that raise recipe productivity, for example {"steel-plate-productivity": 3}. Needs spaceAge.'
+  },
+  suppliedItems: list('Solid items that arrive ready-made; the factory does not make them.'),
+  enabledRecipes: list('Recipes to consider besides the usual ones, for example ["basic-oil-processing"].'),
+  disabledRecipes: list('Recipes that must not be used.'),
+  beltStackSize: { type: 'integer', enum: beltStackSizes, description: 'Height of item stacks on belts. Needs spaceAge. Leave out to let the engine decide.' },
+  snapToGrid: { type: 'boolean', description: 'Give the blueprint a grid, so that copies fit together. Default false.' },
+  spaceAge,
+  surface: { type: 'string', description: 'nauvis (default), vulcanus, gleba, fulgora, aquilo or space-platform. Needs spaceAge.' }
+};
+
+interface ToolDefinition extends Tool {
+  inputSchema: Schema;
+  run: (args: never) => Promise<ToolResult>;
+}
+
+const reads = { readOnlyHint: true, openWorldHint: false };
+const text = (...parts: string[]): ToolResult => ({ content: parts.map((part) => ({ type: 'text', text: part })) });
+
+function capped(lines: readonly string[], most = longestList): string[] {
+  return lines.length <= most ? [...lines] : [...lines.slice(0, most), `… and ${lines.length - most} more`];
+}
+
+function inputOf({ blueprint, path }: { blueprint?: string; path?: string }): string {
+  if ((blueprint === undefined) === (path === undefined)) throw new BlueprintError('Give either blueprint or path.');
+  if (path === undefined) return checkedLength(blueprint!);
+  absolute(path);
+  let size: number;
+  try {
+    const file = statSync(path);
+    if (!file.isFile()) throw new Error('not a file');
+    size = file.size;
+  } catch {
+    throw new BlueprintError(`Cannot read the file ${path}.`);
+  }
+  if (size > largestInput) throw new BlueprintError(`The file ${path} is too large for a blueprint string.`);
+  return checkedLength(readFileSync(path, 'utf8'));
+}
+
+function checkedLength(input: string): string {
+  if (input.length > largestInput) throw new BlueprintError(`The string is longer than ${largestInput} characters.`);
+  return input;
+}
+
+function absolute(path: string): void {
+  if (!isAbsolute(path)) throw new BlueprintError(`"${path}" is not an absolute path: the server does not know your current directory.`);
+}
+
+function save(path: string, blueprint: string): void {
+  absolute(path);
+  try {
+    writeFileSync(path, `${blueprint}\n`, { flag: 'wx' });
+  } catch (error) {
+    const { code } = error as { code?: string };
+    throw new BlueprintError(code === 'EEXIST' ? `The file ${path} already exists and was not changed.` : `Cannot write the file ${path} (${code}).`);
+  }
+}
+
+interface GenerateArgs extends BlueprintRequest { drawing?: boolean; outputPath?: string; maxStringLength?: number }
+
+async function generate({ drawing: draw, outputPath, maxStringLength = defaultStringLimit, ...request }: GenerateArgs): Promise<ToolResult> {
+  // Before the work: a large factory takes minutes.
+  if (outputPath !== undefined) absolute(outputPath);
+  const result = await generateBlueprint(request);
+  const { blueprint, parts, warnings } = result;
+  const summary = [...capped(resultLines(result)), ...capped(warnings.map(issueLine), 10)];
+  const drawings = draw ? [drawn(parts)] : [];
+  if (outputPath !== undefined) {
+    save(outputPath, blueprint);
+    return text([...summary, `The blueprint string (${blueprint.length} characters) is saved to ${outputPath}.`].join('\n'), ...drawings);
+  }
+  if (blueprint.length > maxStringLength) {
+    summary.push(`The blueprint string has ${blueprint.length} characters and is left out. Ask the user for a file and pass it as outputPath, `
+      + 'or raise maxStringLength. The same request gives the same string.');
+    return text(summary.join('\n'), ...drawings);
+  }
+  return text([...summary, `The blueprint string (${blueprint.length} characters) is the last item of this answer.`].join('\n'), ...drawings, blueprint);
+}
+
+function drawn(parts: ReadonlyArray<{ label: string; ascii: string }>): string {
+  const whole = parts.map(({ label, ascii }) => `${label}\n${ascii}`).join('\n\n');
+  return whole.length <= longestDrawing ? whole : `The drawing has ${whole.length} characters, more than ${longestDrawing}, and is left out.`;
+}
+
+interface SourceArgs { blueprint?: string; path?: string; spaceAge?: boolean; drawing?: boolean }
+
+async function check({ spaceAge: expansion = false, drawing: draw, ...from }: SourceArgs): Promise<ToolResult> {
+  const checks = await checkBlueprint(inputOf(from), { spaceAge: expansion });
+  const lines = checks.flatMap((part) => [checkLine(part), ...capped(part.issues.map((issue) => `  ${issueLine(issue)}`))]);
+  return text(capped(lines, 200).join('\n'), ...(draw ? [drawn(checks)] : []));
+}
+
+async function describe(from: SourceArgs): Promise<ToolResult> {
+  const summaries = summarizeBlueprint(inputOf(from));
+  const lines = summaries.flatMap((summary) => summaryLines(summary).map((line) => line.length > 2_000 ? `${line.slice(0, 2_000)}…` : line));
+  return text([`${summaries.length} blueprint(s)`, ...capped(lines, 200)].join('\n'));
+}
+
+async function find({ query, spaceAge: expansion = false, limit = 20 }: { query: string; spaceAge?: boolean; limit?: number }): Promise<ToolResult> {
+  const [items, recipes] = await Promise.all([listItems({ spaceAge: expansion }), listRecipes({ spaceAge: expansion })]);
+  const words = query.toLowerCase().split(/[\s_-]+/).filter(Boolean);
+  const matches = (id: string) => words.every((word) => id.includes(word));
+  const exact = items.filter(matches);
+  const found = exact.length ? exact : similar(query, items, limit);
+  if (!found.length) return text(`No item or recipe is like "${query}"${expansion ? '' : ' in the base game; try spaceAge'}.`);
+  const shown = found.slice(0, limit);
+  const made = recipes.filter(({ recipe, results }) => matches(recipe) || results.some(({ item }) => shown.includes(item))).slice(0, limit);
+  return text([
+    exact.length ? `Items that can be requested (${shown.length} of ${found.length}):` : `Nothing is named "${query}". Similar items:`,
+    ...shown.map((id) => `  ${id}`),
+    'Recipes:',
+    ...made.map((recipe) => `  ${recipeLine(recipe)}`)
+  ].join('\n'));
+}
+
+const definitions: readonly ToolDefinition[] = [
+  {
+    name: 'generate_blueprint',
+    title: 'Generate a factory blueprint',
+    description: 'Plans and lays out a Factorio factory for the wanted rates and returns a blueprint string to paste into the game. '
+      + 'The answer begins with a summary: size in tiles, machines, inputs per second and warnings; read the warnings to the user. '
+      + 'The layout is checked by rules (overlaps, belts, power, rates), not in the game. Small factories take under a second, very large '
+      + 'ones minutes; the limit is 5 minutes. Only belt factories: no mining, trains, robots or ships.',
+    inputSchema: {
+      type: 'object', required: ['targets'], additionalProperties: false,
+      properties: {
+        ...requestProperties,
+        drawing,
+        outputPath: {
+          type: 'string',
+          description: 'Absolute path of a new text file for the blueprint string, which is then left out of the answer. Only a path the user gave. An existing file is never overwritten.'
+        },
+        maxStringLength: {
+          type: 'integer', minimum: 0, description: `A longer blueprint string is left out of the answer. Default ${defaultStringLimit} characters.`
+        }
+      }
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    run: generate
+  },
+  {
+    name: 'check_blueprint',
+    title: 'Check a blueprint',
+    description: 'Checks the geometry of any blueprint or book: overlaps, power coverage, belts, pipes and wires. Places are tiles from the '
+      + 'top-left corner. It does not tell production rates and does not know buildings of mods.',
+    inputSchema: { type: 'object', additionalProperties: false, properties: { ...source, drawing } },
+    annotations: reads,
+    run: check
+  },
+  {
+    name: 'describe_blueprint',
+    title: 'Describe a blueprint',
+    description: 'Decodes any blueprint or book and counts what is in it: entities, recipes, modules and floor tiles. Works for mods too.',
+    inputSchema: { type: 'object', additionalProperties: false, properties: { blueprint: source.blueprint!, path: source.path! } },
+    annotations: reads,
+    run: describe
+  },
+  {
+    name: 'find_items',
+    title: 'Find items and recipes',
+    description: 'Finds internal names of items and fluids by a part of the name, with their recipes: amounts of one craft, seconds at crafting speed 1 and machines.',
+    inputSchema: {
+      type: 'object', required: ['query'], additionalProperties: false,
+      properties: {
+        query: { type: 'string', description: 'Words of the English internal name, for example "circuit" or "iron plate".' },
+        spaceAge,
+        limit: { type: 'integer', minimum: 1, maximum: 100, description: 'Most items and most recipes to return. Default 20.' }
+      }
+    },
+    annotations: reads,
+    run: find
+  }
+];
+
+export const tools: readonly Tool[] = definitions.map(({ name, title, description, inputSchema, annotations }) =>
+  ({ name, title, description, inputSchema, annotations }));
+
+export const toolError = (message: string): ToolResult => ({ ...text(message), isError: true });
+
+/** Runs a tool. Everything that goes wrong becomes an answer the model can read and correct. */
+export async function runTool(name: string, args: Record<string, unknown>): Promise<ToolResult> {
+  const definition = definitions.find((tool) => tool.name === name);
+  if (!definition) return toolError(`Unknown tool: ${name}`);
+  const wrong = problems(args, definition.inputSchema);
+  if (wrong.length) return toolError(`Wrong arguments:\n${capped(wrong, 10).join('\n')}`);
+  try {
+    return await definition.run(args as never);
+  } catch (error) {
+    if (!(error instanceof BlueprintError)) return toolError(`The tool failed: ${error instanceof Error ? error.message : String(error)}`);
+    const more = error.issues.filter(({ message }) => message !== error.message).map(issueLine);
+    return toolError([`Error: ${error.message}`, ...capped(more, 10)].join('\n'));
+  }
+}
