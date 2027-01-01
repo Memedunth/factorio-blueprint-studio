@@ -210,7 +210,8 @@ belongs to the blueprint object it was made from, so a new generation, another w
   already traces a shortfall at 2.5 %.
 - The longest run is six hours of game time, and `maxEventsFor` limits the events by the number of entities: 120 to 300 million.
   Measured on one core, at the planned rate: 49 entities 0.2 s; 2,020 entities 36 s, because they work in waves for all six hours;
-  12,500 entities 54 s; 15,700 entities 127 s in Node and 84 s in Chromium; 21,500 entities 168 s. The heap grew by 0.7 GB at most. Above
+  12,500 entities 54 s; 15,700 entities 127 s in Node and 84 s in Chromium; 21,500 entities 168 s and 139 s. The heap grew by 0.7 GB at most, and the tab
+  with its Workers took up to 1.2 GB, the generation included. Nobody has measured it on a phone. Above
   25,000 entities there is no button.
 - A generated factory starts with inputs at the planned rate. A pasted blueprint gets full belts, unless the player
   named rates; an upgraded one gets what its inputs could bring before, as in the calculation of the upgrade.
