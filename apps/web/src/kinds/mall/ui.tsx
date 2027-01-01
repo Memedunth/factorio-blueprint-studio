@@ -47,11 +47,11 @@ function MallForm({ value, onChange, advanced }: KindFormProps<MallRequest>) {
   const kt = useKindText(messages);
   const { sciencePacks, machineId } = value;
   const automatic = automaticChoice(value, catalog);
+  const machine = machineId ?? automatic.machineId;
   /** What no choice of trunks can change: shown for every item of the list. */
-  const closed = useMemo(() => {
-    const machine = machineId ?? automaticChoice({ ...(sciencePacks && { sciencePacks }) }, catalog).machineId;
-    return new Map(mallRefusals(mallItemIds, { machineId: machine, ...(sciencePacks && { sciencePacks }) }, catalog).map((refusal) => [refusal.itemId, refusal]));
-  }, [sciencePacks, machineId]);
+  const closed = useMemo(() => new Map(
+    mallRefusals(mallItemIds, { machineId: machine, ...(sciencePacks && { sciencePacks }) }, catalog).map((refusal) => [refusal.itemId, refusal])
+  ), [sciencePacks, machine]);
   const plan = useMemo(() => planOf(value), [value]);
   const refused = plan?.refused ?? [];
   const chosen = new Map(value.items.map(({ itemId, stacks }) => [itemId, stacks]));

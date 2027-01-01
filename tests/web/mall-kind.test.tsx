@@ -11,7 +11,7 @@ import { createTranslator, hasItemName } from '../../apps/web/src/i18n/translate
 import { runKind } from '../../apps/web/src/kinds/generation';
 import { factText, issueText, splitFacts } from '../../apps/web/src/kinds/KindViews';
 import { mallItemIds, mallPresets, openPresets, presetItems } from '../../apps/web/src/kinds/mall/choices';
-import { automaticChoice, engineRequest, mallKind } from '../../apps/web/src/kinds/mall/engine';
+import { automaticChoice, engineRequest, mallKind, mallLimits } from '../../apps/web/src/kinds/mall/engine';
 import type { MallRequest } from '../../apps/web/src/kinds/mall/engine';
 import { mallUi } from '../../apps/web/src/kinds/mall/ui';
 import { decodeKindHash, encodeKindHash } from '../../apps/web/src/share/factoryLink';
@@ -69,9 +69,18 @@ describe('mall kind', () => {
   });
 
   it('takes the first assembler and arm until better ones are researched', () => {
-    expect(automaticChoice({ sciencePacks: ['automation-science-pack'] }, catalog)).toMatchObject({ machineId: 'assembling-machine-1', inserterId: 'fast-inserter' });
-    expect(automaticChoice({ sciencePacks: [] }, catalog)).toMatchObject({ inserterId: 'inserter' });
-    expect(automaticChoice({}, catalog)).toMatchObject({ machineId: 'assembling-machine-2', chestId: 'iron-chest' });
+    expect(automaticChoice({ items: [], sciencePacks: ['automation-science-pack'] }, catalog)).toMatchObject({ machineId: 'assembling-machine-1', inserterId: 'fast-inserter' });
+    expect(automaticChoice({ items: [], sciencePacks: [] }, catalog)).toMatchObject({ inserterId: 'inserter' });
+    expect(automaticChoice({ items: [] }, catalog)).toMatchObject({ machineId: 'assembling-machine-2', chestId: 'iron-chest' });
+  });
+
+  it('takes a bigger chest when a limit does not fit the iron one and the bigger one is researched', async () => {
+    const items = [{ itemId: 'pipe', stacks: mallLimits.stacks }];
+    expect(automaticChoice({ items }, catalog).chestId).toBe('steel-chest');
+    expect((await built({ ...initial, items })).issues.map(({ code }) => code)).toEqual(['MALL_CALCULATED']);
+    const sciencePacks: string[] = [];
+    expect(automaticChoice({ items, sciencePacks }, catalog).chestId).toBe('iron-chest');
+    expect(await runKind('mall', { ...initial, items, sciencePacks }, catalog)).toMatchObject({ kind: 'failure', issues: [{ code: 'MALL_LIMIT' }] });
   });
 
   it('survives the link and rejects damaged records', () => {

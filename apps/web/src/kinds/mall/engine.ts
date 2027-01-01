@@ -31,19 +31,25 @@ export const mallLimits = { stacks: 48, trunks: 6 } as const;
 const assemblerRole = 'assembler';
 export const mallMachines: readonly string[] = catalogMachineGroups.find(({ role }) => role === assemblerRole)?.machines ?? [];
 
+/** What players put into a mall, the smaller one first. */
+const automaticChests = ['iron-chest', 'steel-chest'] as const;
+
 /** The machine, arm and chest for a request without them: what the player has researched and players put into a mall. */
-export function automaticChoice({ sciencePacks }: Pick<MallRequest, 'sciencePacks'>, catalog: IGameDataCatalog): { machineId: string; inserterId: string; chestId: string } {
+export function automaticChoice(
+  { items, sciencePacks }: Pick<MallRequest, 'items' | 'sciencePacks'>, catalog: IGameDataCatalog
+): { machineId: string; inserterId: string; chestId: string } {
   const research = new ResearchState(catalog, sciencePacks);
+  const most = Math.max(0, ...items.map(({ stacks }) => stacks));
   return {
     machineId: automaticMachines(sciencePacks)[assemblerRole]!,
     inserterId: research.entityGap('fast-inserter') ? 'inserter' : 'fast-inserter',
-    chestId: 'iron-chest'
+    chestId: automaticChests.find((id) => catalog.getEntity(id).container!.inventorySize >= most && !research.entityGap(id)) ?? automaticChests[0]
   };
 }
 
 /** The engine request: the same for the form, which asks it for refusals, and for the worker. */
 export function engineRequest({ items, beltTier, trunks, sciencePacks, machineId, inserterId, chestId, poleId }: MallRequest, catalog: IGameDataCatalog): EngineRequest {
-  const automatic = automaticChoice({ ...(sciencePacks && { sciencePacks }) }, catalog);
+  const automatic = automaticChoice({ items, ...(sciencePacks && { sciencePacks }) }, catalog);
   return {
     items, beltTier, trunks, ...(sciencePacks && { sciencePacks }), machineId: machineId ?? automatic.machineId,
     inserterId: inserterId ?? automatic.inserterId, chestId: chestId ?? automatic.chestId, ...(poleId !== undefined && { poleId })

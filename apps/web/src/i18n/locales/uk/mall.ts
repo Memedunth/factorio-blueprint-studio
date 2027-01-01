@@ -68,7 +68,7 @@ const mall: LocaleSection<'mall'> = {
   'issue.MALL_CHEST_UNSUITABLE': 'Ця скриня не підходить: для мола потрібна звичайна скриня або скриня постачання, у якій вистачає місця.',
   'issue.MALL_INSERTER_UNSUITABLE': 'Цей маніпулятор не підходить для мола.',
   'issue.MALL_POLE_UNSUITABLE': 'Ця опора ЛЕП дістає не до кожної машини мола.',
-  'issue.MALL_LANE_MIXED': 'Два матеріали їдуть одним боком стрічки.',
+  'issue.MALL_LANE_MIXED': 'Два матеріали їдуть однією смугою стрічки.',
   'issue.MALL_ARM_IDLE': 'Маніпулятору нічого подати своїй машині.',
   'issue.MALL_ARM_STRAY': 'Маніпулятор нічого не з\'єднує.',
   'issue.MALL_MACHINE_UNABLE': 'Машина не може зробити свій предмет.',
