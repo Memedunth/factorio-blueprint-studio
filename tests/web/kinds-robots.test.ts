@@ -120,6 +120,27 @@ describe('robots kind: request and result', () => {
     expect(half.kind === 'success' && half.blueprintString).toBe(result.blueprintString);
   }, 120_000);
 
+  it('builds a factory of thousands of machines with the bytes it always had', async () => {
+    const result = success(await robotsKind.run({ targets: [{ itemId: 'low-density-structure', ratePerSecond: 40 }] }, catalog));
+    expect(result.pages[0]!.spatial.entities).toHaveLength(20_845);
+    expect(sha(result.blueprintString)).toBe('f51ace38f76aff9e1e1505fc02133639c9e4c42f7ff34d52acef4da5297a57bc');
+  }, timeout);
+
+  it('ends for a rate that one network cannot carry, and for any other', async () => {
+    const copies = async (itemId: string, ratePerSecond: number) => {
+      const result = success(await robotsKind.run({ targets: [{ itemId, ratePerSecond }] }, catalog));
+      return result.facts.slice(0, 2).map(({ value }) => value);
+    };
+    expect(await copies('electronic-circuit', 500)).toEqual([4, 125]);
+    // The whole plan has more machines than the engine takes, so the first factories are refused before any work.
+    const million = await robotsKind.run({ targets: [{ itemId: 'electronic-circuit', ratePerSecond: 1e6 }] }, catalog);
+    expect(million.kind === 'failure' && million.issues.map(({ code, params }) => ({ code, params }))).toEqual([
+      { code: 'ROBOTS_TOO_MANY_COPIES', params: { count: 1024, item: 'electronic-circuit', rate: 125_000 } }
+    ]);
+    const endless = await robotsKind.run({ targets: [{ itemId: 'electronic-circuit', ratePerSecond: 1e300 }] }, catalog);
+    expect(endless.kind === 'failure' && endless.issues.map(({ code }) => code)).toEqual(['ROBOTS_TOO_LARGE']);
+  }, timeout);
+
   it('brings fluids by pipe, and returns a failure with issues instead of throwing', async () => {
     const fluid = await robotsKind.run({ targets: [{ itemId: 'plastic-bar', ratePerSecond: 1 }] }, catalog);
     expect(fluid.kind).toBe('success');
