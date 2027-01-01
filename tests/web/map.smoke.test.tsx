@@ -173,7 +173,7 @@ describe('map page', () => {
     fireEvent.click(screen.getByRole('button', { name: 'wells: 3' }));
     fireEvent.click(screen.getByRole('button', { name: 'Put pumpjacks on the wells: 3' }));
     expect(blocks.getAllByRole('button', { pressed: true })).toHaveLength(1);
-    await waitFor(async () => expect((await store.load({ seed: 77, planet: 'nauvis', game: '2.1' }))?.pieces.map(({ wells }) => wells?.used)).toEqual([2]), { timeout: 3000 });
+    await waitFor(async () => expect((await store.load({ seed: 77, planet: 'nauvis', game: '2.1' }))?.pieces.map(({ wells }) => [wells?.used, wells?.mining])).toEqual([[2, { wellYield: 1.5 }]]), { timeout: 3000 });
     for (let steps = 0; steps < 3; steps++) fireEvent.click(screen.getByRole('button', { name: 'Undo (Ctrl+Z)' }));
     expect(screen.getByText('New blocks: 0')).toBeTruthy();
   });

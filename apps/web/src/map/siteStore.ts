@@ -1,4 +1,4 @@
-import type { BaseAnswer, SiteBlueprintDTO } from '@fbs/engine';
+import type { BaseAnswer, BaseMining, SiteBlueprintDTO } from '@fbs/engine';
 import type { MapIdentity } from './mapRoute';
 import type { MapSettings } from './mapSettings';
 import type { LeftWell, OreBlock, OreOptions } from './fieldBuilder';
@@ -18,11 +18,12 @@ export interface PieceWells {
   readonly used: number;
   /** At the yields of a field nobody has pumped yet, without mining research. */
   readonly ratePerSecond: number;
+  readonly mining: BaseMining;
   readonly left: readonly LeftWell[];
 }
 
 /** What a block of drills on an ore patch of the map was built for. */
-export interface PieceOre extends Pick<OreBlock, 'used' | 'belts' | 'ratePerSecond' | 'amount' | 'patchAmount' | 'lifetimeSeconds' | 'skipped' | 'isBeltLimited'> {
+export interface PieceOre extends Pick<OreBlock, 'used' | 'belts' | 'ratePerSecond' | 'mining' | 'amount' | 'patchAmount' | 'lifetimeSeconds' | 'skipped' | 'isBeltLimited'> {
   readonly settings: MapSettings;
   readonly resourceId: string;
   /** A tile of the patch. */

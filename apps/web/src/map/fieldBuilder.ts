@@ -1,5 +1,5 @@
 import { drillAreas, SITE_TERRAIN, siteCell } from '@fbs/engine';
-import type { MapWell, PatchField, PatchGround, SitePiece, SkipReason, WellGround } from '@fbs/engine';
+import type { BaseMining, MapWell, PatchField, PatchGround, SitePiece, SkipReason, WellGround } from '@fbs/engine';
 import type { BeltTier, CardinalDir, IGameDataCatalog } from '@fbs/ir';
 import type { MapArea, OreField } from './mapProtocol';
 import type { PieceInput } from './siteStore';
@@ -53,6 +53,8 @@ interface FieldBlockBase {
   /** How many drills or pumpjacks it has. */
   readonly used: number;
   readonly ratePerSecond: number;
+  /** For the reading of the block: "What is missing" must count the same output. */
+  readonly mining: BaseMining;
 }
 
 export interface WellBlock extends FieldBlockBase {

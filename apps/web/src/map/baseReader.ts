@@ -1,5 +1,5 @@
 import { drillAreas, plannedInputs } from '@fbs/engine';
-import type { BaseAnswer, BaseReading, PlannedInput, SiteBlueprintDTO, SiteLayout } from '@fbs/engine';
+import type { BaseAnswer, BaseMining, BaseReading, PlannedInput, SiteBlueprintDTO, SiteLayout } from '@fbs/engine';
 import type { IGameDataCatalog } from '@fbs/ir';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { MapClient } from './mapClient';
@@ -15,6 +15,7 @@ export type BaseWorkerRequest = { readonly key: string; readonly id: number } & 
     readonly ores: AreaOres;
     readonly answers: Readonly<Record<string, BaseAnswer>>;
     readonly planned: readonly PlannedInput[];
+    readonly mining?: BaseMining;
   }
   | { readonly type: 'drop' });
 
@@ -37,6 +38,8 @@ export interface ReadPart {
   readonly y: number;
   readonly answers?: Readonly<Record<string, BaseAnswer>>;
   readonly planned?: readonly PlannedInput[];
+  /** Belongs to the blueprint: the same one always has the same. */
+  readonly mining?: BaseMining;
 }
 
 interface Tracked extends Omit<ReadPart, 'x' | 'y' | 'layout'> {
@@ -107,7 +110,7 @@ export function useSiteReadings({ catalog, client, map, parts, createWorker }: {
       set(key, undefined);
       if (sent) post({ type: 'drop', key, id: ++lastRequest.current });
     }
-    for (const { id: key, blueprint, layout, x, y, answers, planned } of parts) {
+    for (const { id: key, blueprint, layout, x, y, answers, planned, mining } of parts) {
       let areas = areasOf.get(layout);
       if (!areas) areasOf.set(layout, areas = drillAreas(layout, catalog));
       const place = areas.length ? `${x}:${y}` : '';
@@ -123,7 +126,7 @@ export function useSiteReadings({ catalog, client, map, parts, createWorker }: {
       const send = (ores: AreaOres) => {
         if (tracked.current.get(key) !== now) return;
         now.ores = ores;
-        post({ type: 'read', key, id: now.request, ores, answers: answers ?? noAnswers, planned: planned ?? [], ...(now.sent !== blueprint && { blueprint }) });
+        post({ type: 'read', key, id: now.request, ores, answers: answers ?? noAnswers, planned: planned ?? [], ...(mining && { mining }), ...(now.sent !== blueprint && { blueprint }) });
         now.sent = blueprint;
       };
       if (now.ores ?? !areas.length) send(now.ores ?? {});

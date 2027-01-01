@@ -22,6 +22,14 @@ export interface BaseAnswer {
 /** An input of a generated block as its plan has it: the building it enters and what it brings. */
 export interface PlannedInput { readonly entityId: number; readonly itemId: string; readonly ratePerSecond: number }
 
+/** What a blueprint does not show about its drills. */
+export interface BaseMining {
+  /** Mean yield of its wells as a share of the normal one. */
+  readonly wellYield?: number;
+  /** Mining productivity of the research: 0.2 for 20 %. */
+  readonly productivityBonus?: number;
+}
+
 export interface BaseReadingInput {
   /** The blueprint of the base as it lies on the map, and its layout. */
   readonly blueprint: SiteBlueprintDTO;
@@ -31,6 +39,8 @@ export interface BaseReadingInput {
   readonly recipes: readonly RecipePrototype[];
   /** Tiles of each resource under a drill, by the number of the drill in the blueprint (from 1). */
   readonly ores?: Readonly<Record<number, Readonly<Record<string, number>>>>;
+  /** What is known of the mining of this blueprint; otherwise its wells give 100 % and nothing is researched. */
+  readonly mining?: BaseMining;
   /** Answers of the player by the key of the input (`BaseSource.id`). */
   readonly answers?: Readonly<Record<string, BaseAnswer>>;
   /** Inputs of a block this site generated; what the player says goes first. */
@@ -207,7 +217,7 @@ export function itemsInName(name: string, isMaterial: (id: string) => boolean): 
 
 /** Who takes, makes and moves what in a base: read from the blueprint and the map alone, without guessing. */
 export function buildBaseModel(input: BaseReadingInput): BaseModel {
-  const { blueprint, layout, catalog, recipes, ores = {} } = input;
+  const { blueprint, layout, catalog, recipes, ores = {}, mining: { wellYield = 1, productivityBonus = 0 } = {} } = input;
   const dtos = blueprint.entities ?? [];
   const entities = layout.spatial.entities.filter(({ prototypeId }) => !layout.unknown.has(prototypeId)).flatMap((entity) => {
     try {
@@ -338,14 +348,14 @@ export function buildBaseModel(input: BaseReadingInput): BaseModel {
       const digs = (id: string, share: number) => {
         const resource = catalog.getResource?.(id);
         if (!resource || !mining.resourceCategories.includes(resource.category)) return undefined;
-        const operations = share * speed * mining.miningSpeed / resource.miningTimeSec;
+        const operations = share * (resource.infinite ? wellYield : 1) * speed * mining.miningSpeed / resource.miningTimeSec;
         const wet = resource.requiredFluid;
         return {
           takes: wet ? [{ holder: port(wet.fluidId) ?? own.input, itemId: wet.fluidId, ratePerSecond: operations * wet.amount / 10 }] : [],
           gives: resource.results.map(({ itemId, amount, isFluid }): BaseFlow => {
             const net = isFluid ? port(itemId) : undefined;
             if (net !== undefined) madeIn.add(net);
-            return { holder: net ?? own.output, itemId, ratePerSecond: operations * amount * (1 + productivity) };
+            return { holder: net ?? own.output, itemId, ratePerSecond: operations * amount * (1 + productivity + productivityBonus) };
           })
         };
       };

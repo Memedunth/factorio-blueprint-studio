@@ -33,6 +33,7 @@ export function buildWellBlock({ resourceId, planet, wells, ground }: Omit<WellB
     text: checked({ ...field.blueprint, ...(description && { description }) }, { resourceId, surfaceId: planet, yields: field.yields }, catalog,
       'The wells are calculated from the seed of the map. Near a shore a few can stand elsewhere in the game.'),
     origin: { x: field.origin.tx, y: field.origin.ty }, used: field.drillCount, ratePerSecond: field.ratePerSecond,
+    mining: { wellYield: [...field.yields.values()].reduce((sum, share) => sum + share, 0) / field.drillCount },
     left: field.skipped.map(({ well, reason }) => {
       const { x, y } = places.get(well)!;
       return { x, y, reason, ...(well.yieldPercent !== undefined && { percent: well.yieldPercent }) };
@@ -49,11 +50,12 @@ export function buildOreBlock({ resourceId, planet, resources, ground: known, op
   const ground = { ...known, foreign: Uint8Array.from(known.foreign, (other) => Number(other > 0 && isDug[other - 1])) };
   const field = buildPatchField({ resourceId, surfaceId: planet, ground, ...options, resourceDrainShare: drillResourceDrainShare(catalog.dataset, drillId) }, catalog);
   const { origin, turns, blueprint } = field;
+  const productivityBonus = miningProductivityBonus(catalog, productivityLevel);
   return {
     kind: 'ore',
-    text: checked(blueprint, { resourceId, surfaceId: planet, productivityBonus: miningProductivityBonus(catalog, productivityLevel), place: { ground, origin, turns } }, catalog,
+    text: checked(blueprint, { resourceId, surfaceId: planet, productivityBonus, place: { ground, origin, turns } }, catalog,
       'The ore is calculated from the seed of the map, as if nobody had mined it yet.'),
-    corner: { x: origin.tx, y: origin.ty }, turns, used: field.drillCount, belts: field.beltCount, ratePerSecond: field.deliverableRatePerSecond,
+    corner: { x: origin.tx, y: origin.ty }, turns, used: field.drillCount, belts: field.beltCount, ratePerSecond: field.deliverableRatePerSecond, mining: { productivityBonus },
     amount: field.ore.amount, patchAmount: field.ore.patchAmount, lifetimeSeconds: field.lifetimeSeconds!, skipped: field.skipped,
     isBeltLimited: field.issues.some(({ code }) => code === 'MINING_BELT_LIMITED'),
     inputs: blueprint.ports.filter(({ direction }) => direction === 'in').map(({ tx, ty, resourceId: itemId, ratePerSecond }) => ({ x: tx, y: ty, itemId, ratePerSecond }))

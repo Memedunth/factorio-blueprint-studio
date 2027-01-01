@@ -254,9 +254,10 @@ function MapWorkspace({ catalog, history, isFirst, onHistory, store, createWorke
   const baseLayout = base && layouts.of(base).layout;
   const placed = useMemo(() => pieces.map((piece) => ({ ...piece, ...layouts.of(piece) })), [pieces, layouts]);
   const placedBase = useMemo(() => base && { ...base, ...layouts.of(base) }, [base, layouts]);
-  const readParts = useMemo((): ReadPart[] => [...placedBase ? [placedBase] : [], ...placed].map(({ id, blueprint, layout, x, y, answers, inputs, turns, label }) => {
+  const readParts = useMemo((): ReadPart[] => [...placedBase ? [placedBase] : [], ...placed].map(({ id, blueprint, layout, x, y, answers, inputs, turns, label, wells, ore }) => {
     const own = turns ? pieces.find((piece) => piece.id === id) : undefined;
-    return { id, blueprint, layout, x, y, answers, planned: plannedFor(inputs, () => own ? layouts.of({ id, label, blueprint: own.blueprint, turns: 0 }).layout : layout) };
+    const mining = (wells ?? ore)?.mining;
+    return { id, blueprint, layout, x, y, answers, planned: plannedFor(inputs, () => own ? layouts.of({ id, label, blueprint: own.blueprint, turns: 0 }).layout : layout), ...(mining && { mining }) };
   }), [placedBase, placed, pieces, layouts]);
   const readings = useSiteReadings({ catalog, client, map: settings, parts: readParts, createWorker: createReader });
   const reading: BaseState = (base && readings.get(baseId)) ?? { status: 'none' };
