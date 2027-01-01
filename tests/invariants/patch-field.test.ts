@@ -188,6 +188,16 @@ describe('drills on a real ore patch', () => {
     expect([errorsOf(yellow, ground), errorsOf(red, ground)]).toEqual([[], []]);
   });
 
+  it('builds even when two drills already fill a belt', () => {
+    // 2.5/s with 30 levels of research is 10/s, more than a yellow lane carries.
+    const ground = groundOf(disc(20));
+    const fast = { drillId: 'big-mining-drill', productivityLevel: 30 } as const;
+    const field = build(ground, fast);
+    expect(errorsOf(field, ground, fast)).toEqual([]);
+    expect([field.drillCount, field.deliverableRatePerSecond]).toEqual([2 * field.beltCount, 15 * field.beltCount]);
+    expect(field.issues.map(({ code }) => code)).toContain('MINING_BELT_LIMITED');
+  });
+
   it('covers scattered ore: a drill is measured by the best place, not by a full area', () => {
     // Two tiles of five, as the scrap of Fulgora: no drill area is half full.
     const ground = groundOf(square(40, 40).map((row, y) => [...row].map((glyph, x) => (x + 2 * y) % 5 < 2 ? glyph : ' ').join('')));

@@ -41,8 +41,9 @@ export interface PatchField extends Omit<MiningField, 'oreArea'> {
 const minimumOreShare = 0.5;
 /** The same as a share of the whole area, for a speck of ore that no place covers well. */
 const minimumAreaShare = 0.25;
-/** A line with fewer drills is not worth its belt and poles. */
+/** A line with fewer drills is not worth its belt and poles, unless they already fill the belt. */
 const minimumLineDrills = 3;
+const fewestDrills = ({ usefulRows }: DrillPattern) => Math.min(minimumLineDrills, 2 * usefulRows);
 /** Positions that reach this share of the best one's ore are equally good; then the cheaper one wins. */
 const nearlyAll = 0.98;
 
@@ -183,7 +184,7 @@ function candidatesOn(ground: PatchGround, turns: number, pattern: DrillPattern,
       const reaching = connected(run);
       for (const [index, line] of reaching.entries()) skipped.get(line.left)!.blocked += spotsOf([run[index]!]).length - spotsOf([line]).length;
       const kept = reaching.map(({ left, west, east }): SpotLine => ({ left, west: useful(west), east: useful(east) }))
-        .map((line) => spotsOf([line]).length < minimumLineDrills ? { ...line, west: [], east: [] } : line);
+        .map((line) => spotsOf([line]).length < fewestDrills(pattern) ? { ...line, west: [], east: [] } : line);
       const isSettled = spotsOf(kept).length === spotsOf(run).length;
       run = richestRun(kept, maxBelts);
       if (isSettled) break;
@@ -287,5 +288,5 @@ export function buildPatchField(request: PatchFieldRequest, catalog: IGameDataCa
       turns: candidate.turns, origin: { tx, ty }, ore, skipped, ...(lifetimeSeconds !== undefined && { lifetimeSeconds })
     };
   }
-  throw new MiningRequestError('MINING_NO_DRILL_LINE', `No line of ${minimumLineDrills} ${pattern.drill.id} fits on this patch of ${pattern.resource.id}`);
+  throw new MiningRequestError('MINING_NO_DRILL_LINE', `No line of ${fewestDrills(pattern)} ${pattern.drill.id} fits on this patch of ${pattern.resource.id}`);
 }
