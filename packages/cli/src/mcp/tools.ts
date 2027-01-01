@@ -1,9 +1,9 @@
 import { readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute } from 'node:path';
 import { similar } from '../catalog.js';
-import { BlueprintError, checkBlueprint, generateBlueprint, listItems, listRecipes, summarizeBlueprint } from '../index.js';
-import type { BlueprintRequest } from '../index.js';
-import { checkLine, issueLine, recipeLine, resultLines, summaryLines } from '../report.js';
+import { analyseBlueprint, BlueprintError, checkBlueprint, generateBlueprint, listItems, listRecipes, summarizeBlueprint } from '../index.js';
+import type { AnalysisOptions, BlueprintRequest } from '../index.js';
+import { analysisLines, analysisNote, capped, checkLine, issueLine, recipeLine, resultLines, summaryLines } from '../report.js';
 import { beaconDensities, belts, beltStackSizes, layouts, modulePresets, optimizationProfiles } from '../request.js';
 import type { Tool, ToolResult } from './protocol.js';
 import { problems } from './schema.js';
@@ -65,10 +65,6 @@ interface ToolDefinition extends Tool {
 const reads = { readOnlyHint: true, openWorldHint: false };
 const text = (...parts: string[]): ToolResult => ({ content: parts.map((part) => ({ type: 'text', text: part })) });
 
-function capped(lines: readonly string[], most = longestList): string[] {
-  return lines.length <= most ? [...lines] : [...lines.slice(0, most), `… and ${lines.length - most} more`];
-}
-
 function inputOf({ blueprint, path }: { blueprint?: string; path?: string }): string {
   if ((blueprint === undefined) === (path === undefined)) throw new BlueprintError('Give either blueprint or path.');
   if (path === undefined) return checkedLength(blueprint!);
@@ -120,7 +116,7 @@ async function generate({ drawing: draw, outputPath, maxStringLength = defaultSt
   if (outputPath !== undefined) checkOutput(outputPath);
   const result = await generateBlueprint(request);
   const { blueprint, parts, warnings } = result;
-  const summary = [...capped(resultLines(result)), ...capped(warnings.map(issueLine), 10)];
+  const summary = [...capped(resultLines(result), longestList), ...capped(warnings.map(issueLine), 10)];
   const drawings = draw ? [drawn(parts)] : [];
   if (outputPath !== undefined) {
     save(outputPath, blueprint);
@@ -143,8 +139,14 @@ interface SourceArgs { blueprint?: string; path?: string; spaceAge?: boolean; dr
 
 async function check({ spaceAge: expansion = false, drawing: draw, ...from }: SourceArgs): Promise<ToolResult> {
   const checks = await checkBlueprint(inputOf(from), { spaceAge: expansion });
-  const lines = checks.flatMap((part) => [checkLine(part), ...capped(part.issues.map((issue) => `  ${issueLine(issue)}`))]);
+  const lines = checks.flatMap((part) => [checkLine(part), ...capped(part.issues.map((issue) => `  ${issueLine(issue)}`), longestList)]);
   return text(capped(lines, 200).join('\n'), ...(draw ? [drawn(checks)] : []));
+}
+
+async function analyse({ page, inputs, ...from }: SourceArgs & AnalysisOptions): Promise<ToolResult> {
+  const analyses = await analyseBlueprint(inputOf(from), { ...(page !== undefined && { page }), ...(inputs && { inputs }) });
+  const lines = analyses.flatMap((analysis) => analysisLines(analysis, longestList));
+  return text([...capped(lines, 200), ...(lines.length > 200 ? ['Ask for one blueprint of the book with page.'] : []), analysisNote].join('\n'));
 }
 
 async function describe(from: SourceArgs): Promise<ToolResult> {
@@ -200,10 +202,36 @@ const definitions: readonly ToolDefinition[] = [
     run: generate
   },
   {
+    name: 'analyse_blueprint',
+    title: 'Analyse a blueprint',
+    description: 'Tells what any blueprint or book makes per second, what it needs, how busy its machines are and what holds it back. Use it for a '
+      + 'blueprint the user has and for questions such as "why is it so slow". A calculation, not a run of the game: read the doubts to the user. '
+      + 'Inputs marked as a guess or unclear may carry something else: ask the user and call again with inputs. Buildings of mods are named, not counted in.',
+    inputSchema: {
+      type: 'object', additionalProperties: false,
+      properties: {
+        blueprint: source.blueprint!, path: source.path!,
+        page: { type: 'integer', minimum: 1, description: 'Only this blueprint of a book, from 1. Default: every one. Needed with inputs when there are several.' },
+        inputs: {
+          type: 'object', description: 'What inputs carry, by the id from an earlier answer, for example {"belt:12": {"items": ["iron-plate"], "ratePerSecond": 15}}.',
+          additionalProperties: {
+            type: 'object', required: ['items'], additionalProperties: false,
+            properties: {
+              items: { type: 'array', minItems: 1, items: { type: 'string' }, description: 'One internal name, or two: the right and the left lane of a belt.' },
+              ratePerSecond: { type: 'number', exclusiveMinimum: 0, description: 'Items per second in all. Leave out when the input is full.' }
+            }
+          }
+        }
+      }
+    },
+    annotations: reads,
+    run: analyse
+  },
+  {
     name: 'check_blueprint',
     title: 'Check a blueprint',
     description: 'Checks the geometry of any blueprint or book: overlaps, power coverage, belts, pipes and wires. Places are tiles from the '
-      + 'top-left corner. It does not tell production rates and does not know buildings of mods.',
+      + 'top-left corner. It does not tell production rates (analyse_blueprint does) and does not know buildings of mods.',
     inputSchema: { type: 'object', additionalProperties: false, properties: { ...source, drawing } },
     annotations: reads,
     run: check

@@ -1,7 +1,7 @@
 # factorio-blueprint-studio
 
 Turns a production goal, such as "30 iron plates per second", into a Factorio blueprint string: a command, a library and
-an [MCP server](#mcp-server) for Node.js 22 or newer. It is the engine of the [Factorio Blueprint Studio site](https://memedunth.github.io/factorio-blueprint-studio/),
+an [MCP server](#mcp-server) for Node.js 22 or newer. It also tells what any blueprint makes and what holds it back. It is the engine of the [Factorio Blueprint Studio site](https://memedunth.github.io/factorio-blueprint-studio/),
 for Factorio 2.1 and *Space Age*.
 
 **Beta.** The interface can change before 1.0.
@@ -18,14 +18,31 @@ factorio-blueprint-studio "5 electronic-circuit/s" --belt red --modules beaconed
 factorio-blueprint-studio "0.5 logistic-science-pack/s" --science automation-science-pack,logistic-science-pack --supply inserter
 factorio-blueprint-studio items circuit
 factorio-blueprint-studio recipes uranium
+factorio-blueprint-studio analyse - < my-blueprint.txt
 factorio-blueprint-studio check - < my-blueprint.txt
 factorio-blueprint-studio describe - < my-blueprint.txt
 ```
 
 The string goes to stdout and the summary to stderr, so `> blueprint.txt` saves only the string. `--json` prints the whole result,
-also of `check`, `describe`, `items` and `recipes`; `decode` always prints JSON.
+also of `analyse`, `check`, `describe`, `items` and `recipes`; `decode` always prints JSON.
 The exit code is 0 when it worked, 1 when the request cannot be built or `check` found errors, and 2 for wrong usage. `--help` lists
 the options.
+
+### Analyse a blueprint
+
+`analyse` (or `analyze`) is the *Analysis* page of the site: products and needs per second, the load of the machines, what holds
+the blueprint back, electricity, and what the calculation is unsure about.
+
+```bash
+factorio-blueprint-studio analyse - --page 2 < my-book.txt
+factorio-blueprint-studio analyse - --input belt:12=iron-plate@15 --input belt:40=iron-plate,copper-plate < my-blueprint.txt
+```
+
+- It answers for every blueprint of a book, or for the one that `--page` names.
+- A blueprint does not always say what a belt or a chest brings. The answer marks such inputs as a guess or as unclear; `--input`
+  corrects them by the id in the answer: one item, or two for the right and the left lane of a belt, and items per second after `@`.
+- Buildings of mods are named and not counted in. Blueprints from before version 2.0 have to be exported again by the game.
+- It always reads with the *Space Age* data, which hold the base game too, so it needs no `--space-age`.
 
 ## Library
 
@@ -45,12 +62,22 @@ const { blueprint, parts, machines, inputs, warnings } = await generateBlueprint
 | Function | What it does |
 |---|---|
 | `generateBlueprint(request)` | Builds and checks a factory. Throws `BlueprintError` with `issues` when there is no valid layout |
+| `analyseBlueprint(string, { page, inputs })` | What any blueprint or book makes, needs and lacks, its bottleneck and the doubts |
 | `checkBlueprint(string, { spaceAge })` | Checks the geometry of any blueprint or book: overlaps, power, belts, pipes, wires |
 | `summarizeBlueprint(string)` | Counts entities, recipes, modules and floor tiles of any blueprint or book, mods included |
 | `decodeBlueprint(string)` | The JSON inside a string |
 | `listItems({ spaceAge })` | Names that can be requested |
 | `listRecipes({ spaceAge })` | Recipes with amounts, time and machines |
 | `parseTarget(text)` | `"30 iron-plate/s"` as a target |
+
+`inputs` corrects what an input carries, by its `id` in the answer:
+
+```js
+import { analyseBlueprint } from 'factorio-blueprint-studio';
+
+const [analysis] = await analyseBlueprint(text, { inputs: { 'belt:12': { items: ['iron-plate'], ratePerSecond: 15 } } });
+console.log(analysis.products, analysis.bottlenecks.map(({ message }) => message));
+```
 
 | Field of the request | Values |
 |---|---|
@@ -97,6 +124,7 @@ Then ask, for example: *"Make a blueprint for 90 red science per minute with red
 | Tool | What it does |
 |---|---|
 | `generate_blueprint` | Builds a factory from the fields of the request above. Answers with a summary, then the string |
+| `analyse_blueprint` | Tells what a blueprint or book makes, what it needs and what holds it back |
 | `check_blueprint` | Checks the geometry of a blueprint or book |
 | `describe_blueprint` | Counts what is in a blueprint or book |
 | `find_items` | Finds internal names and recipes |
@@ -113,6 +141,7 @@ Then ask, for example: *"Make a blueprint for 90 red science per minute with red
 - The site tries more: it also searches for a smaller layout, so its blueprint can be smaller for the same request.
 - Mining, power, trains, ships and robots are only on the site for now.
 - `checkBlueprint` cannot tell whether a factory reaches its rate: a string does not hold the planned rates.
+  `analyseBlueprint` calculates rates from the drawing with steady flows; it does not run the game.
 - What was measured in the real game, failures included, is in
   [the results](https://github.com/Memedunth/factorio-blueprint-studio/blob/main/docs/in-game-results.md).
 

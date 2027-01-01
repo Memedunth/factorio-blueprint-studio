@@ -12,6 +12,11 @@ import type { BlueprintRequest, Issue } from './request.js';
 import { recordedRows } from './recordedRows.js';
 
 export { BlueprintError, parseTarget } from './request.js';
+export { analyseBlueprint } from './analysis.js';
+export type {
+  AnalysedBottleneck, AnalysedDoubt, AnalysedInput, AnalysedMachines, AnalysedOutput, AnalysisOptions, AnalysisTile, BlueprintAnalysis,
+  InputAnswer, MachineState
+} from './analysis.js';
 export type {
   BeaconDensity, Belt, BeltStackSize, BlueprintRequest, Issue, Layout, ModulePreset, OptimizationProfile, Target
 } from './request.js';

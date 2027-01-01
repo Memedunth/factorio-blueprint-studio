@@ -102,6 +102,7 @@ describe('mcp server process', () => {
     const checked = await mcp.call('check_blueprint', { blueprint });
     expect(checked.content[0]!.text).toContain('0 errors, 0 warnings');
     expect((await mcp.call('describe_blueprint', { blueprint })).content[0]!.text).toContain('iron-gear-wheel in');
+    expect((await mcp.call('analyse_blueprint', { blueprint })).content[0]!.text).toMatch(/Makes 2(\.\d+)? iron-gear-wheel\/s/);
   }, 60_000);
 
   it('survives malformed input and says what was wrong', async () => {

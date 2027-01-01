@@ -1,6 +1,11 @@
-import type { BlueprintCheck, BlueprintResult, BlueprintSummary, Issue, RecipeInfo } from './index.js';
+import type { AnalysedInput, BlueprintAnalysis, BlueprintCheck, BlueprintResult, BlueprintSummary, Flow, Issue, MachineState, RecipeInfo } from './index.js';
 
 export const issueLine = ({ severity, code, message, tile }: Issue) => `${severity} ${code}${tile ? ` at ${tile.x},${tile.y}` : ''}: ${message}`;
+
+/** The first lines of a long list, and how many are left out. */
+export function capped(lines: readonly string[], most: number): string[] {
+  return lines.length <= most ? [...lines] : [...lines.slice(0, most), `… and ${lines.length - most} more`];
+}
 
 const short = (value: number) => Number(value.toFixed(3));
 const counts = (things: Record<string, number>) => Object.entries(things).map(([name, count]) => `${count} ${name}`).join(', ');
@@ -35,3 +40,71 @@ const amounts = (flows: RecipeInfo['results']) => flows.map(({ item, amount }) =
 
 export const recipeLine = ({ recipe, seconds, ingredients, results, machines, needsEnabling }: RecipeInfo) =>
   `${recipe}: ${amounts(ingredients)} -> ${amounts(results)}, ${short(seconds)} s, in ${machines.join(', ') || 'no machine'}${needsEnabling ? ' (only when enabled)' : ''}`;
+
+const flowText = ({ item, ratePerSecond }: Flow) => `${short(ratePerSecond)} ${item}/s`;
+const flowsText = (flows: readonly Flow[]) => flows.map(flowText).join(', ');
+
+/** The worst first, as on the site. */
+const stateTexts: ReadonlyArray<readonly [MachineState, string]> = [
+  ['no-recipe', 'without a recipe'], ['unknown-recipe', 'with an unknown recipe'], ['nothing-arrives', 'get nothing'], ['short', 'short of materials'],
+  ['unknown-ground', 'on an unknown field'], ['waits', 'wait: nobody takes more'], ['works', 'work at full speed']
+];
+
+/** Identical chests are one line: a large station has dozens. */
+function groupedInputs(inputs: readonly AnalysedInput[]): AnalysedInput[][] {
+  const groups = new Map<string, AnalysedInput[]>();
+  for (const input of inputs) {
+    const key = input.kind === 'chest' ? `${input.status} ${input.items.join()} ${input.options.join()}` : input.id;
+    const group = groups.get(key);
+    if (group) group.push(input);
+    else groups.set(key, [input]);
+  }
+  return [...groups.values()];
+}
+
+/** More items that fit than this are only counted. */
+const mostOptions = 6;
+
+function inputLine(group: readonly AnalysedInput[]): string {
+  const [{ tile, status, items, options }] = group as [AnalysedInput];
+  const taken = new Map<string, { rate: number; limit: number }>();
+  for (const { item, ratePerSecond, limitPerSecond = Infinity } of group.flatMap(({ flows }) => flows)) {
+    const { rate, limit } = taken.get(item) ?? { rate: 0, limit: 0 };
+    taken.set(item, { rate: rate + ratePerSecond, limit: limit + limitPerSecond });
+  }
+  const flows = [...taken].map(([item, { rate, limit }]) => `${short(rate)}${Number.isFinite(limit) ? ` of ${short(limit)}` : ''} ${item}/s`);
+  const what = status === 'ask' ? `unclear, could be ${capped(options, mostOptions).join(', ')}` : flows.join(', ') || items.join(', ');
+  return `${group.map(({ id }) => id).join(' ')} at ${tile.x},${tile.y}: ${what}${status === 'guessed' ? ' (a guess, check it)' : status === 'answered' ? ' (your answer)' : ''}`;
+}
+
+/** What the blueprint makes, or why nothing comes out. */
+function productsLine({ products, rough, machines }: BlueprintAnalysis): string {
+  if (products.length) return `Makes ${rough ? 'very roughly ' : ''}${flowsText(products)}`;
+  if (!machines.length) return 'There are no machines in this blueprint';
+  return machines.every(({ states }) => states['unknown-ground']) ? 'What comes out depends on the field under it' : 'As it stands, nothing comes out';
+}
+
+/** `most`: lines of one list; the rest is counted. */
+export function analysisLines(analysis: BlueprintAnalysis, most = Infinity): string[] {
+  const { page, pages, label, width, height, entities, needs, bottlenecks, machines, inputs, outputs, totals, power, doubts } = analysis;
+  const section = (title: string, lines: readonly string[]) => (lines.length ? [`  ${title}:`, ...capped(lines, most).map((line) => `    ${line}`)] : []);
+  return [
+    `${label || 'Blueprint'}${pages > 1 ? ` (page ${page} of ${pages})` : ''}: ${width} x ${height} tiles, ${entities} entities`,
+    `  ${productsLine(analysis)}`,
+    ...(needs.length ? [`  Needs ${flowsText(needs)}`] : []),
+    `  Electricity: ${short(power.needsMW)} MW with all machines at once${power.givesMW > 0 ? `, makes ${short(power.givesMW)} MW` : ''}`,
+    ...section('What holds it back', bottlenecks.map(({ message }) => message)),
+    ...section('Machines', machines.map(({ machine, recipe, count, load, states, makes, lacks }) => [
+      `${count} x ${machine}${recipe ? `: ${recipe}` : ''}`, `load ${Math.round(load * 100)} %`, ...(makes.length ? [`makes ${flowsText(makes)}`] : []),
+      ...stateTexts.flatMap(([state, words]) => (states[state] ? [`${states[state]} ${words}`] : [])), ...(lacks.length ? [`lacks ${flowsText(lacks)}`] : [])
+    ].join('; '))),
+    ...section('Inputs', groupedInputs(inputs).map(inputLine)),
+    ...section('Outputs', outputs.map(({ kind, tile, flows }) => `${kind === 'machine' ? 'stays in the machine' : kind} at ${tile.x},${tile.y}: ${flowsText(flows)}`)),
+    ...section('All items', totals.map(({ item, madePerSecond, usedPerSecond }) => `${item}: ${short(madePerSecond)}/s made, ${short(usedPerSecond)}/s used`)),
+    ...section('Doubts', doubts.map(({ message }) => message))
+  ];
+}
+
+/** Under every analysis for people: the numbers look more exact than they are. */
+export const analysisNote = 'A calculation with steady flows, not a run of the game: belts at the edge are taken for full, chests at the end for emptied; research '
+  + 'bonuses and power shortages are left out.';

@@ -5,7 +5,7 @@ import { ToolThread } from './toolThread.js';
 /** A longer line is not a message of a client in its right mind; it is skipped without keeping it in memory. */
 const longestLine = 32_000_000;
 
-const instructions = 'Makes and checks blueprints for the game Factorio. Names of items are internal names of the game: use find_items when unsure. '
+const instructions = 'Makes, checks and analyses blueprints for the game Factorio. Names of items are internal names of the game: use find_items when unsure. '
   + 'Rates are per second. Give the user the blueprint string unchanged, or save it with outputPath to a file the user named.';
 
 /** Lines of a stream; `undefined` in place of a line that is too long. */
