@@ -8,7 +8,8 @@ entry says so when it changes.
 
 ## Unreleased
 
-Engine version 0.1.0: the same blueprints as before.
+Engine version 0.1.0: the site gives the same blueprints as before. In the npm package a request with `machines` can give another
+one, see "Changed".
 
 ### Added
 
@@ -23,10 +24,6 @@ Engine version 0.1.0: the same blueprints as before.
   compare the rate before and after. It finds the smallest upgrade for a rate or the largest useful one within your research
   level, says what limits next, lists the parts, and refuses what would break the blueprint. Calculated, not measured in the
   game.
-- The rates of a pasted blueprint level out in far more cases. Before, refineries beside machines that were too fast for their
-  plates could read at a fraction of their real rate.
-- On the Analysis page and the map, Kovarex enrichment and sorting with recyclers on Fulgora read close to what the blueprint is
-  planned for: they used to read several times too low, or as standing still. So did most Gleba factories.
 - The form keeps its last state over a reload, and one click sets the research level up to red, green or blue science.
 - **Test run**, a new tab beside the reports and on the Analysis page: press the button, and the factory runs item by item in the browser,
   without the game. See when the first product comes out, when the factory reaches its rate, whether it keeps its plan, and if not,
@@ -54,17 +51,28 @@ Engine version 0.1.0: the same blueprints as before.
 ### Fixed
 
 - **Map**: the acid a field of uranium drills needs is counted for every drill, not only for those at a pipe.
+- **Map**: a pasted blueprint with an entity named like a word of JavaScript (`constructor`) is read and drawn like any other with
+  parts of mods, and a direction that is not a number is called damaged instead of ending in an internal message.
+- **Map**: a block sent from the generator is not lost when the page is left at once or when a new player enters their own seed, and a
+  block with an offshore pump no longer lands on other buildings.
+- **Map**: a link to a workshop, a mine or a power plant opens its own request also after an improved blueprint, not that blueprint.
+- An improvement that ends while you are at another kind of factory leaves that factory's address alone, and a look at another kind no
+  longer replaces a saved blueprint by the example.
+- The keyboard focus stays on "Generate" and goes from "Assemble into one factory" to the button that takes its place.
+- A very short string that unpacks to gigabytes is refused instead of taking the page or the server down.
+- **Command line**: `check` no longer ends with a stack trace for a recipe or quality of a mod, for fields of a wrong shape or for a
+  string nested too deep, and it does not run out of memory on two entities far apart.
 
 ### Changed
 
 - The site is published only after all checks of a commit have passed. The checks now compare every Rust core that the site uses
   with its TypeScript reference.
-- **Map**: a pasted base is read more exactly. Refineries, splitters with priorities, recyclers, crushers and Kovarex loops count
-  right, and a drill over iron or copper no longer digs at the speed of scrap.
-- A pasted blueprint with an entity named like a word of JavaScript (`constructor`) is read and drawn like any other with parts of mods,
-  and a direction that is not a number is called unreadable instead of ending in an internal message.
-- Command line: `check` no longer ends with a stack trace for a recipe or quality of a mod, and `check` and `describe` no longer do
-  for fields of a wrong shape.
+- **Map**: a pasted base is read more exactly. Refineries, splitters with priorities, recyclers, crushers, Kovarex enrichment, sorting
+  of scrap on Fulgora and most Gleba factories now read close to their plan; many of them read several times too low or as
+  standing still. A drill over iron or copper no longer digs at the speed of scrap.
+- The main bus style says that it gives separate workshops first and leads to "Assemble into one factory". Mines, power plants and
+  robot factories say under the drawing what to bring and what comes out. Notes that hold for every result are no warnings any more.
+- **Command line**: an option that the command does not use is refused, as the MCP server always did.
 - Library: `decodeBlueprint` throws a `BlueprintError` for a damaged string, and a request with `machines` takes machines in the
   order of the site's form, so it can give another blueprint than 0.1.0.
 - The tests lock 15 complete blueprints to the engine version: if one of them changes, the version has to change too.

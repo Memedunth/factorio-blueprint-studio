@@ -81,6 +81,9 @@ places. `npx factorio-blueprint-studio mcp` offers the same to AI assistants as 
 [MCP server](packages/cli/README.md#mcp-server). As a library it is one call, `generateBlueprint({ targets: [{ item: 'iron-plate', ratePerSecond: 30 }] })`.
 Options, the result and examples are in [`packages/cli`](packages/cli/README.md).
 
+This describes the next release. Version 0.1.0 on npm has only the goal itself, `check`, `decode` and `items`, with `--layout`, `--belt`,
+`--machine`, `--space-age` and `--surface`; `analyse`, `upgrade`, `mcp` and the other options come with the next version.
+
 ## How it works
 
 The engine works like a compiler: stages exchange data only through four intermediate representations (IRs).

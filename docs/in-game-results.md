@@ -80,7 +80,8 @@ The other junction kinds and styles were tried on 47 more fields. Two failed: pr
 |---|---|
 | Malls | not measured yet |
 | Balancers | not measured yet; `balancers-yellow-full` and `balancers-yellow-single` are ready |
-| Mining fields and oil wells | 7 of 7 scenarios pass |
+| Mining fields and oil wells on ideal ground | 7 of 7 scenarios pass |
+| Drills and pumpjacks on the real deposits of the map | not measured yet |
 | Steam, solar, nuclear and fusion plants | every type reaches its rated power |
 | Robot factories | 6 of 6 scenarios pass |
 | Space ships to the inner planets | 121 test flights without losses, none slower than 95 % of the requested speed |
