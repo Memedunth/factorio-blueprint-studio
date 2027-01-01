@@ -237,7 +237,9 @@ export function buildBaseModel(input: BaseReadingInput): BaseModel {
   const solids = (recipe: RecipePrototype) => recipe.ingredients.filter(({ isFluid }) => !isFluid);
 
   // Pipes first: machines and wells name the fluid of their network.
-  const pipeNet = joinPipes(entities, protoOf, layout);
+  const isWetDrill = (entity: PlacedEntity) => Boolean(protoOf(entity).mining?.dropTile) && Object.entries(ores[entity.id] ?? {})
+    .some(([id, count]) => count > 0 && catalog.getResource?.(id)?.requiredFluid);
+  const pipeNet = joinPipes(entities, protoOf, layout, isWetDrill);
   const netHolder = new Map<number, Holder>();
   const netFluid = new Map<Holder, string>();
   const netAt = (tx: number, ty: number, side: CardinalDir, itemId?: string): Holder | undefined => {
@@ -618,9 +620,12 @@ function joinRuns(count: number, pairs: ReadonlyArray<readonly [number, number]>
   return find;
 }
 
-/** Pipes, tanks and pumps that share their fluid. */
-function joinPipes(entities: readonly PlacedEntity[], protoOf: (entity: PlacedEntity) => EntityPrototype, layout: SiteLayout) {
+/** Pipes, tanks and pumps that share their fluid. `isPassing` — a drill that hands the acid of its ore on to the next one. */
+function joinPipes(
+  entities: readonly PlacedEntity[], protoOf: (entity: PlacedEntity) => EntityPrototype, layout: SiteLayout, isPassing: (entity: PlacedEntity) => boolean
+) {
   const members: PlacedEntity[] = [];
+  const passing = new Set<number>();
   const openings = new Map<string, number>();
   const tunnels = new Map<string, { index: number; dir: CardinalDir; reach: number; tx: number; ty: number }>();
   const loading = new Set<number>();
@@ -633,8 +638,9 @@ function joinPipes(entities: readonly PlacedEntity[], protoOf: (entity: PlacedEn
       const index = members.push(entity) - 1;
       for (const side of isPipe(proto) ? sides : [dir]) openings.set(key(tx, ty, side), index);
       if (isUndergroundPipe(proto)) tunnels.set(`${tx},${ty}`, { index, dir, reach: proto.maxUndergroundDistance ?? 0, tx, ty });
-    } else if (isStorageTank(proto) || isPump(proto)) {
+    } else if (isStorageTank(proto) || isPump(proto) || isPassing(entity)) {
       const index = members.push(entity) - 1;
+      if (isPassing(entity)) passing.add(index);
       for (const box of proto.fluidBoxes ?? []) {
         const { dx, dy, side, role } = getRotatedFluidBox(proto, box, dir);
         openings.set(key(tx + dx, ty + dy, side), index);
@@ -667,6 +673,7 @@ function joinPipes(entities: readonly PlacedEntity[], protoOf: (entity: PlacedEn
   const net = joinRuns(members.length, pairs);
   const groups = new Map<number, PlacedEntity[]>();
   members.forEach((entity, index) => {
+    if (passing.has(index)) return;
     const group = groups.get(net(index));
     if (group) group.push(entity);
     else groups.set(net(index), [entity]);

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { buildingFootprints, loadSpaceAgeCatalog, VanillaCatalog, vanillaDataset } from '@fbs/data';
 import {
-  BlueprintCodec, drillAreas, EngineOrchestrator, itemsInName, planAndBuild, readBase, readSiteBlueprints, renderGridToAscii, siteCell, siteLayout, turnSiteBlueprint
+  BlueprintCodec, buildMiningField, drillAreas, EngineOrchestrator, itemsInName, planAndBuild, readBase, readSiteBlueprints, renderGridToAscii, siteCell, siteLayout, turnSiteBlueprint
 } from '@fbs/engine';
 import type { BaseAnswer, BasePlace, BaseReading, SiteBlueprintDTO } from '@fbs/engine';
 import type { ProductionIntent } from '@fbs/ir';
@@ -125,6 +125,19 @@ describe('what a base carries', () => {
     expect(as(placeAt(reading, 7, 6), 'machine')).toMatchObject({ recipeId: 'copper-plate', state: 'works' });
     // Without the map the drills are a question, not a guess.
     expect(read(blueprint).inputs).toMatchObject([{ kind: 'drills', status: 'ask' }]);
+  });
+
+  it('follows the acid of uranium from drill to drill', () => {
+    const { blueprint: field, drillCount } = buildMiningField({ resourceId: 'uranium-ore', beltTier: 'yellow', drillId: 'electric-mining-drill', ratePerSecond: 5 }, catalog);
+    const [{ blueprint }] = readSiteBlueprints(new BlueprintCodec().encode(field, catalog)) as [ReturnType<typeof readSiteBlueprints>[number]];
+    const areas = drillAreas(layoutOf(blueprint), catalog);
+    const reading = (ore: string) => read(blueprint, { ores: Object.fromEntries(areas.map(({ id }) => [id, { [ore]: 25 }])) });
+    // 20 drills at 0.25 acid/s. Only the first two touch a pipe.
+    expect([drillCount, areas.length]).toEqual([20, 20]);
+    expect(reading('uranium-ore').inputs).toMatchObject([{ kind: 'fluid', itemIds: ['sulfuric-acid'] }]);
+    expect(reading('uranium-ore').totals.find(({ itemId }) => itemId === 'sulfuric-acid')?.used).toBeCloseTo(5, 3);
+    // Over iron the same drills pass nothing on.
+    expect(reading('iron-ore').inputs).toEqual([]);
   });
 
   it('lets the machines on the pipe name what an offshore pump gives', () => {
