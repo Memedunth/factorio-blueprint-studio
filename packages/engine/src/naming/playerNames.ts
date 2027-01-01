@@ -1,3 +1,5 @@
+import type { IGameDataCatalog } from '@fbs/ir';
+
 /**
  * Words for what a player finds in the blueprint library of the game: plain English made of IDs alone. So the same request
  * has the same bytes on the site, in the command line and for an AI assistant, in every language.
@@ -67,3 +69,20 @@ export function flowLines({ bring = '', get = '', surplus = '' }: { bring?: Flow
 /** `description` with the lines in front of it; `undefined` when there is nothing to say. */
 export const withFlowLines = (lines: readonly string[], description: string | undefined): string | undefined =>
   [...lines, ...(description ? [description] : [])].join('\n') || undefined;
+
+/**
+ * A text with the IDs of the catalog as words: "30 × electric-mining-drill" is "30 × electric mining drill". Other words with a
+ * hyphen ("day-night") stay.
+ */
+export function plainWords(text: string, catalog: IGameDataCatalog): string {
+  const finds = (lookUp: () => unknown) => {
+    try {
+      return Boolean(lookUp());
+    } catch {
+      return false;
+    }
+  };
+  return text.replace(/[a-z]+(?:-[a-z0-9]+)+/g, (word) =>
+    (finds(() => catalog.getEntity(word)) || finds(() => catalog.getRecipe(word)) || catalog.getRecipesProducing(word).length
+      || catalog.getResource?.(word) || catalog.getTechnology?.(word)) ? idWords(word) : word);
+}

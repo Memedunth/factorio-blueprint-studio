@@ -90,6 +90,8 @@ on the size of a blueprint and a choice of sides for inputs and outputs; quality
 - City blocks for far more than one field holds take one to six minutes, because several smaller fields are tried one after another.
   They always end: every search there counts its steps.
 - The largest solar plants of the form take one to two minutes: on Fulgora and Aquilo they have more than a million buildings.
+- A request for thousands of satellites a second ends with "Production targets cannot be balanced": the planner compares with a fixed
+  tolerance, which rounding passes at such rates. It names no rate that works.
 - The test run does not see power, robots, trains, drills, heat or pipe throughput, and refuses blueprints with items that spoil or with recyclers (so nearly all of Fulgora). Other kinds of factories have no test run: the products of a mall stay in
   its chests, and mining, power, robots, city blocks and ships run on what it does not model.
 - The mining form of the generator puts oil wells on a regular grid and drills on ideal ore. Fields on a real deposit are built

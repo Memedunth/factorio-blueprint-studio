@@ -1,4 +1,4 @@
-import { BlueprintCodec, decodeBlueprintJson } from '@fbs/engine';
+import { BlueprintCodec, decodeBlueprintJson, plainWords } from '@fbs/engine';
 import { describe, expect, it } from 'vitest';
 import { loadGameCatalog } from '../../apps/web/src/catalog/gameDataId';
 import type { FactoryKindId, KindSuccess } from '../../apps/web/src/kinds/contract';
@@ -42,6 +42,8 @@ describe('names of the other kinds', () => {
     const description = blueprint.description?.split('\n') ?? [];
     for (const [index, line] of lines.entries()) expect(description[index]).toEqual(typeof line === 'string' ? line : expect.stringMatching(line));
     if (!lines.length) expect(description.filter((line) => /^(Bring|Get|Take away):/.test(line))).toEqual([]);
+    // No internal name is left anywhere in it: "30 × electric mining drill".
+    expect(plainWords(description.join('\n'), await loadGameCatalog('space-age'))).toBe(description.join('\n'));
   });
 
   it('city blocks: the field, its blocks and its trains, while the stops keep the names the trains go by', { timeout: 120_000 }, async () => {
@@ -63,4 +65,10 @@ describe('names of the other kinds', () => {
     const flows = codec.decodeBook(parts!.blueprintString).blueprint_book.blueprints.flatMap(({ blueprint }) => blueprint.description?.startsWith('Place at') ? [] : blueprint.description?.split('\n')[0] ?? []);
     expect(flows.sort()).toEqual(['Bring: coal for the trains', 'Bring: copper plate 15/s', 'Bring: iron plate 10/s', 'Get: electronic circuit 10/s']);
   });
+});
+
+it('says an ID of the game in words and leaves other words alone', async () => {
+  const catalog = await loadGameCatalog('space-age');
+  expect(plainWords('30 × electric-mining-drill, uranium-235, speed-module-3 in the day-night cycle, fluoroketone-cooling', catalog))
+    .toBe('30 × electric mining drill, uranium-235, speed module 3 in the day-night cycle, fluoroketone cooling');
 });

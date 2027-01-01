@@ -65,6 +65,10 @@ describe('pumpjacks on the wells of a seed', () => {
       // `buildWellBlock` runs the full validation: one pipe network to the port, power for all, no overlaps.
       const report = new SiteChecks().run([{ id: 'wells', layout, x, y }], undefined, terrain.at, 0).get('wells')!;
       expect([report.blocked, report.unchecked], name).toEqual([[], 0]);
+      // The page knows where the wells are: the blueprint does not ask the player to check it, and says nothing in internal names.
+      const { description } = new BlueprintCodec().decode(block.text).blueprint;
+      expect(description, name).toContain('calculated from the seed of the map');
+      expect(description, name).not.toMatch(/positions come from the request|crude-oil|sulfuric-acid/);
     }
     expect(left).toEqual({ blocked: 0, overlap: expect.any(Number) as number, unreachable: 0, unpowered: 0 });
     expect(left.overlap).toBeGreaterThan(0);

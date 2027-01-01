@@ -1,7 +1,7 @@
 import { drillResourceDrainShare } from '@fbs/data';
 import type { DatasetCatalog } from '@fbs/data';
 import {
-  BlueprintCodec, buildPatchField, buildWellField, createMiningValidation, miningProductivityBonus, MiningRequestError, wellOfMap
+  BlueprintCodec, buildPatchField, buildWellField, createMiningValidation, miningProductivityBonus, MiningRequestError, plainWords, wellOfMap
 } from '@fbs/engine';
 import type { MapWell, MiningRuleOptions, Well, WiredBlueprint } from '@fbs/engine';
 import type { ResourcePrototype } from '@fbs/ir';
@@ -27,7 +27,8 @@ export function buildWellBlock({ resourceId, planet, wells, ground }: Omit<WellB
   const field = buildWellField({ resourceId, surfaceId: planet, wells: [...places.keys()], ground, skipUnusable: true }, catalog);
   // The engine does not know where the wells come from; the page does.
   const unknown = field.issues.find(({ code }) => code === 'MINING_ORE_COVERAGE')?.message;
-  const description = field.blueprint.description?.split('\n').filter((line) => !unknown || !line.startsWith(unknown)).join('\n');
+  const isUnknown = (line: string) => unknown !== undefined && line.startsWith(plainWords(unknown, catalog));
+  const description = field.blueprint.description?.split('\n').filter((line) => !isUnknown(line)).join('\n');
   return {
     kind: 'wells',
     text: checked({ ...field.blueprint, ...(description && { description }) }, { resourceId, surfaceId: planet, yields: field.yields }, catalog,

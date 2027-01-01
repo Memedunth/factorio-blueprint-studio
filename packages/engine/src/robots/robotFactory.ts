@@ -3,7 +3,7 @@ import type { CodecPlacedEntity, LogisticRequestFiltersDTO, WiredBlueprint } fro
 import { ejectionTile, ejectsProducts } from '../grid/ejection.js';
 import { getEntityFootprint, TileGrid } from '../grid/tileGrid.js';
 import { polePowers } from '../mining/miningModel.js';
-import { flowLines, productWords } from '../naming/playerNames.js';
+import { flowLines, plainWords, productWords } from '../naming/playerNames.js';
 import { surfaceScopeOf } from '../surfaces/surfaceCatalog.js';
 import { meetsSurfaceConditions } from '../surfaces/surfaceScope.js';
 import { maxCopperWiresPerPole } from '../validators/powerCoverageRule.js';
@@ -351,14 +351,14 @@ export function buildRobotFactory(graph: ProductionGraphIR, request: RobotFactor
       inputs: pipePorts(pipes, 'in'), outputs: pipePorts(pipes, 'out'),
       powerConnections: layout.powerConnections,
       production: plans.map(({ node, count }) => ({ ...node, ceilMachineCount: count })),
-      description: [
+      description: plainWords([
         ...flowLines({ bring: [...named(flows.raw), ...pipedFlows('in')], get: named(flows.out), surplus: pipedFlows('out') }),
         `${machines.map(({ machineId, count, recipeId }) => `${count} × ${machineId} (${recipeId})`).join(', ')}.`,
         `${geometry.roboports.length} × ${roboport.id}, ${robotCount} × ${robot.id} at ${round(rates.tilesPerSecond)} tiles/s and ${rates.payload} per trip.`,
         `In on the west edge: ${raw || 'only fluids'}. Out on the east edge: ${out}.`,
         `Peak power ${round((machineKW + inserterKW + roboportKW) / 1000)} MW.`,
         ...issues.map(({ message }) => `${message}.`)
-      ].join('\n')
+      ].join('\n'), catalog)
     },
     robotId: robot.id, roboportId: roboport.id, requesterId: requester.id, providerId: provider.id, poleId: layout.pole.id,
     machines, roboportCount: geometry.roboports.length, robotCount, fleet: { ...fleet, ...rates },

@@ -1,5 +1,6 @@
 import type { CardinalDir, IGameDataCatalog } from '@fbs/ir';
 import { getEntityFootprint } from '../grid/tileGrid.js';
+import { plainWords } from '../naming/playerNames.js';
 import { drillPattern, finishField, layPattern, patternIssues } from './miningField.js';
 import type { DrillLine, DrillPattern, FieldLayout, FieldOptions, MiningField } from './miningField.js';
 import { MiningRequestError, rotatedDropTile, rotatedFluidBoxes } from './miningModel.js';
@@ -284,7 +285,7 @@ export function buildPatchField(request: PatchFieldRequest, catalog: IGameDataCa
     const lifetimeSeconds = drainPerSecond ? amount / drainPerSecond : undefined;
     const facts = `The drills reach ${amount} of ${ore.patchAmount} ${resource.id}${lifetimeSeconds === undefined ? '' : `, ${Number((lifetimeSeconds / 3600).toFixed(1))} hours of work`}.`;
     return {
-      ...field, blueprint: { ...field.blueprint, description: `${field.blueprint.description}\n${facts}` },
+      ...field, blueprint: { ...field.blueprint, description: `${field.blueprint.description}\n${plainWords(facts, catalog)}` },
       turns: candidate.turns, origin: { tx, ty }, ore, skipped, ...(lifetimeSeconds !== undefined && { lifetimeSeconds })
     };
   }

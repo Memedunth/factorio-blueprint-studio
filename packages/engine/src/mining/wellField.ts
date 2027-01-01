@@ -3,7 +3,7 @@ import type { WiredBlueprint } from '../codec/blueprintCodec.js';
 import { directionStep, oppositeDirection } from '../grid/fluidGeometry.js';
 import { getEntityFootprint, TileGrid } from '../grid/tileGrid.js';
 import { isPipe } from '../grid/entityRoles.js';
-import { flowLines, nameOfId, rateWords } from '../naming/playerNames.js';
+import { flowLines, nameOfId, plainWords, rateWords } from '../naming/playerNames.js';
 import { withBlockPorts } from '../stamps/blockPorts.js';
 import { heatWithTower } from '../power/heatedAnnex.js';
 import { catalogOnSurface } from '../surfaces/surfaceCatalog.js';
@@ -317,11 +317,11 @@ export function buildWellField(request: WellFieldRequest, catalog: IGameDataCata
   return {
     blueprint: withBlockPorts<WiredBlueprint>({
       ...(heated?.blueprint ?? plain),
-      description: [
+      description: plainWords([
         ...flowLines({ bring: (heated?.blueprint ?? plain).inputs, get: [output] }),
         `${pumps.length} × ${drill.id}, ${Number(ratePerSecond.toFixed(3))}/s${resource.infinite ? ' at the given yields' : ''}, mining productivity +${Math.round(100 * bonus)}%.`,
         ...issues.map(({ message }) => `${message}.`)
-      ].join('\n')
+      ].join('\n'), catalog)
     }, catalog),
     drillId: drill.id, poleId: power.pole.id, drillCount: pumps.length, ratePerSecond,
     origin: { tx: box.left - shift.tx, ty: box.top - shift.ty }, skipped,

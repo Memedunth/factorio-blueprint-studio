@@ -88,6 +88,7 @@ can give another blueprint too, see "Changed".
   uranium field whose acid pipe would be too long, and a solar plant too large for the weak sun of Aquilo, name the largest size that
   works. Next to nothing of an ore gives one drill, not an internal message.
 - **City blocks**: large networks are found faster, still with the same result.
+- A request for millions of machines that the browser cannot hold says so and asks for a lower rate, in your language.
 - A very short string that unpacks to gigabytes is refused instead of taking the page or the server down.
 - **Command line**: `check` no longer ends with a stack trace for a recipe or quality of a mod, for fields of a wrong shape or for a
   string nested too deep, and it does not run out of memory on two entities far apart.
@@ -98,6 +99,7 @@ can give another blueprint too, see "Changed".
   a main bus", "Iron ore mining 15/s", and each page of a book what it makes or which train it is. They were words of the engine,
   such as "Single factory". The description begins with what to bring and what you get, surplus to take away included. The
   names are in English and the same on the site, in the command line and for AI assistants; the site shows its own, in your language.
+  The descriptions of mines, power plants, malls and robot factories have no internal names any more: "30 × electric mining drill".
 - The file with a blueprint string is named after the product, and a block sent to the map after what it makes. In the list of a pasted
   book every page has its own name only, without that of the book in front.
 - The choice between the base game and *Space Age* is made once: a kind of factory where you have not chosen yet begins with your last

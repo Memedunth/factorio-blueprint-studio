@@ -2,7 +2,7 @@ import type { CardinalDir, EntityPrototype, IGameDataCatalog, PlacedEntity, Port
 import type { CodecPlacedEntity, WiredBlueprint } from '../codec/blueprintCodec.js';
 import { directionStep } from '../grid/fluidGeometry.js';
 import { getEntityFootprint, TileGrid } from '../grid/tileGrid.js';
-import { flowLines, flowWords, idWords, nameOfId } from '../naming/playerNames.js';
+import { flowLines, flowWords, idWords, nameOfId, plainWords } from '../naming/playerNames.js';
 import { withBlockPorts } from '../stamps/blockPorts.js';
 import { placeLaneMerger } from '../stamps/laneMerger.js';
 import { connectPoles } from '../stamps/rowPower.js';
@@ -272,14 +272,14 @@ function layMall(request: MallRequest, { machine, trunks, refused }: MallPlan, p
   return {
     blueprint: withBlockPorts<WiredBlueprint>({
       id, label: `Mall: ${nameOfId(request.items.find(({ itemId }) => stock.some((entry) => entry.itemId === itemId))!.itemId)}${stock.length > 1 ? ` and ${stock.length - 1} more` : ''}`, width, height, entities, inputs, outputs: [], powerConnections,
-      description: [
+      description: plainWords([
         ...flowLines({ bring: `at most ${flowWords(inputs)}`, get: stock.length > 1 ? `${stock.length} kinds of items, each in its own chest` : idWords(stock[0]!.itemId) }),
         `${cells.length} × ${machine.id}, ${stock.length} chests with a limit: ${stock.map(({ itemId, stacks }) => `${itemId} ${stacks}`).join(', ')} stacks.`,
         `In on the west edge, one material per belt: ${supplies.map(({ itemId, ratePerSecond, ty }) =>
           `${itemId} ${round(ratePerSecond)}/s in row ${ty + 1}`).join(', ')}.`,
         `Peak power ${round(powerKW / 1000)} MW. All chests are full after about ${Math.ceil(fullAfterSeconds / 60)} min.`,
         ...issues.map(({ message }) => `${message}.`)
-      ].join('\n')
+      ].join('\n'), catalog)
     }, catalog),
     machineId: machine.id, machineCount: cells.length, helperCount: cells.length - stock.length, chestId: palette.chest.id, poleId: palette.pole.id,
     stock, supplies, refused, fullAfterSeconds, powerKW, issues

@@ -167,6 +167,7 @@ const site = {
   'error.triedLayouts': 'Tried: {list}.',
   'error.workerStart': 'The calculation could not start in this browser. Reload the page.',
   'error.workerCrash': 'The calculation stopped. Try again.',
+  'error.tooLarge': 'The factory for this request is too large to calculate. Try a lower rate.',
   'error.engine': 'The engine could not build this factory: {message}',
   'error.constraints': 'This factory cannot be built at the chosen research level and recipes: see what is missing here.',
   'error.surface': 'This factory cannot be built on the chosen surface: see what is missing here.',

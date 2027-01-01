@@ -27,6 +27,7 @@ import { tabKeys } from '../components/tabKeys';
 import { useGameAssets } from '../graphics/GameAssets';
 import { OpenInAnalysis } from '../blueprint/OpenInAnalysis';
 import { PlaceOnMap } from '../map/PlaceOnMap';
+import { engineFailureText } from '../i18n/engineFailure';
 import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/I18nProvider';
 import type { Translator } from '../i18n/translate';
@@ -431,7 +432,7 @@ export function KindResultPanel({ state, view, elapsedMs, onCancel, ui, notices,
           {notices.map(({ key, params, error }) => (
             <p key={key} role={error ? 'alert' : 'status'} className={error ? 'error-text' : 'warning-text'}>{t(key, params)}</p>
           ))}
-          {failure && <p role="alert" className="error-text failure-title">{failure.message ? t('error.engine', { message: failure.message }) : t('kinds.failed')}</p>}
+          {failure && <p role="alert" className="error-text failure-title">{failure.message ? engineFailureText(t, failure.message) : t('kinds.failed')}</p>}
           <IssueList issues={issues} ui={ui} />
         </div>
       )}

@@ -1,7 +1,7 @@
 import type { EntityPrototype, IGameDataCatalog, PlacedEntity, ValidationIssue } from '@fbs/ir';
 import type { WiredBlueprint } from '../codec/blueprintCodec.js';
 import { getEntityFootprint, TileGrid } from '../grid/tileGrid.js';
-import { flowLines, nameOfId } from '../naming/playerNames.js';
+import { flowLines, nameOfId, plainWords } from '../naming/playerNames.js';
 import { withBlockPorts } from '../stamps/blockPorts.js';
 import { poleCoversEntity } from '../validators/powerCoverageRule.js';
 import {
@@ -161,7 +161,7 @@ export function buildSolarPlant(request: SolarPlantRequest, catalog: IGameDataCa
       inputs: [],
       outputs: [],
       powerConnections: layout.powerConnections,
-      description: [
+      description: plainWords([
         ...flowLines({ get: `${Number(powerMW.toFixed(3))} MW` }),
         `${panelCount} × ${panel.id} (${Number(averageMW.toFixed(3))} MW avg, ${Number(peakMW.toFixed(3))} MW peak), `
           + `${accumulatorCount} × ${accumulator.id} (${Number(storageMJ.toFixed(3))} MJ, ${Number(maxDischargeMW.toFixed(3))} MW discharge), `
@@ -169,7 +169,7 @@ export function buildSolarPlant(request: SolarPlantRequest, catalog: IGameDataCa
         `Sustains ${Number(powerMW.toFixed(3))} MW continuously across the day-night cycle `
           + `(night deficit ${Number(requiredStorageMJ.toFixed(3))} MJ).`,
         ...issues.map(({ message }) => `${message}.`)
-      ].join('\n')
+      ].join('\n'), catalog)
     }, catalog),
     panelId: panel.id,
     accumulatorId: accumulator.id,

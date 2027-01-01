@@ -22,6 +22,7 @@ export type { SeedItem, SeedLine } from './stamps/startSeeds.js';
 export * from './codec/blueprintCodec.js';
 export * from './naming/playerNames.js';
 export { engineString, namedArtifact } from './naming/artifactNames.js';
+export { plainWords } from './naming/playerNames.js';
 export * from './siteMap/siteBlueprint.js';
 export * from './siteMap/richText.js';
 export * from './siteMap/siteLayout.js';

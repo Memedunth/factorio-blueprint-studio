@@ -4,7 +4,7 @@ import type {
 import type { WiredBlueprint } from '../codec/blueprintCodec.js';
 import { getEntityFootprint, TileGrid } from '../grid/tileGrid.js';
 import { isPipe } from '../grid/entityRoles.js';
-import { flowLines, nameOfId, rateWords } from '../naming/playerNames.js';
+import { flowLines, nameOfId, plainWords, rateWords } from '../naming/playerNames.js';
 import { sumModules } from '../productionEffects.js';
 import { withBlockPorts } from '../stamps/blockPorts.js';
 import {
@@ -247,11 +247,11 @@ export function finishField(
   return {
     blueprint: withBlockPorts<WiredBlueprint>({
       id, label: `${nameOfId(product)} mining ${rateWords(planned)}`, width, height, entities: [...grid.getEntities()], inputs, outputs, powerConnections,
-      description: [
+      description: plainWords([
         ...flowLines({ bring: inputs, get: outputs }),
         `${drillCount} × ${drill.id}, ${lines.length} × ${request.beltTier} belt, up to ${Number(deliverable.toFixed(3))}/s, mining productivity +${Math.round(100 * (bonus + modules.productivity))}%${extras.map((extra) => `, ${extra}`).join('')}.`,
         ...issues.map(({ message }) => `${message}.`)
-      ].join('\n')
+      ].join('\n'), catalog)
     }, catalog),
     drillId: drill.id, poleId: pole.id, drillCount, beltCount: lines.length, ratePerDrill: rates.outputPerSecond,
     plannedRatePerSecond: planned, deliverableRatePerSecond: deliverable, ...(requiredFluid && { requiredFluid }),
