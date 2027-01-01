@@ -248,7 +248,7 @@
     "tests/invariants/vulcanus-balance.test.ts": 0.2,
     "tests/invariants/warmup-time.test.ts": 18.1,
     "tests/invariants/workshops.test.ts": 41.2,
-    "tests/web/analysis-cli.test.tsx": 1.3,
+    "tests/web/analysis-cli.test.tsx": 1.8,
     "tests/web/analysis.smoke.test.tsx": 1.6,
     "tests/web/app.smoke.test.tsx": 1.7,
     "tests/web/base-game-split.test.ts": 34.9,

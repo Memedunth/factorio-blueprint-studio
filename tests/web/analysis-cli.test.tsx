@@ -24,6 +24,9 @@ const arm = (y: number) => entity('fast-inserter', 1.5, y, { direction: 0 });
 const smelter = blueprintOf('Smelter', [...belt(0.5), arm(1.5), entity('electric-furnace', 1.5, 3.5), arm(5.5), ...belt(6.5)]);
 const gears = blueprintOf('Gears', [...belt(0.5), arm(1.5), entity('assembling-machine-2', 1.5, 3.5, { recipe: 'iron-gear-wheel' }), arm(5.5), ...belt(6.5), entity('some-mod-machine', 9.5, 0.5)]);
 const field = blueprintOf('Field', [...belt(3.5), entity('electric-mining-drill', 1.5, 1.5, { direction: 8 }), entity('pumpjack', 20.5, 1.5)]);
+/** Assemblers between chests; what the chests hold is a guess, and the flows of the mixed ones never level out. */
+const chests = blueprintOf('Chests', [1.5, 4.5, 7.5].flatMap((x) => [entity('steel-chest', x, 0.5), entity('fast-inserter', x, 1.5, { direction: 0 }),
+  entity('assembling-machine-2', x, 3.5, { recipe: 'electronic-circuit' }), entity('fast-inserter', x, 5.5, { direction: 0 }), entity('steel-chest', x, 6.5)]));
 const book = encodeBlueprintJson({ blueprint_book: { item: 'blueprint-book', label: 'Friend', version, blueprints: [
   { index: 0, ...smelter }, { index: 1, upgrade_planner: { item: 'upgrade-planner', version, settings: {} } }, { index: 2, ...gears }
 ] } });
@@ -35,11 +38,23 @@ async function command(args: string[], input = '') {
   return { code, out: out.join('\n'), err: err.join('\n') };
 }
 
+const { t } = createTranslator('en');
+
 /** The analysis as the page's Worker sends it. */
 async function siteAnalysis(text: string, answers: Record<string, InputAnswer>, page = 1): Promise<SiteAnalysis> {
   const response = await answerAnalysis({ id: 1, blueprint: readSiteBlueprints(text)[page - 1]!.blueprint, answers });
   if (!('analysis' in response)) throw new Error(response.message);
   return response.analysis;
+}
+
+/** The page quotes the names for people; the package names ids. */
+function expectSameWords(own: BlueprintAnalysis, { bottlenecks, doubts }: SiteAnalysis): void {
+  expect(own.bottlenecks.map(({ message }) => message.replace('the only machine that makes it runs', 'all 1 machines that make it run'))).toEqual(
+    bottlenecks.map(({ kind, itemId: item, productIds, entityIds }) => t(`analysis.bottleneck.${kind === 'machines' && productIds.includes(item) ? 'machinesOwn' : kind}`,
+      { products: productIds.join(', '), item, count: entityIds.length }).replace(/[“”]/g, '')));
+  // There is no drawing here that could show unknown entities.
+  expect(own.doubts.map(({ message }) => message)).toEqual(doubts.map(({ kind, count }) =>
+    t(`analysis.doubt.${kind}`, { count, names: Object.keys(own.unknown).join(', ') }).replace('shown as one tile and ', '')));
 }
 
 function expectSame(own: BlueprintAnalysis, site: SiteAnalysis): void {
@@ -73,12 +88,15 @@ describe('the same numbers as on the page', () => {
     ['a mod entity', encodeBlueprintJson(gears), {}],
     ['a field', encodeBlueprintJson(field), {}],
     ['a field with an answer', encodeBlueprintJson(field), { 'drills:7': { items: ['copper-ore'] } }],
-    ...['oil-and-circuit', 'mining', 'robots', 'quality', 'smelter-mini', 'energy', 'platform'].map((name): [string, string, Record<string, InputAnswer>] => [name, fixture(name), {}])
+    ['chests', encodeBlueprintJson(chests), {}],
+    ...['oil-and-circuit', 'mining', 'robots', 'quality', 'smelter-mini', 'energy', 'platform', 'tour-loading'].map((name): [string, string, Record<string, InputAnswer>] => [name, fixture(name), {}])
   ];
   it.each(cases)('%s', async (_, text, inputs) => {
     const [own, ...rest] = await analyseBlueprint(text, { inputs });
     expect(rest).toEqual([]);
-    expectSame(own!, await siteAnalysis(text, inputs));
+    const site = await siteAnalysis(text, inputs);
+    expectSame(own!, site);
+    expectSameWords(own!, site);
     for (const [id, { items }] of Object.entries(inputs)) expect(own!.inputs).toContainEqual(expect.objectContaining({ id, items, status: 'answered' }));
   });
 });
@@ -104,15 +122,15 @@ describe('the same words as on the page', () => {
   });
   afterEach(cleanup);
 
-  // A sure product, a rough one (nothing takes the ore out), and an unknown field.
-  it.each([['gears', encodeBlueprintJson(gears)], ['mining', fixture('mining')], ['wells', encodeBlueprintJson(blueprintOf('Wells', [entity('pumpjack', 1.5, 1.5)]))]])(
+  // A sure product, two rough ones (nothing takes the ore out; flows that never level out), and an unknown field.
+  it.each([['gears', encodeBlueprintJson(gears)], ['mining', fixture('mining')], ['chests', encodeBlueprintJson(chests)], ['wells', encodeBlueprintJson(blueprintOf('Wells', [entity('pumpjack', 1.5, 1.5)]))]])(
     'says what comes out of %s', async (_, text) => {
       render(<GameAssetsProvider load={false}><I18nProvider initialLocale="en"><AnalysisPage createWorker={createWorker} /></I18nProvider></GameAssetsProvider>);
       fireEvent.paste(screen.getByLabelText('Blueprint string'), { clipboardData: { getData: () => text } });
       const title = (await screen.findByText(/^(Makes|What comes out depends|As it stands|There are no machines)/, {}, { timeout: 10_000 })).textContent!;
       const line = (await command(['analyse', text])).out.split('\n')[1]!.trim();
       // The page shows names for people and rounds to hundredths: "Iron ore 2.5 items/s" and "2.5 iron-ore/s".
-      const plain = (words: string) => words.toLowerCase().replaceAll('-', ' ').replace(/ items\/s/g, '').replace(/([\d.]+) ([a-z ]+)\/s/g, '$2 $1');
+      const plain = (words: string) => words.toLowerCase().replaceAll('-', ' ').replace(/ items\/s/g, '').replace(/([\d.]+) ([a-z ]+)\/s/g, (_, rate: string, item: string) => `${item} ${Math.round(Number(rate) * 100) / 100}`);
       expect(plain(line)).toBe(plain(title));
     }, 30_000);
 
@@ -125,7 +143,7 @@ describe('the same words as on the page', () => {
     for (const [key, text] of wrong) {
       const error = await analyseBlueprint(text).catch((reason: unknown) => reason);
       expect(error).toBeInstanceOf(BlueprintError);
-      expect((error as Error).message).toBe(createTranslator('en').t(key));
+      expect((error as Error).message).toBe(t(key));
     }
     await expect(analyseBlueprint('nonsense')).rejects.toThrow('This is not a readable blueprint string.');
   });
@@ -178,18 +196,32 @@ describe('command and MCP tool', () => {
     const { code, out } = await command(['analyse', '-'], book);
     expect(code).toBe(0);
     for (const part of ['Friend / Smelter (page 1 of 2): 6 x 7 tiles', 'iron-ore/s (a guess, check it)', 'Makes 1.15 iron-gear-wheel/s',
-      '1 x assembling-machine-2: iron-gear-wheel; load 77 %', 'iron-plate does not reach the machines fast enough', 'some-mod-machine', 'not a run of the game']) expect(out).toContain(part);
+      '1 x assembling-machine-2: iron-gear-wheel; load 77 %; makes 1.15 iron-gear-wheel/s; 1 short of materials', 'iron-plate does not reach the machines fast enough', 'some-mod-machine', 'not a run of the game']) expect(out).toContain(part);
     expect(await command(['analyze', '-'], book)).toEqual({ code, out, err: '' });
     const json = await command(['analyse', '-', '--json', '--page', '1', '--input', 'belt:1=copper-ore,stone@1.5'], book);
     expect(JSON.parse(json.out)).toEqual(await analyseBlueprint(book, { page: 1, inputs: { 'belt:1': { items: ['copper-ore', 'stone'], ratePerSecond: 1.5 } } }));
   });
 
+  it('names every chest of a line, and answers each by its id', async () => {
+    const text = encodeBlueprintJson(chests);
+    expect((await command(['analyse', text])).out).toMatch(/chest:1 chest:6 chest:11 \(3 chests, the first at 1,0\): /);
+    expect((await command(['analyse', text, '--input', 'chest:6=iron-plate@1'])).out).toContain('chest:6 at 4,0: 0 of 1 iron-plate/s (your answer)');
+  });
+
   it('tells wrong usage from a wrong blueprint', async () => {
     const text = encodeBlueprintJson(smelter);
-    for (const args of [['analyse'], ['analyse', text, '--page', 'two'], ['analyse', text, '--input', 'belt:1'], ['analyse', text, '--input', 'belt:1=iron-ore@fast'],
+    for (const args of [['analyse'], ['analyse', text, '--page', 'two'], ['analyse', text, '--input', 'belt:1'], ['analyse', text, '--input', 'belt:1=iron-ore', '--input', 'belt:1=coal'], ['analyse', text, '--input', 'belt:1=iron-ore@fast'],
       ['analyse', text, '--surface', 'gleba'], ['describe', text, '--page', '1']]) expect((await command(args)).code).toBe(2);
     expect(await command(['analyse', 'nonsense'])).toMatchObject({ code: 1, err: 'Error: This is not a readable blueprint string.' });
     expect(await command(['analyse', text, '--page', '2'])).toMatchObject({ code: 1, err: 'Error: There is no page 2: the string has one blueprint.' });
+  });
+
+  it('shortens long lists for an assistant', async () => {
+    const pages = Array.from({ length: 30 }, (_, index) => ({ index, ...smelter }));
+    const long = encodeBlueprintJson({ blueprint_book: { item: 'blueprint-book', version, blueprints: pages } });
+    const lines = (await runTool('analyse_blueprint', { blueprint: long })).content[0]!.text.split('\n');
+    expect(lines).toHaveLength(203);
+    expect(lines.slice(200, 202)).toEqual([expect.stringMatching(/^… and \d+ more$/), 'Ask for one blueprint of the book with page.']);
   });
 
   it('gives an assistant the same report', async () => {
