@@ -355,7 +355,7 @@ export function ResultPanel({
           )}
           {splitButton}
         </>}>
-          {layouts.map(({ id, label }) => ({ id, name: blockName(id) === id ? label : blockName(id) })).map(({ id, name }) => (
+          {layouts.map(({ id, label }) => ({ id, name: blockName(blockName(id) === id ? label : id) })).map(({ id, name }) => (
             <li key={id}>
               <button className="block" type="button" title={name} aria-pressed={id === active?.id} onClick={() => onSelect(id)}>
                 <GameIcon graphics={graphics} id={graphics?.manifest.recipeIcons[id] ?? id} size={24} /><span>{name}</span>

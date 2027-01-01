@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { renderHook } from '@testing-library/react';
 import { expect, it } from 'vitest';
+import { fileNamePart } from '../../apps/web/src/components/downloadFile';
 import { useBlockName } from '../../apps/web/src/components/useBlockName';
 import { I18nProvider } from '../../apps/web/src/i18n/I18nProvider';
 
@@ -14,4 +15,19 @@ it('names a workshop by its recipe when no item has that name', () => {
   expect(name('g1-whole#0')).toBe('Частина 2');
   expect(name('g0-factory#0')).toBe('Частина 1');
   expect([name('g0-copper-cable#0'), name('g0-copper-cable#1'), name('g1-copper-cable#0')]).toEqual(['Мідний дріт · Частина 1', 'Мідний дріт · Частина 1.2', 'Мідний дріт · Частина 2']);
+});
+
+it('reads the icons and colours in a name that a player gave', () => {
+  const nameIn = (locale: string) => renderHook(() => useBlockName(), {
+    wrapper: ({ children }) => <I18nProvider initialLocale={locale}>{children}</I18nProvider>
+  }).result.current;
+  const label = '[color=red]1.[/color] [item=iron-plate,quality=rare][fluid=water] / [technology=automation-2] [planet=vulcanus] [virtual-signal=signal-A]';
+  expect(nameIn('uk')(label)).toBe('1. Залізна пластина (рідкісна), Вода / Автоматизація 2, Вулканус A');
+  expect(nameIn('en')(label)).toBe('1. Iron plate (rare), Water / Automation 2, Vulcanus A');
+  expect(nameIn('en')('[item=thing-of-a-mod] [virtual-signal=signal-red] [gps=1,2]')).toBe('Thing of a mod, Red [gps=1,2]');
+});
+
+it('names a file after a blueprint without tags and signs of a path', () => {
+  expect(fileNamePart('iron-ore-mining')).toBe('iron-ore-mining');
+  expect(fileNamePart('[item=iron-plate] ../піч')).toBe('iron-plate----піч');
 });

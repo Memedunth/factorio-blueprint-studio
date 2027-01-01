@@ -3,6 +3,7 @@ import type { SiteBlueprint, SiteBlueprintProblem } from '@fbs/engine';
 import { useEffect, useState } from 'react';
 import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/I18nProvider';
+import { useLabelText } from '../i18n/useLabelText';
 
 const problems: Readonly<Record<SiteBlueprintProblem, MessageKey>> = {
   unreadable: 'map.paste.unreadable', damaged: 'map.paste.damaged', 'nothing-to-place': 'map.paste.nothing', 'old-version': 'map.paste.old',
@@ -29,6 +30,7 @@ export function PasteBlueprint({ label, action = '', onPick, onRead, onFail, off
   offered?: readonly SiteBlueprint[] | undefined;
 }) {
   const { t } = useI18n();
+  const labelOf = useLabelText();
   const [problem, setProblem] = useState<MessageKey>();
   const [book, setBook] = useState<readonly SiteBlueprint[]>([]);
   const [source, setSource] = useState<string>();
@@ -70,7 +72,7 @@ export function PasteBlueprint({ label, action = '', onPick, onRead, onFail, off
       {book.length > 1 && (
         <div className="map-book">
           <select aria-label={t('map.paste.page')} value={page} onChange={(event) => setPage(Number(event.currentTarget.value))}>
-            {book.map((entry, i) => <option key={i} value={i}>{entry.label || t('map.unnamed')}</option>)}
+            {book.map((entry, i) => <option key={i} value={i}>{labelOf(entry.label)}</option>)}
           </select>
           <button type="button" className="secondary" onClick={() => onPick?.(book[page]!, source === undefined ? undefined : { text: source, page, isBook: true })}>{action}</button>
         </div>

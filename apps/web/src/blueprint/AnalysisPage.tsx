@@ -18,6 +18,7 @@ import { tabKeys } from '../components/tabKeys';
 import { TestRunTab } from '../components/TestRunTab';
 import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/I18nProvider';
+import { useLabelText } from '../i18n/useLabelText';
 import { InputList, machineKeys, placeLine, useAmounts } from '../map/BaseSummary';
 import { siteResolver } from '../map/MapCanvas';
 import { PasteBlueprint } from '../map/PasteBlueprint';
@@ -82,6 +83,7 @@ function restore() {
 /** The "Analysis" page: what a blueprint made by anybody gives, what it needs and where it is stuck. A separate lazy chunk. */
 export default function AnalysisPage({ createWorker = createAnalysisWorker }: { createWorker?: () => Worker }) {
   const { t, locale } = useI18n();
+  const labelOf = useLabelText();
   const [game, setGame] = useState<GameData>();
   const [loadFailure, setLoadFailure] = useState<string>();
   const [restored] = useState(restore);
@@ -180,7 +182,7 @@ export default function AnalysisPage({ createWorker = createAnalysisWorker }: { 
             <PasteBlueprint label={t('analysis.paste')} onRead={pick} onFail={() => setPicked(undefined)} />
             {picked?.source.isBook && <label className="field-row"><span>{t('map.paste.page')}</span>
               <select value={picked.source.page} onChange={(event) => pick(picked.pages, picked.source.text, Number(event.currentTarget.value))}>
-                {picked.pages.map((entry, i) => <option key={i} value={i}>{entry.label || t('map.unnamed')}</option>)}
+                {picked.pages.map((entry, i) => <option key={i} value={i}>{labelOf(entry.label)}</option>)}
               </select>
             </label>}
             {!picked && <button type="button" className="link-button" onClick={showExample}>{t('analysis.example')}</button>}
@@ -219,6 +221,7 @@ function AnalysisForms({ picked, before, game, isReading, upgrade, first, isUpgr
   onUpgrade: (wish: UpgradeWish | undefined) => void;
 }) {
   const { t, number } = useI18n();
+  const labelOf = useLabelText();
   const amounts = useAmounts(game.catalog);
   const { spatial, reading, unknown, doubts, guessed } = before;
   const mayBeBase = useMemo(() => {
@@ -231,7 +234,7 @@ function AnalysisForms({ picked, before, game, isReading, upgrade, first, isUpgr
 
   return <>
     <section className="fields more" aria-labelledby="analysis-result-heading">
-      <h2 id="analysis-result-heading">{picked.label || t('map.unnamed')}</h2>
+      <h2 id="analysis-result-heading">{labelOf(picked.label)}</h2>
       <p className="small muted">{t('map.baseFacts', { width: number(spatial.width), height: number(spatial.height), count: number(picked.blueprint.entities?.length ?? 0) })}</p>
       {lacks > 0 && <p className="small warning-text">{t('analysis.framed', { count: number(lacks) })}</p>}
       <InputList title={t('analysis.inputs')} reading={{ inputs }} guessed={new Set(guessed)} amounts={amounts} onAnswer={onAnswer}
@@ -266,6 +269,7 @@ function AnalysisResult({ picked, before, game, isReading, upgrade: { done }, vi
   onView: (change: Partial<View>) => void;
 }) {
   const { t, item, number, fixed, percent } = useI18n();
+  const labelOf = useLabelText();
   const amounts = useAmounts(game.catalog);
   const limitLine = useLimitLine(before);
   const resultLine = useResultLine(amounts);
@@ -277,7 +281,7 @@ function AnalysisResult({ picked, before, game, isReading, upgrade: { done }, vi
   const setTab = (next: Tab) => onView({ tab: next });
   const { spatial, reading, power, bottlenecks, machines, doubts } = analysis;
   const { guessed } = before;
-  const label = picked.label || t('map.unnamed');
+  const label = labelOf(picked.label);
 
   // On a phone the row of tabs scrolls, and a tab that opens by itself may lie off the screen.
   const tabList = useRef<HTMLDivElement>(null);

@@ -17,6 +17,7 @@ import { PowerReport } from '../components/PowerReport';
 import { ResearchReport } from '../components/ResearchReport';
 import { ReportJumps } from '../components/ReportJumps';
 import type { LinkNotice } from '../components/ResultPanel';
+import { useBlockName } from '../components/useBlockName';
 import { StartSeedNotes } from '../components/StartSeedNotes';
 import { openInvalid } from '../components/openInvalid';
 import { shortRate } from '../components/reportFormat';
@@ -448,11 +449,12 @@ export function KindWorkbench({ result, view, title, analyzer, previous = false,
   changed?: boolean;
 }) {
   const { t } = useI18n();
+  const blockName = useBlockName();
   const [tab, setTab] = useState<KindTab>('canvas');
   const { pages, index: pageIndex } = view;
   const page = pages[pageIndex];
   // A city block is named by number, as in the list above the blueprint; a book page by its own label.
-  const name = view.parts ? t('cityBlock.name', { index: pageIndex + 1 }) : pages.length > 1 && page ? page.label : title;
+  const name = view.parts ? t('cityBlock.name', { index: pageIndex + 1 }) : pages.length > 1 && page ? blockName(page.label) : title;
   const layouts = useMemo(() => pages.map(({ spatial }) => spatial), [pages]);
   /** In the reports city blocks have the names of the list above, not those of the engine. */
   const named = useMemo(() => !view.parts ? layouts : layouts.map((layout, index) => {
@@ -476,7 +478,7 @@ export function KindWorkbench({ result, view, title, analyzer, previous = false,
           <div className="workspace-tabs" role="tablist" aria-label={t('kinds.pages')}>
             {pages.map(({ label }, index) => (
               <button key={index} type="button" role="tab" aria-selected={index === pageIndex} tabIndex={index === pageIndex ? 0 : -1}
-                onClick={() => view.select(index)} onKeyDown={tabKeys(pages.map((_, at) => at), pageIndex, view.select)}>{label}</button>
+                onClick={() => view.select(index)} onKeyDown={tabKeys(pages.map((_, at) => at), pageIndex, view.select)}>{blockName(label)}</button>
             ))}
           </div>
         )}

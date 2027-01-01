@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { useGameAssets } from '../graphics/GameAssets';
 import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/I18nProvider';
-import { downloadFile } from './downloadFile';
+import { downloadFile, fileNamePart } from './downloadFile';
 import { GameIcon } from './GameIcon';
 import { Icon } from './Icon';
 import { useClipboard } from './useClipboard';
@@ -141,7 +141,7 @@ export function CopyMain({ text, label, done, file, next = false, onFailed }: {
         <Icon name={copied ? 'ok' : 'copy'} />{copied ? t('copy.short') : label}
       </button>
       <button type="button" className="icon-button" disabled={text === undefined} aria-label={t('copy.file')} title={t('copy.file')}
-        onClick={() => { if (text !== undefined) downloadFile(new Blob([text], { type: 'text/plain' }), `factorio-${(file ?? 'blueprint').replace(/[^\w-]/g, '-')}.txt`); }}>
+        onClick={() => { if (text !== undefined) downloadFile(new Blob([text], { type: 'text/plain' }), `factorio-${fileNamePart(file ?? 'blueprint')}.txt`); }}>
         <Icon name="save" />
       </button>
       <div className={failed ? 'copy-note' : 'visually-hidden'}>{status}</div>

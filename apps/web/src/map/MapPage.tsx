@@ -14,6 +14,7 @@ import { SiteHeader } from '../components/SiteHeader';
 import { useClipboard } from '../components/useClipboard';
 import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/I18nProvider';
+import { useLabelText } from '../i18n/useLabelText';
 import { applyPageMeta } from '../seo/pageEntry';
 import { createBaseWorker, plannedFor, useSiteReadings } from './baseReader';
 import type { BaseState, ReadPart } from './baseReader';
@@ -140,6 +141,7 @@ function MapWorkspace({ catalog, history, isFirst, onChosen, onHistory, store, c
   onStorageFailed: () => void;
 }) {
   const { t, number, locale } = useI18n();
+  const labelOf = useLabelText();
   const { resourceName, compact } = useMapNames();
   const view = useRef<SiteMapRenderer | null>(null);
   const [client, setClient] = useState<MapClient | null>(null);
@@ -400,7 +402,7 @@ function MapWorkspace({ catalog, history, isFirst, onChosen, onHistory, store, c
     void store.passedBlueprint().then(async (incoming) => {
       if (!incoming) return;
       const waiting: PassedBlueprint = passed.current = { blueprint: incoming, isPlaced: false };
-      setArriving(incoming.label || t('map.unnamed'));
+      setArriving(incoming.label);
       try {
         const pages = readSiteBlueprints(incoming.text);
         const inputs: ReadonlyArray<readonly PieceInput[]> = incoming.inputs?.length === pages.length ? incoming.inputs : [];
@@ -633,7 +635,7 @@ function MapWorkspace({ catalog, history, isFirst, onChosen, onHistory, store, c
               setPicked({ x: tx, y: ty });
               view.current?.setCamera({ x: base.x + tx, y: base.y + ty, scale: 16 });
             }}>
-              <p><strong>{base.label}</strong><br /><span className="small muted">{t('map.baseFacts', {
+              <p><strong>{labelOf(base.label)}</strong><br /><span className="small muted">{t('map.baseFacts', {
                 width: number(baseLayout.spatial.width), height: number(baseLayout.spatial.height), count: number(base.blueprint.entities?.length ?? 0)
               })}</span></p>
               {baseLayout.unknown.size > 0 && <p className="small warning-text">{t('map.unknown', {
@@ -676,19 +678,19 @@ function MapWorkspace({ catalog, history, isFirst, onChosen, onHistory, store, c
                 const { width, height } = piece.layout.spatial;
                 return (
                   <li key={piece.id}>
-                    <button type="button" className="block" aria-pressed={piece.id === selected} title={piece.label} onClick={() => {
+                    <button type="button" className="block" aria-pressed={piece.id === selected} title={labelOf(piece.label)} onClick={() => {
                       chooseField(undefined);
                       setSelected(piece.id);
                       view.current?.focus({ x0: piece.x - 20, y0: piece.y - 20, x1: piece.x + width + 20, y1: piece.y + height + 20 });
                     }}>
-                      <span>{piece.label}</span><small className={report?.blocked.length ? 'error-text' : 'success-text'}>{t(report?.blocked.length ? 'map.blocked' : 'map.fits')}</small>
+                      <span>{labelOf(piece.label)}</span><small className={report?.blocked.length ? 'error-text' : 'success-text'}>{t(report?.blocked.length ? 'map.blocked' : 'map.fits')}</small>
                     </button>
                   </li>
                 );
               })}
             </ul>
           )}
-          {arriving !== undefined && <p className="small muted" role="status">{t('map.placing', { label: arriving })}</p>}
+          {arriving !== undefined && <p className="small muted" role="status">{t('map.placing', { label: labelOf(arriving) })}</p>}
           {active && <ActivePiece piece={active} layout={active.layout} report={reports.get(active.id)} onMove={(x, y) => movePiece(active.id, x, y, { isFree: true, group: runOf(`fields:${active.id}`, performance.now()) })}
             state={readings.get(active.id)} catalog={catalog} onAnswer={(ids, answer) => answerInputs(active.id, ids, answer)}
             onShow={({ tx, ty }) => view.current?.setCamera({ x: active.x + tx, y: active.y + ty, scale: 16 })}>

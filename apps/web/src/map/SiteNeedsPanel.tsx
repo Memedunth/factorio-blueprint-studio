@@ -10,6 +10,7 @@ import { GameIcon } from '../components/GameIcon';
 import { useClipboard } from '../components/useClipboard';
 import { useGameAssets } from '../graphics/GameAssets';
 import { useI18n } from '../i18n/I18nProvider';
+import { useLabelText } from '../i18n/useLabelText';
 import { buildCost, formatMaterialList } from '../reports/billOfMaterials';
 import type { BuildCost, CountedItem } from '../reports/billOfMaterials';
 import type { BaseState } from './baseReader';
@@ -41,6 +42,7 @@ export function SiteNeedsPanel({ catalog, planet, base, pieces, readings, patche
   onBuild?: (patch: MapPatch, ratePerSecond: number) => void;
 }) {
   const { t, item } = useI18n();
+  const labelOf = useLabelText();
   const amounts = useAmounts(catalog);
   const { graphics } = useGameAssets();
   const { compact } = useMapNames();
@@ -90,7 +92,7 @@ export function SiteNeedsPanel({ catalog, planet, base, pieces, readings, patche
   const drills = useMemo(() => parts.flatMap((part) => drillsAt(part, catalog)), [parts, catalog]);
   if (!parts.length || !from) return null;
 
-  const nameOf = (id: string) => parts.find((part) => part.id === id)?.label ?? '';
+  const nameOf = (id: string) => labelOf(parts.find((part) => part.id === id)?.label ?? '');
   const sourceOf = (itemId: string, rate: number) => game && rawSource(game.catalog, planet, itemId, rate);
   const needs = result?.needs ?? [];
   const missing = needs.filter(({ missing: lack }) => lack > 0);
