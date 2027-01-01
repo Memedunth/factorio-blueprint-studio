@@ -458,6 +458,7 @@ const site = {
   'tabs.graph': 'Factory graph',
   'drawing.factory': 'Factory blueprint',
   'drawing.block': 'Block blueprint',
+  'factory.copy': 'Factory {index} of {count}',
   'drawing.size': '{width} × {height} tiles',
   'drawing.resetCamera': 'Reset camera',
   'drawing.emptyFactory': 'The factory blueprint will appear here.',
@@ -1091,6 +1092,8 @@ const site = {
   'kinds.failed': 'The blueprint could not be built.',
   'kinds.facts': 'Summary',
   'kinds.pages': 'Blueprint pages',
+  'kinds.field': 'Field',
+  'kinds.train': 'Train {index}: {item}',
   'kinds.empty': 'Set the parameters and press Generate.',
   'link.unknownKind': 'This link is for a factory kind that this version of the site does not have ({kind}).',
 

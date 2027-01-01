@@ -53,11 +53,15 @@ type Ui = FactoryKindUi<unknown>;
  * new result starts with the parts again.
  */
 export function useKindView(result: KindResult | undefined) {
+  const { t, item } = useI18n();
   const [shown, setShown] = useState<{ result: KindResult | undefined; assembled: boolean; page: number }>();
   const { assembled, page } = shown && shown.result === result ? shown : { assembled: false, page: 0 };
   const success = result?.kind === 'success' ? result : undefined;
   const parts = assembled ? undefined : success?.parts;
-  const pages: readonly KindPage[] = parts?.pages ?? success?.pages ?? [];
+  const own: readonly KindPage[] = parts?.pages ?? success?.pages ?? [];
+  // The pages of a book of trains have names for the game, in English; here they are in the player's language.
+  const pages = useMemo(() => own.map((page, index): KindPage => (page.cargo !== undefined ? { ...page, label: t('kinds.train', { index, item: item(page.cargo) }) }
+    : own.length > 1 && !parts && !index ? { ...page, label: t('kinds.field') } : page)), [own, parts, t, item]);
   const index = Math.min(page, Math.max(0, pages.length - 1));
   return {
     pages, index, parts: parts?.pages, hasParts: Boolean(success?.parts),
@@ -292,10 +296,12 @@ function KindParts({ view, parts, partString, onFailed }: {
 }
 
 /** Summary, map and blueprint string: everything not needed every time. */
-function KindDetails({ facts, notes, view, partString, text, copied, link, seconds, open, onToggle, stringOpen, onString, field }: {
+function KindDetails({ facts, notes, view, name, partString, text, copied, link, seconds, open, onToggle, stringOpen, onString, field }: {
   facts: readonly FactLine[];
   notes: readonly string[];
   view: KindView;
+  /** What the blueprint makes, briefly. */
+  name: string | undefined;
   partString: string | undefined;
   /** String for manual copying: the whole book or a city block that could not be copied. */
   text: string;
@@ -309,11 +315,11 @@ function KindDetails({ facts, notes, view, partString, text, copied, link, secon
   onString: (open: boolean) => void;
   field: RefObject<HTMLTextAreaElement>;
 }) {
-  const { t } = useI18n();
+  const { t, item } = useI18n();
   const pairs = facts.filter(({ value }) => value);
   const lines = facts.filter(({ value }) => !value);
   const pages = view.pages.map(({ spatial }) => spatial);
-  const part = view.parts?.[view.index]?.spatial;
+  const part = view.parts?.[view.index];
   return (
     <Sheet label={t('result.details')} name="result-sheet" open={open} onToggle={onToggle}>
       {pairs.length > 0 && (
@@ -325,7 +331,8 @@ function KindDetails({ facts, notes, view, partString, text, copied, link, secon
       {notes.map((note) => <p key={note} className="small muted">{note}</p>)}
       <p className="small muted">{t('gen.done', { seconds })}</p>
       {/* A ship is not placed on a planet map. */}
-      {!isPlatform(pages) && (part && partString !== undefined ? <PlaceOnMap pages={[part]} text={partString} /> : <PlaceOnMap pages={pages} text={view.blueprintString ?? text} />)}
+      {!isPlatform(pages) && (part && partString !== undefined ? <PlaceOnMap pages={[part.spatial]} text={partString} name={[t('cityBlock.name', { index: view.index + 1 }), ...part.products.map(item)].join(', ')} />
+        : <PlaceOnMap pages={pages} text={view.blueprintString ?? text} name={name} />)}
       <Fold className="blueprint-string" name={t('result.string')} open={stringOpen} onToggle={onString}>
         <textarea ref={field} readOnly rows={4} autoComplete="off" aria-label={t('result.string')} value={text} onFocus={(event) => event.currentTarget.select()} />
       </Fold>
@@ -423,7 +430,7 @@ export function KindResultPanel({ state, view, elapsedMs, onCancel, ui, notices,
           </Sheet>
         )}
         {text !== undefined && (
-          <KindDetails facts={facts.details} notes={all.filter(isNote).map((issue) => issueText(issue, ui, i18n))} view={view} partString={partString} text={partString !== undefined && failedPart === partString ? partString : text} copied={text} link={link}
+          <KindDetails facts={facts.details} notes={all.filter(isNote).map((issue) => issueText(issue, ui, i18n))} view={view} name={goal} partString={partString} text={partString !== undefined && failedPart === partString ? partString : text} copied={text} link={link}
             seconds={fixed(elapsedMs / 1000, 1)} open={detailsOpen} onToggle={setDetailsOpen} stringOpen={stringOpen} onString={setStringOpen} field={stringField} />
         )}
         {link && state.status === 'done' && <CopyLink link={link} />}

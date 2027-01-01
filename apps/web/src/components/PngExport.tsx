@@ -89,7 +89,7 @@ export function PngExport({ id, blueprint, layouts, intent, caption, issues, res
         signal.throwIfAborted();
         const overlay = loads && buildLaneOverlay(page, loads, catalog);
         const named = blockName(page.id);
-        const label = named === page.id ? page.label : named;
+        const label = named === page.id ? blockName(page.label) : named;
         drawings.push({ blueprint: page, label, overlay });
       }
       analyzing = false;

@@ -10,15 +10,20 @@ const inputsOf = ({ ports }: SpatialBlueprintIR): PieceInput[] => (ports ?? []).
   .map(({ tx, ty, resourceId, ratePerSecond }) => ({ x: tx, y: ty, itemId: resourceId, ratePerSecond }));
 
 /** Button of a result: passes the blueprint to the "Map" page and opens it. */
-export function PlaceOnMap({ text, pages }: { text: string | (() => string); pages: readonly SpatialBlueprintIR[] }) {
+export function PlaceOnMap({ text, pages, name }: {
+  text: string | (() => string);
+  pages: readonly SpatialBlueprintIR[];
+  /** What to call it on the map when its outputs do not say: it has none, or too many. */
+  name?: string | undefined;
+}) {
   const { t, item } = useI18n();
   const blockName = useBlockName();
   const [failed, setFailed] = useState(false);
   if (typeof indexedDB === 'undefined') return null;
   const send = async () => {
     // Many workshops stand on a map: the name says what this one makes.
-    const makes = [...new Set((pages[0]!.ports ?? []).filter(({ direction }) => direction === 'out').map(({ resourceId }) => resourceId))];
-    const label = makes.length && makes.length <= 2 ? makes.map(item).join(', ') : blockName(pages[0]!.label);
+    const makes = [...new Set(pages[0]!.outputs.map(({ itemId }) => itemId))];
+    const label = makes.length && makes.length <= 2 ? makes.map(item).join(', ') : name ?? blockName(pages[0]!.label);
     try {
       await new IndexedDbSiteStore().sendBlueprint({ label, text: typeof text === 'string' ? text : text(), inputs: pages.map(inputsOf) });
       window.location.href = mapHref(window.location);

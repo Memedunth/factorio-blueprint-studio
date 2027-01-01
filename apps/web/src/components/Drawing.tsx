@@ -130,7 +130,7 @@ export function Drawing({ blueprint, issues, compact, name, lanes, focus, intent
   }, [focus, blueprint, t, number, item]);
 
   const shownName = blueprint && (previous ? t('drawing.previous') : name ?? (compact ? t('drawing.factory')
-    : blockName(blueprint.id) === blueprint.id ? blueprint.label : blockName(blueprint.id)));
+    : blockName(blockName(blueprint.id) === blueprint.id ? blueprint.label : blueprint.id)));
   // Export of the previous blueprint closes when a new generation starts.
   useEffect(() => {
     if (previous) setExportOpen(false);

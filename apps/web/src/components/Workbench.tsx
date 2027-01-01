@@ -79,7 +79,7 @@ export function Workbench({ view, issues, tab, onTab, activeId, onSelect, hasRes
       <div id="view-test" role="tabpanel" aria-labelledby="tab-test" hidden={tab !== 'test'}>
         {/* A failed or preliminary blueprint is not worth a run. */}
         <TestRunTab isOpen={tab === 'test'} blueprint={view.artifact && view.trace ? active : undefined} improving={improving}
-          {...(active && !singleDrawing && (view.layouts?.length ?? 0) > 1 && { part: blockName(active.id) === active.id ? active.label : blockName(active.id) })}
+          {...(active && !singleDrawing && (view.layouts?.length ?? 0) > 1 && { part: blockName(active.id) === active.id ? blockName(active.label) : blockName(active.id) })}
           onShow={(target) => active && onShow({ layoutId: active.id, target })} />
       </div>
     </section>

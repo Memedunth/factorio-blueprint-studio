@@ -79,6 +79,14 @@ describe('kind result', () => {
     expect(copyButton().textContent).toBe('Copy book');
   });
 
+  it('names the pages of a book of trains in the language of the site, not as the game shows them', () => {
+    const { spatial } = mined.pages[0]!;
+    const pages = [{ label: 'Field: Sulfur 1/s', spatial }, { label: 'Train 1: Coal', spatial, cargo: 'coal' }, { label: 'Train 2: Iron ore', spatial, cargo: 'iron-ore' }];
+    render(<GameAssetsProvider load={false}><I18nProvider initialLocale="uk"><Result result={{ ...mined, pages }} /></I18nProvider></GameAssetsProvider>);
+    const tabs = within(screen.getByRole('tablist', { name: 'Сторінки креслення' })).getAllByRole('tab');
+    expect(tabs.map(({ textContent }) => textContent)).toEqual(['Поле', 'Потяг 1: Вугілля', 'Потяг 2: Залізна руда']);
+  });
+
   it('gives neither PNG nor reports of the previous drawing while a new one is generated', () => {
     const png = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Export PNG' });
     const { rerender } = render(site(<Result result={mined} />));
