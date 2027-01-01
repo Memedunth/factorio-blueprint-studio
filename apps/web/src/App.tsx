@@ -63,6 +63,7 @@ import { decodeFactoryHash, decodeKindHash, encodeFactoryHash, encodeKindHash, n
 import type { DecodedKindLink, DecodedLink, KindLinkRecord } from './share/factoryLink';
 import type { Translator } from './i18n/translate';
 import type { FactoryKindId, KindResult } from './kinds/contract';
+import { chosenGame, rememberGame, withChosenGame } from './kinds/gameChoice';
 import type { KindGenerator } from './kinds/generation';
 import { KindParameters, KindResultPanel, KindSwitch, KindWorkbench, useKindView } from './kinds/KindViews';
 import type { SiteKind } from './kinds/KindViews';
@@ -201,6 +202,8 @@ export function App({ generator, checker = generator, analyzer, improver, store,
   }, []);
   const [siteKind, setSiteKind] = useState<SiteKind>(() => kindGenerator ? (draft !== undefined && kindOfHash(draft)) || addressKind() : 'belts');
   const activeKind = siteKind === 'belts' ? undefined : siteKind;
+  /** Kinds whose form holds a request of its own (a link, a draft, a generated one): a data set chosen elsewhere does not change it. */
+  const settled = useRef(new Set<SiteKind | undefined>([draft !== undefined ? kindOfHash(draft) : undefined]));
   /** The production style the player saw last: belts or city blocks. */
   const production = useRef<'belts' | 'rail'>('belts');
   const kindModule = useKindModule(activeKind);
@@ -376,6 +379,7 @@ export function App({ generator, checker = generator, analyzer, improver, store,
     // Space Age factories are planned only by HiGHS: both in the link and in the improver.
     const runPlanner: PlannerId = gameDataOfIntent(next) === 'space-age' ? 'highs' : requestedPlanner;
     openings.current.belts++;
+    if (updateHash) settled.current.add('belts');
     setActiveId(undefined);
     setFocus(undefined);
     setStored(undefined);
@@ -404,6 +408,7 @@ export function App({ generator, checker = generator, analyzer, improver, store,
    */
   const fillForm = useCallback((linked: ProductionIntent, linkedPlanner: PlannerId, game: GameData = baseGameData) => {
     const form = formFromIntent(linked, game);
+    settled.current.add('belts');
     setRows(form.rows);
     setOptions(form.options);
     setGameId(game.id);
@@ -442,6 +447,7 @@ export function App({ generator, checker = generator, analyzer, improver, store,
   /** A factory kind from a link: its part is loaded, parses the record and starts generation. */
   const openKind = useCallback((decoded: Extract<DecodedKindLink, { kind: 'ok' }>) => {
     const { kind } = decoded.link;
+    settled.current.add(kind);
     const opening = openings.current.kind;
     setKindNotices(kindLinkNotices(decoded));
     readKind(decoded.link).then((request) => {
@@ -503,21 +509,45 @@ export function App({ generator, checker = generator, analyzer, improver, store,
     });
   }, [fillForm, markForm, withGameOf, resetImprovement]);
 
+  /** The form with the machines of another data set and without what it does not know. */
+  const fitForm = useCallback((game: GameData) => {
+    setOptions((previous) => ({ ...previous, machines: defaultMachinesOf(game) }));
+    setSupplied((previous) => previous.filter((itemId) => game.isKnownId(itemId)));
+    setRows((previous) => {
+      const known = previous.filter(({ itemId }) => game.isKnownId(itemId));
+      return known.length ? known : [newRow('iron-plate', '30')];
+    });
+  }, []);
+
   /** Another data set: machines are its defaults, targets it does not know are removed. */
   const changeGame = useCallback((next: GameDataId): Promise<void> => {
     openings.current.belts++;
     gameIdRef.current = next;
     setGameId(next);
     return ensureGame(next).then((game) => {
-      if (gameIdRef.current !== next) return;
-      setOptions((previous) => ({ ...previous, machines: defaultMachinesOf(game) }));
-      setSupplied((previous) => previous.filter((itemId) => game.isKnownId(itemId)));
-      setRows((previous) => {
-        const known = previous.filter(({ itemId }) => game.isKnownId(itemId));
-        return known.length ? known : [newRow('iron-plate', '30')];
-      });
+      if (gameIdRef.current === next) fitForm(game);
     }, () => undefined);
-  }, [ensureGame]);
+  }, [ensureGame, fitForm]);
+
+  const formNow = useRef({ isChanged: false, hasOwnMachines: false });
+  formNow.current = { isChanged: formChanged, hasOwnMachines: JSON.stringify(options.machines) !== JSON.stringify(defaultMachinesOf(formGame)) };
+  /**
+   * The data set chosen in another kind of factory, for a form that has no request of its own. What the player has filled
+   * in stays, and the example beside it stays an example: this is not a change of the form.
+   */
+  const carryGame = useCallback(() => {
+    const next = chosenGame('belts');
+    if (next === undefined || next === gameIdRef.current || settled.current.has('belts')) return;
+    const opening = openings.current.belts;
+    ensureGame(next).then((game) => {
+      const { isChanged, hasOwnMachines } = formNow.current;
+      // Space Age has everything of the base game, but not the other way round.
+      if (openings.current.belts !== opening || (isChanged && (next === 'base' || hasOwnMachines))) return;
+      setGameId(next);
+      fitForm(game);
+      if (!isChanged) markForm();
+    }, () => undefined);
+  }, [ensureGame, fitForm, markForm]);
 
   useEffect(() => {
     const topic: SeoTopicId = siteKind !== 'belts' ? siteKind : gameId === 'space-age' ? 'space-age' : 'belts';
@@ -534,12 +564,14 @@ export function App({ generator, checker = generator, analyzer, improver, store,
         if (!keepsKind) setSiteKind(entry.kind);
         setOpened(true);
       } else if (entry.game === 'space-age') {
+        settled.current.add('belts');
         void changeGame('space-age').then(() => {
           markForm();
           setOpened(true);
         });
       } else {
         runExample();
+        carryGame();
       }
     };
     const id = resultIdFromSearch(window.location.search);
@@ -558,7 +590,7 @@ export function App({ generator, checker = generator, analyzer, improver, store,
       active = false;
       window.removeEventListener('hashchange', onHashChange);
     };
-  }, [changeGame, kindGenerator, markForm, openFromHash, openStored, runExample, store]);
+  }, [carryGame, changeGame, kindGenerator, markForm, openFromHash, openStored, runExample, store]);
 
   function generate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -587,6 +619,7 @@ export function App({ generator, checker = generator, analyzer, improver, store,
   /** The form from a FactorioLab link; like our own link, advanced-mode options open advanced mode. */
   const importForm = useCallback(({ form, game, surfaceId: linkedSurface }: ImportedLink) => {
     // A FactorioLab set with planets opens Space Age (the import has already loaded its data), the rest the base game.
+    settled.current.add('belts');
     setGameId(game);
     if (game === 'space-age') {
       setSurfaceId(linkedSurface ?? defaultSurfaceId);
@@ -606,6 +639,7 @@ export function App({ generator, checker = generator, analyzer, improver, store,
       const request = miningRequestFor(resultGame.catalog, mineSurface, itemId, target.ratePerSecond ?? 0, intent.options.beltTier);
       if (!request) return;
       openings.current.kind++;
+      settled.current.add('mining');
       window.history.replaceState(null, '', kindHash({ kind: 'mining', schema: miningEngine.schema, record: miningEngine.encode(request) }));
       setKindNotices([]);
       setSiteKind('mining');
@@ -654,10 +688,20 @@ export function App({ generator, checker = generator, analyzer, improver, store,
   const kindUi = kindModule.status === 'ready' ? kindModule.module.ui : undefined;
   const kindRequest = activeKind && kindRequests[activeKind];
   useEffect(() => {
-    if (!kindEngine) return;
-    setKindRequests((previous) => previous[kindEngine.id] === undefined
-      ? { ...previous, [kindEngine.id]: kindEngine.defaultRequest(catalog) } : previous);
-  }, [kindEngine]);
+    if (kindModule.status !== 'ready') return;
+    const { id, module } = kindModule;
+    setKindRequests((previous) => {
+      const request = previous[id] ?? module.engine.defaultRequest(catalog);
+      const next = settled.current.has(id) ? request : withChosenGame(module, request);
+      return next === previous[id] ? previous : { ...previous, [id]: next };
+    });
+  }, [kindModule]);
+  function changeKindRequest(next: unknown) {
+    if (!activeKind) return;
+    const game = kindEngine?.gameData?.(next);
+    if (game !== undefined && kindUi?.changeGameData && game !== kindEngine?.gameData?.(kindRequest)) rememberGame(activeKind, game);
+    setKindRequests((current) => ({ ...current, [activeKind]: next }));
+  }
   const kindState = kindGeneration.state.status !== 'idle' && kindGeneration.state.kind === activeKind
     ? kindGeneration.state : { status: 'idle' as const };
   // Blueprints, reports and names of a kind's result come from the data set of its request; Space Age is shown once its data is there.
@@ -686,10 +730,11 @@ export function App({ generator, checker = generator, analyzer, improver, store,
   /** The form on screen as a link hash, if a reload would lose it. */
   function changedForm(): string | undefined {
     if (activeKind) {
-      if (!kindEngine || kindRequest === undefined) return undefined;
+      if (kindModule.status !== 'ready' || !kindEngine || kindRequest === undefined) return undefined;
       const record = kindEngine.encode(kindRequest);
       // Before the first generation of a kind, a reload of its own page gives the default form, and of another page none.
-      const known = kindState.status !== 'idle' ? kindState.request : readPageEntry().kind === activeKind ? kindEngine.defaultRequest(catalog) : undefined;
+      const known = kindState.status !== 'idle' ? kindState.request : readPageEntry().kind === activeKind
+        ? withChosenGame(kindModule.module, kindEngine.defaultRequest(catalog)) : undefined;
       if (known !== undefined && JSON.stringify(kindEngine.encode(known)) === JSON.stringify(record)) return undefined;
       return encodeKindHash({ kind: activeKind, schema: kindEngine.schema, record }, versions);
     }
@@ -739,7 +784,9 @@ export function App({ generator, checker = generator, analyzer, improver, store,
     setSiteKind(target);
     // A link to a kind opens the site without a belt factory: the first switch to belts builds the default one. A saved
     // result stays, and a form that asks for something else waits for "Generate".
-    if (target === 'belts' && state.status === 'idle' && !stored && isInitialForm()) runExample();
+    if (target !== 'belts') return;
+    if (state.status === 'idle' && !stored && isInitialForm()) runExample();
+    carryGame();
   }
 
   /** Belt style in the form; a blueprint of another style (or none) is at once replaced by one of this style. */
@@ -784,6 +831,7 @@ export function App({ generator, checker = generator, analyzer, improver, store,
     if (!activeKind || !kindEngine || kindRequest === undefined || kindState.status === 'running') return;
     dropDraft();
     openings.current.kind++;
+    settled.current.add(activeKind);
     window.history.replaceState(null, '', kindHash({ kind: activeKind, schema: kindEngine.schema, record: kindEngine.encode(kindRequest) }));
     setKindNotices([]);
     kindGeneration.start(activeKind, kindRequest);
@@ -814,7 +862,7 @@ export function App({ generator, checker = generator, analyzer, improver, store,
               {kindSwitch}
               <KindParameters module={kindModule} request={kindRequest} advanced={mode === 'advanced'} running={kindState.status === 'running'}
                 next={kindChanged || kindResult?.kind !== 'success'}
-                onChange={(next) => setKindRequests((current) => ({ ...current, [activeKind]: next }))} onGenerate={generateKind} />
+                onChange={changeKindRequest} onGenerate={generateKind} />
             </section>
           </SiteModeContext.Provider>
           <GameDataProvider value={kindResultContext}>
@@ -855,7 +903,10 @@ export function App({ generator, checker = generator, analyzer, improver, store,
                   others={{ suppliedItems: supplied, ...(gameId === 'base' && { planner }) }}
                   before={<>
                     <GameDataSwitch value={gameId} surfaceId={surfaceId} {...(gameLoad && { load: gameLoad })}
-                      onChange={(next) => void changeGame(next)} onSurface={setSurfaceId} />
+                      onChange={(next) => {
+                        rememberGame('belts', next);
+                        void changeGame(next);
+                      }} onSurface={setSurfaceId} />
                     {cityBlocked && <p className="small muted" id={cityBlockedId}>{t('style.cityBaseOnly')}</p>}
                   </>}>
                   {mode === 'advanced' && (formGame.id === 'space-age' || supplied.length > 0) && <>

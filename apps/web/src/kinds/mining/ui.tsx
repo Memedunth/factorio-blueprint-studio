@@ -165,4 +165,4 @@ function MiningForm({ value, onChange, advanced }: KindFormProps<MiningRequest>)
   );
 }
 
-export const miningUi: FactoryKindUi<MiningRequest> = { id: 'mining', Form: MiningForm, messages };
+export const miningUi: FactoryKindUi<MiningRequest> = { id: 'mining', Form: MiningForm, messages, changeGameData: changeGame };

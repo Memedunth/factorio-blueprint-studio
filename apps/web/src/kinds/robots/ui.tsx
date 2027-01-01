@@ -205,5 +205,7 @@ function RobotsForm({ value, onChange, advanced }: KindFormProps<RobotsRequest>)
 export const robotsKindUi: FactoryKindUi<RobotsRequest> = {
   id: 'robots',
   Form: RobotsForm,
-  messages: robotsMessages
+  messages: robotsMessages,
+  isBeyondAnalysis: true,
+  changeGameData: changeGame
 };

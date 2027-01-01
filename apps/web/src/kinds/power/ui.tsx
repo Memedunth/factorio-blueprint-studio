@@ -102,4 +102,4 @@ function PowerForm({ value, onChange, advanced }: KindFormProps<PowerRequest>) {
   );
 }
 
-export const powerUi: FactoryKindUi<PowerRequest> = { id: 'power', Form: PowerForm, messages };
+export const powerUi: FactoryKindUi<PowerRequest> = { id: 'power', Form: PowerForm, messages, changeGameData: changeGame };
