@@ -69,7 +69,7 @@ function MallForm({ value, onChange, advanced }: KindFormProps<MallRequest>) {
     <fieldset className="kind-form">
       <legend className="visually-hidden">{kt('title')}</legend>
       <ResearchLevel packs={sciencePacks} onChange={(packs) => onChange(withOptional(value, 'sciencePacks', packs))} />
-      <div className="mall-presets" role="group" aria-label={kt('form.presets')}>
+      <div className="button-choice" role="group" aria-label={kt('form.presets')}>
         {openPresets(sciencePacks).map((preset) => {
           const items = presetItems(preset);
           return (

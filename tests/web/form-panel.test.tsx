@@ -175,6 +175,10 @@ describe('closed rows of the form', () => {
     expect(value()).toBe('packs: 2');
     fireEvent.click(screen.getByRole('checkbox', { name: 'Everything researched' }));
     expect(value()).toBe('all');
+    fireEvent.click(screen.getByRole('button', { name: 'Up to blue' }));
+    expect(value()).toBe('packs: 3');
+    expect(screen.getByRole('button', { name: 'Up to blue' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Up to green' }).getAttribute('aria-pressed')).toBe('false');
     await blueprint();
   }, timeout);
 

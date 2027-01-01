@@ -12,12 +12,25 @@ Engine version 0.1.0: the same blueprints as before.
 
 ### Added
 
+- **Mall**, a new kind of factory: one machine per building item around a belt of raw materials, each with its own chest and a
+  limit in stacks. Calculated, not measured in the game yet.
+- The form keeps its last state over a reload, and one click sets the research level up to red, green or blue science.
+- **Map**: undo and redo, zoom with two fingers, and the whole view from the keyboard. The drawing of a blueprint has the same zoom
+  and keys, and a tap shows a building.
+- Shortcuts: Ctrl+Enter generates, Ctrl+C copies the blueprint when no text is selected.
+- The list of materials as a CSV file.
+- A label on blueprints that were measured in the game, and a link that reports one that does not work there.
+- A page that crashes says so and offers ways out instead of staying empty.
+- **Command line and library**: modules, beacons, research, supplied items and the other options of the site's form, and an MCP
+  server (`factorio-blueprint-studio mcp`) for AI assistants.
 - Pages in English and Ukrainian that search engines can read, with a sitemap.
 
 ### Changed
 
 - The site is published only after all checks of a commit have passed. The checks now compare every Rust core that the site uses
   with its TypeScript reference.
+- Library: `decodeBlueprint` throws a `BlueprintError` for a damaged string, and a request with `machines` takes machines in the
+  order of the site's form, so it can give another blueprint than 0.1.0.
 - The tests lock 15 complete blueprints to the engine version: if one of them changes, the version has to change too.
 
 ## 0.1.0 (2026-12-30)

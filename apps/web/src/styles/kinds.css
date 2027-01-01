@@ -33,7 +33,7 @@
 /* The last of an odd number of speed positions takes the whole row. */
 .kind-form .two-rows label:last-child:nth-child(odd) { grid-column: 1 / -1; }
 /* Mall: lists by stage, and an item with its limit on the right and the reason under it. */
-.mall-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.button-choice { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
 .mall-groups { display: grid; grid-template-columns: minmax(0, 1fr); }
 .mall-item { display: grid; grid-template-columns: minmax(0, 1fr) 60px; align-items: center; gap: 0 8px; min-height: 32px; }
 .mall-item > small { grid-column: 1 / -1; padding: 0 0 6px 26px; }
