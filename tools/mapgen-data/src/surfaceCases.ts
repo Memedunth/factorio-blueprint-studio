@@ -31,5 +31,7 @@ export interface RecordedSurface {
   tiles: number[][];
   resources: Array<[name: string, x: number, y: number, amount: number]>;
   cliffs: Array<[orientation: string, x: number, y: number]>;
+  /** Dry tiles on which a cliff leaves no room for a belt, counted row by row. */
+  blocked: number[];
 }
 export interface RecordedSurfaces { version: string; cases: RecordedSurface[]; fatal?: string }

@@ -60,6 +60,27 @@ describe('map generator against surfaces recorded in Factorio 2.1.28', () => {
     expect(missing.length).toBeLessThanOrEqual(2);
   });
 
+  it('knows the tiles on which a cliff leaves no room for a building', () => {
+    const area = recorded.cases.find(({ blocked }) => blocked.length)!;
+    const surface = new MapSurface(current, { seed: area.seed, planet: area.planet });
+    const [x0, y0, x1, y1] = area.area;
+    const [cols, rows] = [x1 - x0, y1 - y0];
+    const { cliff, cliffFoot, tile } = surface.sample(x0, y0, cols, rows, 1, { cliffs: true });
+    const game = new Set(area.blocked);
+    const free = [...game].filter((at) => !cliffFoot[at]);
+    const own = Array.from(cliffFoot.keys()).filter((at) => cliffFoot[at] && !surface.tiles[tile[at]!]!.water);
+    expect(game.size).toBeGreaterThan(500);
+    // One piece of a cliff ends elsewhere in the game (see `missing` above), and with it a few tiles at its foot.
+    expect(free.length).toBeLessThanOrEqual(game.size / 50);
+    expect(own.filter((at) => !game.has(at)).length).toBeLessThanOrEqual(game.size / 50);
+    // The line that the map draws is thinner: buildings planned by it did not fit.
+    expect([...game].filter((at) => !cliff[at]).length).toBeGreaterThan(game.size / 10);
+
+    // A cliff outside the rectangle reaches into it.
+    const inner = surface.sample(x0 + 33, y0 + 17, 60, 50, 1, { cliffs: true }).cliffFoot;
+    expect([...inner]).toEqual(Array.from(inner.keys(), (at) => cliffFoot[(17 + Math.floor(at / 60)) * cols + 33 + at % 60]));
+  });
+
   it('keeps the 2.0 rules apart: the starting ore moved in 2.1', () => {
     const area = recorded.cases[0]!;
     const old = oreOf(new MapSurface(load('2.0'), { seed: area.seed, planet: area.planet }), area.area);

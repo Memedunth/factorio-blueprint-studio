@@ -1,4 +1,4 @@
--- Real game surfaces to check `@fbs/mapgen`: tiles, ore with amounts and cliffs of an area by seed.
+-- Real game surfaces to check `@fbs/mapgen`: tiles, ore with amounts, cliffs and the tiles they block, of an area by seed.
 -- Job: `cases` = { { id, planet, seed, area = {x0, y0, x1, y1} } }; `seed` is already the surface's own seed.
 local job = require("job")
 local stand = require("stand")
@@ -37,7 +37,19 @@ local function record(case)
   for _, e in ipairs(surface.find_entities_filtered { area = area, type = "cliff" }) do
     cliffs[#cliffs + 1] = { e.cliff_orientation, e.position.x, e.position.y }
   end
-  return { id = case.id, planet = case.planet, seed = case.seed, area = case.area, tileNames = names, tiles = rows, resources = resources, cliffs = cliffs }
+  -- Where no belt can stand on dry ground: with the trees, rocks and enemies gone only the cliffs are left in the way.
+  local around = { { x0 - 8, y0 - 8 }, { x1 + 8, y1 + 8 } }
+  for _, e in ipairs(surface.find_entities_filtered { area = around, type = { "tree", "simple-entity", "unit-spawner", "turret", "unit" } }) do e.destroy() end
+  local blocked = {}
+  for y = y0, y1 - 1 do
+    for x = x0, x1 - 1 do
+      if not surface.get_tile(x, y).collides_with("player")
+        and not surface.can_place_entity { name = "transport-belt", position = { x + 0.5, y + 0.5 }, force = "player" } then
+        blocked[#blocked + 1] = (y - y0) * (x1 - x0) + x - x0
+      end
+    end
+  end
+  return { id = case.id, planet = case.planet, seed = case.seed, area = case.area, tileNames = names, tiles = rows, resources = resources, cliffs = cliffs, blocked = blocked }
 end
 
 stand.run(job.outputFile, function()

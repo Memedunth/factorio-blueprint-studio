@@ -23,7 +23,7 @@ if (!existsSync(files.resultFile)) throw new Error(`No result (exit ${outcome.ex
 const { fatal, version, cases } = JSON.parse(readFileSync(files.resultFile, 'utf8')) as RecordedSurfaces;
 if (fatal) throw new Error(fatal);
 // An empty Lua table becomes `{}`, not `[]`.
-for (const area of cases) for (const key of ['resources', 'cliffs'] as const) if (!Array.isArray(area[key])) area[key] = [];
+for (const area of cases) for (const key of ['resources', 'cliffs', 'blocked'] as const) if (!Array.isArray(area[key])) area[key] = [];
 const target = planets ? path.join(toolDir, '.work', 'planets.json.gz') : path.resolve(toolDir, '../../tests/fixtures/mapgen-nauvis.json.gz');
 writeFileSync(target, gzipSync(JSON.stringify({ version, cases }), { level: 9 }));
 console.log(`${target}: Factorio ${version}, ${cases.length} areas, ${Math.round(outcome.wallMs)} ms`);

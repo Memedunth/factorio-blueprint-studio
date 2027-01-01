@@ -49,7 +49,7 @@ export const groundIn = (surface: MapSurface, { x, y, width, height }: Omit<MapA
 export function terrainBits(surface: MapSurface, grid: SampleGrid): Uint8Array {
   return Uint8Array.from(grid.tile, (tile, i) => {
     const resource = grid.resource[i] ? surface.resources[grid.resource[i]! - 1] : undefined;
-    return (surface.tiles[tile]!.water ? SITE_TERRAIN.wet : 0) | (grid.cliff[i] ? SITE_TERRAIN.cliff : 0)
+    return (surface.tiles[tile]!.water ? SITE_TERRAIN.wet : 0) | (grid.cliffFoot[i] ? SITE_TERRAIN.cliff : 0)
       | (grid.trees[i]! >= forest ? SITE_TERRAIN.trees : 0) | (resource ? resource.wells ? SITE_TERRAIN.well : SITE_TERRAIN.ore : 0);
   });
 }

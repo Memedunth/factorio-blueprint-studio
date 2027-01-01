@@ -24,7 +24,8 @@ The map formulas and numbers in `data/` belong to Wube Software: MIT does not co
 
 `npm run mapgen:surfaces` records areas from the game into `tests/fixtures/mapgen-nauvis.json.gz`, and
 `tests/invariants/mapgen.test.ts` compares the generator with them. On Nauvis all ore matches, including amounts;
-0.1–0.7 % of tiles (grass, sand) and up to 5 water tiles per 256 × 320 area differ.
+0.1–0.7 % of tiles (grass, sand) and up to 5 water tiles per 256 × 320 area differ. Of 161 oil wells in 12 maps, 6 are missing in the game,
+most of them at a shore. Of 8,806 tiles on which a cliff leaves no room for a building, `cliffFoot` misses 11 and adds 34.
 
 `npm run mapgen:surfaces -- planets` compares other planets. Known differences: some of the stone on Gleba, some of the
 scrap on Fulgora and some of the wells on Aquilo.
