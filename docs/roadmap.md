@@ -30,7 +30,7 @@ What works, what comes next and what is known to be broken. Measurements are in 
   main bus is the next step.
 - **Malls.** Run the prepared scenario on the in-game stand. Then the items that need a fluid or more than four materials, *Space
   Age* items, and a mall fed by robots.
-- **Gleba main buses.** 170 of 196 items build, but some of them stop in the game (see "Known defects").
+- **Gleba main buses.** About 170 of 196 items build, but some of them stop in the game (see "Known defects").
 - **Large factories.** Eight very large ones stay at 87 to 97 % of their rate without a warning; the cause is not known yet.
 - **Balancers.** Run the prepared scenarios on the in-game stand. Full throughput for every set of belts is missing for 29 of
   63 sizes, most of them with 3, 5, 6 or 7 outputs; the designs 6 → 5, 7 → 5 and 8 → 5 take too much room;
