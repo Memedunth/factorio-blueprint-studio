@@ -58,6 +58,15 @@ export function DrawingLegend({ blueprint, graphics }: { blueprint: SpatialBluep
     return [...present].sort();
   }, [blueprint]);
 
+  /** A pasted blueprint may hold buildings of mods. */
+  const categoryOf = (prototypeId: string) => {
+    try {
+      return catalog.getEntity(prototypeId).category;
+    } catch {
+      return 'unknown';
+    }
+  };
+
   return (
     <ul className="legend" aria-label={t('drawing.legend')}>
       {tiles.map(({ prototypeId, count }) => (
@@ -73,7 +82,7 @@ export function DrawingLegend({ blueprint, graphics }: { blueprint: SpatialBluep
         return (
           <li key={role ? `${prototypeId}|${role}` : prototypeId} title={role ? t(`role.${role}.hint`) : prototypeId}>
             <GameIcon graphics={graphics} size={24} rect={graphics?.manifest.entities[prototypeId]?.icon ?? graphics?.manifest.icons[railway === 'rail' ? 'rail' : prototypeId]}
-              color={railway ? railwayColor(railway) : schematicColor({ prototypeId, category: catalog.getEntity(prototypeId).category })} />
+              color={railway ? railwayColor(railway) : schematicColor({ prototypeId, category: categoryOf(prototypeId) })} />
             {t('drawing.legendCount', { name, count: number(count) })}
           </li>
         );

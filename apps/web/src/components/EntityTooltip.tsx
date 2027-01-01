@@ -12,7 +12,7 @@ import { GameIcon } from './GameIcon';
  * Tooltip over the entity under the cursor: name, recipe, direction, modules and settings. A Space Age service building
  * (`role`) is named after what it does and has an explanation.
  */
-export function EntityTooltip({ hover, lanes, role }: { hover: EntityHover; lanes?: LaneTileInfo; role?: EntityRole }) {
+export function EntityTooltip({ hover, lanes, role, note }: { hover: EntityHover; lanes?: LaneTileInfo; role?: EntityRole; note?: string }) {
   const { t, entity: entityName, item, recipe, number, percent } = useI18n();
   const { graphics } = useGameAssets();
   const { entity, x, y } = hover;
@@ -83,6 +83,7 @@ export function EntityTooltip({ hover, lanes, role }: { hover: EntityHover; lane
         <GameIcon graphics={graphics} rect={graphics?.manifest.entities[entity.prototypeId]?.icon} size={22} />
         <strong>{role ? t(`role.${role}`, { name: entityName(entity.prototypeId) }) : entityName(entity.prototypeId)}</strong>
       </div>
+      {note && <p className="tooltip-note">{note}</p>}
       {role && <p className="tooltip-note">{t(`role.${role}.hint`)}</p>}
       <dl>
         {rows.map(([label, value]) => (

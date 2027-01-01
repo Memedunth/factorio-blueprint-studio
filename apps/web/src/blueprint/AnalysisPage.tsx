@@ -1,0 +1,228 @@
+import type { AnalysisDoubt, BaseAnswer, BaseOutput, BlueprintAnalysis, Bottleneck, SiteBlueprint } from '@fbs/engine';
+import { encodeBlueprintJson, readSiteBlueprints } from '@fbs/engine';
+import type { ValidationIssue } from '@fbs/ir';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
+import { WorkerAnalyzer } from '../analysis/workerAnalyzer';
+import { GameDataProvider } from '../catalog/GameDataContext';
+import { baseGameData, loadGameData } from '../catalog/gameData';
+import type { GameData } from '../catalog/gameData';
+import { Drawing } from '../components/Drawing';
+import type { DrawingFocus } from '../components/drawingTypes';
+import { legendEntries } from '../components/DrawingLegend';
+import { Fold } from '../components/Fold';
+import { MaterialsReport } from '../components/MaterialsReport';
+import { FlowStrip, StatusLine } from '../components/ResultParts';
+import { SiteHeader } from '../components/SiteHeader';
+import { tabKeys } from '../components/tabKeys';
+import type { MessageKey } from '../i18n/messages';
+import { useI18n } from '../i18n/I18nProvider';
+import { InputList, machineKeys, placeLine, useAmounts } from '../map/BaseSummary';
+import { siteResolver } from '../map/MapCanvas';
+import { PasteBlueprint } from '../map/PasteBlueprint';
+import { PlaceOnMap } from '../map/PlaceOnMap';
+import { applyPageMeta } from '../seo/pageEntry';
+import '../styles/analysis.css';
+import type { Answers } from './blueprintReader';
+import { MachinesReport } from './MachinesReport';
+import { createAnalysisWorker, useBlueprintAnalysis } from './useBlueprintAnalysis';
+
+const tabs = ['drawing', 'machines', 'materials'] as const;
+type Tab = typeof tabs[number];
+const noAnswers: Answers = {};
+const lanesWorker = new WorkerAnalyzer(() => new Worker(new URL('../analysis/analysis.worker.ts', import.meta.url), { type: 'module' }));
+
+/** Doubts that touch the rates themselves. */
+const roughKinds: ReadonlySet<AnalysisDoubt['kind']> = new Set(['mixed', 'recyclers', 'unsettled', 'uncertain']);
+
+const outputKeys: Readonly<Record<BaseOutput['kind'], MessageKey>> = {
+  belt: 'map.input.belt', chest: 'map.input.chest', train: 'map.input.train', robots: 'map.input.robots', fluid: 'map.input.fluid', machine: 'analysis.output.machine'
+};
+
+/** Sums of an item over all places where it enters or leaves. */
+function sumAmounts(places: ReadonlyArray<{ readonly amounts: ReadonlyArray<{ readonly itemId: string; readonly ratePerSecond: number }> }>) {
+  const all = new Map<string, number>();
+  for (const { amounts } of places) for (const { itemId, ratePerSecond } of amounts) all.set(itemId, (all.get(itemId) ?? 0) + ratePerSecond);
+  return [...all].map(([itemId, ratePerSecond]) => ({ itemId, ratePerSecond })).filter(({ ratePerSecond }) => ratePerSecond > 0)
+    .sort((a, b) => b.ratePerSecond - a.ratePerSecond || (a.itemId < b.itemId ? -1 : 1));
+}
+
+/** The "Analysis" page: what a blueprint made by anybody gives, what it needs and where it is stuck. A separate lazy chunk. */
+export default function AnalysisPage({ createWorker = createAnalysisWorker }: { createWorker?: () => Worker }) {
+  const { t, locale } = useI18n();
+  const [game, setGame] = useState<GameData>();
+  const [loadFailure, setLoadFailure] = useState<string>();
+  const [picked, setPicked] = useState<SiteBlueprint>();
+  const [answers, setAnswers] = useState<Answers>(noAnswers);
+  const { analysis, isReading, failure } = useBlueprintAnalysis(picked?.blueprint, answers, createWorker);
+
+  useEffect(() => {
+    applyPageMeta('analysis', locale);
+  }, [locale]);
+
+  useEffect(() => {
+    let live = true;
+    loadGameData('space-age').then((loaded) => live && setGame(loaded), (error: unknown) => live && setLoadFailure(String(error)));
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  const pick = (blueprint: SiteBlueprint) => {
+    setAnswers(noAnswers);
+    setPicked(blueprint);
+  };
+  const answerInputs = (ids: readonly string[], answer: BaseAnswer | undefined) => setAnswers((before) => {
+    const next = Object.fromEntries(Object.entries(before).filter(([id]) => !ids.includes(id)));
+    if (answer) for (const id of ids) next[id] = answer;
+    return next;
+  });
+  const showExample = () => void import('./exampleBlueprint').then(({ exampleBlueprint }) => {
+    const [example] = readSiteBlueprints(exampleBlueprint);
+    if (example) pick({ ...example, label: t('analysis.exampleName') });
+  });
+  const paste = (
+    <section className="fields" aria-labelledby="analysis-heading">
+      <h2 id="analysis-heading">{t('analysis.heading')}</h2>
+      <p className="small muted">{t('analysis.hint')}</p>
+      <PasteBlueprint label={t('analysis.paste')} action={t('analysis.read')} onPick={pick} />
+      {!picked && <button type="button" className="link-button" onClick={showExample}>{t('analysis.example')}</button>}
+      {loadFailure && <p className="error-text" role="alert">{t('game.loadFailed', { message: loadFailure })}</p>}
+      {failure && <p className="error-text" role="alert">{t('analysis.failed', { message: failure })}</p>}
+      {(isReading || (picked && !game && !loadFailure)) && <p className="small muted" role="status">{t('analysis.reading')}</p>}
+    </section>
+  );
+
+  return (
+    <main className="is-analysis">
+      <SiteHeader page="analysis" />
+      {picked && analysis && game
+        ? <AnalysisView key={analysis.spatial.id} picked={picked} analysis={analysis} game={game} paste={paste} isReading={isReading} onAnswer={answerInputs} />
+        : <div className="workspace">
+          <div className="parameters">{paste}</div>
+          <div className="result"><div className="analysis-empty">{!isReading && <p className="muted">{t('analysis.empty')}</p>}</div></div>
+        </div>}
+    </main>
+  );
+}
+
+function AnalysisView({ picked, analysis, game, paste, isReading, onAnswer }: {
+  picked: SiteBlueprint;
+  analysis: BlueprintAnalysis;
+  game: GameData;
+  paste: ReactNode;
+  isReading: boolean;
+  onAnswer: (ids: readonly string[], answer: BaseAnswer | undefined) => void;
+}) {
+  const { t, item, number, fixed, percent } = useI18n();
+  const amounts = useAmounts(game.catalog);
+  const [tab, setTab] = useState<Tab>('drawing');
+  const [focus, setFocus] = useState<DrawingFocus>();
+  const tabList = useRef<HTMLDivElement>(null);
+  const { spatial, unknown, reading, power, doubts, guessed, bottlenecks, machines } = analysis;
+  const label = picked.label || t('map.unnamed');
+
+  // A blueprint of the base game costs what it costs there, even though it was read with the larger data set.
+  const isBase = useMemo(() => !unknown.size && spatial.entities.every(({ prototypeId, recipeId }) => {
+    try {
+      baseGameData.catalog.getEntity(prototypeId);
+      return !recipeId || baseGameData.isKnownId(recipeId);
+    } catch {
+      return false;
+    }
+  }), [spatial, unknown]);
+  const context = useMemo(() => ({ game: isBase ? baseGameData : game }), [isBase, game]);
+  const resolve = useMemo(() => siteResolver(game.catalog), [game]);
+  const issues = useMemo((): ValidationIssue[] => {
+    const entityIds = reading.places.flatMap((place) => (place.kind === 'machine' && place.state !== 'works' && place.state !== 'waits' ? [place.entityId] : []));
+    return entityIds.length ? [{ code: 'STARVING', severity: 'warning', message: '', entityIds }] : [];
+  }, [reading]);
+  const notes = useMemo(() => new Map(reading.places.map((place) => [place.entityId, [
+    ...(place.kind === 'machine' ? [`${t(machineKeys[place.state])} · ${percent(Math.round(place.work * 100) / 100)}`] : []), placeLine(place, amounts.text)
+  ].filter(Boolean).join(' · ')])), [reading, amounts, t, percent]);
+  // A guess is not an answer of the player: there is nothing to forget.
+  const inputs = useMemo(() => reading.inputs.map((input) => (guessed.includes(input.id) ? { ...input, status: 'derived' as const } : input)), [reading, guessed]);
+  const track = useMemo(() => legendEntries({ ...spatial, entities: [] }), [spatial]);
+
+  const show = (target: DrawingFocus['target']) => {
+    setTab('drawing');
+    setFocus((before) => ({ layoutId: spatial.id, target, seq: (before?.seq ?? 0) + 1 }));
+  };
+  const strip = (places: Parameters<typeof sumAmounts>[0]) => sumAmounts(places)
+    .map(({ itemId, ratePerSecond }) => ({ itemId, rate: `${amounts.rate(ratePerSecond)} ${amounts.unit(itemId)}` }));
+  const products = sumAmounts(reading.outputs);
+  const isRough = doubts.some(({ kind }) => roughKinds.has(kind));
+  const title = products.length ? t(isRough ? 'analysis.makesRough' : 'analysis.makesLine', { items: products.slice(0, 3).map(amounts.text).join(' · ') })
+    : t(machines.length ? 'analysis.makesNothing' : 'analysis.noMachines');
+  const reason = ({ kind, itemId, entityIds, productIds }: Bottleneck) => {
+    const own = kind === 'machines' && productIds.includes(itemId);
+    const key = own ? 'analysis.bottleneck.machinesOwn' as const : `analysis.bottleneck.${kind}` as const;
+    return t(key, { products: productIds.map(item).join(', '), item: item(itemId), count: number(entityIds.length) });
+  };
+
+  return (
+    <div className="workspace">
+      <div className="parameters">
+        {paste}
+        <section className="fields more" aria-labelledby="analysis-result-heading">
+          <h2 id="analysis-result-heading">{label}</h2>
+          <p className="small muted">{t('map.baseFacts', { width: number(spatial.width), height: number(spatial.height), count: number(picked.blueprint.entities?.length ?? 0) })}</p>
+          {issues.length > 0 && <p className="small warning-text">{t('analysis.framed', { count: number(issues[0]!.entityIds!.length) })}</p>}
+          <InputList title={t('analysis.inputs')} reading={{ inputs }} guessed={new Set(guessed)} amounts={amounts} onAnswer={onAnswer}
+            onShow={({ tx, ty }) => show({ tile: { tx, ty } })} />
+          {reading.outputs.length > 0 && <Fold name={t('analysis.outputs')} value={number(reading.outputs.length)}>
+            <ul className="map-inputs">{reading.outputs.map((output) => (
+              <li key={output.id} className="map-input-head">
+                <button type="button" className="link-button" title={t('analysis.show')} onClick={() => show({ tile: { tx: output.tx, ty: output.ty } })}>{t(outputKeys[output.kind])}</button>
+                <span>{output.amounts.map(amounts.text).join(' · ')}</span>
+              </li>
+            ))}</ul>
+          </Fold>}
+          <Fold name={t('analysis.accuracy')} value={doubts.length ? <span className="warning-text">{t('analysis.doubtCount', { count: number(doubts.length) })}</span> : undefined}
+            {...(doubts.length && { open: true })}>
+            <ul className="issues small">{doubts.map(({ kind, count }) => (
+              <li key={kind} className="warning-text">{t(`analysis.doubt.${kind}`, { count: number(count), names: [...unknown.keys()].slice(0, 4).join(', ') })}</li>
+            ))}</ul>
+            <p className="small muted">{t('analysis.accuracyNote')}</p>
+          </Fold>
+        </section>
+      </div>
+
+      <GameDataProvider value={context}>
+        <div className="result" aria-busy={isReading}>
+          <section className="workbench" aria-label={t('workbench.label')}>
+            <div className="workspace-tabs" role="tablist" aria-label={t('tabs.label')} ref={tabList}>
+              {tabs.map((id) => (
+                <button key={id} id={`tab-${id}`} type="button" role="tab" aria-selected={tab === id} aria-controls={`analysis-${id}`} tabIndex={tab === id ? 0 : -1}
+                  onClick={() => setTab(id)} onKeyDown={tabKeys(tabs, tab, setTab)}>{t(`analysis.tab.${id}`)}</button>
+              ))}
+            </div>
+            <div id="analysis-drawing" role="tabpanel" aria-labelledby="tab-drawing" hidden={tab !== 'drawing'}>
+              {tab === 'drawing' && <Drawing blueprint={spatial} issues={issues} compact name={label} caption={[label]} analyzer={lanesWorker}
+                resolveEntity={resolve} noteOf={(id) => notes.get(id)} {...(focus && { focus })} />}
+            </div>
+            <div id="analysis-machines" className="analysis-panel" role="tabpanel" aria-labelledby="tab-machines" hidden={tab !== 'machines'}>
+              {tab === 'machines' && <div className="reports"><MachinesReport analysis={analysis} amounts={amounts} onShow={(entityIds) => show({ entityIds })} /></div>}
+            </div>
+            <div id="analysis-materials" className="analysis-panel" role="tabpanel" aria-labelledby="tab-materials" hidden={tab !== 'materials'}>
+              {tab === 'materials' && <div className="reports">
+                <dl className="stats">
+                  <div><dt>{t('analysis.size')}</dt><dd>{t('drawing.size', { width: number(spatial.width), height: number(spatial.height) })}</dd></div>
+                  <div><dt>{t('analysis.power')}</dt><dd>{t('metrics.megawatts', { value: fixed(power.needsMW, 2) })}</dd></div>
+                  {power.givesMW > 0 && <div><dt>{t('analysis.powerGiven')}</dt><dd>{t('metrics.megawatts', { value: fixed(power.givesMW, 2) })}</dd></div>}
+                  {track.map(({ prototypeId, count }) => <div key={prototypeId}><dt>{item(prototypeId)}</dt><dd>{number(count)}</dd></div>)}
+                </dl>
+                <MaterialsReport layouts={[spatial]} active={spatial} singleDrawing />
+              </div>}
+            </div>
+          </section>
+          <FlowStrip bring={strip(reading.inputs)} get={strip(reading.outputs)} />
+          <div className="result-bar">
+            <StatusLine {...(isRough && { tone: 'warning' as const })} title={title}>{bottlenecks.slice(0, 2).map((entry) => <p key={entry.productIds.join()} className="small muted">{reason(entry)}</p>)}</StatusLine>
+            <PlaceOnMap text={() => encodeBlueprintJson({ blueprint: picked.blueprint })} pages={[{ ...spatial, label }]} />
+          </div>
+        </div>
+      </GameDataProvider>
+    </div>
+  );
+}

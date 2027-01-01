@@ -305,4 +305,10 @@ progress::-moz-progress-bar { background: var(--text); }
   select, input[type="number"], input[type="text"], input[type="url"], textarea { font-size: 16px; }
   .mode-switch label, .check-option, .link-button { min-height: 44px; }
 }
+/* Three pages, graphics and language on the narrowest phones. */
+@media (max-width: 389px) {
+  .topbar { gap: 0; padding: 0 2px 0 6px; }
+  .site-nav { gap: 0; }
+  .site-nav > *, .topbar .quiet { padding: 0 6px; }
+}
 @media (prefers-reduced-motion: reduce) { * { transition-duration: .01ms !important; } }

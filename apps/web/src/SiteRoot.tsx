@@ -2,17 +2,26 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { SiteFooter } from './components/SiteFooter';
 import { useI18n } from './i18n/I18nProvider';
-import { isMapRoute } from './map/mapRoute';
+import { isAnalysisPath, isAnalysisSearch } from './blueprint/analysisRoute';
+import { isMapPath, isMapSearch } from './map/mapRoute';
 import { readPageEntry } from './seo/pageEntry';
 
 /** Seed map: the map generator and its data are loaded only here. */
 const MapPage = lazy(() => import('./map/MapPage'));
+/** Analysis of a pasted blueprint, with its own Worker. */
+const AnalysisPage = lazy(() => import('./blueprint/AnalysisPage'));
 
-const pageOf = (pathname: string, search: string) =>
-  isMapRoute(pathname, search) || readPageEntry().page === 'map' ? 'map' : 'app';
+/** The query says more than the path: `/analysis/?map=7` is a link to the map. */
+function pageOf(pathname: string, search: string): 'app' | 'map' | 'analysis' {
+  if (isMapSearch(search)) return 'map';
+  if (isAnalysisSearch(search)) return 'analysis';
+  if (isMapPath(pathname)) return 'map';
+  if (isAnalysisPath(pathname)) return 'analysis';
+  return readPageEntry().page ?? 'app';
+}
 
 /**
- * Page selection by address: `?map=…` or `/map/` is the map, otherwise the main page (`app`) with its `?r=<ID>` and `#…`.
+ * Page selection by address: `?map=…` or `/map/` is the map, `?analysis=` or `/analysis/` the analysis, otherwise the main page (`app`) with its `?r=<ID>` and `#…`.
  * Moving between them is an ordinary link, so a direct address and static hosting work the same way.
  */
 export function SiteRoot({ app }: { app: ReactNode }) {
@@ -28,8 +37,8 @@ export function SiteRoot({ app }: { app: ReactNode }) {
   return (
     <>
       {page === 'app' ? app : (
-        <Suspense fallback={<p className="page-loading" role="status">{t('map.loading')}</p>}>
-          <MapPage />
+        <Suspense fallback={<p className="page-loading" role="status">{t(page === 'map' ? 'map.loading' : 'analysis.loading')}</p>}>
+          {page === 'map' ? <MapPage /> : <AnalysisPage />}
         </Suspense>
       )}
       <SiteFooter />

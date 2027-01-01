@@ -15,7 +15,7 @@ function createSurface(width: number, height: number): OffscreenCanvas | HTMLCan
 }
 
 /** The same as on the rest of the site, and what the catalog does not know by footprint from the table of all game buildings. */
-function siteResolver(catalog: IGameDataCatalog) {
+export function siteResolver(catalog: IGameDataCatalog) {
   const known = entityResolver(catalog);
   return (id: string, dir: CardinalDir): EntityStyle => {
     try {

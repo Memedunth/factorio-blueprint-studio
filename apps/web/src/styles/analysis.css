@@ -1,0 +1,32 @@
+/* Analysis of a pasted blueprint (`?analysis=`): the grid, tabs and reports of the generator */
+.is-analysis .parameters { padding-bottom: 16px; }
+.is-analysis .fields { overflow-wrap: anywhere; }
+.is-analysis .fields > *, .is-analysis .fold-body > * { min-width: 0; }
+.is-analysis .workbench > [role="tabpanel"] > .drawing { height: 100%; }
+.analysis-empty { flex: 1; display: grid; place-items: center; min-height: 240px; padding: 24px; background: var(--ground); text-align: center; }
+.analysis-empty p { max-width: 420px; }
+.analysis-panel { overflow-y: auto; overscroll-behavior-y: contain; }
+/* Many items in a row must not push the table off the page: it scrolls by itself. */
+.analysis-table { overflow-x: auto; }
+.analysis-table th, .analysis-table td { vertical-align: top; }
+.analysis-table td > span { display: block; }
+.analysis-table th:nth-child(5), .analysis-table td:nth-child(5) { text-align: left; }
+.analysis-load { min-width: 72px; }
+.analysis-totals { max-width: 720px; }
+.is-analysis .stats { max-width: 420px; }
+
+@media (max-width: 860px) {
+  .is-analysis .result { margin-top: 8px; }
+  .analysis-empty { min-height: 120px; margin: 0 16px; }
+  /* A row becomes a card: five columns do not fit, and the state is the point of the table. */
+  .analysis-table thead { display: none; }
+  .analysis-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .analysis-table :is(th, td) { padding: 0; border: 0; text-align: left; }
+  .analysis-table td:nth-child(2) { grid-area: 2 / 1; color: var(--muted); }
+  .analysis-table td:nth-child(3) { grid-area: 1 / 2; text-align: right; }
+  .analysis-table td:nth-child(4) { grid-area: 2 / 2; text-align: right; }
+  .analysis-table td:nth-child(5) { grid-column: 1 / -1; }
+  .analysis-table .issue-link { min-height: 28px; }
+  /* The button of this page is not the last step, so it does not take the fixed bar. */
+  .is-analysis .result-bar > .secondary { align-self: stretch; }
+}

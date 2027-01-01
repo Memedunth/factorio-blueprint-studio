@@ -4,11 +4,11 @@ import type { Locale } from '../i18n/locale';
 import { factoryKindIds } from '../kinds/contract';
 import type { FactoryKindId } from '../kinds/contract';
 
-export type SeoTopicId = 'belts' | FactoryKindId | 'space-age' | 'map';
+export type SeoTopicId = 'belts' | FactoryKindId | 'space-age' | 'map' | 'analysis';
 
 export interface PageEntry {
   readonly locale?: Locale;
-  readonly page?: 'map';
+  readonly page?: 'map' | 'analysis';
   readonly kind?: FactoryKindId;
   readonly game?: GameDataId;
 }
@@ -102,6 +102,16 @@ export const PAGE_META: Readonly<Record<SeoTopicId, Readonly<Record<'en' | 'uk',
       title: 'Перегляд карти Factorio по сіду онлайн — планувальник бази | Factorio Blueprint Studio',
       description: 'Переглядайте карти Factorio 2.0 та Space Age по сіду онлайн для Наувісу, Вулкану, Гліби, Фульгори й Аквіло, вставляйте свою базу та розміщуйте нові блоки поруч.'
     }
+  },
+  analysis: {
+    en: {
+      title: 'Factorio Blueprint Analyzer — What Any Blueprint Makes & Its Bottleneck | Factorio Blueprint Studio',
+      description: 'Paste any Factorio 2.0 or Space Age blueprint or book and see what it makes per second, what it needs, its bottleneck, idle machines, materials and power — free in your browser.'
+    },
+    uk: {
+      title: 'Аналіз креслень Factorio онлайн — що виробляє й де вузьке місце | Factorio Blueprint Studio',
+      description: 'Вставте будь-яке креслення або книгу Factorio 2.0 чи Space Age: побачите, що воно виробляє за секунду, чого потребує, де вузьке місце, матеріали й електрику — у браузері.'
+    }
   }
 };
 
@@ -118,7 +128,7 @@ export function readPageEntry(doc: Pick<Document, 'querySelector'> | undefined =
     const record = parsed as Record<string, unknown>;
     return {
       ...(isLocale(record.locale) && { locale: record.locale }),
-      ...(record.page === 'map' && { page: 'map' as const }),
+      ...((record.page === 'map' || record.page === 'analysis') && { page: record.page }),
       ...(isFactoryKind(record.kind) && { kind: record.kind }),
       ...(record.game === 'space-age' && { game: 'space-age' as const })
     };
