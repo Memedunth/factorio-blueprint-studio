@@ -7,7 +7,10 @@ import type { useAmounts } from '../map/BaseSummary';
 
 type Amounts = ReturnType<typeof useAmounts>;
 /** The worst first: what stands still, then what lacks something. */
-const order: ReadonlyArray<keyof MachineGroup['states']> = ['no-recipe', 'unknown-recipe', 'nothing-arrives', 'short', 'waits', 'works'];
+const order: ReadonlyArray<keyof MachineGroup['states']> = ['no-recipe', 'unknown-recipe', 'nothing-arrives', 'short', 'unknown-ground', 'waits', 'works'];
+
+/** States that are worth a yellow frame: the machine could work, and something is missing for it. */
+export const lacking: ReadonlySet<keyof MachineGroup['states']> = new Set(['no-recipe', 'unknown-recipe', 'nothing-arrives', 'short']);
 
 /** Machines by recipe with their load and the reason for it, and everything the blueprint makes and uses. */
 export function MachinesReport({ analysis: { machines, reading }, amounts, onShow }: {
@@ -49,7 +52,7 @@ export function MachinesReport({ analysis: { machines, reading }, amounts, onSho
                 <td>{gives.length === 1 ? `${amounts.rate(gives[0]!.ratePerSecond)} ${amounts.unit(gives[0]!.itemId)}` : list(gives)}</td>
                 <td>
                   {order.filter((state) => states[state]).map((state) => (
-                    <span key={state} className={state === 'works' || state === 'waits' ? undefined : 'warning-text'}>{number(states[state]!)} — {t(machineKeys[state])}</span>
+                    <span key={state} className={lacking.has(state) ? 'warning-text' : undefined}>{number(states[state]!)} — {t(machineKeys[state])}</span>
                   ))}
                   {lacks.length > 0 && <span className="muted">{t('analysis.lacks', { items: lacks.slice(0, 4).map(amounts.text).join(', ') })}</span>}
                 </td>

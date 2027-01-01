@@ -105,6 +105,16 @@ describe('analysis page', () => {
     expect(screen.queryByText(/^Guessed inputs/)).toBeNull();
   });
 
+  it('does not call drills idle when only the ground under them is unknown', { timeout: 30_000 }, async () => {
+    open();
+    paste(encodeBlueprintJson(blueprintOf('Wells', [entity('pumpjack', 1.5, 1.5)])));
+    expect(await screen.findByText('What comes out depends on the field under it', {}, slow)).toBeTruthy();
+    expect(screen.queryByText(/framed in yellow/)).toBeNull();
+    paste(encodeBlueprintJson(blueprintOf('Mine', [entity('electric-mining-drill', 1.5, 1.5, { direction: 8 }), ...belt(3.5)])));
+    expect(await screen.findByText('Makes Iron ore 0.5 items/s', {}, slow)).toBeTruthy();
+    expect(screen.getByText(/^Guessed inputs: 1/)).toBeTruthy();
+  });
+
   it('has an example with something to find, in both languages', { timeout: 30_000 }, async () => {
     expect(readSiteBlueprints(exampleBlueprint)).toHaveLength(1);
     open('uk');

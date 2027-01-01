@@ -24,7 +24,7 @@ import { PlaceOnMap } from '../map/PlaceOnMap';
 import { applyPageMeta } from '../seo/pageEntry';
 import '../styles/analysis.css';
 import type { Answers } from './blueprintReader';
-import { MachinesReport } from './MachinesReport';
+import { lacking, MachinesReport } from './MachinesReport';
 import { createAnalysisWorker, useBlueprintAnalysis } from './useBlueprintAnalysis';
 
 const tabs = ['drawing', 'machines', 'materials'] as const;
@@ -33,7 +33,7 @@ const noAnswers: Answers = {};
 const lanesWorker = new WorkerAnalyzer(() => new Worker(new URL('../analysis/analysis.worker.ts', import.meta.url), { type: 'module' }));
 
 /** Doubts that touch the rates themselves. */
-const roughKinds: ReadonlySet<AnalysisDoubt['kind']> = new Set(['mixed', 'recyclers', 'unsettled', 'uncertain']);
+const roughKinds: ReadonlySet<AnalysisDoubt['kind']> = new Set(['mixed', 'recyclers', 'unsettled', 'uncertain', 'loops', 'full']);
 
 const outputKeys: Readonly<Record<BaseOutput['kind'], MessageKey>> = {
   belt: 'map.input.belt', chest: 'map.input.chest', train: 'map.input.train', robots: 'map.input.robots', fluid: 'map.input.fluid', machine: 'analysis.output.machine'
@@ -134,7 +134,7 @@ function AnalysisView({ picked, analysis, game, paste, isReading, onAnswer }: {
   const context = useMemo(() => ({ game: isBase ? baseGameData : game }), [isBase, game]);
   const resolve = useMemo(() => siteResolver(game.catalog), [game]);
   const issues = useMemo((): ValidationIssue[] => {
-    const entityIds = reading.places.flatMap((place) => (place.kind === 'machine' && place.state !== 'works' && place.state !== 'waits' ? [place.entityId] : []));
+    const entityIds = reading.places.flatMap((place) => (place.kind === 'machine' && lacking.has(place.state) ? [place.entityId] : []));
     return entityIds.length ? [{ code: 'STARVING', severity: 'warning', message: '', entityIds }] : [];
   }, [reading]);
   const notes = useMemo(() => new Map(reading.places.map((place) => [place.entityId, [
@@ -153,7 +153,7 @@ function AnalysisView({ picked, analysis, game, paste, isReading, onAnswer }: {
   const products = sumAmounts(reading.outputs);
   const isRough = doubts.some(({ kind }) => roughKinds.has(kind));
   const title = products.length ? t(isRough ? 'analysis.makesRough' : 'analysis.makesLine', { items: products.slice(0, 3).map(amounts.text).join(' · ') })
-    : t(machines.length ? 'analysis.makesNothing' : 'analysis.noMachines');
+    : t(!machines.length ? 'analysis.noMachines' : machines.every(({ states }) => states['unknown-ground']) ? 'analysis.makesUnknown' : 'analysis.makesNothing');
   const reason = ({ kind, itemId, entityIds, productIds }: Bottleneck) => {
     const own = kind === 'machines' && productIds.includes(itemId);
     const key = own ? 'analysis.bottleneck.machinesOwn' as const : `analysis.bottleneck.${kind}` as const;
@@ -216,7 +216,7 @@ function AnalysisView({ picked, analysis, game, paste, isReading, onAnswer }: {
               </div>}
             </div>
           </section>
-          <FlowStrip bring={strip(reading.inputs)} get={strip(reading.outputs)} />
+          <FlowStrip bring={strip(reading.inputs.filter(({ kind }) => kind !== 'drills'))} get={strip(reading.outputs)} />
           <div className="result-bar">
             <StatusLine {...(isRough && { tone: 'warning' as const })} title={title}>{bottlenecks.slice(0, 2).map((entry) => <p key={entry.productIds.join()} className="small muted">{reason(entry)}</p>)}</StatusLine>
             <PlaceOnMap text={() => encodeBlueprintJson({ blueprint: picked.blueprint })} pages={[{ ...spatial, label }]} />
