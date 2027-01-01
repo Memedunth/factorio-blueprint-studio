@@ -12,7 +12,7 @@ import type { DrawingFocus } from '../components/drawingTypes';
 import { legendEntries } from '../components/DrawingLegend';
 import { Fold } from '../components/Fold';
 import { MaterialsReport } from '../components/MaterialsReport';
-import { CopyMain, FlowStrip, StatusLine } from '../components/ResultParts';
+import { CopyMain, FlowStrip, LongStringNote, StatusLine } from '../components/ResultParts';
 import { SiteHeader } from '../components/SiteHeader';
 import { tabKeys } from '../components/tabKeys';
 import { TestRunTab } from '../components/TestRunTab';
@@ -288,9 +288,10 @@ function AnalysisView({ picked, before, game, paste, isReading, onAnswer, upgrad
             <StatusLine {...(isRough && { tone: 'warning' as const })} title={after && !after.names.size ? resultLine(after) : after && products.length ? t(isRough ? 'upgrade.makesRough' : 'upgrade.makesLine', { items: products.slice(0, 3).map(amounts.text).join(' · ') }) : title}>
               {after && done ? <p className="small muted">{limitLine(after, done.request.areFeedsRaised)}</p>
                 : bottlenecks.slice(0, 2).map((entry) => <p key={entry.productIds.join()} className="small muted">{reason(entry)}</p>)}
+              {after && done && after.names.size > 0 && <LongStringNote text={done.text} />}
             </StatusLine>
             <PlaceOnMap text={() => encodeBlueprintJson({ blueprint: after?.blueprint ?? picked.blueprint })} pages={[{ ...spatial, label }]} />
-            {after && done && after.names.size > 0 && <CopyMain next text={done.text} label={t(picked.source.isBook ? 'upgrade.copyBook' : 'upgrade.copy')} done={picked.source.isBook ? 'copy.bookDone' : 'copy.drawingDone'} />}
+            {after && done && after.names.size > 0 && <CopyMain next text={done.text} file={picked.source.isBook ? 'book' : 'upgrade'} label={t(picked.source.isBook ? 'upgrade.copyBook' : 'upgrade.copy')} done={picked.source.isBook ? 'copy.bookDone' : 'copy.drawingDone'} />}
           </div>
         </div>
       </GameDataProvider>

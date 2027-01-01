@@ -9,6 +9,7 @@ import { cheapestCovers, coverGroups } from './itemCovers.js';
 import { siteCell } from './siteLayout.js';
 import type { SiteLayout } from './siteLayout.js';
 import { getEntityFootprint } from '../grid/tileGrid.js';
+import { EntityRole } from '../grid/entityRoles.js';
 
 export type { BaseAnswer, BaseMining, BaseReadingInput, PlannedInput } from './baseModel.js';
 export { drillAreas, itemsInName } from './baseModel.js';
@@ -126,6 +127,11 @@ function waysOf({ network, holders, links, accepts }: BaseModel): Way[][] {
     }
   });
   return ways;
+}
+
+/** It takes hundreds of items, and what to expect in it is only what the ground gives. */
+function isRecycler({ open }: BaseMachine): boolean {
+  return open?.kind === 'by-input' && new Set(open.recipes.flatMap(({ ingredients }) => ingredients.map(({ itemId }) => itemId))).size > open.expects.length;
 }
 
 const usableRecipes = (machine: BaseMachine, itemId: string): RecipePrototype[] => (machine.open?.kind === 'by-input'
@@ -323,6 +329,8 @@ export function guessAnswers(input: BaseReadingInput): Record<string, BaseAnswer
   }
   /** What the machines with a recipe need, and what the furnaces here can smelt it from. */
   const needed = new Set(model.machines.flatMap(({ processes }) => processes.flatMap(({ takes }) => takes.map(({ itemId }) => itemId))));
+  // Where nothing is made of them, the items a filter sorts out are what somebody wants.
+  for (const { entity: { splitterFilterItemId: itemId } } of model.network.nodes) if (itemId) needed.add(itemId);
   const smelting = new Set(model.machines.flatMap(({ open }) => (open?.kind === 'by-input' ? open.recipes : [])));
   for (const { ingredients, results } of smelting) if (results.some(({ itemId }) => needed.has(itemId))) for (const { itemId } of ingredients) needed.add(itemId);
   /** Scrap gives a dozen useful things at once, an ore one. */
@@ -390,6 +398,7 @@ export function readBase(input: BaseReadingInput): BaseReading {
     if (from >= 0) outOf[from]!.push(index);
     return index;
   };
+  const isBrought = new Set(starts.map(({ itemId }) => itemId));
   // Runs of the machines.
   type RunFlow = { itemId: string; arc: number; ratePerSecond: number; isLoop?: true };
   interface Run { machine: number; process: BaseProcess; takes: RunFlow[]; gives: RunFlow[]; missing: Array<{ itemId: string; ratePerSecond: number }> }
@@ -412,6 +421,8 @@ export function readBase(input: BaseReadingInput): BaseReading {
     }
     const burnt = machine.fuel && (here.has(machine.fuel.usual) ? machine.fuel.usual : machine.fuel.itemIds.find((itemId) => here.has(itemId)) ?? machine.fuel.usual);
     for (const process of processes) {
+      // Fuel that only the blueprint itself makes (nutrients on Gleba) is a loop too: somebody has put the first of it in.
+      const isStarted = (itemId: string) => rateOf(process.gives, itemId) > 0 || (itemId === burnt && !isBrought.has(itemId));
       const run: Run = { machine: index, process, takes: [], gives: [], missing: [] };
       const takes = [...process.takes, ...burnt ? [{ holder: machine.input, itemId: burnt, ratePerSecond: machine.fuel!.perSecond(burnt) / processes.length }] : []];
       for (const { holder, itemId, ratePerSecond } of takes) {
@@ -421,7 +432,7 @@ export function readBase(input: BaseReadingInput): BaseReading {
           continue;
         }
         isUsed[from] = 1;
-        run.takes.push({ itemId, ratePerSecond, ...(rateOf(process.gives, itemId) > 0 && { isLoop: true }), arc: arc(from, -1, ratePerSecond) });
+        run.takes.push({ itemId, ratePerSecond, ...(isStarted(itemId) && { isLoop: true }), arc: arc(from, -1, ratePerSecond) });
       }
       for (const { holder, itemId, ratePerSecond } of process.gives) {
         run.gives.push({ itemId, ratePerSecond, ...(rateOf(process.takes, itemId) >= ratePerSecond && { isLoop: true }), arc: arc(-1, state(holder, itemId)!, run.missing.length ? 0 : ratePerSecond) });
@@ -444,11 +455,16 @@ export function readBase(input: BaseReadingInput): BaseReading {
     }
   }
   // What only breeds itself here (uranium-235 in Kovarex) is a product, although machines take it.
-  const spent = new Set([...starts, ...runs.flatMap(({ takes, process }) => takes.filter(({ itemId, ratePerSecond }) => rateOf(process.gives, itemId) <= ratePerSecond))]
-    .map(({ itemId }) => itemId));
+  const spentBy = (list: readonly Run[]) => list.flatMap(({ takes, process }) => takes.filter(({ itemId, ratePerSecond }) => rateOf(process.gives, itemId) <= ratePerSecond));
+  const spent = new Set([...isBrought, ...spentBy(runs).map(({ itemId }) => itemId)]);
+  // A recycler only gets what is left over, so the other side of the splitter before it still leads the product out.
+  const recyclers = new Set(machines.flatMap((machine, index) => (isRecycler(machine) ? [index] : [])));
+  const needed = new Set([...isBrought, ...spentBy(runs.filter(({ machine }) => !recyclers.has(machine))).map(({ itemId }) => itemId)]);
+  const isSplitterAt = (holder: Holder) => holder < laneCount && nodes[holder >> 1]!.kind === EntityRole.splitter;
   for (const { from, to, link, priority } of linkArcs) {
     // The end of a bus does not draw what its branches use; a product nobody uses here simply leaves.
-    if (isUsed[from] && !isUsed[to] && spent.has(states[to]!.itemId)) continue;
+    const { holder, itemId } = states[from]!;
+    if (isUsed[from] && !isUsed[to] && (isSplitterAt(holder) ? needed : spent).has(itemId)) continue;
     if (link === undefined) arc(from, to, Math.min(beltLane(states[from]!.holder), beltLane(states[to]!.holder)), priority);
     else arc(from, to, Math.min(links[link]!.ratePerSecond, ALL), { group: link });
   }
@@ -463,11 +479,15 @@ export function readBase(input: BaseReadingInput): BaseReading {
   });
   const supplyArcs = starts.map(({ holder, itemId, limit, supply }) => ({ supply, itemId, arc: arc(-1, state(holder, itemId)!, limit) }));
 
+  // Scrap from outside is the work of a base; what it makes itself and recycles is only out of the way.
+  const isDisposal = ({ machine, takes }: Run) => recyclers.has(machine) && !takes.some(({ itemId }) => isBrought.has(itemId));
+  const returns = returnArcs(arcs, runs.flatMap(({ gives }) => gives.filter(({ isLoop }) => isLoop).map((give) => give.arc)), states.length);
   const result = settleFlows({
     places: states.map(({ holder }) => (holder < laneCount ? { belt: holder } : {})),
     beltLimits: Array.from({ length: laneCount }, (_, holder) => laneLimit(holder)),
     groupLimits: links.map(({ ratePerSecond }) => Math.min(ratePerSecond, ALL)),
-    arcs, machines: runs.map(({ takes, gives }): FlowMachine => ({ takes, gives }))
+    arcs: arcs.map((entry, index) => (returns.has(index) ? { ...entry, drawsFirst: true } : entry)),
+    machines: runs.map((run): FlowMachine => ({ takes: run.takes, gives: run.gives, ...(isDisposal(run) && { isDisposal: true }) }))
   });
 
   const through = new Float64Array(states.length);
@@ -618,6 +638,25 @@ export function readBase(input: BaseReadingInput): BaseReading {
     })).sort((a, b) => a.ty - b.ty || a.tx - b.tx || (a.id < b.id ? -1 : 1)),
     totals: [...made].map(([itemId, entry]) => ({ itemId, made: round(entry.made), used: round(entry.used) })).sort((a, b) => (a.itemId < b.itemId ? -1 : 1))
   };
+}
+
+/**
+ * Arcs that carry only what recipes give back (uranium-238 in Kovarex). It has to be used up before more comes from outside,
+ * or the machines would stop, full of it.
+ */
+function returnArcs(arcs: readonly FlowArc[], starts: readonly number[], places: number): Set<number> {
+  const outOf: number[][] = Array.from({ length: places }, () => []);
+  const others = new Int32Array(places);
+  arcs.forEach(({ from, to }, index) => {
+    if (from >= 0) outOf[from]!.push(index);
+    if (to >= 0) others[to]!++;
+  });
+  const found = new Set(starts);
+  for (const index of found) {
+    const { to } = arcs[index]!;
+    if (to >= 0 && !--others[to]!) for (const next of outOf[to]!) found.add(next);
+  }
+  return found;
 }
 
 /** What kind of place a holder from which something leaves is, and where. */

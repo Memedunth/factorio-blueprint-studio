@@ -14,8 +14,9 @@ repository. Without this folder the website shows its own sprites.
    npm run sprites:gen
    ```
 
-   By default the game is looked for in `C:/Games/Steam/steamapps/common/Factorio`. Pass another path with
-   `--game <folder>` or the `FACTORIO_PATH` variable. `--dump`, `--catalog` and `--out` are also available.
+   The game is found like the [in-game stand](../ingame-verify/README.md) finds it: in the Steam registry on Windows and in
+   the usual folders on Linux and macOS. Pass another folder with `--game <folder>` or the `FACTORIO_PATH` variable.
+   `--dump`, `--catalog` and `--out` are also available.
 
 After updating the game or the catalog, run the generator again and reload the page.
 
@@ -32,8 +33,8 @@ After updating the game or the catalog, run the generator again and reload the p
 
 `npm run names:gen` writes `names.json` in every folder of `apps/web/src/i18n/locales`: short official names of items, fluids, buildings, recipes and
 technologies in English and Ukrainian. The file is committed to the repository; it contains neither descriptions nor the
-localisation files themselves. Run it after updating the game or the catalog; pass the game path with `--game` or
-`FACTORIO_PATH`.
+localisation files themselves. Run it after updating the game or the catalog; the game is found in the same way,
+or pass its folder with `--game` or `FACTORIO_PATH`.
 
 ## Tests
 

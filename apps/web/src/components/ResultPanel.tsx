@@ -32,7 +32,7 @@ import { PlaceOnMap } from '../map/PlaceOnMap';
 import { Fold } from './Fold';
 import { ReadyStatusContext } from './ImprovementStatus';
 import type { ReadyStatus } from './ImprovementStatus';
-import { CopyLink, CopyMain, CopyPiece, FlowStrip, PieceStrip, Sheet, StatusLine } from './ResultParts';
+import { CopyLink, CopyMain, CopyPiece, FlowStrip, LongStringNote, PieceStrip, Sheet, StatusLine } from './ResultParts';
 
 type Flow = PipelineTrace['graph']['rawInputs'][number];
 
@@ -303,7 +303,7 @@ export function ResultPanel({
     ...(errors ? { tone: 'error', title: t('result.issueCounts', { errors, warnings }) }
       : warnings ? { tone: 'warning', title: t('result.readyWarnings', { count: number(warnings) }) }
         : { tone: 'ok', title: several ? t('result.readyWorkshops', { count: number(layouts.length) }) : t(standRun ? 'result.readyMeasured' : 'result.ready') }),
-    hint: <p className="small muted">{t(example ? 'result.example' : 'copy.where')}</p>
+    hint: <><p className="small muted">{t(example ? 'result.example' : 'copy.where')}</p><LongStringNote text={copyable?.text} /></>
   };
   const bar = place === 'bar' ? status
     : !artifact ? <StatusLine tone="error" title={t('result.notBuilt')}><p className="small muted">{t('result.notBuiltHint')}</p></StatusLine>
@@ -391,7 +391,7 @@ export function ResultPanel({
           </Sheet>
         )}
         {link && !busy && <CopyLink link={link} />}
-        <CopyMain text={copyable?.text} label={t(book ? 'copy.book' : 'copy.drawing')} done={book ? 'copy.bookDone' : 'copy.drawingDone'}
+        <CopyMain text={copyable?.text} file={book ? 'book' : copyable?.active.blockId} label={t(book ? 'copy.book' : 'copy.drawing')} done={book ? 'copy.bookDone' : 'copy.drawingDone'}
           next={!busy && !outdated} onFailed={() => showString()} />
       </div>
     </section>

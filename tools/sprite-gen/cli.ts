@@ -3,6 +3,7 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { browserSpritePlan, finishManifest, iconPx, mergeCatalogIds, planAtlas } from './src/build.js';
 import type { CatalogIds, ImageRequest } from './src/build.js';
+import { gameDataOrExit, locateGameData } from './src/game.js';
 import { packShelves } from './src/pack.js';
 
 /**
@@ -18,7 +19,6 @@ for (let i = 2; i < process.argv.length; i += 2) {
 }
 
 const planOut = args.get('plan-out');
-const game = args.get('game') ?? process.env.FACTORIO_PATH ?? 'C:/Games/Steam/steamapps/common/Factorio';
 const dumpPath = args.get('dump') ?? (planOut
   ? 'tools/catalog-gen/dumps/space-age-2.1.28/data-raw-dump.json'
   : 'tools/catalog-gen/dumps/base-2.1.28/data-raw-dump.json');
@@ -26,14 +26,23 @@ const catalogPaths = (args.get('catalog') ?? (planOut
   ? 'packages/data/src/generated/vanilla-base.json,packages/data/src/generated/space-age.json'
   : 'packages/data/src/generated/vanilla-base.json')).split(',');
 const out = args.get('out') ?? 'apps/web/public/game-graphics';
-if (!planOut && !existsSync(path.join(game, 'data/base'))) throw new Error(`Factorio not found at ${game}; pass --game <install dir> or set FACTORIO_PATH`);
+const gameData = planOut && !args.has('game') ? planVersionSource() : gameDataOrExit(args.get('game'));
 if (!existsSync(dumpPath)) throw new Error(`Prototype dump not found at ${dumpPath}; see tools/catalog-gen/README.md`);
 
 const dump = JSON.parse(readFileSync(dumpPath, 'utf8'));
 const catalog = mergeCatalogIds(catalogPaths.map((p) => JSON.parse(readFileSync(p, 'utf8')) as CatalogIds));
-const version = args.get('game-version') ?? (existsSync(path.join(game, 'data/base/info.json'))
-  ? JSON.parse(readFileSync(path.join(game, 'data/base/info.json'), 'utf8')).version as string
+const version = args.get('game-version') ?? (gameData
+  ? JSON.parse(readFileSync(path.join(gameData, 'base/info.json'), 'utf8')).version as string
   : '2.1.28');
+
+/** The slicing plan needs no game; without one the version is that of the dump. */
+function planVersionSource(): string | undefined {
+  try {
+    return locateGameData();
+  } catch {
+    return undefined;
+  }
+}
 
 if (planOut) {
   const plan = planAtlas(dump, catalog);
@@ -46,11 +55,11 @@ if (planOut) {
   process.exit(0);
 }
 
-/** `__base__/graphics/x.png` → path in the game directory. */
+/** `__base__/graphics/x.png` → path in the game's data. */
 function resolveFile(file: string): string {
   const match = /^__([a-z0-9-]+)__\/(.+)$/.exec(file);
   if (!match) throw new Error(`Unexpected sprite path ${file}`);
-  return path.join(game, 'data', match[1]!, match[2]!);
+  return path.join(gameData!, match[1]!, match[2]!);
 }
 
 const metadata = new Map<string, Promise<sharp.Metadata>>();

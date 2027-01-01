@@ -101,7 +101,7 @@ describe('keyboard shortcuts', () => {
   });
 
   it('are named in the tooltips in both languages, with Cmd on a Mac', () => {
-    const titles = () => screen.getAllByRole('button').map(({ title }) => title);
+    const titles = () => screen.getAllByRole('button').filter((button) => button.hasAttribute('aria-keyshortcuts')).map(({ title }) => title);
     show();
     expect(titles()).toEqual(['Shortcut: Ctrl+Enter', 'Shortcut: Ctrl+C, when no text is selected']);
     cleanup();

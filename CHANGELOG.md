@@ -22,6 +22,8 @@ Engine version 0.1.0: the same blueprints as before.
   game.
 - The rates of a pasted blueprint level out in far more cases. Before, refineries beside machines that were too fast for their
   plates could read at a fraction of their real rate.
+- On the Analysis page and the map, Kovarex enrichment and sorting with recyclers on Fulgora read close to what the blueprint is
+  planned for: they used to read several times too low, or as standing still. So did most Gleba factories.
 - The form keeps its last state over a reload, and one click sets the research level up to red, green or blue science.
 - **Test run**, a new tab beside the reports and on the Analysis page: press the button, and the factory runs item by item in the browser,
   without the game. See when the first product comes out, when the factory reaches its rate, whether it keeps its plan, and if not,
@@ -35,7 +37,7 @@ Engine version 0.1.0: the same blueprints as before.
 - **Map**: undo and redo, zoom with two fingers, and the whole view from the keyboard. The drawing of a blueprint has the same zoom
   and keys, and a tap shows a building.
 - Shortcuts: Ctrl+Enter generates, Ctrl+C copies the blueprint when no text is selected.
-- The list of materials as a CSV file.
+- The list of materials as a CSV file, and the blueprint string as a text file beside the copy button.
 - A label on blueprints that were measured in the game, and a link that reports one that does not work there.
 - A page that crashes says so and offers ways out instead of staying empty.
 - **Command line and library**: modules, beacons, research, supplied items and the other options of the site's form, and an MCP

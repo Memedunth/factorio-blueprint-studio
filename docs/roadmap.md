@@ -48,9 +48,14 @@ on the size of a blueprint and a choice of sides for inputs and outputs; quality
 - Trains share a shortage by arrival order, not by the plan.
 - Of the railway city blocks only part of the junction, style and product combinations was measured in the game.
 - The analysis of a pasted blueprint is a model of steady flows. It was compared with the plans of generated factories, not
-  with the game or with designs of players. Mixed belts, sorting with recyclers and large Kovarex loops read several times
-  too low, and circuits and quality are ignored; the page says so. Where the flows never level out, the page calls
-  its numbers approximate.
+  with the game or with designs of players. Kovarex enrichment and sorting with recyclers on Fulgora mostly agree with the
+  plans, but the page still marks them as rough: a mixed belt that jams is not seen, and a recycler with several items is
+  taken to share its time evenly between them. Some generated factories still read as standing still, although they are not:
+  on Gleba those that sell what their own nutrient loop uses (nutrients, bioflux, jelly, yumako mash), because a belt end is
+  not taken for an exit of an item that is used here; Kovarex together with oil in some factories for nuclear fuel and
+  atomic bombs, where the flows swing; and single ones whose products wait for each other (for recyclers on Fulgora, for
+  foundries on Vulcanus, for railgun ammo on a platform). Circuits and quality are ignored; the page says so. Where the
+  flows never level out, the page calls its numbers approximate.
 - The upgrade in place uses the same model. It leaves an underground belt as it is when a newly raised end would stand
   between its ends, because nobody has measured what the game does then. Modules are not added to the new slots of a better
   assembler. Parts that do the same job are raised together (machines of one recipe, one connected belt line), even where a

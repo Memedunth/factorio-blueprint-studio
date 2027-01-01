@@ -251,9 +251,9 @@ const doubtText: Readonly<Record<AnalysisDoubt['kind'], (count: number, unknown:
   unsettled: () => 'The flows never quite level out, so the numbers are approximate.',
   circuits: (count) => `Buildings switched by circuits: ${count}. They are taken for always on, with the recipe and filters they have now.`,
   mixed: (count) => `Belt tiles with three or more items on a lane: ${count}. In the game such a belt may jam; the calculation does not see it.`,
-  recyclers: (count) => `Recyclers with a mixed stream: ${count}. What comes after them may read several times too low.`,
+  recyclers: (count) => `Recyclers with a mixed stream: ${count}. They are taken to share their time evenly between the items, so what comes after them is approximate.`,
   spoilage: (count) => `Kinds of items that spoil: ${count}. They are taken for fresh.`,
-  loops: (count) => `Machines that need their own product, as in Kovarex enrichment: ${count}. They are taken for started, and the numbers of such a loop may read far too low.`,
+  loops: (count) => `Machines that need their own product, as in Kovarex enrichment: ${count}. They are taken for started. A loop through several machines may read too low, or as standing still.`,
   full: (count) => `Machines with a product that nothing takes out: ${count}. In the game they stop when they are full; here somebody is expected to empty them.`,
   ground: (count) => `Drills or pumpjacks on an unknown field: ${count}. The blueprint does not tell what they bring.`,
   quality: (count) => `Machines with quality modules or quality recipes: ${count}. Items of better quality are counted as ordinary ones.`
