@@ -1017,6 +1017,7 @@ const site: LocaleSection<'site'> = {
   'kinds.label': 'Вид заводу',
   'kinds.belts': 'Виробництво',
   'kinds.mall': 'Мол',
+  'kinds.balancer': 'Балансир',
   'kinds.mining': 'Видобуток',
   'kinds.power': 'Енергія',
   'kinds.robots': 'Роботи',

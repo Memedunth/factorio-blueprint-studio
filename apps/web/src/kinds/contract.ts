@@ -9,9 +9,9 @@ import type { GameDataId } from '../catalog/gameDataId';
  * Worker) and `ui.tsx` (form and texts, main thread). The registry and the shared interface only plug them in, so kinds do
  * not edit the site's shared files.
  */
-export type FactoryKindId = 'mall' | 'mining' | 'power' | 'robots' | 'rail' | 'ship';
+export type FactoryKindId = 'mall' | 'balancer' | 'mining' | 'power' | 'robots' | 'rail' | 'ship';
 
-export const factoryKindIds: readonly FactoryKindId[] = ['mall', 'mining', 'power', 'robots', 'rail', 'ship'];
+export const factoryKindIds: readonly FactoryKindId[] = ['mall', 'balancer', 'mining', 'power', 'robots', 'rail', 'ship'];
 
 /**
  * A number or name for the result summary; `key` is a key in `FactoryKindUi.messages`. The key's text is the label of

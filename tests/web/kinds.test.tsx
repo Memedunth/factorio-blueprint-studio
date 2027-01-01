@@ -72,7 +72,7 @@ function success(result: KindResult): Extract<KindResult, { kind: 'success' }> {
 
 describe('kind registry', () => {
   it('registers every kind of the contract in its order, each with both halves', async () => {
-    expect(registeredKindIds()).toEqual(['mall', 'mining', 'power', 'robots', 'rail', 'ship']);
+    expect(registeredKindIds()).toEqual(['mall', 'balancer', 'mining', 'power', 'robots', 'rail', 'ship']);
     for (const id of registeredKindIds()) {
       expect((await loadKindEngine(id)).id).toBe(id);
       expect((await loadKindUi(id)).id).toBe(id);
@@ -237,7 +237,7 @@ describe('factory kinds on the site', () => {
     renderApp();
     await blueprintString();
     const kinds = screen.getByRole('radiogroup', { name: 'Factory kind' });
-    expect(within(kinds).getAllByRole('radio').map((radio) => (radio as HTMLInputElement).value)).toEqual(['belts', 'mall', 'mining', 'power', 'robots', 'ship']);
+    expect(within(kinds).getAllByRole('radio').map((radio) => (radio as HTMLInputElement).value)).toEqual(['belts', 'mall', 'balancer', 'mining', 'power', 'robots', 'ship']);
 
     fireEvent.click(within(kinds).getByRole('radio', { name: 'Mining' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Generate' }));

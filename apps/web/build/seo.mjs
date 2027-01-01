@@ -13,7 +13,7 @@ export const ROBOTS_FILE = 'robots.txt';
 export const SITEMAP_FILE = 'sitemap.xml';
 
 /** @typedef {'en' | 'uk'} SeoLocale */
-/** @typedef {'belts' | 'mall' | 'mining' | 'power' | 'rail' | 'robots' | 'ship' | 'space-age' | 'map' | 'analysis'} SeoTopicId */
+/** @typedef {'belts' | 'mall' | 'balancer' | 'mining' | 'power' | 'rail' | 'robots' | 'ship' | 'space-age' | 'map' | 'analysis'} SeoTopicId */
 
 /**
  * @typedef {{
@@ -35,7 +35,7 @@ export const SITEMAP_FILE = 'sitemap.xml';
  * @typedef {{
  *   id: SeoTopicId,
  *   slug: string,
- *   entry: { kind?: 'mall' | 'mining' | 'power' | 'rail' | 'robots' | 'ship', game?: 'space-age', page?: 'map' | 'analysis' },
+ *   entry: { kind?: 'mall' | 'balancer' | 'mining' | 'power' | 'rail' | 'robots' | 'ship', game?: 'space-age', page?: 'map' | 'analysis' },
  *   en: LocalizedMeta,
  *   uk: LocalizedMeta
  * }} SeoTopic
@@ -161,6 +161,58 @@ export const SEO_TOPICS = [
       noscriptHeading: 'Генератор креслень мола Factorio',
       noscriptSummary: 'Створіть мол на стрічках для Factorio 2.0. Виберіть конвеєри, маніпулятори, машини, опори ЛЕП, труби та інші будівлі, задайте обмеження скрині в стосах і дізнайтеся, які матеріали потрібні, за скільки все заповниться та яку потужність споживає мол.',
       noscriptHint: 'Увімкніть JavaScript, щоб вибрати предмети та скопіювати креслення мола.'
+    }
+  },
+  {
+    id: 'balancer',
+    slug: 'balancer',
+    entry: { kind: 'balancer' },
+    en: {
+      title: 'Factorio Belt Balancer Blueprints — Any Size up to 8 to 8, with Checked Throughput | Factorio Blueprint Studio',
+      description: 'Get a Factorio 2.0 belt balancer blueprint: choose the belts in and out and the belt colour, and see what it guarantees — equal outputs, even inputs, full throughput for any belts.',
+      ogTitle: 'Factorio Belt Balancer Blueprints',
+      ogDescription: 'Choose belts in, belts out and the belt colour, and copy a balancer blueprint that says plainly what it guarantees.',
+      imageAlt: 'Factorio belt balancer blueprint in Factorio Blueprint Studio',
+      keywords: [
+        'Factorio balancer blueprint',
+        'Factorio belt balancer',
+        'Factorio 4 to 4 balancer',
+        'Factorio 8 to 8 balancer',
+        'Factorio throughput unlimited balancer'
+      ],
+      featureList: [
+        'Belt balancers up to 8 belts in and 8 belts out',
+        'Yellow, red, blue and Space Age turbo belts',
+        'A variant with full throughput for any belts where one exists',
+        'Every set of full inputs and open outputs checked with a belt model'
+      ],
+      breadcrumbName: 'Belt Balancers',
+      noscriptHeading: 'Factorio Belt Balancer Blueprints',
+      noscriptSummary: 'Belt balancers for Factorio 2.0 and Space Age. Choose how many belts come in and go out and the belt colour, and see whether the balancer gives equal outputs, draws its inputs evenly and keeps full throughput when some belts are empty or backed up.',
+      noscriptHint: 'Enable JavaScript to choose a size and copy the balancer blueprint.'
+    },
+    uk: {
+      title: 'Балансири конвеєрів Factorio — креслення до 8 на 8 з перевіреною пропускною здатністю | Factorio Blueprint Studio',
+      description: 'Креслення балансира для Factorio 2.0: виберіть, скільки стрічок заходить і виходить, та колір конвеєрів — і побачите, що він гарантує: рівні виходи, рівні входи, повну пропускну здатність.',
+      ogTitle: 'Балансири конвеєрів Factorio',
+      ogDescription: 'Виберіть кількість стрічок на вході й виході та колір конвеєрів і скопіюйте балансир, який прямо каже, що він гарантує.',
+      imageAlt: 'Креслення балансира конвеєрів Factorio у Factorio Blueprint Studio',
+      keywords: [
+        'балансир Factorio',
+        'балансир конвеєрів Factorio',
+        'балансир 4 на 4 Factorio',
+        'балансир 8 на 8 Factorio'
+      ],
+      featureList: [
+        'Балансири до 8 стрічок на вході й 8 на виході',
+        'Жовті, червоні, сині конвеєри та турбоконвеєри Space Age',
+        'Варіант із повною пропускною здатністю для будь-яких стрічок, де він є',
+        'Кожен набір повних входів і відкритих виходів перевірено моделлю стрічок'
+      ],
+      breadcrumbName: 'Балансири',
+      noscriptHeading: 'Балансири конвеєрів Factorio',
+      noscriptSummary: 'Балансири стрічок для Factorio 2.0 та Space Age. Виберіть, скільки стрічок заходить і виходить, і колір конвеєрів — і дізнайтеся, чи дає балансир рівні виходи, чи рівномірно бере з входів і чи зберігає повну пропускну здатність, коли частина стрічок порожня або забита.',
+      noscriptHint: 'Увімкніть JavaScript, щоб вибрати розмір і скопіювати креслення балансира.'
     }
   },
   {
