@@ -253,6 +253,7 @@ describe('generated factories, read back', () => {
   const loops: ReadonlyArray<readonly [...Case, most: number]> = [
     ['uranium-235', 0.05, 'compact-factory', bought, 1], ['uranium-235', 0.2, 'compact-factory', bought, 1], ['uranium-235', 0.5, 'compact-factory', bought, 1],
     ['uranium-235', 0.1, 'compact-factory', {}, 1.02], ['uranium-235', 0.3, 'compact-factory', {}, 1.02],
+    ['uranium-fuel-cell', 0.3, 'compact-factory', {}, 1.03], ['uranium-fuel-cell', 0.8, 'compact-factory', {}, 1.01],
     ['holmium-ore', 0.1, 'compact-factory', onPlanet('fulgora'), 1.25], ['iron-gear-wheel', 3, 'compact-factory', onPlanet('fulgora'), 1.11],
     ['holmium-plate', 0.3, 'compact-factory', onPlanet('fulgora'), 1.25], ['battery', 0.2, 'compact-factory', onPlanet('fulgora'), 1.16],
     ['electromagnetic-science-pack', 0.1, 'main-bus', onPlanet('fulgora'), 1.07], ['agricultural-science-pack', 0.2, 'main-bus', onPlanet('gleba'), 1.5]

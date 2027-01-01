@@ -44,6 +44,8 @@ export interface FlowResult {
 const MAX_ROUNDS = 250;
 /** With output priorities the rounds either settle soon or swing for ever. */
 const PRIORITY_ROUNDS = 150;
+/** Unless there is a loop: Kovarex that also feeds other machines grows by a little each round. */
+const LOOP_ROUNDS = 1000;
 /** Rounds that swing for ever mostly settle when wishes and offers go only this part of the way to their new values. */
 const SLOW_STEP = 0.5;
 const SLOW_ROUNDS = 500;
@@ -105,7 +107,7 @@ function shareInTurn(amount: number, limits: readonly number[], first: readonly 
  */
 export function settleFlows(problem: FlowProblem): FlowResult {
   const hasPriority = problem.arcs.some(({ fillsFirst }) => fillsFirst);
-  const ranked = hasPriority && settleRounds(problem, true, PRIORITY_ROUNDS);
+  const ranked = hasPriority && settleRounds(problem, true, hasLoop(problem.machines) ? LOOP_ROUNDS : PRIORITY_ROUNDS);
   if (ranked && ranked.isSettled) return ranked;
   const quick = settleRounds(problem, false, MAX_ROUNDS);
   const even = quick.isSettled ? quick : settleRounds(problem, false, SLOW_ROUNDS, SLOW_STEP);
@@ -114,6 +116,8 @@ export function settleFlows(problem: FlowProblem): FlowResult {
   const busy = ({ work }: FlowResult) => work.reduce((all, share, index) => all + (problem.machines[index]!.isDisposal ? 0 : share), 0);
   return slow.isSettled && (!even.isSettled || busy(slow) >= busy(even)) ? slow : even;
 }
+
+const hasLoop = (machines: FlowProblem['machines']) => machines.some(({ takes }) => takes.some(({ isLoop }) => isLoop));
 
 function settleRounds({ places, beltLimits, groupLimits, arcs, machines }: FlowProblem, usesPriority: boolean, rounds: number, step = 1): FlowResult {
   const count = places.length;
@@ -142,8 +146,8 @@ function settleRounds({ places, beltLimits, groupLimits, arcs, machines }: FlowP
   /** Arcs of the machines with several products, without what goes back into the same recipe. */
   const isJoint = new Uint8Array(arcs.length);
   for (const { gives } of machines) if (gives.length > 1) for (const { arc, isLoop } of gives) if (!isLoop) isJoint[arc] = 1;
-  const hasLoop = machines.some(({ takes }) => takes.some(({ isLoop }) => isLoop));
-  let isStarting = hasLoop;
+  const isBreeding = hasLoop(machines);
+  let isStarting = isBreeding;
   /** What a place would pass on if everything after it worked at full speed. */
   const wants = new Float64Array(count);
   const work = new Float64Array(machines.length);
@@ -249,7 +253,7 @@ function settleRounds({ places, beltLimits, groupLimits, arcs, machines }: FlowP
     before.set(flow);
     oldWant.set(want);
     oldOffer.set(offer);
-    isStarting = hasLoop && round < START_ROUNDS;
+    isStarting = isBreeding && round < START_ROUNDS;
     for (let at = order.length - 1; at >= 0; at--) {
       const node = order[at]!;
       if (node < count) pullPlace(node);
