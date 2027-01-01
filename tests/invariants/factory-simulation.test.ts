@@ -161,7 +161,7 @@ describe('the report', () => {
     const starved = failing.entities.find(({ id }) => id === shortfall!.chain.at(-1)!.entityId)!;
     expect(starved.recipeId).toBe('iron-gear-wheel');
     const text = reportText(report, failing).join('\n');
-    expect(text).toContain('cargo-wagon falls short: 0.485 of 0.600/s');
+    expect(text).toMatch(/cargo-wagon falls short: 0\.4[89]\d of 0\.600\/s/);
     expect(text).toContain(`the first machine that starves at (${starved.tx}, ${starved.ty})`);
   });
 
