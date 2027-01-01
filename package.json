@@ -38,6 +38,8 @@
     "verify:city-block-field": "vite-node tools/ingame-verify/src/cityBlockFieldStand.ts --",
     "verify:rail-belts": "vite-node tools/ingame-verify/src/railBelts.ts --",
     "verify:ships": "vite-node tools/ingame-verify/src/shipStand.ts -- --cli",
+    "simulate": "vite-node tools/simulate/src/cli.ts --",
+    "simulate:calibrate": "vite-node tools/simulate/src/calibrate.ts --",
     "bench:engine": "vite-node tools/engine-bench/src/cli.ts --",
     "bench:solver": "vite-node tools/engine-bench/src/solverParityCli.ts",
     "bench:solver:space-age": "vite-node tools/engine-bench/src/spaceAgeGate.ts --",
