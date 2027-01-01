@@ -176,6 +176,7 @@ class DelayedWorker {
   static terminated = 0;
   onmessage: ((event: MessageEvent<KindWorkerResponse>) => void) | null = null;
   onerror: ((event: ErrorEvent) => void) | null = null;
+  onmessageerror: (() => void) | null = null;
   constructor() {
     DelayedWorker.created++;
   }
@@ -209,6 +210,26 @@ describe('kind generation in a worker', () => {
     const pending = generator.generate('mining', miningEngine.defaultRequest(catalog));
     worker!.onerror!({ preventDefault() {} } as ErrorEvent);
     expect(await pending).toMatchObject({ kind: 'failure', issues: [{ code: KIND_WORKER_CRASH }] });
+    // An answer that the page could not read is the last one: nothing else would come.
+    const unread = generator.generate('mining', miningEngine.defaultRequest(catalog));
+    worker!.onmessageerror!();
+    expect(await unread).toMatchObject({ kind: 'failure', issues: [{ code: KIND_WORKER_CRASH }] });
+  });
+
+  it('answers with a worker crash when the result is too large to send', async () => {
+    const sent: KindWorkerResponse[] = [];
+    let receive: ((event: { data: KindWorkerRequest }) => void) | undefined;
+    vi.stubGlobal('self', {
+      addEventListener: (_type: string, listener: typeof receive) => (receive = listener),
+      postMessage: (response: KindWorkerResponse) => {
+        if ('result' in response && response.result.kind === 'success') throw new Error('Data cannot be cloned, out of memory.');
+        sent.push(response);
+      }
+    });
+    await import('../../apps/web/src/kinds/kinds.worker');
+    receive!({ data: { id: 7, kind: 'power', request: powerEngine.defaultRequest(catalog) } });
+    await waitFor(() => expect(sent.at(-1)).toMatchObject({ id: 7, result: { kind: 'failure', issues: [{ code: KIND_WORKER_CRASH }] } }), { timeout: generateTimeout });
+    vi.unstubAllGlobals();
   });
 
   it('in-process generation honours an aborted signal', async () => {

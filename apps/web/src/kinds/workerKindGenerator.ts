@@ -64,6 +64,10 @@ export class WorkerKindGenerator implements KindGenerator {
       // An error of an already stopped Worker that the browser had queued does not concern the new request.
       if (this.worker === worker) this.reset();
     };
+    // The answer came but could not be read, so the request would wait for it forever.
+    worker.onmessageerror = () => {
+      if (this.worker === worker) this.reset();
+    };
     this.worker = worker;
     return worker;
   }
