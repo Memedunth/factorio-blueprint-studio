@@ -66,10 +66,11 @@ export function ImprovementStatus({ state, onStop }: {
     case 'running': {
       const { progress, best } = state;
       if (!progress && ready === undefined) return null;
-      const text = progress && t('improve.running', {
+      // A screen reader would read the whole state again every second.
+      const text = progress && <span aria-live="off">{t('improve.running', {
         tried: progress.tried, total: progress.total,
         elapsed: fixed(Math.floor(searchedMs / 1000), 0), budget: fixed(progress.budgetMs / 1000, 0)
-      });
+      })}</span>;
       return (
         <>
           <StatusLine title={ready ? ready.title : text} {...(ready && { tone: ready.tone })}>

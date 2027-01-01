@@ -43,6 +43,8 @@ it('counts the seconds between two reports of the improver, and says when it fou
   expect(screen.getByText('Improving: 7 of 8 variants · 2 of 30 s')).toBeTruthy();
   act(() => void vi.advanceTimersByTime(10_000));
   expect(screen.getByText('Improving: 7 of 8 variants · 12 of 30 s')).toBeTruthy();
+  // The state is a live region, and nobody wants to hear it every second.
+  expect(screen.getByText(/^Improving: 7 of 8/).getAttribute('aria-live')).toBe('off');
   act(() => void vi.advanceTimersByTime(60_000));
   expect(screen.getByText('Improving: 7 of 8 variants · 30 of 30 s')).toBeTruthy();
   rerender(page({ status: 'done', base, outcome: { reason: 'exhausted', tried: 8, total: 8, seed: 1 } }));
