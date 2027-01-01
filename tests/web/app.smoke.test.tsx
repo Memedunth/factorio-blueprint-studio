@@ -101,7 +101,7 @@ describe('web app', () => {
     fireEvent.change(rates[1]!, { target: { value: '2' } });
     fireEvent.click(screen.getByRole('button', { name: 'Generate' }));
 
-    await waitFor(() => expect((screen.getByRole('button', { name: 'Generate' }) as HTMLButtonElement).disabled).toBe(false), { timeout: generateTimeout });
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Generate' }).getAttribute('aria-disabled')).toBeNull(), { timeout: generateTimeout });
     const next = await blueprintString();
     expect(next).toMatch(/^0[A-Za-z0-9+/=]{100,}$/);
     expect(next).not.toBe(initial);
@@ -178,7 +178,7 @@ describe('web app', () => {
     expect(within(level).getByText(/No science packs yet/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Generate' }));
     await waitFor(() => expect(window.location.hash).toMatch(/^#f=/), { timeout: generateTimeout });
-    await waitFor(() => expect((screen.getByRole('button', { name: 'Generate' }) as HTMLButtonElement).disabled).toBe(false), { timeout: generateTimeout });
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Generate' }).getAttribute('aria-disabled')).toBeNull(), { timeout: generateTimeout });
     await blueprintString();
 
     const decoded = decodeFactoryHash(window.location.hash, { engine: ENGINE_VERSION, catalog: catalog.version });

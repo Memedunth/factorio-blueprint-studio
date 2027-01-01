@@ -867,7 +867,7 @@ export function App({ generator, checker = generator, analyzer, improver, store,
                   </>}
                 </OptionsForm>
                 <div className="form-end">
-                  <GenerateButton next={changed || !hasBlueprint} disabled={running || !rows.length || !formReady} />
+                  <GenerateButton next={changed || !hasBlueprint} busy={running} disabled={!rows.length || !formReady} />
                 </div>
               </form>
             </GameDataProvider>

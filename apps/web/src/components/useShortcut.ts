@@ -22,13 +22,15 @@ const textField = 'textarea, select, [contenteditable], input:not([type="radio"]
 const browserCopies = (target: EventTarget | null) => Boolean(window.getSelection()?.toString())
   || (target instanceof Element && target.matches(textField));
 
+const isOff = (button: HTMLButtonElement) => button.disabled || button.getAttribute('aria-disabled') === 'true';
+
 /** Presses the button by a shortcut. A disabled button does not react, and the browser keeps its own action. */
 export function useShortcut(key: ShortcutKey): RefObject<HTMLButtonElement> {
   const button = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.repeat || event.altKey || event.shiftKey || !(isApple() ? event.metaKey : event.ctrlKey)) return;
-      if (!isPressed(event, key) || !button.current || button.current.disabled || isBusyPage()) return;
+      if (!isPressed(event, key) || !button.current || isOff(button.current) || isBusyPage()) return;
       if (key === 'C' && browserCopies(event.target)) return;
       // Ctrl+Enter on a link opens it in a new tab.
       if (key === 'Enter' && event.target instanceof Element && event.target.closest('a[href]')) return;

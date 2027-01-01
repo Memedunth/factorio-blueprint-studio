@@ -132,7 +132,7 @@ describe('first visit and the next drawing', () => {
     fireEvent.click(generate());
     expect(document.querySelector('.canvas-host')!.classList.contains('is-old')).toBe(true);
     expect(screen.queryByRole('textbox', { name: 'Blueprint string' })).toBeNull();
-    expect(generate().disabled).toBe(true);
+    expect(generate().getAttribute('aria-disabled')).toBe('true');
     release();
     await blueprint();
     expect(document.querySelector('.canvas-host')!.classList.contains('is-old')).toBe(false);

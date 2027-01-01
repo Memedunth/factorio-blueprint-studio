@@ -29,6 +29,8 @@ export interface TestRunPanelProps {
   /** The blueprint on the page; a run and its result belong to this very object. */
   blueprint: SpatialBlueprintIR | undefined;
   pasted?: PastedSubject;
+  /** Name of the workshop on the page, when it is only one of several: the run says nothing of the others. */
+  part?: string;
   /** The site still looks for a better blueprint, which would end the run. */
   improving?: boolean;
   onShow: (place: TestRunPlace) => void;
@@ -40,7 +42,7 @@ export default function TestRunPanel(props: TestRunPanelProps) {
   return text ? <div className="reports test-run"><Panel {...props} text={text} /></div> : null;
 }
 
-function Panel({ blueprint, pasted, improving = false, onShow, text }: TestRunPanelProps & { text: TestRunText }) {
+function Panel({ blueprint, pasted, part, improving = false, onShow, text }: TestRunPanelProps & { text: TestRunText }) {
   const { number } = useI18n();
   const { catalog, id: gameData } = useGameData();
   const { state, start, stop } = useTestRun(blueprint);
@@ -67,6 +69,7 @@ function Panel({ blueprint, pasted, improving = false, onShow, text }: TestRunPa
   return <>
     <section className="test-start">
       <p className="muted">{text(pasted ? 'introPasted' : 'intro')}</p>
+      {part !== undefined && <p>{text('introPart', { name: part })}</p>}
       {(!pasted || pasted.rates) && <div className="test-supply">
         <div className="mode-switch" role="radiogroup" aria-label={text('supply.label')}>
           {supplies.map((one) => <label key={one}>
@@ -88,7 +91,7 @@ function Panel({ blueprint, pasted, improving = false, onShow, text }: TestRunPa
       {/* Always on the page: a screen reader hears only what changes in a region it knows. The progress stays outside of it. */}
       <div role="status">
         {isRunning && <b>{text('running')}</b>}
-        {summary && state.status === 'done' && <Verdict summary={summary} isPasted={state.result.isPasted} text={text} />}
+        {summary && state.status === 'done' && <Verdict summary={summary} isPasted={state.result.isPasted} part={part} text={text} />}
         {state.status === 'idle' && state.reason && <p className="small">{text(state.reason)}</p>}
       </div>
       {isRunning && <>
@@ -114,12 +117,13 @@ function timeText(text: TestRunText, number: (value: number) => string) {
 }
 
 /** The result in one line. A factory that has not settled keeps its plan only so far. */
-function Verdict({ summary: { verdict, flows }, isPasted, text }: { summary: TestRunSummary; isPasted: boolean; text: TestRunText }) {
+function Verdict({ summary: { verdict, flows }, isPasted, part, text }: { summary: TestRunSummary; isPasted: boolean; part: string | undefined; text: TestRunText }) {
   const title = verdict === 'asPlanned' && flows !== 'settled' ? 'soFar' : verdict;
   const isGood = verdict === 'asPlanned' || verdict === 'asRead' || verdict === 'unclear';
   return <b>
     {(!isGood || flows === 'settled') && <span className={isGood ? 'success-text' : 'warning-text'}><Icon name={isGood ? 'ok' : 'problem'} /></span>}
-    {text(isPasted && (title === 'asPlanned' || title === 'soFar' || title === 'short') ? `verdict.pasted.${title}` : `verdict.${title}`)}
+    {title !== 'asPlanned' && title !== 'soFar' && title !== 'short' ? text(`verdict.${title}`)
+      : isPasted ? text(`verdict.pasted.${title}`) : part === undefined ? text(`verdict.${title}`) : text(`verdict.part.${title}`, { name: part })}
   </b>;
 }
 

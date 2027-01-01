@@ -49,7 +49,7 @@ describe('a form that was changed but not generated', () => {
     await ready();
     fireEvent.change(rate(), { target: { value: '15' } });
     fireEvent.click(generateButton());
-    await waitFor(() => expect(generateButton().disabled).toBe(false), { timeout });
+    await waitFor(() => expect(generateButton().getAttribute('aria-disabled')).toBeNull(), { timeout });
     const { hash } = window.location;
     fireEvent.change(rate(), { target: { value: '7' } });
     leave();

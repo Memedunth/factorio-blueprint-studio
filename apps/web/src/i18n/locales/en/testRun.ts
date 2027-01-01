@@ -2,6 +2,7 @@
 const testRun = {
   'intro': 'Runs the factory item by item, right in the browser and without the game. You see how long it takes to start, whether it keeps its plan and what starves first.',
   'introPasted': 'Runs the blueprint item by item, right in the browser and without the game. You see how long it takes to start, whether its machines run at full speed and what starves first.',
+  'introPart': 'The run covers only “{name}”, the part that is shown. The others run one at a time: choose each above the drawing. To test them together, assemble them into one factory first.',
   'supply.label': 'What comes in',
   'supply.planned': 'At the planned rate',
   'supply.named': 'At your rates',
@@ -42,6 +43,9 @@ const testRun = {
   'verdict.noProductHint': 'It counts only what leaves on belts and through pipes, and what labs and silos make. A product that stays in a chest is not counted.',
   'verdict.cutEarly': 'The run broke off before there was anything to measure',
   'verdict.unclear': 'The factory works, but there is no plan to compare it with',
+  'verdict.part.asPlanned': 'In this run “{name}” keeps its plan',
+  'verdict.part.soFar': 'So far “{name}” keeps its plan',
+  'verdict.part.short': '“{name}” seems to fall short of its plan',
   'verdict.asRead': 'It makes as much as calculated, and its machines could make more',
   'verdict.pasted.asPlanned': 'In this run the machines work at full speed',
   'verdict.pasted.soFar': 'So far the machines work at full speed',

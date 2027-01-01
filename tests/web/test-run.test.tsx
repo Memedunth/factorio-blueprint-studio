@@ -315,14 +315,15 @@ describe('pages', () => {
     expect(FakeWorker.all).toHaveLength(0);
     fireEvent.click(start);
     expect(screen.getByRole('button', { name: 'Stop' })).toBeTruthy();
-    expect(await screen.findByText('In this run the factory keeps its plan', {}, slow)).toBeTruthy();
+    expect(await screen.findByText('In this run “Iron plate” keeps its plan', {}, slow)).toBeTruthy();
+    expect(screen.getByText(/^The run covers only “Iron plate”, the part that is shown/)).toBeTruthy();
     expect(lastWorker().task).toMatchObject({ gameData: 'base', supply: 'planned' });
     expect(lastWorker().task!.blueprint).toBe(iron);
     rerender(page(iron!.id, 'canvas'));
     rerender(page(iron!.id));
-    expect(screen.getByText('In this run the factory keeps its plan')).toBeTruthy();
+    expect(screen.getByText('In this run “Iron plate” keeps its plan')).toBeTruthy();
     rerender(page(other!.id));
-    expect(screen.queryByText('In this run the factory keeps its plan')).toBeNull();
+    expect(screen.queryByText(/keeps its plan$/)).toBeNull();
     expect(screen.getByText(/^The blueprint or its inputs changed/)).toBeTruthy();
   });
 

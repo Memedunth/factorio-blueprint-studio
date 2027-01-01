@@ -1,6 +1,6 @@
 import { artifactScore } from '@fbs/engine';
 import type { BlueprintScore } from '@fbs/engine';
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { ImprovementState } from '../improve/useImprovement';
 import { useI18n } from '../i18n/I18nProvider';
@@ -36,6 +36,19 @@ export function ImprovedLink({ link }: { link: string }) {
   );
 }
 
+/** Seconds of the search for the label. The improver reports only a finished variant, and one may take half a minute. */
+function useSearchTime(progress: { readonly elapsedMs: number; readonly budgetMs: number } | undefined): number {
+  const [passed, setPassed] = useState(0);
+  useEffect(() => {
+    setPassed(0);
+    if (!progress) return;
+    const since = performance.now();
+    const timer = setInterval(() => setPassed(performance.now() - since), 1000);
+    return () => clearInterval(timer);
+  }, [progress]);
+  return progress ? Math.min(progress.budgetMs, progress.elapsedMs + passed) : 0;
+}
+
 /** Status slot: improver progress with a "Stop" button, success or failure. `ImprovementDetails` says the rest. */
 export function ImprovementStatus({ state, onStop }: {
   state: ImprovementState;
@@ -46,6 +59,7 @@ export function ImprovementStatus({ state, onStop }: {
   const { t, number, fixed } = useI18n();
   const ready = useContext(ReadyStatusContext);
   const readyLine = ready ? <StatusLine tone={ready.tone} title={ready.title}>{ready.hint}</StatusLine> : null;
+  const searchedMs = useSearchTime(state.status === 'running' ? state.progress : undefined);
   switch (state.status) {
     case 'idle':
       return readyLine;
@@ -54,7 +68,7 @@ export function ImprovementStatus({ state, onStop }: {
       if (!progress && ready === undefined) return null;
       const text = progress && t('improve.running', {
         tried: progress.tried, total: progress.total,
-        elapsed: fixed(progress.elapsedMs / 1000, 0), budget: fixed(progress.budgetMs / 1000, 0)
+        elapsed: fixed(Math.floor(searchedMs / 1000), 0), budget: fixed(progress.budgetMs / 1000, 0)
       });
       return (
         <>
@@ -83,7 +97,8 @@ export function ImprovementStatus({ state, onStop }: {
           ? <StatusLine tone={ready.tone} title={ready.title}>{ready.hint}<p className="small warning-text">{text}</p></StatusLine>
           : <StatusLine tone="warning" title={text} />;
       }
-      if (!best) return readyLine;
+      // The progress was here a moment ago: without a word it would seem to have broken off.
+      if (!best) return ready && outcome.total > 0 ? <StatusLine tone={ready.tone} title={ready.title}>{ready.hint}<p className="small muted">{t('improve.noneShort')}</p></StatusLine> : readyLine;
       const baseline = artifactScore(state.base.artifact);
       const why = outcome.reason === 'stopped' ? t('improve.stopped') : outcome.reason === 'budget' ? t('improve.budgetSpent') : undefined;
       return (

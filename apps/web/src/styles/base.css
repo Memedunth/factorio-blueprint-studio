@@ -149,7 +149,7 @@ main { display: grid; grid-template: 44px minmax(0, 1fr) / minmax(0, 1fr); min-w
 }
 .icon-button:hover { background: var(--hover); color: var(--text); }
 /* After the hover states: a disabled button does not respond to them. */
-.primary:disabled, .secondary:disabled, .primary.is-next:disabled { background: var(--pressed); color: var(--off); cursor: default; }
+.primary:is(:disabled, [aria-disabled="true"]), .secondary:disabled, .primary.is-next:is(:disabled, [aria-disabled="true"]) { background: var(--pressed); color: var(--off); cursor: default; }
 .quiet:disabled, .icon-button:disabled, .link-button:disabled { background: none; color: var(--off); cursor: default; }
 
 /* Fields */
