@@ -90,6 +90,10 @@ player's preference decides. On *Space Age* surfaces the catalog also applies su
   by-product is replaced (`solvers/steadyPlan.ts`).
 - **`HighsProductionSolver`** uses the same model with [HiGHS](https://highs.dev) compiled to WebAssembly and can choose
   recipes, modules and beacons together with the plan. *Space Age* requests use it.
+- **Solids that come with a fluid.** A recipe stops when one of its products is full. Where the factory uses such a solid and also
+  needs the fluid (stone and molten iron on Vulcanus), the plan makes 2 % more of the solid than the consumers take and gives
+  every maker that the product cannot do without its own way out (`solvers/coproductOutlet.ts`). The composers keep an outlet on
+  each belt of such a maker, and the player gets a warning to keep it clear.
 - An item in `options.suppliedItems` is treated as raw material: the player brings it.
 
 A request too large for one factory becomes a book of identical ones (`splitFactories`).
@@ -133,6 +137,7 @@ records which layouts were measured in the game, for which rates, and their SHA-
 - inserter throughput and the load of each belt lane, through splitters, side loading and tunnels (`LaneFlowValidationRule`);
 - the steady state of the whole factory: does every output reach its plan when machines compete for belts and fluids
   (`SteadyStateOverdrawRule`);
+- a way out for a solid that is made together with a needed fluid (`CoproductOutletRule`);
 - the time to fill the belts (`WarmupTimeRule`), spoilage, heating, railway signals.
 
 The validator is a model written by the authors of the generator, so it can be wrong in the same way. The
@@ -151,7 +156,7 @@ const report = simulateFactory(blueprint, catalog, { supply: 'planned', maxSecon
 
 | In the report | Contents |
 |---|---|
-| `outputs` | Each product: planned and simulated rate, and the rate of every minute from the start. Labs and silos count what they make |
+| `outputs` | Each product: planned and simulated rate, and the rate of every minute from the start. Labs and silos count what they make. `surplus` marks a by-product to take away: it is never called short |
 | `ports` | Flow of each item port by lane |
 | `machines` | Share of time at work, and what the machine waits for the rest: an item, `fuel`, `output` (its product has no way out), `circuit` |
 | `belts` | Average flow of each belt tile by lane |

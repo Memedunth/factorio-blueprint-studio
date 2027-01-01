@@ -8,7 +8,8 @@ entry says so when it changes.
 
 ## Unreleased
 
-Engine version 0.1.0: the same blueprints as before.
+Engine version 0.2.0. The blueprints that the two entries about Vulcanus and rocket fuel under "Fixed" name are new; the others are
+the same as before. A link made with 0.1.0 opens as before and says that the version differs.
 
 ### Added
 
@@ -50,6 +51,14 @@ Engine version 0.1.0: the same blueprints as before.
 
 ### Fixed
 
+- **Vulcanus**: factories that use both the stone and the metal from lava could stop for good, because stone that nobody needed yet had no way
+  out. Now it leaves on a belt of its own, and the site says so: take it away, for example into lava. This changes rails, rail
+  supports and ramps, steel and electric furnaces, concrete, military and production science, boilers, gates, burner mining drills,
+  oil refineries, artillery turrets, foundries, heating towers, cargo landing pads and research there. Found with the test run, not
+  yet checked in the game.
+- **Rocket fuel and nuclear fuel** with *Space Age*: a compact factory, and a main bus on Aquilo, stood still for good when less was taken
+  than planned, because the refinery filled up with petroleum gas. Solid fuel from light oil now leaves enough light oil for the
+  rocket fuel, as it already did in the base game. Found and checked with the test run only.
 - **Map**: the acid a field of uranium drills needs is counted for every drill, not only for those at a pipe.
 
 ### Changed

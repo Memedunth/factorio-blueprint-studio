@@ -39,7 +39,19 @@ on the size of a blueprint and a choice of sides for inputs and outputs; quality
 
 - Workshops of one book joined port to port can fall short: 2 processing units/s gave 1.125/s. A main bus does not have this
   problem.
-- The validators do not catch every slow start: a long branch of a priority splitter can fill for hours.
+- The validators do not catch every slow start: a long branch of a priority splitter can fill for hours. In the simulation, with
+  exactly the planned input, `chemical-science-pack` 0.1/s on Vulcanus gives nothing for more than 16 hours and a base-game
+  `electric-furnace` 0.1/s half its rate for six; with full belts both are at their rate in the second hour.
+- On Vulcanus the makers of surplus plates and sticks run as fast as they can. With exactly the planned calcite they take the
+  share of the product: in the simulation `rail` falls to about 75 %, and `production-science-pack` 0.1/s to 87 % as a compact factory
+  and 56 % on a main bus. With full belts all of them keep the plan. A limiter on the surplus belts would help. Robot factories there
+  still use the stone from lava exactly, without a way out for what is left over; the simulation cannot run them.
+- Machines with spare speed can empty one of two supply belts and starve a small consumer behind them, although the other belt
+  has enough. Three of 1,400 simulated factories did: `cluster-grenade` 0.3/s on Vulcanus (90 %), and on yellow main buses
+  `flamethrower-turret` 0.1/s (92 %) and `storage-tank` 1/s (94 %). The steady-state rule does not see it, because it does not pass a
+  missing fluid on to those who need it. Serving the small consumer first would change most blueprints.
+- `ice-platform` 1/s on Aquilo gives no blueprint in any useful time: a run was stopped after 16 minutes. At 0.5/s it takes about a
+  minute. The composer heats every candidate again, which is half of its time at 0.5/s; why it does not end at 1/s is not known.
 - On Gleba these main buses made almost nothing at 0.1/s in the game: `processing-unit`, `advanced-circuit`, `accumulator`,
   `cannon-shell`, `flying-robot-frame`, `logistic-robot`, `construction-robot`, `poison-capsule`. The freshness check now reports
   all of them on yellow belts, all but `poison-capsule` on red ones, and five on blue ones: `accumulator`, `cannon-shell` and

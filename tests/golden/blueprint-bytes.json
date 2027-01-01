@@ -1,6 +1,6 @@
 {
-  "engineVersion": "0.1.0",
-  "seal": "bc56237bfe0e5292e4e62cf34c20be78a4147088caed146cef80acced515c9ef",
+  "engineVersion": "0.2.0",
+  "seal": "82f6c4ed553e9c20db52e73381d87b9c507ee056cbc0be27895fa430ec645fde",
   "hashes": {
     "2 PU/s red book · density 1": "75ff0c66fdffead9525c2da5d05455de65dd0a4629032e92fa938302cdac47e6",
     "2 PU/s red book · density 4": "c7da5549df08c96af5a19a29b559c43ca6ff3268eddfd741d68f0d39fd0d46d4",
