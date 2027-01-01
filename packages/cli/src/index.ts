@@ -1,26 +1,20 @@
-import { loadSpaceAgeCatalog, spaceAgePreferredMachines, spaceAgeSurfaceIds, VanillaCatalog } from '@fbs/data';
-import type { DatasetCatalog, SpaceAgeSurfaceId } from '@fbs/data';
+import type { DatasetCatalog } from '@fbs/data';
 import {
   BeltRoutingRule, BlueprintCodec, BlueprintValidationError, CircuitRule, decodeBlueprintJson, EngineOrchestrator, FluidRoutingRule,
   freshnessIssues, NoOverlapRule, PowerCoverageRule, renderGridToAscii, ValidationPipeline
 } from '@fbs/engine';
 import type { FactorioBlueprintDTO } from '@fbs/engine';
-import type { ExportArtifact, PipelineTrace, ProductionIntent, SpatialBlueprintIR } from '@fbs/ir';
-import { belts, layouts } from './request.js';
-import type { BlueprintRequest, Layout } from './request.js';
+import type { ExportArtifact, PipelineTrace, ProductionIntent, ProductionNode, SpatialBlueprintIR } from '@fbs/ir';
+import { catalogOf, requestableItems, selectableRecipes } from './catalog.js';
+import { intentOf } from './intent.js';
+import { BlueprintError } from './request.js';
+import type { BlueprintRequest, Issue } from './request.js';
 import { recordedRows } from './recordedRows.js';
 
-export { parseTarget } from './request.js';
-export type { Belt, BlueprintRequest, Layout, Target } from './request.js';
-
-/** A finding of the engine or its validators. `code` is stable enough to test for, `message` is for people. */
-export interface Issue {
-  code: string;
-  severity: 'error' | 'warning';
-  message: string;
-  /** Top-left tile of the place in the blueprint, when there is one. */
-  tile?: { x: number; y: number };
-}
+export { BlueprintError, parseTarget } from './request.js';
+export type {
+  BeaconDensity, Belt, BeltStackSize, BlueprintRequest, Issue, Layout, ModulePreset, OptimizationProfile, Target
+} from './request.js';
 
 export interface Flow {
   item: string;
@@ -38,90 +32,69 @@ export interface BlueprintPart {
   ascii: string;
 }
 
+export interface MachineGroup {
+  recipe: string;
+  machine: string;
+  count: number;
+  /** Modules in each machine, by item. */
+  modules?: Record<string, number>;
+  /** Beacons that reach each machine. */
+  beacons?: number;
+}
+
 export interface BlueprintResult {
   /** The string to paste into the game: a blueprint, or a book when there are several parts. */
   blueprint: string;
   parts: BlueprintPart[];
-  machines: Array<{ recipe: string; machine: string; count: number }>;
+  machines: MachineGroup[];
   /** What the whole factory needs from outside. */
   inputs: Flow[];
   warnings: Issue[];
 }
 
-/** The request cannot be built; `issues` say why. */
-export class BlueprintError extends Error {
-  override readonly name = 'BlueprintError';
-  constructor(message: string, readonly issues: readonly Issue[] = []) {
-    super(message);
-  }
-}
-
-const layoutModes = { single: 'compact-factory', bus: 'main-bus', workshops: 'modular' } as const satisfies Record<Layout, ProductionIntent['layoutMode']>;
-
-let baseCatalog: DatasetCatalog | undefined;
-let spaceAgeCatalog: Promise<DatasetCatalog> | undefined;
-const catalogOf = async (spaceAge: boolean): Promise<DatasetCatalog> =>
-  spaceAge ? spaceAgeCatalog ??= loadSpaceAgeCatalog() : baseCatalog ??= new VanillaCatalog();
-
 /** Names of everything that can be requested, in the order of the game data. */
 export async function listItems({ spaceAge = false } = {}): Promise<string[]> {
+  return requestableItems(await catalogOf(spaceAge));
+}
+
+export interface RecipeInfo {
+  recipe: string;
+  /** Time of one craft at crafting speed 1. */
+  seconds: number;
+  ingredients: Array<{ item: string; amount: number }>;
+  /** `amount` is the average of one craft. */
+  results: Array<{ item: string; amount: number }>;
+  machines: string[];
+  /** The recipe is used only when `enabledRecipes` names it. */
+  needsEnabling?: true;
+}
+
+/** Recipes the player can choose from, in the order of the game data. */
+export async function listRecipes({ spaceAge = false } = {}): Promise<RecipeInfo[]> {
   const catalog = await catalogOf(spaceAge);
-  const made = new Set(catalog.dataset.recipes.filter(({ hidden, parameter }) => !hidden && !parameter)
-    .flatMap(({ results }) => results.map(({ id }) => id)));
-  const extra = catalog.profile.extraRecipes.flatMap(({ results }) => results.map(({ itemId }) => itemId));
-  return [...new Set([...catalog.dataset.items, ...catalog.dataset.fluids].map(({ id }) => id).filter((id) => made.has(id)).concat(extra))]
-    .filter((id) => catalog.getRecipesProducing(id).length > 0);
+  return selectableRecipes(catalog).map(({ id, usual }) => {
+    const recipe = catalog.getRecipe(id);
+    return {
+      recipe: id,
+      seconds: recipe.craftTimeSec,
+      ingredients: recipe.ingredients.map(({ itemId, amount }) => ({ item: itemId, amount })),
+      results: recipe.results.map(({ itemId, amount }) => ({ item: itemId, amount })),
+      machines: catalog.getMachinesForRecipe(recipe).map((machine) => machine.id),
+      ...(!usual && { needsEnabling: true as const })
+    };
+  });
 }
 
-/** The site's default machine of every role that has a choice, in the order of the game data. */
-function defaultMachines(catalog: DatasetCatalog): string[] {
-  const usual = [catalog.defaults?.furnaceTiers?.steel, catalog.defaults?.assemblerTiers?.['2']];
-  const roles = new Map<string, string[]>();
-  for (const { id } of catalog.dataset.entities) {
-    const { category, craftingCategories } = catalog.getEntity(id);
-    if (craftingCategories?.length) roles.set(category, [...roles.get(category) ?? [], id]);
-  }
-  return [...roles.values()].filter((ids) => ids.length > 1).map((ids) => ids.find((id) => usual.includes(id)) ?? ids[0]!);
-}
+/** The row library serves only these requests, as on the site (`wantsRowStrategy` in `apps/web/src/generation/runEngine.ts`). */
+const rowsFit = ({ options: { optimizationProfile, beaconDensity } }: ProductionIntent) =>
+  optimizationProfile === 'compact' || (optimizationProfile === 'ups' && beaconDensity === 1);
 
-function isSurface(id: string): id is SpaceAgeSurfaceId {
-  return (spaceAgeSurfaceIds as readonly string[]).includes(id);
-}
-
-function oneOf(what: string, value: string, known: readonly string[]): void {
-  if (!known.includes(value)) throw new BlueprintError(`Unknown ${what} "${value}". Known: ${known.join(', ')}.`);
-}
-
-async function intentOf(request: BlueprintRequest, catalog: DatasetCatalog): Promise<ProductionIntent> {
-  const { targets, layout = 'single', belt = 'yellow', machines = [], spaceAge = false, surface = 'nauvis' } = request;
-  if (!targets.length) throw new BlueprintError('The request has no targets.');
-  oneOf('layout', layout, layouts);
-  oneOf('belt', belt, spaceAge ? belts : belts.filter((tier) => tier !== 'turbo'));
-  if (!spaceAge && request.surface !== undefined) throw new BlueprintError('A surface needs Space Age.');
-  if (!isSurface(surface)) throw new BlueprintError(`Unknown surface "${surface}". Known: ${spaceAgeSurfaceIds.join(', ')}.`);
-  const items = await listItems({ spaceAge });
-  for (const { item, ratePerSecond } of targets) {
-    if (!(ratePerSecond > 0 && Number.isFinite(ratePerSecond))) throw new BlueprintError(`The rate of "${item}" must be a positive number.`);
-    if (items.includes(item)) continue;
-    const words = item.split('-');
-    const near = items.filter((id) => words.some((word) => word.length > 2 && id.includes(word))).slice(0, 5);
-    throw new BlueprintError(`"${item}" is not something a factory can make${spaceAge ? '' : ' in the base game'}.${near.length ? ` Similar: ${near.join(', ')}.` : ''}`);
-  }
-  const crafting = catalog.dataset.entities.map(({ id }) => id).filter((id) => catalog.getEntity(id).craftingCategories?.length);
-  for (const machine of machines) oneOf('machine', machine, crafting);
-  const usual = spaceAge ? spaceAgePreferredMachines[surface] : defaultMachines(catalog);
+function machineGroup({ recipeId, machineId, ceilMachineCount, items, beaconCount }: ProductionNode): MachineGroup {
+  const modules = Object.fromEntries((items ?? []).map(({ id, items: { in_inventory: slots = [] } }) =>
+    [id.name, slots.reduce((sum, { count = 1 }) => sum + count, 0)]));
   return {
-    layoutMode: layoutModes[layout],
-    targets: targets.map(({ item, ratePerSecond }) => ({ itemId: item, ratePerSecond })),
-    options: {
-      gameVersion: spaceAge ? 'space-age' : 'vanilla-2.0',
-      beltTier: belt,
-      preferredMachines: [...new Set([...machines, ...usual])],
-      outputMode: 'blueprint-book',
-      optimizationProfile: 'compact',
-      modulePreset: 'none',
-      ...(spaceAge && { surfaceId: surface })
-    }
+    recipe: recipeId, machine: machineId, count: ceilMachineCount,
+    ...(Object.keys(modules).length && { modules }), ...(beaconCount && { beacons: beaconCount })
   };
 }
 
@@ -135,12 +108,12 @@ const issueOf = ({ code, severity, message, tile }: PipelineTrace['issues'][numb
 export async function generateBlueprint(request: BlueprintRequest): Promise<BlueprintResult> {
   const { spaceAge = false } = request;
   const catalog = await catalogOf(spaceAge);
-  const intent = await intentOf(request, catalog);
+  const intent = intentOf(request, catalog);
   // As on the site: Space Age is planned by HiGHS, and dense factories recorded in the base game serve one compact factory.
   const engine = new EngineOrchestrator({
     compact: { fastFirst: true }, splitFactories: true,
     ...(spaceAge ? { solver: new (await import('@fbs/solver-highs')).HighsProductionSolver({ selectLoadouts: true }) }
-      : { layoutStrategies: [recordedRows()] })
+      : rowsFit(intent) ? { layoutStrategies: [recordedRows()] } : {})
   });
   try {
     const { artifact, trace } = await engine.run(intent, catalog);
@@ -148,7 +121,7 @@ export async function generateBlueprint(request: BlueprintRequest): Promise<Blue
     return {
       blueprint: parts.length === 1 ? parts[0]!.blueprint : artifact.blueprintString,
       parts,
-      machines: trace.graph.nodes.map(({ recipeId, machineId, ceilMachineCount }) => ({ recipe: recipeId, machine: machineId, count: ceilMachineCount })),
+      machines: trace.graph.nodes.map(machineGroup),
       inputs: trace.graph.rawInputs.map(({ itemId, ratePerSec }) => ({ item: itemId, ratePerSecond: ratePerSec })),
       warnings: [...trace.issues.map(issueOf), ...freshness]
     };
@@ -171,12 +144,67 @@ function partsOf({ mode, blocks }: ExportArtifact, { issues }: PipelineTrace, ca
   };
 }
 
-/** The JSON inside a blueprint or book string. */
+/**
+ * The JSON inside a blueprint or book string.
+ * @throws {BlueprintError} when the string cannot be read
+ */
 export function decodeBlueprint(blueprint: string): object {
-  return decodeBlueprintJson(blueprint.trim());
+  let json: unknown;
+  try {
+    json = decodeBlueprintJson(blueprint.trim());
+  } catch {
+    // The reasons of the decompressor and of the JSON parser say nothing to the person who pasted the string.
+  }
+  if (typeof json !== 'object' || json === null) throw new BlueprintError('This is not a readable blueprint string.');
+  return json;
 }
 
 interface AnyDto { blueprint?: FactorioBlueprintDTO['blueprint']; blueprint_book?: { blueprints?: AnyDto[] } }
+
+export interface BlueprintSummary {
+  label: string;
+  /** Entities by name, the most frequent first. */
+  entities: Record<string, number>;
+  /** Machines by recipe. */
+  recipes: Array<{ recipe: string; machine: string; count: number }>;
+  /** Modules and other items the blueprint asks robots to bring. */
+  items: Record<string, number>;
+  /** Floor tiles by name. */
+  tiles: Record<string, number>;
+}
+
+function counted(entries: Iterable<readonly [string, number]>): Record<string, number> {
+  const sums = new Map<string, number>();
+  for (const [name, count] of entries) sums.set(name, (sums.get(name) ?? 0) + count);
+  return Object.fromEntries([...sums].sort(([, a], [, b]) => b - a));
+}
+
+/**
+ * What is inside any blueprint or book, one answer per blueprint. It reads only the string, so buildings of mods are counted too.
+ * @throws {BlueprintError} when the string holds no blueprint
+ */
+export function summarizeBlueprint(blueprint: string): BlueprintSummary[] {
+  return blueprintsOf(blueprint).map(({ blueprint: { label = '', entities = [], tiles = [] } }) => {
+    const machines = counted(entities.flatMap(({ name, recipe }) => recipe ? [[`${recipe} ${name}`, 1] as const] : []));
+    return {
+      label,
+      entities: counted(entities.map(({ name }) => [name, 1])),
+      recipes: Object.entries(machines).map(([key, count]) => {
+        const [recipe, machine] = key.split(' ') as [string, string];
+        return { recipe, machine, count };
+      }),
+      items: counted(entities.flatMap(({ items }) => Array.isArray(items) ? items.map(({ id, items: { in_inventory: slots = [], grid_count: grid = 0 } }) =>
+        [id.name, slots.reduce((sum, { count = 1 }) => sum + count, grid)] as const) : [])),
+      tiles: counted(tiles.map(({ name }) => [name, 1]))
+    };
+  });
+}
+
+function blueprintsOf(text: string): FactorioBlueprintDTO[] {
+  const found = blueprintsIn(decodeBlueprint(text) as AnyDto);
+  if (!found.length) throw new BlueprintError('The string holds no blueprint.');
+  return found;
+}
 
 const blueprintsIn = (dto: AnyDto): FactorioBlueprintDTO[] => [
   ...(dto.blueprint ? [{ blueprint: dto.blueprint }] : []),
@@ -205,8 +233,7 @@ export interface BlueprintCheck extends Omit<BlueprintPart, 'blueprint'> {
  */
 export async function checkBlueprint(blueprint: string, { spaceAge = false } = {}): Promise<BlueprintCheck[]> {
   const catalog = await catalogOf(spaceAge);
-  const dtos = blueprintsIn(decodeBlueprint(blueprint) as AnyDto);
-  if (!dtos.length) throw new BlueprintError('The string holds no blueprint.');
+  const dtos = blueprintsOf(blueprint);
   const codec = new BlueprintCodec();
   const geometry = [new NoOverlapRule(), new BeltRoutingRule(), new FluidRoutingRule(), new CircuitRule()];
   const onGround = new ValidationPipeline([...geometry, new PowerCoverageRule()]);
