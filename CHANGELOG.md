@@ -25,6 +25,8 @@ Engine version 0.1.0: the same blueprints as before.
 - A page that crashes says so and offers ways out instead of staying empty.
 - **Command line and library**: modules, beacons, research, supplied items and the other options of the site's form, and an MCP
   server (`factorio-blueprint-studio mcp`) for AI assistants.
+- **Command line and library**: the analysis of the new page for any blueprint or book, as the command `analyse`, the function
+  `analyseBlueprint` and the MCP tool `analyse_blueprint`.
 - Pages in English and Ukrainian that search engines can read, with a sitemap.
 
 ### Changed
