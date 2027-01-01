@@ -37,16 +37,14 @@ export function ImprovedLink({ link }: { link: string }) {
 }
 
 /** Seconds of the search for the label. The improver reports only a finished variant, and one may take half a minute. */
-function useSearchTime(progress: { readonly elapsedMs: number; readonly budgetMs: number } | undefined): number {
-  const [passed, setPassed] = useState(0);
+function useSearchTime(progress: Extract<ImprovementState, { status: 'running' }>['progress']): number {
+  const [now, setNow] = useState(() => performance.now());
   useEffect(() => {
-    setPassed(0);
     if (!progress) return;
-    const since = performance.now();
-    const timer = setInterval(() => setPassed(performance.now() - since), 1000);
+    const timer = setInterval(() => setNow(performance.now()), 1000);
     return () => clearInterval(timer);
   }, [progress]);
-  return progress ? Math.min(progress.budgetMs, progress.elapsedMs + passed) : 0;
+  return progress ? Math.min(progress.budgetMs, progress.elapsedMs + Math.max(0, now - progress.at)) : 0;
 }
 
 /** Status slot: improver progress with a "Stop" button, success or failure. `ImprovementDetails` says the rest. */

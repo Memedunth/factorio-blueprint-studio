@@ -14,7 +14,11 @@ import type { BlueprintImprover, Improvement, ImprovementOutcome, ImprovementPro
  */
 export type ImprovementState =
   | { status: 'idle' }
-  | { status: 'running'; base: GenerationSuccess; progress?: ImprovementProgress; best?: Improvement }
+  | {
+    status: 'running'; base: GenerationSuccess; best?: Improvement;
+    /** `at`: when the report came (`performance.now()`), for the clock between two reports. */
+    progress?: ImprovementProgress & { readonly at: number };
+  }
   | {
     status: 'done'; base: GenerationSuccess; outcome: ImprovementOutcome; best?: Improvement;
     saving: boolean; savedId?: string; saveFailed?: boolean;
@@ -60,7 +64,8 @@ export function useImprovement(improver: BlueprintImprover | undefined, store: R
     void improver.improve(intent, baseline, {
       planner, budgetMs, seed, limits: drawingLimits(base.artifact, base.maxEntities), signal: current.signal,
       onProgress: (progress) => {
-        if (controller.current === current) mine((previous) => previous.status === 'running' ? { ...previous, progress } : previous);
+        const at = performance.now();
+        if (controller.current === current) mine((previous) => previous.status === 'running' ? { ...previous, progress: { ...progress, at } } : previous);
       },
       onImprovement: (best) => {
         if (controller.current === current) mine((previous) => previous.status === 'running' ? { ...previous, best } : previous);

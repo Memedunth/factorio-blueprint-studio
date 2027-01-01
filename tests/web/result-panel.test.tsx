@@ -186,7 +186,7 @@ it('the improver keeps “Ready” in sight, and its Stop stays after a change o
   const onStop = vi.fn();
   const baseline = { area: 10, entities: 10 };
   const improvement = <ImprovementStatus onStop={onStop}
-    state={{ status: 'running', base: single, progress: { tried: 1, total: 4, elapsedMs: 0, budgetMs: 1000, baseline } }} />;
+    state={{ status: 'running', base: single, progress: { tried: 1, total: 4, elapsedMs: 0, budgetMs: 1000, baseline, at: 0 } }} />;
   const { rerender } = render(site({ result: single, improvement }));
   expect(status()).toContain('Ready, no errors');
   expect(status()).toContain('Improving: 1 of 4 variants');
