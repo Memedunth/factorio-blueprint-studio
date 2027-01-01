@@ -62,8 +62,10 @@ async function run(request: BalancerRequest, catalog: IGameDataCatalog, { signal
     const failed = validationFailure(checked);
     if (failed) return failed;
     onProgress?.(1);
+    // The map and the analysis would take the item of the ports for a need of the player.
+    const { ports: _ports, ...spatial } = layout;
     return {
-      kind: 'success', blueprintString: new BlueprintCodec().encode(layout, catalog), pages: [{ label: layout.label, spatial: layout }],
+      kind: 'success', blueprintString: new BlueprintCodec().encode(layout, catalog), pages: [{ label: layout.label, spatial }],
       issues: [
         { code: 'BALANCER_CALCULATED', severity: 'warning', message: 'Calculated with a belt model, not measured in the game' },
         ...uniqueIssues(checked).filter(({ code }) => code !== loopCode)

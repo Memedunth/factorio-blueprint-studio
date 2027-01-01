@@ -118,7 +118,9 @@ export default function AnalysisPage({ createWorker = createAnalysisWorker }: { 
   const latest = useRef(last);
   latest.current = last;
   // A blueprint is kept only once its answer is on the page: one that breaks the page must not break it after every reload.
-  useEffect(() => saveAnalysis(undefined), [picked]);
+  useEffect(() => {
+    saveAnalysis(undefined);
+  }, [picked]);
   useEffect(() => {
     if (isSettled) saveAnalysis(last);
   }, [isSettled, last]);
@@ -317,6 +319,7 @@ function AnalysisResult({ picked, before, game, isReading, upgrade: { done }, vi
   const products = sumAmounts(reading.outputs);
   const isRough = isRoughAnalysis(analysis);
   const title = products.length ? t(isRough ? 'analysis.makesRough' : 'analysis.makesLine', { items: products.slice(0, 3).map(amounts.text).join(' · ') })
+    : !beyond && power.givesMW > power.needsMW ? t('analysis.makesPower', { value: number(power.givesMW) })
     : t(!machines.length ? 'analysis.noMachines' : beyond ? 'analysis.makesBeyond'
       : machines.every(({ states }) => states['unknown-ground']) ? 'analysis.makesUnknown' : 'analysis.makesNothing');
   const reason = ({ kind, itemId, entityIds, productIds }: Bottleneck) => {

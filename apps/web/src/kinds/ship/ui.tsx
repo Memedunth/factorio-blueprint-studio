@@ -146,7 +146,7 @@ function ShipForm({ value, onChange, advanced, heavy }: KindFormProps<ShipKindRe
 
 /** The form with or without Aquilo and promethium: tests check both, the site takes `heavyShipsReady`. */
 export const createShipUi = (heavy: boolean): FactoryKindUi<ShipKindRequest> => ({
-  id: 'ship', Form: (props: KindFormProps<ShipKindRequest>) => <ShipForm {...props} heavy={heavy} />, messages
+  id: 'ship', Form: (props: KindFormProps<ShipKindRequest>) => <ShipForm {...props} heavy={heavy} />, messages, isBeyondAnalysis: true
 });
 
 export const shipUi = createShipUi(heavyShipsReady);

@@ -24,6 +24,9 @@ one, see "Changed".
   compare the rate before and after. It finds the smallest upgrade for a rate or the largest useful one within your research
   level, says what limits next, lists the parts, and refuses what would break the blueprint. Calculated, not measured in the
   game.
+- **Open in Analysis**, a button in the details of every result but robots and ships, whose rates the Analysis cannot work out: the
+  blueprint on screen opens there without copying, a book at the same page. The page knows from the generator what ore a mine stands
+  on and what the belts bring.
 - The form keeps its last state over a reload, and one click sets the research level up to red, green or blue science.
 - **Test run**, a new tab beside the reports and on the Analysis page: press the button, and the factory runs item by item in the browser,
   without the game. See when the first product comes out, when the factory reaches its rate, whether it keeps its plan, and if not,
@@ -50,6 +53,9 @@ one, see "Changed".
 
 ### Fixed
 
+- Names of blueprints with icons and colours of the game (`[item=iron-plate]`, `[color=red]`) are shown as words, on the site in its
+  language and in the reports of the command line with internal names. JSON output keeps the name as it is.
+- **Map**: a balancer from the generator is called a balancer, not “Iron plate”, the item its belts were checked with.
 - **Map**: the acid a field of uranium drills needs is counted for every drill, not only for those at a pipe.
 - **Map**: a pasted blueprint with an entity named like a word of JavaScript (`constructor`) is read and drawn like any other with
   parts of mods, and a direction that is not a number is called damaged instead of ending in an internal message.
@@ -65,6 +71,9 @@ one, see "Changed".
 
 ### Changed
 
+- The choice between the base game and *Space Age* is made once: a kind of factory where you have not chosen yet begins with your last
+  choice, also on the next visit. Links, built factories and what you have filled in stay as they are.
+- The Analysis page says how much electricity a power plant gives, not that nothing comes out.
 - The site is published only after all checks of a commit have passed. The checks now compare every Rust core that the site uses
   with its TypeScript reference.
 - **Map**: a pasted base is read more exactly. Refineries, splitters with priorities, recyclers, crushers, Kovarex enrichment, sorting

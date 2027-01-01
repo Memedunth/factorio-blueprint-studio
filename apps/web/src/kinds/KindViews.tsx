@@ -25,6 +25,7 @@ import { CopyLink, CopyMain, CopyPiece, FlowStrip, LongStringNote, PieceStrip, S
 import type { FlowRate } from '../components/ResultParts';
 import { tabKeys } from '../components/tabKeys';
 import { useGameAssets } from '../graphics/GameAssets';
+import { OpenInAnalysis } from '../blueprint/OpenInAnalysis';
 import { PlaceOnMap } from '../map/PlaceOnMap';
 import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/I18nProvider';
@@ -292,8 +293,28 @@ function KindParts({ view, parts, partString, onFailed }: {
   );
 }
 
+/** Opens the blueprint on screen in the "Analysis" page, if that page can follow it. */
+function KindAnalysis({ view: { blueprintString, pages, index, parts }, facts = [], ui, intro }: {
+  view: KindView; facts?: readonly KindFact[]; ui: Ui | undefined;
+  /** Says above the button what is there. */
+  intro?: string;
+}) {
+  const { t, locale } = useI18n();
+  const page = pages[index];
+  if (!ui || ui.isBeyondAnalysis || !page || blueprintString === undefined) return null;
+  return (
+    <div className="kind-analysis">
+      {intro && <p className="small muted">{intro}</p>}
+      <OpenInAnalysis spatial={page.spatial} text={blueprintString} page={index} ore={facts.find(({ flow }) => flow === 'get')?.params?.item as string | undefined}
+        {...(parts ? { name: t('cityBlock.name', { index: index + 1 }) } : pages.length === 1 && { name: kindText(ui.messages, locale, 'title') })} />
+    </div>
+  );
+}
+
 /** Summary, map and blueprint string: everything not needed every time. */
-function KindDetails({ facts, notes, view, partString, text, copied, link, seconds, open, onToggle, stringOpen, onString, field }: {
+function KindDetails({ built, ui, facts, notes, view, partString, text, copied, link, seconds, open, onToggle, stringOpen, onString, field }: {
+  built: readonly KindFact[] | undefined;
+  ui: Ui | undefined;
   facts: readonly FactLine[];
   notes: readonly string[];
   view: KindView;
@@ -327,6 +348,7 @@ function KindDetails({ facts, notes, view, partString, text, copied, link, secon
       <p className="small muted">{t('gen.done', { seconds })}</p>
       {/* A ship is not placed on a planet map. */}
       {!isPlatform(pages) && (part && partString !== undefined ? <PlaceOnMap pages={[part]} text={partString} /> : <PlaceOnMap pages={pages} text={view.blueprintString ?? text} />)}
+      <KindAnalysis view={view} ui={ui} {...(built && { facts: built })} />
       <Fold className="blueprint-string" name={t('result.string')} open={stringOpen} onToggle={onString}>
         <textarea ref={field} readOnly rows={4} autoComplete="off" aria-label={t('result.string')} value={text} onFocus={(event) => event.currentTarget.select()} />
       </Fold>
@@ -424,7 +446,7 @@ export function KindResultPanel({ state, view, elapsedMs, onCancel, ui, notices,
           </Sheet>
         )}
         {text !== undefined && (
-          <KindDetails facts={facts.details} notes={all.filter(isNote).map((issue) => issueText(issue, ui, i18n))} view={view} partString={partString} text={partString !== undefined && failedPart === partString ? partString : text} copied={text} link={link}
+          <KindDetails built={built?.facts} ui={ui} facts={facts.details} notes={all.filter(isNote).map((issue) => issueText(issue, ui, i18n))} view={view} partString={partString} text={partString !== undefined && failedPart === partString ? partString : text} copied={text} link={link}
             seconds={fixed(elapsedMs / 1000, 1)} open={detailsOpen} onToggle={setDetailsOpen} stringOpen={stringOpen} onString={setStringOpen} field={stringField} />
         )}
         {link && state.status === 'done' && <CopyLink link={link} />}
@@ -441,8 +463,8 @@ type KindTab = typeof kindTabs[number];
 const noLayouts: readonly SpatialBlueprintIR[] = [];
 
 /** Blueprints of the result's pages (page tabs if there are several) and reports computed from the blueprint itself. */
-export function KindWorkbench({ result, view, title, analyzer, previous = false, changed = false }: {
-  result: KindResult | undefined; view: KindView; title: string; analyzer: BlueprintAnalyzer;
+export function KindWorkbench({ result, view, ui, title, analyzer, previous = false, changed = false }: {
+  result: KindResult | undefined; view: KindView; ui: Ui | undefined; title: string; analyzer: BlueprintAnalyzer;
   /** The canvas shows the previous blueprint: the new one is still being generated. */
   previous?: boolean;
   /** The form is no longer the one the blueprint was built from. */
@@ -488,7 +510,8 @@ export function KindWorkbench({ result, view, title, analyzer, previous = false,
           {...(!previous && { caption })} layouts={layouts} analyzer={analyzer} previous={previous} changed={changed} />}
       </div>
       <div id="kind-view-reports" role="tabpanel" aria-labelledby="kind-tab-reports" hidden={tab !== 'reports'}>
-        {tab === 'reports' && <KindReports layouts={previous ? noLayouts : named} active={previous ? undefined : named[pageIndex]} />}
+        {tab === 'reports' && <KindReports layouts={previous ? noLayouts : named} active={previous ? undefined : named[pageIndex]}
+          analysis={<KindAnalysis view={view} ui={ui} {...(result?.kind === 'success' && { facts: result.facts })} intro={t('analysis.more')} />} />}
       </div>
     </section>
   );
@@ -498,7 +521,7 @@ export function KindWorkbench({ result, view, title, analyzer, previous = false,
  * Reports for which blueprints are enough: materials, energy and the power plant for it, pollution, research. Reports that
  * need the production plan (`PipelineTrace`, factory graph) — build order, quality, constraints — are not shown here.
  */
-function KindReports({ layouts, active }: { layouts: readonly SpatialBlueprintIR[]; active: SpatialBlueprintIR | undefined }) {
+function KindReports({ layouts, active, analysis }: { layouts: readonly SpatialBlueprintIR[]; active: SpatialBlueprintIR | undefined; analysis: ReactNode }) {
   const { t } = useI18n();
   const { catalog } = useGameData();
   const single = layouts.length === 1;
@@ -512,6 +535,7 @@ function KindReports({ layouts, active }: { layouts: readonly SpatialBlueprintIR
   return (
     <div className="reports" aria-label={t('reports.label')}>
       <ReportJumps ids={['materials', ...(isPowered ? ['power'] as const : []), ...(isPowered && !platform ? ['plants'] as const : []), ...(isPolluting ? ['pollution'] as const : []), 'research']} />
+      {analysis}
       <MaterialsReport layouts={layouts} active={active} singleDrawing={single} />
       {isPowered && <PowerReport report={power} />}
       {!platform && isPowered && <PowerPlantReport demandMW={power.totalMW} />}

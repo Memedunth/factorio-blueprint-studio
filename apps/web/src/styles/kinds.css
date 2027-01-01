@@ -51,6 +51,7 @@
 .kind-actions { flex: none; display: flex; gap: 4px; }
 .kind-actions .icon-button { width: 36px; background: var(--raised); color: var(--text); }
 .kind-actions .icon-button:hover { background: var(--hover); }
+.kind-analysis { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .kind-lines { display: grid; gap: 6px; overflow-wrap: anywhere; }
 .steps li { overflow-wrap: anywhere; }
 .kind-step { display: flex; justify-content: space-between; gap: 16px; }

@@ -869,7 +869,7 @@ export function App({ generator, checker = generator, analyzer, improver, store,
             <KindResultPanel state={kindState} view={kindView} elapsedMs={kindGeneration.elapsedMs} onCancel={kindGeneration.cancel} ui={kindUi}
               notices={kindNotices} changed={kindChanged} goal={kindGoal} {...(kindLink && { link: kindLink })}>
               <GameDataProvider value={previousKind?.context ?? kindResultContext}>
-                <KindWorkbench key={activeKind} result={kindResult ?? previousKind?.result} view={kindView} title={title} analyzer={analyzer}
+                <KindWorkbench key={activeKind} result={kindResult ?? previousKind?.result} view={kindView} ui={kindUi} title={title} analyzer={analyzer}
                   previous={Boolean(previousKind)} changed={kindChanged} />
               </GameDataProvider>
             </KindResultPanel>

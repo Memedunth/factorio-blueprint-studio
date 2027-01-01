@@ -19,10 +19,12 @@ export interface LastAnalysis {
 
 const key = 'fbs.analysis';
 
-export function saveAnalysis(last: LastAnalysis | undefined): void {
+/** Whether the storage of the tab has it now. */
+export function saveAnalysis(last: LastAnalysis | undefined): boolean {
   try {
     if (last) sessionStorage.setItem(key, JSON.stringify(last));
     else sessionStorage.removeItem(key);
+    return true;
   } catch {
     // Blocked storage, or a base larger than all of it: an older blueprint must not come back in the place of this one.
     try {
@@ -30,6 +32,7 @@ export function saveAnalysis(last: LastAnalysis | undefined): void {
     } catch {
       // Blocked storage holds nothing.
     }
+    return false;
   }
 }
 

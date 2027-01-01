@@ -28,6 +28,7 @@ import { SurfaceNotes } from './SurfaceNotes';
 import { stopsFromSpoilage } from '../analysis/freshnessCache';
 import type { CheckedFix } from '../generation/useCheckedFixes';
 import type { ShowOnDrawing } from './drawingTypes';
+import { OpenInAnalysis } from '../blueprint/OpenInAnalysis';
 import { PlaceOnMap } from '../map/PlaceOnMap';
 import { Fold } from './Fold';
 import { shortRate } from './reportFormat';
@@ -393,6 +394,7 @@ export function ResultPanel({
             {improvementDetails}
             {copyable && <>
               <PlaceOnMap pages={[copyable.active.spatial]} text={copyable.active.blueprintString} />
+              <OpenInAnalysis spatial={copyable.active.spatial} text={copyable.text} page={artifact!.blocks.indexOf(copyable.active)} />
               <BlueprintString value={failedPiece === copyable.active.blueprintString ? failedPiece : copyable.text} open={stringOpen} onToggle={setStringOpen} field={stringField} />
               {link && !busy && <BrokenBlueprint link={link} text={copyable.text} blueprints={artifact?.blocks.length ?? 1} improved={improved} />}
             </>}

@@ -46,7 +46,8 @@ describe('balancer kind', () => {
     for (const { inputs, outputs, throughputUnlimited: anyFlow } of balancers) for (const beltTier of balancerTiers) {
       const { issues, pages } = await built({ inputs, outputs, beltTier, anyFlow });
       expect(issues.map(({ code }) => code), `${inputs} → ${outputs}, ${beltTier}`).toEqual(['BALANCER_CALCULATED']);
-      expect(pages[0]!.spatial.ports).toHaveLength(inputs + outputs);
+      // Nothing says that it needs the item its ports were checked with.
+      expect(pages[0]!.spatial.ports).toBeUndefined();
     }
   }, 60_000);
 
