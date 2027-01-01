@@ -482,7 +482,7 @@ describe('map page', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
     paste('Block or workshop blueprint', smelter);
     // Nobody can cover anything without a base.
-    expect(await screen.findByText('Nothing: the blocks take no items from outside.', {}, { timeout: 5000 })).toBeTruthy();
+    expect(await screen.findByText('The blocks need nothing ready-made.', {}, { timeout: 5000 })).toBeTruthy();
   });
 
   it('refuses a space platform', { timeout: 20_000 }, async () => {

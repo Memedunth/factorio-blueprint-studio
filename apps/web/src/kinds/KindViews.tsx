@@ -29,6 +29,7 @@ import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/I18nProvider';
 import type { Translator } from '../i18n/translate';
 import { isPlatform } from '../reports/billOfMaterials';
+import { pollutionReport } from '../reports/pollution';
 import { powerReport } from '../reports/power';
 import type { FactoryKindId, FactoryKindUi, KindFact, KindIssue, KindPage, KindPart, KindResult } from './contract';
 import { KIND_WORKER_CRASH, KIND_WORKER_START } from './generation';
@@ -454,7 +455,10 @@ export function KindWorkbench({ result, view, title, analyzer, previous = false,
   const name = view.parts ? t('cityBlock.name', { index: pageIndex + 1 }) : pages.length > 1 && page ? page.label : title;
   const layouts = useMemo(() => pages.map(({ spatial }) => spatial), [pages]);
   /** In the reports city blocks have the names of the list above, not those of the engine. */
-  const named = useMemo(() => view.parts ? layouts.map((layout, index) => ({ ...layout, label: t('cityBlock.name', { index: index + 1 }) })) : layouts, [view.parts, layouts, t]);
+  const named = useMemo(() => !view.parts ? layouts : layouts.map((layout, index) => {
+    const blockName = t('cityBlock.name', { index: index + 1 });
+    return { ...layout, id: blockName, label: blockName };
+  }), [view.parts, layouts, t]);
   const issues = useMemo(() => result?.kind === 'success' ? result.issues.filter((issue) => !isNote(issue) && (!issue.blockId || issue.blockId === page?.spatial.id)) : [],
     [result, page]);
   const caption = useMemo(() => [title, t('png.engine', { version: ENGINE_VERSION })], [title, t]);
@@ -499,16 +503,17 @@ function KindReports({ layouts, active }: { layouts: readonly SpatialBlueprintIR
   // A space platform has neither pollution nor room for a ground power plant.
   const platform = isPlatform(layouts);
   const power = useMemo(() => layouts.length ? powerReport(undefined, layouts, catalog, undefined) : undefined, [layouts, catalog]);
+  const isPolluting = useMemo(() => !platform && Object.values(pollutionReport(undefined, layouts, catalog).total).some((perMinute) => perMinute !== 0), [platform, layouts, catalog]);
   if (!layouts.length || !power) return <div className="factory-empty" role="status">{t('reports.empty')}</div>;
-  // Nothing in a balancer or a field of solar panels runs on electricity.
+  // Nothing in a balancer runs on electricity or pollutes.
   const isPowered = power.totalMW > 0;
   return (
     <div className="reports" aria-label={t('reports.label')}>
-      <ReportJumps ids={['materials', ...(isPowered ? ['power'] as const : []), ...(platform ? [] : isPowered ? ['plants', 'pollution'] as const : ['pollution'] as const), 'research']} />
+      <ReportJumps ids={['materials', ...(isPowered ? ['power'] as const : []), ...(isPowered && !platform ? ['plants'] as const : []), ...(isPolluting ? ['pollution'] as const : []), 'research']} />
       <MaterialsReport layouts={layouts} active={active} singleDrawing={single} />
       {isPowered && <PowerReport report={power} />}
       {!platform && isPowered && <PowerPlantReport demandMW={power.totalMW} />}
-      {!platform && <PollutionReport layouts={layouts} active={active} singleDrawing={single} />}
+      {isPolluting && <PollutionReport layouts={layouts} active={active} singleDrawing={single} />}
       <ResearchReport layouts={layouts} />
     </div>
   );

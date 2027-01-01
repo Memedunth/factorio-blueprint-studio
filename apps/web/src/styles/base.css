@@ -164,6 +164,8 @@ select, input[type="number"], input[type="text"], input[type="url"], textarea {
   transition: border-color var(--ease);
 }
 textarea { height: auto; padding: 8px 10px; resize: vertical; }
+/* A long option says that it is cut. */
+select { text-overflow: ellipsis; }
 select:hover, input:hover, textarea:hover { border-color: var(--muted); }
 select:disabled, input:disabled { border-color: var(--line); color: var(--off); }
 option { background: var(--raised); }

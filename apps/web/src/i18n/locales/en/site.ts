@@ -818,7 +818,7 @@ const site = {
   'map.needsUnclearBase': 'The base has unclear inputs: {count}. Answer in “My base”, or the list stays incomplete.',
   'map.needsItems': 'Items',
   'map.needsNothing': 'Nothing: the base covers everything the blocks take.',
-  'map.needsNothingAlone': 'Nothing: the blocks take no items from outside.',
+  'map.needsNothingAlone': 'The blocks need nothing ready-made.',
   'map.needsNothingBase': 'Nothing: the machines of the base get everything they ask for.',
   'map.needsNothingYet': 'Nothing among the inputs that are known.',
   'map.needAll': 'missing {missing} {unit}',

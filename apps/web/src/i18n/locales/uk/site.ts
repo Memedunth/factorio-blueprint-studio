@@ -814,7 +814,7 @@ const site: LocaleSection<'site'> = {
   'map.needsUnclearBase': 'База має незрозумілі входи: {count}. Дайте відповідь у панелі «Моя база», інакше список неповний.',
   'map.needsItems': 'Предмети',
   'map.needsNothing': 'Нічого: база покриває все, що беруть блоки.',
-  'map.needsNothingAlone': 'Нічого: ззовні блоки не беруть жодних предметів.',
+  'map.needsNothingAlone': 'Нічого готового блокам не треба.',
   'map.needsNothingBase': 'Нічого: машини бази отримують усе, що просять.',
   'map.needsNothingYet': 'Серед відомих входів — нічого.',
   'map.needAll': 'бракує {missing} {unit}',

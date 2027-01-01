@@ -77,7 +77,7 @@ const rail = {
   'fact.fuelAtStops': 'Put fuel for the trains into the fuel chest at every stop named External …, also where they hand out your products. The chest stands beside the locomotive, apart from those for the goods: {item}, about {rate} per hour for all of them together. Fuel chests to fill: {stops}',
   'fact.surplus': 'Surplus: {item}, {rate}/s, terminals: {stops}. Take it away all the time, for example to another factory or a large store: when a terminal is full, its workshop stops',
   'fact.surplusFluid': 'Surplus: {item}, {rate}/s, terminals: {stops}. Pipe it away all the time, for example to another factory or to solid fuel: when a terminal is full, its workshop stops',
-  'fact.computedWorkshop': '{item}, {rate}/s. In the game its stops begin with “{workshop}”',
+  'fact.computedWorkshop': 'Workshop: {item}, {rate}/s. Its stops in the game begin with “{workshop}”',
   'fact.workshops': 'Workshops',
   'fact.blocks': 'Occupied blocks',
   'fact.blockSize': 'Size of a block, tiles',
