@@ -1,9 +1,8 @@
 import type { SpatialBlueprintIR } from '@fbs/ir';
 import { useState } from 'react';
 import { useI18n } from '../i18n/I18nProvider';
-import { useBlockName } from '../components/useBlockName';
+import { useProductName } from '../components/useBlockName';
 import { mapHref } from './mapRoute';
-import { IndexedDbSiteStore } from './siteStore';
 import type { PieceInput } from './siteStore';
 
 const inputsOf = ({ ports }: SpatialBlueprintIR): PieceInput[] => (ports ?? []).filter(({ direction }) => direction === 'in')
@@ -11,16 +10,14 @@ const inputsOf = ({ ports }: SpatialBlueprintIR): PieceInput[] => (ports ?? []).
 
 /** Button of a result: passes the blueprint to the "Map" page and opens it. */
 export function PlaceOnMap({ text, pages }: { text: string | (() => string); pages: readonly SpatialBlueprintIR[] }) {
-  const { t, item } = useI18n();
-  const blockName = useBlockName();
+  const { t } = useI18n();
+  const nameOf = useProductName();
   const [failed, setFailed] = useState(false);
   if (typeof indexedDB === 'undefined') return null;
   const send = async () => {
-    // Many workshops stand on a map: the name says what this one makes.
-    const makes = [...new Set((pages[0]!.ports ?? []).filter(({ direction }) => direction === 'out').map(({ resourceId }) => resourceId))];
-    const label = makes.length && makes.length <= 2 ? makes.map(item).join(', ') : blockName(pages[0]!.label);
     try {
-      await new IndexedDbSiteStore().sendBlueprint({ label, text: typeof text === 'string' ? text : text(), inputs: pages.map(inputsOf) });
+      const { IndexedDbSiteStore } = await import('./siteStore');
+      await new IndexedDbSiteStore().sendBlueprint({ label: nameOf(pages[0]!), text: typeof text === 'string' ? text : text(), inputs: pages.map(inputsOf) });
       window.location.href = mapHref(window.location);
     } catch {
       setFailed(true);
