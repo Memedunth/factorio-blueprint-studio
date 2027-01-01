@@ -50,6 +50,9 @@ on the size of a blueprint and a choice of sides for inputs and outputs; quality
   has enough. Three of 1,400 simulated factories did: `cluster-grenade` 0.3/s on Vulcanus (90 %), and on yellow main buses
   `flamethrower-turret` 0.1/s (92 %) and `storage-tank` 1/s (94 %). The steady-state rule does not see it, because it does not pass a
   missing fluid on to those who need it. Serving the small consumer first would change most blueprints.
+- `rocket-part` 0.01/s on a red main bus on Nauvis with *Space Age* stops for good after about five hours in the simulation with full
+  belts: once the rocket fuel is full, light oil has no way out, the refinery stops, and the gas for plastic is missing. Engine 0.1.0
+  does the same; the compact factory keeps its rate. The plan has no cracking of light oil that could drain it.
 - `ice-platform` 1/s on Aquilo gives no blueprint in any useful time: a run was stopped after 16 minutes. At 0.5/s it takes about a
   minute. The composer heats every candidate again, which is half of its time at 0.5/s; why it does not end at 1/s is not known.
 - On Gleba these main buses made almost nothing at 0.1/s in the game: `processing-unit`, `advanced-circuit`, `accumulator`,
