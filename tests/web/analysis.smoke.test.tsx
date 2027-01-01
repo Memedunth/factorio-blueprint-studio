@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-import { encodeBlueprintJson, readSiteBlueprints } from '@fbs/engine';
+import { decodeBlueprintJson, encodeBlueprintJson, readSiteBlueprints } from '@fbs/engine';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { StrictMode } from 'react';
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { analysisHref, isAnalysisPath, isAnalysisSearch } from '../../apps/web/src/blueprint/analysisRoute';
 import AnalysisPage from '../../apps/web/src/blueprint/AnalysisPage';
 import { answerAnalysis } from '../../apps/web/src/blueprint/blueprintReader';
@@ -19,7 +19,8 @@ class SameThreadWorker {
   onerror: (() => void) | null = null;
   private isStopped = false;
   postMessage(request: AnalysisWorkerRequest): void {
-    void answerAnalysis(request).then((data) => !this.isStopped && this.onmessage?.({ data }));
+    const tell = (data: AnalysisWorkerResponse) => !this.isStopped && this.onmessage?.({ data });
+    void answerAnalysis(request, (progress) => tell({ id: request.id, progress })).then(tell);
   }
   terminate(): void {
     this.isStopped = true;
@@ -122,6 +123,60 @@ describe('analysis page', () => {
     expect(await screen.findByText('Виробляє: Електронна схема 4 предм./с', {}, slow)).toBeTruthy();
     expect(screen.getByText(/стримує «Мідний дріт»/)).toBeTruthy();
     expect(document.title).toMatch(/^Аналіз креслень Factorio/);
+  });
+});
+
+describe('upgrade in place', () => {
+  const book = { blueprint_book: { item: 'blueprint-book', label: 'Friend', version, blueprints: [{ index: 0, ...furnace }, { index: 1, ...gears }] } };
+
+  it('shows the rate before and after, what to replace, and copies the whole book with new names only', { timeout: 30_000 }, async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    open();
+    paste(encodeBlueprintJson(book));
+    fireEvent.change(screen.getByLabelText('Blueprint of the book'), { target: { value: '1' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Analyse' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Calculate the upgrade' }, slow));
+    expect(await screen.findByRole('heading', { name: 'Iron gear wheel: 1.15 → 2.5 items/s' }, slow)).toBeTruthy();
+    expect(screen.getAllByText(/^Now the limit is the machines that make “Iron gear wheel” \(Assembling machine 3: 1\).* The game has no better part/).length).toBeGreaterThan(0);
+    expect(screen.getByRole('row', { name: 'Iron gear wheel 1.15 2.5 +1.35 (+117%)' })).toBeTruthy();
+    expect(screen.getByText('1 × Assembling machine 2 → Assembling machine 3')).toBeTruthy();
+    expect(screen.getByRole('row', { name: 'Bulk inserter 2' })).toBeTruthy();
+    expect(screen.getByText(/^Calculated by the same model as the analysis, not measured in the game/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Copy the whole book' }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledOnce());
+    const expected = structuredClone(book);
+    for (const entity of expected.blueprint_book.blueprints[1]!.blueprint.entities as Array<{ name?: string }>) {
+      if (entity.name === 'fast-inserter') entity.name = 'bulk-inserter';
+      if (entity.name === 'assembling-machine-2') entity.name = 'assembling-machine-3';
+    }
+    expect(decodeBlueprintJson(writeText.mock.calls[0]![0] as string)).toEqual(expected);
+
+    // Every tab shows the chosen version.
+    fireEvent.click(screen.getByRole('tab', { name: 'Materials' }));
+    expect(screen.getByRole('row', { name: 'Bulk inserter 2' })).toBeTruthy();
+    fireEvent.click(screen.getByLabelText('Before'));
+    expect(screen.getByRole('row', { name: 'Fast inserter 2' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'Blueprint' }));
+    fireEvent.click(screen.getByLabelText('After'));
+    expect(screen.getByText('Yellow frames: replaced parts (3).')).toBeTruthy();
+  });
+
+  it('raises groups by hand within the research level, in Ukrainian', { timeout: 30_000 }, async () => {
+    open('uk');
+    paste(encodeBlueprintJson(blueprintOf('Gears', gears.blueprint.entities.slice(0, -1))), 'Рядок креслення');
+    fireEvent.click(await screen.findByLabelText('Вручну', {}, slow));
+    const assemblers = () => screen.getByLabelText(/^Автомати \d/) as HTMLSelectElement;
+    expect([...assemblers().options].map(({ text, disabled }) => [text, disabled])).toEqual([['Лишити як є', false], ['Складальний автомат 3', false]]);
+    fireEvent.change(assemblers(), { target: { value: '2' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Розрахувати покращення' }));
+    expect(await screen.findByRole('heading', { name: 'Залізна шестерня: так і лишається 1,15 предм./с' }, slow)).toBeTruthy();
+    expect(screen.getAllByText(/^Тепер стримують маніпулятори, що носять «Залізна пластина»/).length).toBeGreaterThan(0);
+    // Without the packs for it the machine cannot be chosen, and nothing is left to calculate.
+    fireEvent.click(screen.getByRole('button', { name: 'До синіх' }));
+    expect([...assemblers().options].map(({ text, disabled }) => [text, disabled])).toEqual([['Лишити як є', false], ['Складальний автомат 3 (не досліджено)', true]]);
+    expect((screen.getByRole('button', { name: 'Розрахувати покращення' }) as HTMLButtonElement).disabled).toBe(true);
   });
 });
 

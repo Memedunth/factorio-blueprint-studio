@@ -9,6 +9,9 @@ const problems: Readonly<Record<SiteBlueprintProblem, MessageKey>> = {
   planner: 'map.paste.planner'
 };
 
+/** Where a blueprint was read from: `page` counts as `readSiteBlueprints` does. */
+export interface PastedSource { readonly text: string; readonly page: number; readonly isBook: boolean }
+
 /**
  * Field for a blueprint string. A large base's string takes megabytes, so the pasted text is read at once and does not stay
  * in the field. A book with several blueprints first asks which to take.
@@ -16,16 +19,20 @@ const problems: Readonly<Record<SiteBlueprintProblem, MessageKey>> = {
 export function PasteBlueprint({ label, action, onPick, offered }: {
   label: string;
   action: string;
-  onPick: (blueprint: SiteBlueprint) => void;
+  /** `source`: none for the blueprints of `offered`. */
+  onPick: (blueprint: SiteBlueprint, source?: PastedSource) => void;
   /** A book passed from the generator: its blueprints are in the list at once. */
   offered?: readonly SiteBlueprint[] | undefined;
 }) {
   const { t } = useI18n();
   const [problem, setProblem] = useState<MessageKey>();
   const [book, setBook] = useState<readonly SiteBlueprint[]>([]);
+  const [source, setSource] = useState<string>();
   const [page, setPage] = useState(0);
   useEffect(() => {
-    if (offered) setBook(offered);
+    if (!offered) return;
+    setBook(offered);
+    setSource(undefined);
   }, [offered]);
   const read = (text: string) => {
     setProblem(undefined);
@@ -33,9 +40,10 @@ export function PasteBlueprint({ label, action, onPick, offered }: {
     if (!text.trim()) return;
     try {
       const found = readSiteBlueprints(text);
-      if (found.length === 1) onPick(found[0]!);
+      if (found.length === 1) onPick(found[0]!, { text, page: 0, isBook: false });
       else {
         setBook(found);
+        setSource(text);
         setPage(0);
       }
     } catch (error) {
@@ -58,7 +66,7 @@ export function PasteBlueprint({ label, action, onPick, offered }: {
           <select aria-label={t('map.paste.page')} value={page} onChange={(event) => setPage(Number(event.currentTarget.value))}>
             {book.map((entry, i) => <option key={i} value={i}>{entry.label || t('map.unnamed')}</option>)}
           </select>
-          <button type="button" className="secondary" onClick={() => onPick(book[page]!)}>{action}</button>
+          <button type="button" className="secondary" onClick={() => onPick(book[page]!, source === undefined ? undefined : { text: source, page, isBook: true })}>{action}</button>
         </div>
       )}
     </div>

@@ -14,6 +14,16 @@
 .analysis-load { min-width: 72px; }
 .analysis-totals { max-width: 720px; }
 .is-analysis .stats { max-width: 420px; }
+.upgrade-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.upgrade-form .upgrade-group { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+.upgrade-run { display: flex; align-items: center; gap: 16px; }
+.is-analysis .workbench:has(> .upgrade-versions) { grid-template-rows: auto auto minmax(0, 1fr); }
+.upgrade-versions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 8px 16px; }
+.upgrade-versions .mode-switch { min-width: 180px; }
+.is-analysis .report > .link-button { justify-self: start; }
+.upgrade-steps { display: grid; gap: 8px; padding-left: 24px; max-width: 720px; }
+.upgrade-steps li > b { display: block; }
+.upgrade-tiles { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
 
 @media (max-width: 860px) {
   .is-analysis .result { margin-top: 8px; }
@@ -29,4 +39,7 @@
   .analysis-table .issue-link { min-height: 28px; }
   /* The button of this page is not the last step, so it does not take the fixed bar. */
   .is-analysis .result-bar > .secondary { align-self: stretch; }
+  .is-analysis .copy-main { width: 100%; padding-left: 12px; }
+  /* Four tabs leave no room for the menu of the drawing: it goes to the row of the versions. */
+  .is-analysis .workbench:has(> .upgrade-versions) .drawing-header { top: 52px; }
 }
