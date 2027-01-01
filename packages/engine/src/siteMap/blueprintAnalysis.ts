@@ -29,6 +29,7 @@ export interface MachineGroup {
   readonly states: Partial<Readonly<Record<MachinePlace['state'], number>>>;
   readonly takes: ReadonlyArray<BaseAmount & { readonly fullRate: number }>;
   readonly gives: ReadonlyArray<BaseAmount & { readonly fullRate: number }>;
+  /** What the machines in the state `short` ask for and do not get. */
   readonly lacks: readonly BaseAmount[];
 }
 
@@ -134,7 +135,7 @@ export function groupMachines({ places }: Pick<BaseReading, 'places'>): MachineG
       return [...all].map(([itemId, amounts]) => ({ itemId, ...amounts }));
     };
     const lacks = new Map<string, number>();
-    for (const place of group) for (const { itemId, ratePerSecond } of place.lacks) lacks.set(itemId, (lacks.get(itemId) ?? 0) + ratePerSecond);
+    for (const place of group) if (place.state === 'short') for (const { itemId, ratePerSecond } of place.lacks) lacks.set(itemId, (lacks.get(itemId) ?? 0) + ratePerSecond);
     return {
       prototypeId, ...(recipeId && { recipeId }), entityIds: group.map(({ entityId }) => entityId),
       work: group.reduce((all, { work }) => all + work, 0) / group.length, states,
@@ -182,7 +183,7 @@ export function findBottlenecks({ inputs }: Pick<BaseReading, 'inputs'>, groups:
     }))).sort((a, b) => b.share - a.share || (a.itemId < b.itemId ? -1 : 1));
     const next = new Set(seen).add(itemId);
     const [worst] = suspects;
-    if (worst?.share) {
+    if (worst && worst.share > 1 - FULL) {
       return next.has(worst.itemId) ? { kind: 'transport', itemId: worst.itemId, entityIds: hungry.flatMap((group) => group.entityIds) } : causeOf(worst.itemId, next, false);
     }
     for (const suspect of suspects) {

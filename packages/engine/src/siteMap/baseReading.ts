@@ -85,6 +85,8 @@ export interface BaseReading {
 
 /** Enough for a train to be filled without a limit, and still a number to share. */
 const ALL = 1e6;
+/** Below this share of what it could work, a machine is short of something. The flow model always asks for up to 5 % more. */
+const ENOUGH = 0.93;
 const COVER_STEPS = 50_000;
 
 type Way = { readonly to: Holder; readonly link?: number; readonly priority?: Pick<FlowArc, 'fillsFirst' | 'drawsFirst'>; passes(itemId: string): boolean };
@@ -509,7 +511,7 @@ export function readBase(input: BaseReadingInput): BaseReading {
     for (const { itemId, ratePerSecond } of gives) count(itemId, 'made', ratePerSecond);
     const work = round(own.reduce((sum, run) => sum + (runs[run]!.missing.length ? 0 : result.work[run]!), 0) / (own.length || 1));
     const isShort = own.some((run) => runs[run]!.missing.length || runs[run]!.takes.some(({ arc: at, ratePerSecond }) =>
-      result.arcs[at]! < ratePerSecond * roomFor(runs[run]!) * 0.95));
+      result.arcs[at]! < ratePerSecond * roomFor(runs[run]!) * ENOUGH));
     const lacks = new Map<string, number>();
     for (const run of own) {
       const { takes: taken, missing } = runs[run]!;
@@ -525,7 +527,7 @@ export function readBase(input: BaseReadingInput): BaseReading {
   });
   /** Share of the full speed the outputs leave room for. */
   function roomFor({ gives }: Run): number {
-    return Math.min(1, ...gives.map(({ arc: at, ratePerSecond }) => (ratePerSecond ? result.wants[arcs[at]!.to]! / ratePerSecond : 1)));
+    return Math.min(1, ...gives.map(({ arc: at, ratePerSecond }) => (ratePerSecond ? result.asked[at]! / ratePerSecond : 1)));
   }
   for (const { entity, name, unload, load } of model.stations) {
     put(entity, {

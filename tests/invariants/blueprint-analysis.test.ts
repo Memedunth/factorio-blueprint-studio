@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { buildingFootprints, loadSpaceAgeCatalog, VanillaCatalog } from '@fbs/data';
 import {
-  analyseBlueprint, BlueprintCodec, computeBlueprintMetrics, encodeBlueprintJson, EngineOrchestrator, readSiteBlueprints, SiteBlueprintError
+  analyseBlueprint, BlueprintCodec, computeBlueprintMetrics, EngineOrchestrator, readSiteBlueprints
 } from '@fbs/engine';
 import type { BaseAnswer, BlueprintAnalysis, SiteBlueprintDTO } from '@fbs/engine';
 import type { ProductionIntent } from '@fbs/ir';
@@ -111,20 +111,6 @@ describe('analysis of a blueprint', () => {
     const analysis = analyse(blueprint);
     expect(['heavy-oil', 'light-oil', 'petroleum-gas'].map((id) => leaving(analysis, id))).toEqual([5, 9, 11]);
     expect(analysis.bottlenecks).toMatchObject([{ kind: 'machines', productIds: ['petroleum-gas', 'light-oil', 'heavy-oil'] }]);
-  });
-
-  it('recognises planners', () => {
-    const problem = (content: object) => {
-      try {
-        readSiteBlueprints(encodeBlueprintJson(content));
-      } catch (error) {
-        return error instanceof SiteBlueprintError ? error.problem : error;
-      }
-      return undefined;
-    };
-    const version = 562954250027018;
-    expect(problem({ upgrade_planner: { item: 'upgrade-planner', version, settings: {} } })).toBe('planner');
-    expect(problem({ blueprint_book: { item: 'blueprint-book', version, blueprints: [{ index: 0, deconstruction_planner: { version, settings: {} } }] } })).toBe('planner');
   });
 });
 

@@ -56,7 +56,8 @@ describe('blueprints pasted on the map page', () => {
       return undefined;
     };
     expect(problem('hello')).toBe('unreadable');
-    expect(problem(encodeBlueprintJson({ upgrade_planner: {} }))).toBe('nothing-to-place');
+    expect(problem(encodeBlueprintJson({ upgrade_planner: {} }))).toBe('planner');
+    expect(problem(encodeBlueprintJson({ blueprint_book: { blueprints: [] } }))).toBe('nothing-to-place');
     expect(problem(encodeBlueprintJson({ blueprint: { ...page.blueprint, version: 281479275675648 } }))).toBe('old-version');
   });
 
