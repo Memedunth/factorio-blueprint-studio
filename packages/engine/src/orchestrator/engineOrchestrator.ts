@@ -51,6 +51,7 @@ import { evaluateBlueprintQuality } from '../blueprintQualityEvaluator.js';
 import { analyzeUserConstraints } from '../constraints/userConstraints.js';
 import { analyzeSurface } from '../surfaces/surfaceAnalysis.js';
 import { analyzeTechnologyLevels } from '../constraints/technologyLevels.js';
+import { coproductOutletWarnings } from '../solvers/coproductOutlet.js';
 import { withScrapMargin } from '../solvers/scrapMargin.js';
 import { spoilageStepIssue, spoilageStepNodes, withoutSpoilageSteps } from './spoilageSteps.js';
 import { SpoilageBufferStamp } from '../stamps/spoilageBufferStamp.js';
@@ -64,6 +65,7 @@ import { solveSteadyState, steadyStateShortfalls } from '../validators/steadySta
 import { ValidatorKernel } from '../validators/validatorKernel.js';
 import type { ValidatorKernelFactory } from '../validators/validatorKernel.js';
 import { steadySolve } from '../solvers/steadyPlan.js';
+import { namedArtifact } from '../naming/artifactNames.js';
 import { finishLayout } from './layoutStrategy.js';
 import { runAtLivingRate } from './livingRate.js';
 import type { ILayoutStrategy, LayoutResult, PrebuiltLayout } from './layoutStrategy.js';
@@ -240,6 +242,10 @@ function isSmaller(a: EngineResult, b: EngineResult): boolean {
   return areaA < areaB || (areaA === areaB && entitiesA < entitiesB);
 }
 
+/** A result as the caller gets it: its blueprints have names for the player. */
+const named = <T extends { artifact: ExportArtifact; trace: PipelineTrace }>(result: T, intent: ProductionIntent): T =>
+  ({ ...result, artifact: namedArtifact(result.artifact, intent, result.trace.plan) });
+
 export class EngineOrchestrator {
   private readonly solver: IProductionSolver;
   private readonly segmenter: ISegmentationPolicy;
@@ -295,9 +301,9 @@ export class EngineOrchestrator {
     this.compact.deferBus = this.replication;
     const { onPreliminary } = options;
     if (options.compact?.fastFirst && onPreliminary) {
-      this.compact.preliminary = (artifact, catalog) => {
+      this.compact.preliminary = (artifact, { catalog, intent }) => {
         try {
-          onPreliminary(primedFactory(artifact, catalog, this.codec));
+          onPreliminary(namedArtifact(primedFactory(artifact, catalog, this.codec), intent));
         } catch (error) {
           // A first factory that would stay frozen is not shown: the ladder goes on.
           if (!(error instanceof HeatedStartError)) throw error;
@@ -340,6 +346,10 @@ export class EngineOrchestrator {
   }
 
   async run(intent: ProductionIntent, dataCatalog: IGameDataCatalog): Promise<EngineResult> {
+    return named(await this.runBest(intent, dataCatalog), intent);
+  }
+
+  private async runBest(intent: ProductionIntent, dataCatalog: IGameDataCatalog): Promise<EngineResult> {
     const { layoutChallengers = [] } = this.options;
     if (!layoutChallengers.length || intent.layoutMode !== 'compact-factory') return await this.runUsual(intent, dataCatalog);
     let best: EngineResult | undefined;
@@ -354,7 +364,7 @@ export class EngineOrchestrator {
     for (const challenger of layoutChallengers) {
       try {
         const next = await new EngineOrchestrator({ ...options, solver: this.solver, stamps: this.stamps, validation: this.validation,
-          layoutStrategies: [challenger], layoutStrategiesExclusive: true, layoutChallengers: [], splitFactories: false }).run(intent, dataCatalog);
+          layoutStrategies: [challenger], layoutStrategiesExclusive: true, layoutChallengers: [], splitFactories: false }).runBest(intent, dataCatalog);
         if (!best || isSmaller(next, best)) best = next;
       } catch (error) {
         if (!(error instanceof BlueprintValidationError)) throw error;
@@ -369,12 +379,16 @@ export class EngineOrchestrator {
       return await this.runWhole(intent, dataCatalog);
     } catch (error) {
       if (this.options.splitFactories !== true) throw error;
-      return await this.splitRefused(error, intent, dataCatalog);
+      return await this.splitLayout(error, intent, dataCatalog);
     }
   }
 
   /** The book of equal factories for a request that `run` refused with `error`; throws `error` when its cause is not the layout. */
   async splitRefused(error: unknown, intent: ProductionIntent, dataCatalog: IGameDataCatalog): Promise<EngineResult> {
+    return named(await this.splitLayout(error, intent, dataCatalog), intent);
+  }
+
+  private async splitLayout(error: unknown, intent: ProductionIntent, dataCatalog: IGameDataCatalog): Promise<EngineResult> {
     if (!(error instanceof FactoryLayoutError)) throw error;
     return await this.splitFactory(error, intent, dataCatalog);
   }
@@ -397,7 +411,7 @@ export class EngineOrchestrator {
     let frozenTiles = refusal.frozenTiles ?? Infinity;
     for (const count of counts) {
       try {
-        const share = await child.run(factoryIntent(intent, count), dataCatalog);
+        const share = await child.runBest(factoryIntent(intent, count), dataCatalog);
         const factory = share.artifact.blocks[0]!.spatial;
         const targetIds = new Set(productionTargets(intent).map(({ itemId }) => itemId));
         const { artifact, plan, factoryGraph: graph } = factoryBook(factory, share.trace.graph.nodes, targetIds, count, dataCatalog, isBaseGame(intent));
@@ -454,7 +468,7 @@ export class EngineOrchestrator {
       });
     }
     const requestWarnings = (graph: ProductionGraphIR): ValidationIssue[] =>
-      [...(constraints?.warnings(graph) ?? []), ...(research?.warnings ?? []), ...(supplied?.warnings(graph) ?? [])];
+      [...(constraints?.warnings(graph) ?? []), ...(research?.warnings ?? []), ...(supplied?.warnings(graph) ?? []), ...coproductOutletWarnings(graph)];
     const assembler = intent.layoutMode === 'compact-factory'
       ? this.compact
       : intent.layoutMode === 'main-bus'
@@ -565,7 +579,7 @@ export class EngineOrchestrator {
     for (const strategy of this.layoutStrategies) {
       const own = onLayoutFound ? { ...ctx, found: (layout: PrebuiltLayout) => {
         const result = finish(strategy.id, layout);
-        if (result) onLayoutFound(result);
+        if (result) onLayoutFound(named(result, intent));
       } } : ctx;
       const layout = this.timer
         ? await this.timer.timeAsync('compose', () => strategy.compose(own))
@@ -1118,7 +1132,7 @@ export class EngineOrchestrator {
     // the `research` 1/s yellow module at n = 3, which the stand passed, comes from that variant.
     child.compact.retryWorkshopsWithoutSides = true;
     try {
-      const { artifact, trace } = await child.run(intent, catalog);
+      const { artifact, trace } = await child.runBest(intent, catalog);
       const spatial = asCompactBlueprint(artifact.blocks[0]!.spatial);
       return spatial ? { spatial, trace } : 'not a compact factory';
     } catch (error) {

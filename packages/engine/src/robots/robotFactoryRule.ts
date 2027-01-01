@@ -33,6 +33,16 @@ const centerOf = (entity: PlacedEntity, prototype: EntityPrototype): Point => {
   return { x: entity.tx + width / 2, y: entity.ty + height / 2 };
 };
 
+function groupBy<Value, Key>(values: readonly Value[], keyOf: (value: Value) => Key): Map<Key, Value[]> {
+  const groups = new Map<Key, Value[]>();
+  for (const value of values) {
+    const own = groups.get(keyOf(value));
+    if (own) own.push(value);
+    else groups.set(keyOf(value), [value]);
+  }
+  return groups;
+}
+
 /** A planned machine of the blueprint: its node, the arms that feed and empty it, the chests at their other ends. */
 interface Machine {
   entity: PlacedEntity;
@@ -89,6 +99,8 @@ export class RobotFactoryRule implements IValidationRule {
         arm, from: occupied.get(tileKey(arm.tx + reach * dx, arm.ty + reach * dy)), to: occupied.get(tileKey(arm.tx - reach * dx, arm.ty - reach * dy))
       }];
     });
+    const armsInto = groupBy(arms, ({ to }) => to);
+    const armsOutOf = groupBy(arms, ({ from }) => from);
 
     const production = bp.production ?? [];
     if (!production.length) {
@@ -100,8 +112,8 @@ export class RobotFactoryRule implements IValidationRule {
     for (const entity of bp.entities) {
       const prototype = prototypeOf(entity);
       if (!prototype.craftingSpeed || isInserter(prototype)) continue;
-      const inputArms = arms.filter(({ to, from }) => to === entity && isRequester(from)).map(({ arm, from }) => ({ arm, chest: from! }));
-      const outputArms = arms.filter(({ from, to }) => from === entity && isProvider(to)).map(({ arm, to }) => ({ arm, chest: to! }));
+      const inputArms = (armsInto.get(entity) ?? []).filter(({ from }) => isRequester(from)).map(({ arm, from }) => ({ arm, chest: from! }));
+      const outputArms = (armsOutOf.get(entity) ?? []).filter(({ to }) => isProvider(to)).map(({ arm, to }) => ({ arm, chest: to! }));
       const requested = new Set(inputArms.flatMap(({ chest }) => [...requests(chest).keys()]));
       // Furnaces keep no recipe: their node is the one of this machine whose ingredients the requesters bring.
       const node = entity.recipeId
@@ -117,8 +129,7 @@ export class RobotFactoryRule implements IValidationRule {
       const onto = drop && occupied.get(tileKey(drop.tx, drop.ty));
       machines.push({ entity, node, inputArms, outputArms, ...(drop && { ejects: { onto, provider: isProvider(onto) } }) });
     }
-    const byNode = new Map<ProductionNode, Machine[]>();
-    for (const machine of machines) byNode.set(machine.node, [...(byNode.get(machine.node) ?? []), machine]);
+    const byNode = groupBy(machines, ({ node }) => node);
 
     for (const node of production) {
       const placed = byNode.get(node) ?? [];
@@ -216,10 +227,14 @@ export class RobotFactoryRule implements IValidationRule {
     }
 
     // Deliveries from the providers of each item, in proportion to what each of them gets.
-    const sources = new Map<string, Array<{ chest: PlacedEntity; weight: number }>>();
+    const weights = new Map<string, Array<{ chest: PlacedEntity; weight: number }>>();
     for (const [chest, items] of supply) {
-      for (const [itemId, weight] of items) sources.set(itemId, [...(sources.get(itemId) ?? []), { chest, weight }]);
+      for (const [itemId, weight] of items) (weights.get(itemId) ?? weights.set(itemId, []).get(itemId)!).push({ chest, weight });
     }
+    const sources = new Map([...weights].map(([itemId, from]) => {
+      const total = from.reduce((sum, { weight }) => sum + weight, 0);
+      return [itemId, from.map(({ chest, weight }) => ({ ...centerOf(chest, prototypeOf(chest)), share: weight / total }))] as const;
+    }));
     const deliveries: Delivery[] = [];
     for (const [chest, items] of demand) {
       for (const [itemId, ratePerSecond] of items) {
@@ -228,11 +243,7 @@ export class RobotFactoryRule implements IValidationRule {
           report('ROBOTS_SUPPLY_MISSING', `Nothing provides ${itemId} for the requester at (${chest.tx}, ${chest.ty})`, chest);
           continue;
         }
-        const total = from.reduce((sum, { weight }) => sum + weight, 0);
-        deliveries.push({
-          itemId, ratePerSecond, to: centerOf(chest, prototypeOf(chest)),
-          from: from.map(({ chest: source, weight }) => ({ ...centerOf(source, prototypeOf(source)), share: weight / total }))
-        });
+        deliveries.push({ itemId, ratePerSecond, to: centerOf(chest, prototypeOf(chest)), from });
       }
     }
 

@@ -13,6 +13,10 @@ const readFixture = (name: string) =>
   codec.decode(readFileSync(new URL(`../fixtures/${name}.txt`, import.meta.url), 'utf8').trim()).blueprint;
 
 describe('Factorio blueprint fixtures', () => {
+  it('refuses a direction that is a word, also one that every object knows', () => {
+    for (const direction of ['constructor', 'north']) expect(() => BlueprintCodec.directionFromFactorio(direction as never)).toThrow(/is not N, E, S or W/);
+  });
+
   it('decodes all four directions, rotated splitter centers, priorities, and underground belt types', () => {
     const { entities } = readFixture('belts-splitters');
     expect(entities.map((entity) => BlueprintCodec.directionFromFactorio(entity.direction)))

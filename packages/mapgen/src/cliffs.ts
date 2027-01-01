@@ -184,3 +184,18 @@ export function pointInBox(box: OrientedBox, originX: number, originY: number, p
   const ry = dx * Math.sin(angle) + dy * Math.cos(angle);
   return Math.abs(rx) <= (x2 - x1) / 2 + margin && Math.abs(ry) <= (y2 - y1) / 2 + margin;
 }
+
+/** Whether an oriented box touches a square about (px, py), `half` to each side: two boxes that do not touch are apart
+ *  along a side of one of them. */
+export function boxTouchesSquare(box: OrientedBox, originX: number, originY: number, px: number, py: number, half: number): boolean {
+  const [[x1, y1], [x2, y2], turns] = box;
+  const dx = px - (originX + (x1 + x2) / 2);
+  const dy = py - (originY + (y1 + y2) / 2);
+  const cos = Math.cos(turns * 2 * Math.PI);
+  const sin = Math.sin(turns * 2 * Math.PI);
+  const w = (x2 - x1) / 2;
+  const h = (y2 - y1) / 2;
+  const turned = half * (Math.abs(cos) + Math.abs(sin));
+  return Math.abs(dx) < w * Math.abs(cos) + h * Math.abs(sin) + half && Math.abs(dy) < w * Math.abs(sin) + h * Math.abs(cos) + half
+    && Math.abs(dx * cos + dy * sin) < w + turned && Math.abs(dy * cos - dx * sin) < h + turned;
+}

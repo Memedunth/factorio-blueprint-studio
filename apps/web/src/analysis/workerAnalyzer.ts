@@ -80,7 +80,8 @@ export class WorkerAnalyzer implements BlueprintAnalyzer {
     };
     worker.onerror = (event) => {
       event.preventDefault();
-      this.reset();
+      // An error of an already stopped Worker that the browser had queued does not concern the new request.
+      if (this.worker === worker) this.reset();
     };
     this.worker = worker;
     return worker;

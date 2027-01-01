@@ -20,6 +20,7 @@ import { I18nProvider } from '../../apps/web/src/i18n/I18nProvider';
 import { surfaceNotes, surfaceText } from '../../apps/web/src/reports/surface';
 import { surfaceName } from '../../apps/web/src/components/SurfaceNotes';
 import { decodeFactoryHash, encodeFactoryHash, normalizeIntent } from '../../apps/web/src/share/factoryLink';
+import { engineArtifactString } from '../support/engineStrings';
 
 // Load counter of the Space Age data set: a base game session does not call it.
 vi.mock('@fbs/data', async (importOriginal) => {
@@ -53,8 +54,8 @@ const sha = (text: string) => createHash('sha256').update(text).digest('hex');
 const versions = { engine: ENGINE_VERSION, catalog: catalog.version, spaceAgeCatalog: catalogVersionOf('space-age') };
 
 /**
- * The base game before Space Age support: SHA-256 of the canonical form request and of the blueprint string. Measured
- * with the same site code before and after; a match proves that vanilla did not change.
+ * The base game before Space Age support: SHA-256 of the canonical form request and of the blueprint string, without
+ * the names for the player. Measured with the same site code before and after; a match proves that vanilla did not change.
  */
 const baseRequests: ReadonlyArray<{ name: string; intent: () => ProductionIntent; intentSha: string; blueprintSha: string }> = [
   {
@@ -99,7 +100,7 @@ describe('base game is not affected by Space Age', () => {
     expect(sha(JSON.stringify(request))).toBe(intentSha);
     const result = await new InProcessGenerator().generate(request);
     expect(result.kind).toBe('success');
-    if (result.kind === 'success') expect(sha(result.artifact.blueprintString)).toBe(blueprintSha);
+    if (result.kind === 'success') expect(sha(engineArtifactString(result.artifact))).toBe(blueprintSha);
     expect(loadSpaceAgeCatalog).not.toHaveBeenCalled();
   }, timeout);
 });

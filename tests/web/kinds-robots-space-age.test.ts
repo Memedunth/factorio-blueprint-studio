@@ -9,11 +9,12 @@ import { runKind } from '../../apps/web/src/kinds/generation';
 import { robotsKind } from '../../apps/web/src/kinds/robots/engine';
 import type { RobotsRequest } from '../../apps/web/src/kinds/robots/engine';
 import { kindMessages } from '../../apps/web/src/i18n/locale';
+import robotsEnglish from '../../apps/web/src/i18n/locales/en/robots';
 
 // Node does not read WASM at a Vite URL: the same solver from the package.
 vi.mock('../../apps/web/src/generation/highsPlanner', async () => {
   const { HighsProductionSolver: Solver } = await import('@fbs/solver-highs');
-  return { createHighsSolver: (selectLoadouts = true) => new Solver({ selectLoadouts }) };
+  return { createHighsSolver: (isForBelts = true) => new Solver({ selectLoadouts: isForBelts, outlets: isForBelts }) };
 });
 
 /** Robot factories on planets: the site gives the stand blueprints of `tools/ingame-verify/src/robotPlanet.ts`, measured in the game. */
@@ -27,7 +28,7 @@ const request = (surfaceId: string, itemId: string, ratePerSecond: number, suppl
   ({ targets: [{ itemId, ratePerSecond }], gameData: 'space-age', surfaceId, ...(suppliedItems && { suppliedItems }) });
 const run = (value: RobotsRequest): Promise<KindResult> => runKind('robots', value, catalog);
 const codesKnown = (issues: KindResult['issues']) => {
-  for (const { code } of issues) for (const locale of ['en', 'uk'] as const) expect(Object.keys(kindMessages('robots')[locale]!)).toContain(`issue.${code}`);
+  for (const { code } of issues) for (const locale of ['en', 'uk'] as const) expect(Object.keys(kindMessages('robots', robotsEnglish)[locale]!)).toContain(`issue.${code}`);
 };
 
 describe('robot factories of the planets', () => {
@@ -59,6 +60,12 @@ describe('robot factories of the planets', () => {
     expect(byPipe.issues.map(({ code }) => code).filter((code) => code === 'ROBOTS_IMPORTS' || code === 'SUPPLIED_ITEM_UNUSED')).toEqual([]);
     const partly = await run(request('fulgora', 'tungsten-plate', 1));
     expect(partly.issues.find(({ code }) => code === 'ROBOTS_IMPORTS')?.message).toBe('fulgora does not make tungsten-ore: bring them ready-made');
+  }, timeout);
+
+  it('plans no outlet for stone that its own machines take from the chests', async () => {
+    const result = await run(request('vulcanus', 'steel-furnace', 0.1));
+    expect(result.kind).toBe('success');
+    expect(result.issues.filter(({ code }) => /COPRODUCT|FINAL_CONSUMED/.test(code))).toEqual([]);
   }, timeout);
 
   it('a link carries the planet only with the Space Age data', () => {

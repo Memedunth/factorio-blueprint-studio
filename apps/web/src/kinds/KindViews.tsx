@@ -1,13 +1,15 @@
-import { BlueprintCodec, ENGINE_VERSION } from '@fbs/engine';
+import { ENGINE_VERSION } from '@fbs/engine';
 import type { SpatialBlueprintIR } from '@fbs/ir';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { FormEvent, ReactNode, RefObject } from 'react';
 import type { BlueprintAnalyzer } from '../analysis/types';
 import { isKnownId } from '../catalog/gameCatalog';
 import { useGameData } from '../catalog/GameDataContext';
+import { BrokenBlueprint } from '../components/BrokenBlueprint';
 import { Drawing } from '../components/Drawing';
 import { Fold } from '../components/Fold';
 import { GameIcon } from '../components/GameIcon';
+import { GenerateButton } from '../components/GenerateButton';
 import { MaterialsReport } from '../components/MaterialsReport';
 import { PollutionReport } from '../components/PollutionReport';
 import { PowerPlantReport } from '../components/PowerPlantReport';
@@ -15,17 +17,22 @@ import { PowerReport } from '../components/PowerReport';
 import { ResearchReport } from '../components/ResearchReport';
 import { ReportJumps } from '../components/ReportJumps';
 import type { LinkNotice } from '../components/ResultPanel';
+import { useBlockName } from '../components/useBlockName';
 import { StartSeedNotes } from '../components/StartSeedNotes';
 import { openInvalid } from '../components/openInvalid';
-import { CopyLink, CopyMain, CopyPiece, FlowStrip, PieceStrip, Sheet, StatusLine } from '../components/ResultParts';
+import { shortRate } from '../components/reportFormat';
+import { CopyLink, CopyMain, CopyPiece, FlowStrip, LongStringNote, PieceStrip, Sheet, StatusLine } from '../components/ResultParts';
 import type { FlowRate } from '../components/ResultParts';
 import { tabKeys } from '../components/tabKeys';
 import { useGameAssets } from '../graphics/GameAssets';
+import { OpenInAnalysis } from '../blueprint/OpenInAnalysis';
 import { PlaceOnMap } from '../map/PlaceOnMap';
+import { engineFailureText } from '../i18n/engineFailure';
 import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/I18nProvider';
 import type { Translator } from '../i18n/translate';
 import { isPlatform } from '../reports/billOfMaterials';
+import { pollutionReport } from '../reports/pollution';
 import { powerReport } from '../reports/power';
 import type { FactoryKindId, FactoryKindUi, KindFact, KindIssue, KindPage, KindPart, KindResult } from './contract';
 import { KIND_WORKER_CRASH, KIND_WORKER_START } from './generation';
@@ -38,7 +45,7 @@ export type SiteKind = 'belts' | FactoryKindId;
 
 /** Kind icon: the item by which it is recognised in the game. */
 const kindIcons: Readonly<Record<SiteKind, string>> = {
-  belts: 'assembling-machine-2', mining: 'electric-mining-drill', power: 'steam-turbine', robots: 'logistic-robot', rail: 'locomotive',
+  belts: 'assembling-machine-2', mall: 'iron-chest', balancer: 'splitter', mining: 'electric-mining-drill', power: 'steam-turbine', robots: 'logistic-robot', rail: 'locomotive',
   ship: 'space-platform-hub'
 };
 
@@ -49,11 +56,15 @@ type Ui = FactoryKindUi<unknown>;
  * new result starts with the parts again.
  */
 export function useKindView(result: KindResult | undefined) {
+  const { t, item } = useI18n();
   const [shown, setShown] = useState<{ result: KindResult | undefined; assembled: boolean; page: number }>();
   const { assembled, page } = shown && shown.result === result ? shown : { assembled: false, page: 0 };
   const success = result?.kind === 'success' ? result : undefined;
   const parts = assembled ? undefined : success?.parts;
-  const pages: readonly KindPage[] = parts?.pages ?? success?.pages ?? [];
+  const own: readonly KindPage[] = parts?.pages ?? success?.pages ?? [];
+  // The pages of a book of trains have names for the game, in English; here they are in the player's language.
+  const pages = useMemo(() => own.map((page, index): KindPage => (page.cargo !== undefined ? { ...page, label: t('kinds.train', { index, item: item(page.cargo) }) }
+    : own.length > 1 && !parts && !index ? { ...page, label: t('kinds.field') } : page)), [own, parts, t, item]);
   const index = Math.min(page, Math.max(0, pages.length - 1));
   return {
     pages, index, parts: parts?.pages, hasParts: Boolean(success?.parts),
@@ -110,7 +121,7 @@ export function KindParameters({ module, request, advanced, running, next = true
     <form onSubmit={submit} onInvalidCapture={openInvalid}>
       <Form value={request} onChange={onChange} advanced={advanced} />
       <div className="form-end">
-        <button type="submit" className={next ? 'primary is-next' : 'primary'} disabled={running}>{t('action.generate')}</button>
+        <GenerateButton next={next} busy={running} />
       </div>
     </form>
   );
@@ -118,13 +129,17 @@ export function KindParameters({ module, request, advanced, running, next = true
 
 const executorMessages: Readonly<Record<string, MessageKey>> = { [KIND_WORKER_START]: 'error.workerStart', [KIND_WORKER_CRASH]: 'error.workerCrash' };
 
-/** Diagnostic text: the kind's dictionary by `issue.<CODE>`, a Worker failure by the shared dictionary, otherwise raw engine text. */
-export function issueText(issue: KindIssue, ui: Ui | undefined, { t, locale, number }: Pick<Translator, 't' | 'locale' | 'number'>): string {
+/**
+ * Diagnostic text: the kind's dictionary by `issue.<CODE>`, a Worker failure by the shared dictionary, otherwise raw engine
+ * text. Substitutions that are catalog IDs, alone or as a list, are shown by name.
+ */
+export function issueText(issue: KindIssue, ui: Ui | undefined, { t, locale, item, number }: Pick<Translator, 't' | 'locale' | 'item' | 'number'>): string {
   const shared = executorMessages[issue.code];
   if (shared) return t(shared);
   const key = `issue.${issue.code}`;
   if (!ui || !hasKindText(ui.messages, locale, key)) return issue.message;
-  const params = Object.fromEntries(Object.entries(issue.params ?? {}).map(([name, value]) => [name, typeof value === 'number' ? number(value) : value]));
+  const names = (value: string) => value.split(', ').map((id) => (isKnownId(id) ? item(id) : id)).join(', ');
+  const params = Object.fromEntries(Object.entries(issue.params ?? {}).map(([name, value]) => [name, typeof value === 'number' ? number(value) : names(value)]));
   return kindText(ui.messages, locale, key, params);
 }
 
@@ -161,11 +176,19 @@ function IssueList({ issues, ui }: { issues: readonly KindIssue[]; ui: Ui | unde
  * a value to "Details". Below are the keys for which this rule is wrong.
  */
 const detailFacts: ReadonlySet<string> = new Set([
-  'fact.computedWorkshop', 'fact.delivered', 'fact.route', 'fact.sharedRoute', 'fact.entities', 'fact.roboports', 'fact.powerMW', 'fact.intakeChests'
+  'fact.computedWorkshop', 'fact.delivered', 'fact.route', 'fact.sharedRoute', 'fact.entities', 'fact.roboports', 'fact.powerMW', 'fact.intakeChests',
+  'fact.order', 'fact.stock', 'promise.equal', 'promise.any', 'promise.open', 'promise.full', 'promise.evenInputs', 'promise.unevenInputs', 'promise.stoppedInput', 'promise.lanes'
 ]);
 const startFacts: ReadonlySet<string> = new Set([
   'fact.import.nauvis', 'fact.import.vulcanus', 'fact.import.gleba', 'fact.import.fulgora', 'fact.startMagazines', 'fact.magazines', 'fact.heatingFuel', 'fact.coolantFill'
 ]);
+
+/**
+ * What holds for every result of a kind and asks the player for nothing: plain text in "Details". A yellow mark at each
+ * mall and balancer would hide the warnings that matter.
+ */
+const noteCodes: ReadonlySet<string> = new Set(['MALL_CALCULATED', 'BALANCER_CALCULATED', 'MINING_ORE_COVERAGE', 'MINING_DEPLETION']);
+const isNote = ({ code, severity }: KindIssue) => severity === 'warning' && noteCodes.has(code);
 
 interface FactLine {
   readonly label: string;
@@ -187,9 +210,11 @@ export function splitFacts(
 }
 
 /** State in the bottom row; "Cancel" stands next to it while generation runs. */
-function KindStatus({ state, result, blocks, hasStart, changed, goal, elapsedMs, onCancel }: {
+function KindStatus({ state, result, text, blocks, hasStart, changed, goal, elapsedMs, onCancel }: {
   state: KindGenerationState;
   result: KindResult | undefined;
+  /** The string of the main copy button. */
+  text: string | undefined;
   /** City blocks on screen, if the factory is shown in parts. */
   blocks: number | undefined;
   hasStart: boolean;
@@ -217,19 +242,29 @@ function KindStatus({ state, result, blocks, hasStart, changed, goal, elapsedMs,
   if (!result) return <StatusLine title={t('kinds.loading')} />;
   if (result.kind === 'failure') return <StatusLine tone="error" title={t('result.notBuilt')}>{hint(t('result.notBuiltHint'))}</StatusLine>;
   if (changed) return <StatusLine title={t('result.changed')}>{goal && hint(t('result.changedHint', { goal }))}</StatusLine>;
-  const warnings = result.issues.filter(({ severity }) => severity === 'warning').length;
+  const warnings = result.issues.filter((issue) => issue.severity === 'warning' && !isNote(issue)).length;
   return (
     <StatusLine tone={warnings ? 'warning' : 'ok'} title={warnings ? t('result.readyWarnings', { count: number(warnings) }) : blocks ? t('result.readyBlocks', { count: number(blocks) }) : t('result.ready')}>
       {hint(t(hasStart ? 'result.startHint' : 'copy.where'))}
+      <LongStringNote text={text} />
     </StatusLine>
   );
 }
 
-/** Blueprint string of the chosen city block: for copying and for the map. */
+/** Blueprint string of the chosen city block: for copying and for the map. Only city blocks need the encoder here, so it is not in the start bundle. */
 function usePartString(view: KindView): string | undefined {
   const { catalog } = useGameData();
   const part = view.parts?.[view.index]?.spatial;
-  return useMemo(() => part && new BlueprintCodec().encode(part, catalog), [part, catalog]);
+  const [encoded, setEncoded] = useState<{ part: SpatialBlueprintIR; text: string }>();
+  useEffect(() => {
+    if (!part) return;
+    let live = true;
+    void import('./partString').then(({ partString }) => live && setEncoded({ part, text: partString(part, catalog) }), () => undefined);
+    return () => {
+      live = false;
+    };
+  }, [part, catalog]);
+  return encoded?.part === part ? encoded?.text : undefined;
 }
 
 /** City blocks above the blueprint: the chosen one is on the canvas. Right of a list with blocks only: copying the chosen one and composing into one field. */
@@ -263,13 +298,39 @@ function KindParts({ view, parts, partString, onFailed }: {
   );
 }
 
+/** Opens the blueprint on screen in the "Analysis" page, if that page can follow it. */
+function KindAnalysis({ view: { blueprintString, pages, index, parts }, facts = [], ui, intro }: {
+  view: KindView; facts?: readonly KindFact[]; ui: Ui | undefined;
+  /** Says above the button what is there. */
+  intro?: string;
+}) {
+  const { t, locale } = useI18n();
+  const page = pages[index];
+  if (!ui || ui.isBeyondAnalysis || !page || blueprintString === undefined) return null;
+  return (
+    <div className="kind-analysis">
+      {intro && <p className="small muted">{intro}</p>}
+      <OpenInAnalysis spatial={page.spatial} text={blueprintString} page={index} ore={facts.find(({ flow }) => flow === 'get')?.params?.item as string | undefined}
+        {...(parts ? { name: t('cityBlock.name', { index: index + 1 }) } : pages.length === 1 && { name: kindText(ui.messages, locale, 'title') })} />
+    </div>
+  );
+}
+
 /** Summary, map and blueprint string: everything not needed every time. */
-function KindDetails({ facts, view, partString, text, seconds, open, onToggle, stringOpen, onString, field }: {
+function KindDetails({ built, ui, facts, notes, view, name, partString, text, copied, link, seconds, open, onToggle, stringOpen, onString, field }: {
+  built: readonly KindFact[] | undefined;
+  ui: Ui | undefined;
   facts: readonly FactLine[];
+  notes: readonly string[];
   view: KindView;
+  /** What the blueprint makes, briefly. */
+  name: string | undefined;
   partString: string | undefined;
   /** String for manual copying: the whole book or a city block that could not be copied. */
   text: string;
+  /** What the main button copies. */
+  copied: string;
+  link: string | undefined;
   seconds: string;
   open: boolean;
   onToggle: (open: boolean) => void;
@@ -277,11 +338,11 @@ function KindDetails({ facts, view, partString, text, seconds, open, onToggle, s
   onString: (open: boolean) => void;
   field: RefObject<HTMLTextAreaElement>;
 }) {
-  const { t } = useI18n();
+  const { t, item } = useI18n();
   const pairs = facts.filter(({ value }) => value);
   const lines = facts.filter(({ value }) => !value);
   const pages = view.pages.map(({ spatial }) => spatial);
-  const part = view.parts?.[view.index]?.spatial;
+  const part = view.parts?.[view.index];
   return (
     <Sheet label={t('result.details')} name="result-sheet" open={open} onToggle={onToggle}>
       {pairs.length > 0 && (
@@ -290,12 +351,16 @@ function KindDetails({ facts, view, partString, text, seconds, open, onToggle, s
         </dl>
       )}
       {lines.length > 0 && <ul className="kind-lines">{lines.map(({ label }, index) => <li key={index}>{label}</li>)}</ul>}
+      {notes.map((note) => <p key={note} className="small muted">{note}</p>)}
       <p className="small muted">{t('gen.done', { seconds })}</p>
       {/* A ship is not placed on a planet map. */}
-      {!isPlatform(pages) && (part && partString !== undefined ? <PlaceOnMap pages={[part]} text={partString} /> : <PlaceOnMap pages={pages} text={view.blueprintString ?? text} />)}
+      {!isPlatform(pages) && (part && partString !== undefined ? <PlaceOnMap pages={[part.spatial]} text={partString} name={[t('cityBlock.name', { index: view.index + 1 }), ...part.products.map(item)].join(', ')} />
+        : <PlaceOnMap pages={pages} text={view.blueprintString ?? text} name={name} />)}
+      <KindAnalysis view={view} ui={ui} {...(built && { facts: built })} />
       <Fold className="blueprint-string" name={t('result.string')} open={stringOpen} onToggle={onString}>
         <textarea ref={field} readOnly rows={4} autoComplete="off" aria-label={t('result.string')} value={text} onFocus={(event) => event.currentTarget.select()} />
       </Fold>
+      {link && <BrokenBlueprint link={link} text={copied} blueprints={pages.length} />}
     </Sheet>
   );
 }
@@ -349,10 +414,13 @@ export function KindResultPanel({ state, view, elapsedMs, onCancel, ui, notices,
   const partString = usePartString(view);
   const facts = useMemo(() => built && ui ? splitFacts(built.facts, ui, i18n, game.isKnownId) : { start: [], details: [] }, [built, ui, i18n, game]);
   const start = parts ? [{ label: t('cityBlock.hint'), value: '' }, ...facts.start] : facts.start;
-  const flow = (key: string): FlowRate[] => (built?.facts ?? []).filter((fact) => fact.key === key)
-    .map(({ value, params }) => ({ itemId: String(params?.item), rate: `${typeof value === 'number' ? number(value) : value}${t('unit.perSecond')}` }));
+  const flows = (side: NonNullable<KindFact['flow']>): FlowRate[] => (built?.facts ?? []).filter(({ flow }) => flow === side)
+    .map(({ value, params }) => ({ itemId: String(params?.item), rate: `${typeof value === 'number' ? number(shortRate(value)) : value}${t('unit.perSecond')}` }));
   const book = built !== undefined && view.pages.length > 1;
-  const issues = failure?.issues ?? built?.issues ?? [];
+  /** Robot factories and fields of city blocks are told apart by their products, also in the folder with the downloads. */
+  const made = new Set(built?.facts.flatMap(({ key, params }) => key === 'fact.goal' || key === 'fact.delivered' ? [params?.item] : []));
+  const all: readonly KindIssue[] = failure?.issues ?? built?.issues ?? [];
+  const issues = all.filter((issue) => !isNote(issue));
   const noticed = notices.length > 0 || failure !== undefined || issues.length > 0;
   // Without a blueprint the reason takes its place.
   const failed = noticed && state.status !== 'running' && !built;
@@ -364,7 +432,7 @@ export function KindResultPanel({ state, view, elapsedMs, onCancel, ui, notices,
           {notices.map(({ key, params, error }) => (
             <p key={key} role={error ? 'alert' : 'status'} className={error ? 'error-text' : 'warning-text'}>{t(key, params)}</p>
           ))}
-          {failure && <p role="alert" className="error-text failure-title">{failure.message ? t('error.engine', { message: failure.message }) : t('kinds.failed')}</p>}
+          {failure && <p role="alert" className="error-text failure-title">{failure.message ? engineFailureText(t, failure.message) : t('kinds.failed')}</p>}
           <IssueList issues={issues} ui={ui} />
         </div>
       )}
@@ -377,9 +445,9 @@ export function KindResultPanel({ state, view, elapsedMs, onCancel, ui, notices,
         </div>
       )}
       {children}
-      <FlowStrip bring={flow('fact.bring')} get={flow('fact.goal')} />
+      <FlowStrip bring={flows('bring')} get={flows('get')} />
       <div className="result-bar">
-        <KindStatus state={state} result={failure ?? built} blocks={parts?.length} hasStart={start.length > 0} changed={changed} goal={goal} elapsedMs={elapsedMs} onCancel={onCancel} />
+        <KindStatus state={state} result={failure ?? built} text={text} blocks={parts?.length} hasStart={start.length > 0} changed={changed} goal={goal} elapsedMs={elapsedMs} onCancel={onCancel} />
         {start.length > 0 && (
           <Sheet label={t('result.start')} name="result-sheet">
             <ul className="steps">
@@ -388,11 +456,11 @@ export function KindResultPanel({ state, view, elapsedMs, onCancel, ui, notices,
           </Sheet>
         )}
         {text !== undefined && (
-          <KindDetails facts={facts.details} view={view} partString={partString} text={partString !== undefined && failedPart === partString ? partString : text}
+          <KindDetails built={built?.facts} ui={ui} facts={facts.details} notes={all.filter(isNote).map((issue) => issueText(issue, ui, i18n))} view={view} name={goal} partString={partString} text={partString !== undefined && failedPart === partString ? partString : text} copied={text} link={link}
             seconds={fixed(elapsedMs / 1000, 1)} open={detailsOpen} onToggle={setDetailsOpen} stringOpen={stringOpen} onString={setStringOpen} field={stringField} />
         )}
         {link && state.status === 'done' && <CopyLink link={link} />}
-        <CopyMain text={text} label={t(book ? 'copy.book' : 'copy.drawing')} done={book ? 'copy.bookDone' : 'copy.drawingDone'}
+        <CopyMain text={text} file={[book ? 'book' : layouts[0]?.id ?? 'blueprint', ...[...made].slice(0, 2)].join('-')} label={t(book ? 'copy.book' : 'copy.drawing')} done={book ? 'copy.bookDone' : 'copy.drawingDone'}
           next={built !== undefined && !changed} onFailed={() => showString()} />
       </div>
     </section>
@@ -405,21 +473,27 @@ type KindTab = typeof kindTabs[number];
 const noLayouts: readonly SpatialBlueprintIR[] = [];
 
 /** Blueprints of the result's pages (page tabs if there are several) and reports computed from the blueprint itself. */
-export function KindWorkbench({ result, view, title, analyzer, previous = false, changed = false }: {
-  result: KindResult | undefined; view: KindView; title: string; analyzer: BlueprintAnalyzer;
+export function KindWorkbench({ result, view, ui, title, analyzer, previous = false, changed = false }: {
+  result: KindResult | undefined; view: KindView; ui: Ui | undefined; title: string; analyzer: BlueprintAnalyzer;
   /** The canvas shows the previous blueprint: the new one is still being generated. */
   previous?: boolean;
   /** The form is no longer the one the blueprint was built from. */
   changed?: boolean;
 }) {
   const { t } = useI18n();
+  const blockName = useBlockName();
   const [tab, setTab] = useState<KindTab>('canvas');
   const { pages, index: pageIndex } = view;
   const page = pages[pageIndex];
   // A city block is named by number, as in the list above the blueprint; a book page by its own label.
-  const name = view.parts ? t('cityBlock.name', { index: pageIndex + 1 }) : pages.length > 1 && page ? page.label : title;
+  const name = view.parts ? t('cityBlock.name', { index: pageIndex + 1 }) : pages.length > 1 && page ? blockName(page.label) : title;
   const layouts = useMemo(() => pages.map(({ spatial }) => spatial), [pages]);
-  const issues = useMemo(() => result?.kind === 'success' ? result.issues.filter(({ blockId }) => !blockId || blockId === page?.spatial.id) : [],
+  /** In the reports city blocks have the names of the list above, not those of the engine. */
+  const named = useMemo(() => !view.parts ? layouts : layouts.map((layout, index) => {
+    const blockName = t('cityBlock.name', { index: index + 1 });
+    return { ...layout, id: blockName, label: blockName };
+  }), [view.parts, layouts, t]);
+  const issues = useMemo(() => result?.kind === 'success' ? result.issues.filter((issue) => !isNote(issue) && (!issue.blockId || issue.blockId === page?.spatial.id)) : [],
     [result, page]);
   const caption = useMemo(() => [title, t('png.engine', { version: ENGINE_VERSION })], [title, t]);
   return (
@@ -436,7 +510,7 @@ export function KindWorkbench({ result, view, title, analyzer, previous = false,
           <div className="workspace-tabs" role="tablist" aria-label={t('kinds.pages')}>
             {pages.map(({ label }, index) => (
               <button key={index} type="button" role="tab" aria-selected={index === pageIndex} tabIndex={index === pageIndex ? 0 : -1}
-                onClick={() => view.select(index)} onKeyDown={tabKeys(pages.map((_, at) => at), pageIndex, view.select)}>{label}</button>
+                onClick={() => view.select(index)} onKeyDown={tabKeys(pages.map((_, at) => at), pageIndex, view.select)}>{blockName(label)}</button>
             ))}
           </div>
         )}
@@ -446,7 +520,8 @@ export function KindWorkbench({ result, view, title, analyzer, previous = false,
           {...(!previous && { caption })} layouts={layouts} analyzer={analyzer} previous={previous} changed={changed} />}
       </div>
       <div id="kind-view-reports" role="tabpanel" aria-labelledby="kind-tab-reports" hidden={tab !== 'reports'}>
-        {tab === 'reports' && <KindReports layouts={previous ? noLayouts : layouts} active={previous ? undefined : page?.spatial} />}
+        {tab === 'reports' && <KindReports layouts={previous ? noLayouts : named} active={previous ? undefined : named[pageIndex]}
+          analysis={<KindAnalysis view={view} ui={ui} {...(result?.kind === 'success' && { facts: result.facts })} intro={t('analysis.more')} />} />}
       </div>
     </section>
   );
@@ -456,21 +531,25 @@ export function KindWorkbench({ result, view, title, analyzer, previous = false,
  * Reports for which blueprints are enough: materials, energy and the power plant for it, pollution, research. Reports that
  * need the production plan (`PipelineTrace`, factory graph) — build order, quality, constraints — are not shown here.
  */
-function KindReports({ layouts, active }: { layouts: readonly SpatialBlueprintIR[]; active: SpatialBlueprintIR | undefined }) {
+function KindReports({ layouts, active, analysis }: { layouts: readonly SpatialBlueprintIR[]; active: SpatialBlueprintIR | undefined; analysis: ReactNode }) {
   const { t } = useI18n();
   const { catalog } = useGameData();
   const single = layouts.length === 1;
   // A space platform has neither pollution nor room for a ground power plant.
   const platform = isPlatform(layouts);
   const power = useMemo(() => layouts.length ? powerReport(undefined, layouts, catalog, undefined) : undefined, [layouts, catalog]);
+  const isPolluting = useMemo(() => !platform && Object.values(pollutionReport(undefined, layouts, catalog).total).some((perMinute) => perMinute !== 0), [platform, layouts, catalog]);
   if (!layouts.length || !power) return <div className="factory-empty" role="status">{t('reports.empty')}</div>;
+  // Nothing in a balancer runs on electricity or pollutes.
+  const isPowered = power.totalMW > 0;
   return (
     <div className="reports" aria-label={t('reports.label')}>
-      <ReportJumps ids={['materials', 'power', ...(platform ? [] : ['plants', 'pollution'] as const), 'research']} />
+      <ReportJumps ids={['materials', ...(isPowered ? ['power'] as const : []), ...(isPowered && !platform ? ['plants'] as const : []), ...(isPolluting ? ['pollution'] as const : []), 'research']} />
+      {analysis}
       <MaterialsReport layouts={layouts} active={active} singleDrawing={single} />
-      <PowerReport report={power} />
-      {!platform && <PowerPlantReport demandMW={power.totalMW} />}
-      {!platform && <PollutionReport layouts={layouts} active={active} singleDrawing={single} />}
+      {isPowered && <PowerReport report={power} />}
+      {!platform && isPowered && <PowerPlantReport demandMW={power.totalMW} />}
+      {isPolluting && <PollutionReport layouts={layouts} active={active} singleDrawing={single} />}
       <ResearchReport layouts={layouts} />
     </div>
   );

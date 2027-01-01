@@ -7,16 +7,25 @@ import { deviationOf, firstStarving, judge, parseRequests, rateOf } from './requ
 import type { ParsedRequest, ProductFlow, StandRequest, Verdict } from './requestCases.js';
 import type { GeneratedRequest } from './requestGenerate.js';
 import { catalogOf, measureRequest } from './requestMeasure.js';
+import type { RequestPlayer } from './requestMeasure.js';
 import { TOLERANCE } from './spaceAgeMeasure.js';
 import { TOOL_DIR } from './stand.js';
 
 const HELP = `Arbitrary requests in the real game:
 
-  npm run verify:requests -- <file.json> [--slots N] [--quick] [--no-game]
+  npm run verify:requests -- <file.json> [--slots N] [--quick] [--no-game] [--full-belts] [--block-outputs MIN | --take PERCENT]
 
   --slots N   how many games of this run go at once (default 2); the limit for the whole machine is set by FBS_GAME_SLOTS
   --quick     a trace of about 45 game min: at most 30 min warm-up and 15 min measurement
   --no-game   generation only: size, time, errors and warnings
+  --full-belts
+              inputs take what their belts carry, not exactly the plan (this option and the next two: not on Aquilo and the
+              space platform)
+  --block-outputs MIN
+              after the measurement all outputs take nothing for MIN game minutes; then they open, and the verdict is the
+              rate half an hour later
+  --take PERCENT
+              only this part of every product is taken, as by a player who needs less than planned
 
 File format and verdicts are in README.md, section "Arbitrary requests". Results: .work/requests/<file>[-quick].json and .md.`;
 
@@ -93,9 +102,9 @@ async function generate(request: StandRequest, dir: string): Promise<GeneratedRe
 }
 
 /** Run and verdict of a request. */
-async function measure(request: StandRequest, generated: GeneratedRequest, quick: boolean, name: string): Promise<Partial<Row> & Pick<Row, 'verdict'>> {
+async function measure(request: StandRequest, generated: GeneratedRequest, quick: boolean, name: string, player: RequestPlayer): Promise<Partial<Row> & Pick<Row, 'verdict'>> {
   while (freemem() < MIN_FREE_BYTES) await new Promise<void>((resolve) => setTimeout(resolve, 5_000));
-  const run = await measureRequest(request, generated, quick, name);
+  const run = await measureRequest(request, generated, quick, name, player);
   const { verdict, reason, worst } = judge(run, TOLERANCE);
   const catalog = await catalogOf(request, generated);
   const recipeOf = (id: string) => {
@@ -142,21 +151,28 @@ async function main(argv: readonly string[]): Promise<number> {
   const args = argv.filter((arg) => arg !== '--');
   const slotsAt = args.indexOf('--slots');
   const slots = slotsAt < 0 ? 2 : Number(args[slotsAt + 1]);
-  const positional = args.filter((arg, index) => !arg.startsWith('--') && (slotsAt < 0 || index !== slotsAt + 1));
-  const unknown = args.filter((arg) => arg.startsWith('--') && !['--slots', '--quick', '--no-game', '--help'].includes(arg));
-  if (args.includes('--help') || positional.length !== 1 || unknown.length || !Number.isInteger(slots) || slots < 1 || slots > 8) {
+  const [blockAt, takeAt] = [args.indexOf('--block-outputs'), args.indexOf('--take')];
+  const blockMinutes = blockAt < 0 ? undefined : Number(args[blockAt + 1]);
+  const takenPercent = takeAt < 0 ? undefined : Number(args[takeAt + 1]);
+  const values = [slotsAt, blockAt, takeAt].filter((at) => at >= 0).map((at) => at + 1);
+  const positional = args.filter((arg, index) => !arg.startsWith('--') && !values.includes(index));
+  const unknown = args.filter((arg) => arg.startsWith('--') && !['--slots', '--quick', '--no-game', '--full-belts', '--block-outputs', '--take', '--help'].includes(arg));
+  const wrong = !Number.isInteger(slots) || slots < 1 || slots > 8 || (blockMinutes !== undefined && takenPercent !== undefined)
+    || (blockMinutes !== undefined && !(Number.isInteger(blockMinutes) && blockMinutes > 0)) || (takenPercent !== undefined && !(takenPercent > 0 && takenPercent <= 100));
+  if (args.includes('--help') || positional.length !== 1 || unknown.length || wrong) {
     console.log(unknown.length ? `Unknown argument ${unknown.join(', ')}\n\n${HELP}` : HELP);
     return args.includes('--help') ? 0 : 2;
   }
   const [file] = positional as [string];
   const quick = args.includes('--quick');
+  const fullBelts = args.includes('--full-belts');
   const parsed = parseRequests(JSON.parse(readFileSync(path.resolve(file), 'utf8')));
   if (!args.includes('--no-game')) {
     process.env.FBS_GAME_SLOTS ??= String(slots);
     const install = locateFactorio();
     console.log(`Factorio ${install.version}, ${parsed.length} requests, games at once: ${slots} (machine limit ${process.env.FBS_GAME_SLOTS})`);
   }
-  const run = `${file.replace(/^.*[\\/]/, '').replace(/\.json$/, '')}${quick ? '-quick' : ''}`;
+  const run = `${file.replace(/^.*[\\/]/, '').replace(/\.json$/, '')}${quick ? '-quick' : ''}${fullBelts ? '-full' : ''}${blockMinutes ? `-block-${blockMinutes}` : ''}${takenPercent ? `-take-${takenPercent}` : ''}`;
   const dir = path.join(OUT, run);
   mkdirSync(dir, { recursive: true });
   const rows: Row[] = parsed.map(({ id }) => ({ id, verdict: 'ERROR', reason: 'not finished' }));
@@ -171,7 +187,7 @@ async function main(argv: readonly string[]): Promise<number> {
       about = describe(request, generated);
       if (!generated.artifact) return { ...about, id, verdict: 'NOT_BUILT', reason: `the engine: ${generated.refused}` };
       if (args.includes('--no-game')) return { ...about, id, verdict: 'GENERATED' };
-      return { ...about, ...await games(() => measure(request, generated, quick, path.join('requests', run, id))), id };
+      return { ...about, ...await games(() => measure(request, generated, quick, path.join('requests', run, id), { ...(blockMinutes && { blockTicks: blockMinutes * 3_600 }), ...(takenPercent && { takenShare: takenPercent / 100 }), ...(fullBelts && { fullBelts }) })), id };
     } catch (error) {
       return { ...about, id, verdict: 'ERROR', reason: messageOf(error) };
     }

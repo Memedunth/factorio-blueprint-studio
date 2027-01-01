@@ -1,6 +1,7 @@
 import type { FactoryPlanIR } from '@fbs/ir';
+import { fillerBlocks, isCoproductOutlet } from '../coproductOutletLinks.js';
 import type { PlacedSuperblock } from '../superblocks.js';
-import { epsilon } from './types.js';
+import { epsilon, isClaimedOutside, tapOrder } from './types.js';
 import type {
   BoundaryRates, BusLane, ConsumerPortRef, FluidPortRef, ProducerPortRef
 } from './types.js';
@@ -37,8 +38,9 @@ export function indexSuperblockPorts(placedSuperblocks: readonly PlacedSuperbloc
 }
 
 export function collectBoundaryRates(plan: FactoryPlanIR): BoundaryRates {
+  const outlets = new Map<string, Map<string, number>>();
   const rates: BoundaryRates = {
-    rawItem: new Map(), finalItem: new Map(), surplusItem: new Map(),
+    rawItem: new Map(), finalItem: new Map(), surplusItem: new Map(), outlets, fillers: fillerBlocks(plan),
     rawFluid: new Map(), finalFluid: new Map(), surplusFluid: new Map()
   };
   const specById = new Map(plan.blocks.map((spec) => [spec.id, spec]));
@@ -51,9 +53,25 @@ export function collectBoundaryRates(plan: FactoryPlanIR): BoundaryRates {
       add(link.isFluid ? rates.finalFluid : rates.finalItem, link.itemId, link.ratePerSec);
     } else if (link.toBlockId === 'SURPLUS_OUTPUT') {
       add(link.isFluid ? rates.surplusFluid : rates.surplusItem, link.itemId, link.ratePerSec);
+      if (isCoproductOutlet(plan, link)) {
+        const own = outlets.get(link.itemId) ?? new Map<string, number>();
+        outlets.set(link.itemId, own);
+        add(own, link.fromBlockId, link.ratePerSec);
+      }
     }
   }
   return rates;
+}
+
+/** Rates of `outlets` by producer port: a block with several ports shares its own among them. */
+function outletPorts(producers: readonly ProducerPortRef[], outlets: ReadonlyMap<string, number>): Map<ProducerPortRef, { rate: number; rank: number }> {
+  const shares = new Map<ProducerPortRef, { rate: number; rank: number }>();
+  [...outlets].forEach(([blockId, rate], rank) => {
+    const own = producers.filter(({ placement }) => placement.superblock.blockIds.includes(blockId));
+    const total = own.reduce((sum, { port }) => sum + port.ratePerSecond, 0);
+    for (const producer of own) shares.set(producer, { rate: rate * producer.port.ratePerSecond / total, rank });
+  });
+  return shares;
 }
 
 /**
@@ -201,8 +219,6 @@ type RepairPreference = 'east' | 'short';
  */
 export type MergeRepair = 'auto' | 'east' | 'none';
 
-/** Tap order of a lane (`busTracks.ts`): west -> east, then port id. */
-const tapOrder = (a: ConsumerPortRef, b: ConsumerPortRef) => a.worldPortX - b.worldPortX || a.port.id.localeCompare(b.port.id);
 const tail = (lane: BusLane) => lane.finalOutRate + lane.surplusOutRate > epsilon;
 const byRemaining = (lanes: BusLane[]) => lanes.sort((a, b) => a.remainingRate - b.remainingRate || a.id - b.id);
 
@@ -326,7 +342,7 @@ function matchWestToEast(lanes: readonly BusLane[], consumers: readonly Consumer
     while (residual > epsilon) {
       const open = eligible.filter((lane) => !inputs.some((input) => input.lane === lane) && lane.remainingRate > epsilon);
       const donor = bestFit(open.filter((lane) => lane.remainingRate + epsilon >= residual));
-      const drained = [...open].filter((lane) => !tail(lane))
+      const drained = [...open].filter((lane) => !isClaimedOutside(lane))
         .sort((a, b) => b.remainingRate - a.remainingRate || a.id - b.id)[0]
         ?? [...open].sort((a, b) => b.remainingRate - a.remainingRate || a.id - b.id)[0];
       const lane = donor ?? drained;
@@ -360,7 +376,7 @@ function allocateWestToEast(demand: ItemDemand, matching: LaneMatching, merges: 
 function rematchEast(lanes: readonly BusLane[], merges: ItemMerges, cons: ConsumerPortRef): void {
   const inputs = merges.get(cons)!;
   const through = new Set(inputs.map(({ lane }) => lane)
-    .filter((lane) => tail(lane) || lane.taps.some((tap) => tapOrder(tap.consumer, cons) > 0)));
+    .filter((lane) => isClaimedOutside(lane) || lane.taps.some((tap) => tapOrder(tap.consumer, cons) > 0)));
   for (const { lane } of inputs) removeTap(lane, cons);
   merges.delete(cons);
   const moved: ConsumerPortRef[] = [];
@@ -388,7 +404,7 @@ function rematchEast(lanes: readonly BusLane[], merges: ItemMerges, cons: Consum
     const donor = byRemaining(open.filter((lane) => lane.remainingRate + epsilon >= residual))[0];
     const end = ending.find((lane) => !next.some((input) => input.lane === lane) && lane.remainingRate > epsilon
       && lane.remainingRate <= residual + epsilon);
-    const lane = end ?? donor ?? open.filter((l) => !tail(l) && l.taps.every((tap) => tapOrder(tap.consumer, cons) < 0))
+    const lane = end ?? donor ?? open.filter((l) => !isClaimedOutside(l) && l.taps.every((tap) => tapOrder(tap.consumer, cons) < 0))
       .sort((a, b) => b.remainingRate - a.remainingRate || a.id - b.id)[0] ?? open[0];
     if (!lane) break;
     const rate = Math.min(residual, lane.remainingRate);
@@ -438,7 +454,7 @@ function drainInputs(lanes: readonly BusLane[], cons: ConsumerPortRef): Array<{ 
       && !inputs.some((input) => input.lane === lane));
     if (!open.length) break;
     const donor = byRemaining(open.filter((lane) => lane.remainingRate + epsilon >= residual))[0];
-    const drained = open.filter((lane) => !tail(lane) && lane.remainingRate <= residual + epsilon
+    const drained = open.filter((lane) => !isClaimedOutside(lane) && lane.remainingRate <= residual + epsilon
       && lane.taps.every((tap) => tapOrder(tap.consumer, cons) < 0))
       .sort((a, b) => b.remainingRate - a.remainingRate || a.id - b.id)[0];
     const lane = donor ?? drained ?? [...open].sort((a, b) => b.remainingRate - a.remainingRate || a.id - b.id)[0]!;
@@ -538,10 +554,10 @@ function repairMerges(lanes: readonly BusLane[], merges: ItemMerges, prefer: Rep
   }
 }
 
-/** True when every merge has at most one input lane that continues past the consumer (later tap or boundary tail). */
+/** True when every merge has at most one input lane that continues past the consumer (later tap or boundary tail, but not the outlet of its own maker). */
 function keepsMergeInvariant(merges: ItemMerges): boolean {
   for (const [cons, inputs] of merges) {
-    const through = inputs.filter(({ lane }) => tail(lane) || lane.taps.some((tap) => tapOrder(tap.consumer, cons) > 0));
+    const through = inputs.filter(({ lane }) => isClaimedOutside(lane) || lane.taps.some((tap) => tapOrder(tap.consumer, cons) > 0));
     if (through.length > 1) return false;
   }
   return true;
@@ -600,11 +616,11 @@ function foldRawMerges(merges: ItemMerges, beltCap: number): void {
   }
 }
 
-function resetLane(lane: BusLane): void {
+function resetLane(lane: BusLane, outletRate: number): void {
   lane.taps = [];
-  lane.remainingRate = lane.initialRate;
+  lane.remainingRate = lane.initialRate - outletRate;
   lane.finalOutRate = 0;
-  lane.surplusOutRate = 0;
+  lane.surplusOutRate = outletRate;
 }
 
 export function allocateBusLanes(
@@ -626,19 +642,26 @@ export function allocateBusLanes(
 
     const lanes: BusLane[] = [];
     if (rawTotal > epsilon) {
-      const rawSizes = sizeRawLanes(rawTotal, producers.length === 0 ? consumers.map((c) => c.port.ratePerSecond) : [], beltCap);
+      const needs = (isFiller: boolean) => (producers.length === 0 ? consumers : []).filter(({ placement }) =>
+        isFiller === (rates.fillers?.size ? placement.superblock.blockIds.some((id) => rates.fillers!.has(id)) : false)).map(({ port }) => port.ratePerSecond);
+      const fillers = needs(true);
+      const rawSizes = [...sizeRawLanes(rawTotal - fillers.reduce((sum, rate) => sum + rate, 0), needs(false), beltCap), ...fillers];
       for (const [idx, rate] of rawSizes.entries()) {
         lanes.push(newLane(nextLaneId++, itemId, rate, { rawPortId: `RAW_INPUT:${itemId}:${idx + 1}` }));
       }
     }
+    const outlets = outletPorts(producers, rates.outlets?.get(itemId) ?? new Map<string, number>());
     for (const producer of producers) {
-      lanes.push(newLane(nextLaneId++, itemId, producer.port.ratePerSecond, { producer }));
+      const outlet = outlets.get(producer);
+      lanes.push({ ...newLane(nextLaneId++, itemId, producer.port.ratePerSecond, { producer }), ...(outlet && { outletRank: outlet.rank }) });
     }
+    const outletRate = ({ producer }: BusLane) => (producer && outlets.get(producer)?.rate) ?? 0;
     busLanes.push(...lanes);
     if (!lanes.length) continue;
 
     const demand: ItemDemand = {
-      lanes, consumers, finalRate: rates.finalItem.get(itemId) ?? 0, surplusRate: rates.surplusItem.get(itemId) ?? 0
+      lanes, consumers, finalRate: rates.finalItem.get(itemId) ?? 0,
+      surplusRate: Math.max(0, (rates.surplusItem.get(itemId) ?? 0) - lanes.reduce((sum, lane) => sum + outletRate(lane), 0))
     };
     // Invariant-keeping allocations; in `'auto'` mode the one with the least bus length (+ merge inputs) wins.
     const strategies: Array<(merges: ItemMerges) => boolean | void> = [
@@ -649,7 +672,7 @@ export function allocateBusLanes(
     ];
     let best: { cost: number; snapshot: LaneSnapshot[]; merges: ItemMerges } | undefined;
     for (const strategy of strategies) {
-      for (const lane of lanes) resetLane(lane);
+      for (const lane of lanes) resetLane(lane, outletRate(lane));
       const trial: ItemMerges = new Map();
       const unsplit = strategy(trial) === true;
       if (!keepsMergeInvariant(trial)) continue;
@@ -662,7 +685,7 @@ export function allocateBusLanes(
       lanes.forEach((lane, i) => restoreLane(lane, best!.snapshot[i]!));
       merges = best.merges;
     } else {
-      for (const lane of lanes) resetLane(lane);
+      for (const lane of lanes) resetLane(lane, outletRate(lane));
       merges = new Map();
       allocateWestToEast(demand, matching, merges);
     }

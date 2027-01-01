@@ -9,6 +9,7 @@ import type { CompactCorridor, Mouth, NetRequest } from './compactCorridor.js';
 import type { CompactRouter } from './compactRouter.js';
 import type { Floorplan, Point } from './compactFloorplan.js';
 import { CompactRoutingError, directions, distance, move } from './compactSearch.js';
+import { fillerBlocks, isCoproductOutlet } from './coproductOutletLinks.js';
 import { chainConsumers, placeTap, trunkShare } from './compactTrunks.js';
 import type { Tap, TrunkConsumer, TrunkPlan } from './compactTrunks.js';
 import { SLOW_SHARED_LANE_RATE } from './mainBus/laneAllocation.js';
@@ -56,10 +57,11 @@ const movement = ({ side, direction }: BlockPort) => direction === 'out' ? side 
 const pointMouth = (port: BlockPort): Mouth => ({ tx: port.tx, ty: port.ty, direction: movement(port) });
 const adjacent = (port: BlockPort) => move(port, port.side);
 
-function buildFlows(layout: Floorplan, links: readonly BlockLink[], capacity: number, trunks: boolean, matchGeometry: boolean,
+function buildFlows(layout: Floorplan, plan: FactoryPlanIR, capacity: number, trunks: boolean, matchGeometry: boolean,
   consolidate: boolean): {
   endpoints: Endpoint[]; belts: BeltLane[]; fluids: CompactFlows['fluids'];
 } {
+  const { links } = plan;
   const pools = new Map<string, Endpoint[]>();
   const endpoints: Endpoint[] = [];
   const belts: BeltLane[] = [];
@@ -97,6 +99,14 @@ function buildFlows(layout: Floorplan, links: readonly BlockLink[], capacity: nu
     from.remaining -= rate;
     to.remaining -= rate;
   };
+  // Each belt of a by-product keeps its part of the outlet; the consumers share the rest.
+  const reserved = new Map<Endpoint, number>();
+  for (const link of links.filter((link) => isCoproductOutlet(plan, link))) {
+    const ports = pools.get(key(link.fromBlockId, link.itemId, 'out')) ?? [];
+    const total = ports.reduce((sum, { port }) => sum + port.ratePerSecond, 0);
+    if (ports.length > 1) for (const endpoint of ports) reserved.set(endpoint, link.ratePerSec * endpoint.port.ratePerSecond / total);
+  }
+  for (const [endpoint, rate] of reserved) endpoint.remaining -= rate;
   for (const link of links.filter((link) => !outside(link))) {
     const [sources, targets] = ends(link).map(([id, dir]) => pools.get(key(id, link.itemId, dir)) ?? []);
     if (!sources?.length || !targets?.length) throw unavailable(`Missing physical ports for ${link.itemId}`);
@@ -124,6 +134,7 @@ function buildFlows(layout: Floorplan, links: readonly BlockLink[], capacity: nu
       demand -= rate;
     }
   }
+  for (const [endpoint, rate] of reserved) endpoint.remaining += rate;
   const specs = new Map(layout.blocks.map(({ spec }) => [spec.id, spec]));
   const rawInputStats = new Map<string, { rate: number; blocks: Set<string> }>();
   for (const link of links.filter(outside)) {
@@ -139,6 +150,7 @@ function buildFlows(layout: Floorplan, links: readonly BlockLink[], capacity: nu
     const stats = rawInputStats.get(itemId);
     return !!stats && stats.blocks.size > 1 && stats.rate < SLOW_SHARED_LANE_RATE;
   };
+  const fillers = fillerBlocks(plan);
   for (const link of links.filter(outside)) {
     const [externalId, externalRole] = outside(link)!;
     const [id, role] = ends(link).find(([id]) => id !== externalId)!;
@@ -160,7 +172,8 @@ function buildFlows(layout: Floorplan, links: readonly BlockLink[], capacity: nu
     for (const local of internal) {
       const rate = Math.min(local.remaining, remaining);
       if (rate <= epsilon) continue;
-      if (trunks && !consolidate && externalId === 'RAW_INPUT' && !splitSlowRaw(link.itemId) && rate <= capacity * trunkShare + epsilon) {
+      const isAlone = externalId === 'RAW_INPUT' && (fillers.has(local.blockId) || splitSlowRaw(link.itemId));
+      if (trunks && !consolidate && externalId === 'RAW_INPUT' && !isAlone && rate <= capacity * trunkShare + epsilon) {
         // Low-rate raw consumers are chained onto shared trunks once every link has been apportioned.
         const group = shares.get(link.itemId) ?? [];
         group.push({ endpoint: local, port: local.port, rate });
@@ -170,8 +183,8 @@ function buildFlows(layout: Floorplan, links: readonly BlockLink[], capacity: nu
         continue;
       }
       // A workshop takes one input per resource (more belts only past one belt's capacity) and splits it inside.
-      const shared = externalId === 'RAW_INPUT' && !splitSlowRaw(link.itemId) ? pools.get(pool)?.find((candidate) =>
-        candidate.port.ratePerSecond + rate <= capacity + epsilon && (consolidate || candidate.connections.length === 1
+      const shared = externalId === 'RAW_INPUT' && !isAlone ? pools.get(pool)?.find((candidate) =>
+        !candidate.connections.some(({ to }) => fillers.has(to.blockId)) && candidate.port.ratePerSecond + rate <= capacity + epsilon && (consolidate || candidate.connections.length === 1
         && candidate.connections[0]!.to.blockId !== local.blockId)) : undefined;
       const endpoint = shared ?? externalPort(externalId, externalRole, link, 0);
       endpoint.port.ratePerSecond += rate;
@@ -544,7 +557,7 @@ export function prepareFlows(
   trunked = true, matchGeometry = false, consolidate = false, splitAtBlocks = false,
   portSides?: ReadonlyMap<string, PortSides>, priorityConsumers?: ReadonlySet<string>
 ): CompactFlows {
-  const { endpoints, belts, fluids } = buildFlows(corridor.layout, plan.links, capacity, trunked, matchGeometry, consolidate);
+  const { endpoints, belts, fluids } = buildFlows(corridor.layout, plan, capacity, trunked, matchGeometry, consolidate);
   const internal = endpoints.filter(({ blockId }) => !external.has(blockId));
   for (const endpoint of internal) {
     const { port } = endpoint;

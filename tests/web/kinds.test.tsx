@@ -21,6 +21,9 @@ import type { MiningRequest } from '../../apps/web/src/kinds/mining/engine';
 import { powerEngine } from '../../apps/web/src/kinds/power/engine';
 import type { PowerRequest } from '../../apps/web/src/kinds/power/engine';
 import { kindEngines, loadKindEngine, loadKindUi, registeredKindIds } from '../../apps/web/src/kinds/registry';
+import { createCrashGuard } from '../../apps/web/src/generation/crashGuard';
+import { CrashSafeKindGenerator } from '../../apps/web/src/kinds/crashSafeKindGenerator';
+import type { KindGenerator } from '../../apps/web/src/kinds/generation';
 import { WorkerKindGenerator } from '../../apps/web/src/kinds/workerKindGenerator';
 import { decodeFactoryHash, decodeKindHash, encodeKindHash } from '../../apps/web/src/share/factoryLink';
 
@@ -72,7 +75,7 @@ function success(result: KindResult): Extract<KindResult, { kind: 'success' }> {
 
 describe('kind registry', () => {
   it('registers every kind of the contract in its order, each with both halves', async () => {
-    expect(registeredKindIds()).toEqual(['mining', 'power', 'robots', 'rail', 'ship']);
+    expect(registeredKindIds()).toEqual(['mall', 'balancer', 'mining', 'power', 'robots', 'rail', 'ship']);
     for (const id of registeredKindIds()) {
       expect((await loadKindEngine(id)).id).toBe(id);
       expect((await loadKindUi(id)).id).toBe(id);
@@ -163,6 +166,9 @@ describe('kind links', () => {
     expect(decodeKindHash(wrapped({ s: 1, e: 'x', c: versions.catalog, k: 'power', v: 1, r: {} }), versions))
       .toMatchObject({ kind: 'ok', engineMismatch: { linked: 'x', current: ENGINE_VERSION } });
     expect(miningEngine.decode({ r: 'iron-ore', q: -1 }, 1, catalog)).toBeUndefined();
+    // A link starts its work by itself, so it cannot ask for hours of it.
+    expect(miningEngine.decode({ r: 'iron-ore', q: 5_000 }, 1, catalog)).toMatchObject({ ratePerSecond: 5_000 });
+    expect(miningEngine.decode({ r: 'iron-ore', q: 30_000 }, 1, catalog)).toBeUndefined();
     expect(miningEngine.decode({ r: 'iron-ore', d: 'pumpjack' }, 1, catalog)).toBeUndefined();
     expect(miningEngine.decode({ r: 'iron-ore' }, 2, catalog)).toBeUndefined();
     expect(powerEngine.decode({ t: 'solar', w: 1, c: { fuelItemId: 'coal' } }, 1, catalog)).toBeUndefined();
@@ -176,6 +182,7 @@ class DelayedWorker {
   static terminated = 0;
   onmessage: ((event: MessageEvent<KindWorkerResponse>) => void) | null = null;
   onerror: ((event: ErrorEvent) => void) | null = null;
+  onmessageerror: (() => void) | null = null;
   constructor() {
     DelayedWorker.created++;
   }
@@ -209,6 +216,40 @@ describe('kind generation in a worker', () => {
     const pending = generator.generate('mining', miningEngine.defaultRequest(catalog));
     worker!.onerror!({ preventDefault() {} } as ErrorEvent);
     expect(await pending).toMatchObject({ kind: 'failure', issues: [{ code: KIND_WORKER_CRASH }] });
+    // An answer that the page could not read is the last one: nothing else would come.
+    const unread = generator.generate('mining', miningEngine.defaultRequest(catalog));
+    worker!.onmessageerror!();
+    expect(await unread).toMatchObject({ kind: 'failure', issues: [{ code: KIND_WORKER_CRASH }] });
+  });
+
+  it('answers with a worker crash when the result is too large to send', async () => {
+    const sent: KindWorkerResponse[] = [];
+    let receive: ((event: { data: KindWorkerRequest }) => void) | undefined;
+    vi.stubGlobal('self', {
+      addEventListener: (_type: string, listener: typeof receive) => (receive = listener),
+      postMessage: (response: KindWorkerResponse) => {
+        if ('result' in response && response.result.kind === 'success') throw new Error('Data cannot be cloned, out of memory.');
+        sent.push(response);
+      }
+    });
+    await import('../../apps/web/src/kinds/kinds.worker');
+    receive!({ data: { id: 7, kind: 'power', request: powerEngine.defaultRequest(catalog) } });
+    await waitFor(() => expect(sent.at(-1)).toMatchObject({ id: 7, result: { kind: 'failure', issues: [{ code: KIND_WORKER_CRASH }] } }), { timeout: generateTimeout });
+    vi.unstubAllGlobals();
+  });
+
+  it('does not repeat by itself the request that crashed the tab', async () => {
+    const stored = new Map<string, string>();
+    const storage = { getItem: (key: string) => stored.get(key) ?? null, setItem: (key: string, value: string) => void stored.set(key, value), removeItem: (key: string) => void stored.delete(key) };
+    const request = powerEngine.defaultRequest(catalog);
+    const pageOf = (inner: KindGenerator) => new CrashSafeKindGenerator(inner, createCrashGuard('kind', storage, new EventTarget()));
+    // The tab dies with the work unfinished.
+    void pageOf({ generate: () => new Promise(() => undefined) }).generate('power', request);
+    const reloaded = pageOf(new InProcessKindGenerator());
+    expect(await reloaded.generate('power', request)).toMatchObject({ kind: 'failure', issues: [{ code: KIND_WORKER_CRASH }] });
+    // The player may still insist.
+    expect((await reloaded.generate('power', request)).kind).toBe('success');
+    expect(stored.size).toBe(0);
   });
 
   it('in-process generation honours an aborted signal', async () => {
@@ -237,11 +278,15 @@ describe('factory kinds on the site', () => {
     renderApp();
     await blueprintString();
     const kinds = screen.getByRole('radiogroup', { name: 'Factory kind' });
-    expect(within(kinds).getAllByRole('radio').map((radio) => (radio as HTMLInputElement).value)).toEqual(['belts', 'mining', 'power', 'robots', 'ship']);
+    expect(within(kinds).getAllByRole('radio').map((radio) => (radio as HTMLInputElement).value)).toEqual(['belts', 'mall', 'balancer', 'mining', 'power', 'robots', 'ship']);
 
     fireEvent.click(within(kinds).getByRole('radio', { name: 'Mining' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Generate' }));
     await waitFor(async () => expect(await blueprintString()).toBe(directMining(miningEngine.defaultRequest(catalog))), { timeout: generateTimeout });
+    // The bar under the drawing says what comes out, and a note that holds for every mine is no warning.
+    expect(screen.getByRole('heading', { name: 'You get' }).closest('.flow')!.textContent).toContain('Iron ore15/s');
+    expect(screen.getByText('Ready, no errors')).toBeTruthy();
+    expect(screen.getByText(/^Depletion is not modelled/).closest('.sheet')).toBeTruthy();
     const mining = decodeKindHash(window.location.hash, versions);
     expect(mining).toMatchObject({ kind: 'ok', link: { kind: 'mining', schema: 1 } });
 
@@ -251,6 +296,7 @@ describe('factory kinds on the site', () => {
     expect(screen.getByRole('button', { name: 'Copy link' })).toBeTruthy();
     // Diagnostic texts come from the kind's dictionary.
     expect(screen.getByText(/Every shore pump must stand on the shore/)).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Bring' }).closest('.flow')!.textContent).toMatch(/Coal\d/);
 
     fireEvent.click(screen.getByRole('tab', { name: 'Reports' }));
     expect(await screen.findByRole('heading', { name: 'Bill of materials' })).toBeTruthy();

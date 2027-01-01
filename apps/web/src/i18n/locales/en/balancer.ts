@@ -1,0 +1,38 @@
+/** Texts of the "Balancer" kind. `promise.*` stand under the form and in the result; the numbers in them are percent. */
+const balancer = {
+  title: 'Balancer',
+  'form.inputs': 'Belts in',
+  'form.outputs': 'Belts out',
+  'form.turboHint': 'Turbo belts come with Space Age.',
+  'form.any': 'Full throughput for any belts',
+  'form.anyHint': 'Players call it throughput unlimited (TU). It takes more splitters and more room.',
+  'form.anyAlready': 'The smallest design of this size already has it.',
+  'form.anyMissing': 'There is no such design for {size} yet.',
+  'form.design': 'What the balancer {size} guarantees',
+  'form.parts': '{width} × {height} tiles, splitters: {splitters}',
+  'form.missing': 'There is no balancer {size} here yet.',
+  'form.missingAny': 'There is no balancer {size} with full throughput for any belts yet.',
+  'form.plainExists': 'Without this promise there is one: clear the box above.',
+  'form.oneBelt': 'One belt into one belt needs no balancer.',
+  'form.nearest': 'Nearest sizes',
+  'form.spare': 'A size with more inputs does the same work: leave the spare inputs empty.',
+  'promise.equal': 'While every output moves, each gets the same share, whichever inputs carry items.',
+  'promise.any': 'Full throughput for any belts: whichever inputs are full and whichever outputs move, all that these belts can carry gets through.',
+  'promise.open': 'Full throughput while every output moves. When some outputs are backed up, as little as {any} % of what the belts can carry may get through.',
+  'promise.full': 'Full throughput only when all inputs are full and every output moves. With some inputs empty as little as {open} % of what the belts can carry may get through, with some outputs backed up {any} %.',
+  'promise.evenInputs': 'When all inputs are full, they are emptied at the same speed, whichever outputs move.',
+  'promise.unevenInputs': 'When the outputs cannot take everything, some inputs are emptied faster than others.',
+  'promise.stoppedInput': 'When all inputs are full, one of them may stand still while the others move.',
+  'promise.lanes': 'It does not even out the two sides of a belt: an item stays on its side.',
+  'fact.connect': 'Belts come in at the bottom edge (tiles from the left: {in}) and leave at the top ({out}). R turns the blueprint before you place it.',
+  'fact.size': 'Size, tiles',
+  'fact.total': 'All outputs together, items/s at most',
+  'fact.each': 'Each output, items/s at most',
+  'fact.entities': 'Belts, underground belts and splitters',
+  'issue.BALANCER_CALCULATED': 'A belt model checked every set of full inputs and open outputs. In the game the balancer kept its promises on yellow, red and blue belts with all inputs full, with one and with half of the belts.',
+  'issue.BALANCER_MISSING': 'There is no balancer {size} yet. The nearest sizes: {sizes}.',
+  'issue.BALANCER_MISSING_ANY': 'There is no balancer {size} with full throughput for any belts yet. The nearest sizes: {sizes}.',
+  'issue.BALANCER_ONE_BELT': 'One belt into one belt needs no balancer. The nearest sizes: {sizes}.'
+} as const;
+
+export default balancer;

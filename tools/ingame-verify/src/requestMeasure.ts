@@ -31,6 +31,8 @@ const QUICK = { maxWarmupTicks: 108_000, measureTicks: 54_000 };
 const SILENT_TICKS = { quick: 108_000, full: (Number(process.env.FBS_SILENT_MIN) || 90) * 3_600 };
 /** `FBS_MEASURE_MIN`: a longer full measurement, game minutes; random yields (crushers, recyclers) spread by several per cent in two hours. */
 const MEASURE_TICKS = (Number(process.env.FBS_MEASURE_MIN) || 0) * 3_600;
+/** How long a factory has to come back to its plan after its outputs were closed. */
+const RECOVER_TICKS = 108_000;
 /** At low rates silence between crafts is usual: at least this many planned product cycles. */
 const SILENT_CRAFTS = 20;
 
@@ -135,7 +137,16 @@ interface Context {
   targets: ReadonlySet<string>;
   /** Products of each blueprint (`productsOf`). */
   products: readonly string[][];
+  /** For this long all outputs take nothing after the measurement; then the factory has to come back to its plan. */
+  blockTicks?: number;
+  /** The part of its plan that is taken of every product; without it, all that comes. */
+  takenShare?: number;
+  /** Inputs take as much as their belts carry instead of exactly the plan. */
+  fullBelts?: boolean;
 }
+
+/** What the player does differently from giving exactly the plan and taking everything. */
+export type RequestPlayer = Pick<Context, 'blockTicks' | 'takenShare' | 'fullBelts'>;
 
 /**
  * Fluids an offshore pump takes on the surface. The player puts it at the shore and it gives hundreds of times the plan,
@@ -161,28 +172,40 @@ async function play<T extends { fatal?: string; message?: string }>(run: Omit<Sp
 }
 
 /** Vanilla, Nauvis, Vulcanus, Fulgora and Gleba: `control.lua` wrapped by `planet.lua`, the whole book in one game. */
-async function measurePlanet({ id, name, quick, reseedSec, surfaceId, catalog, artifact, nodes, nodesOf, targets, products }: Context): Promise<RequestRun> {
+async function measurePlanet({ id, name, quick, reseedSec, surfaceId, catalog, artifact, nodes, nodesOf, targets, products, blockTicks, takenShare, fullBelts }: Context): Promise<RequestRun> {
   const seeds = seedsOfBook(artifact, nodesOf, catalog);
   const lateSeed = seeds.some(({ wait }) => wait);
   const job = buildJob(artifact, nodes, timingFor(quick, seeds, artifact.blocks.flatMap(({ spatial }) => nodesOf(spatial)), catalog, reseedSec),
-    RESEARCH_PRESETS['engine-model'], RESULT_FILE, process.env.FBS_PROBE === '1', undefined, { plannedSupply: true });
+    RESEARCH_PRESETS['engine-model'], RESULT_FILE, process.env.FBS_PROBE === '1', undefined, { plannedSupply: !fullBelts, ...(blockTicks && { block: { blockTicks, recoverTicks: RECOVER_TICKS } }) });
   const pumped = pumpedFluids(surfaceId, catalog);
   for (const port of job.blueprints.flatMap(({ ports }) => ports)) {
     if (port.direction === 'in' && port.kind === 'fluid' && pumped.has(port.resource)) port.plannedSupply = undefined;
   }
+  const taken = job.blueprints.map(({ ports }, index) => {
+    const outputs = ports.filter(({ direction, resource }) => direction === 'out' && products[index]!.includes(resource));
+    if (takenShare && outputs.some(({ kind }) => kind === 'fluid')) throw new Error('the stand cannot take a part of a fluid');
+    return takenShare ? Object.fromEntries(outputs.map(({ resource }) => {
+      const same = outputs.filter((port) => port.resource === resource);
+      return [resource, takenShare * same.reduce((sum, { ratePerSecond }) => sum + ratePerSecond, 0) / same.length];
+    })) : {};
+  });
   const { raw: game, workDir, resultFile, wallMs } = await play<GameResult>({
     name, lua: 'requests.lua', jobLua: jobToLuaModule(job), copies: { 'planet.lua': 'planet.lua', 'stand_control.lua': 'control.lua' },
     files: {
-      'watch_job.lua': `return ${toLua({ silentTicks: silentTicksFor(quick, job, products, catalog), products })}\n`,
+      'watch_job.lua': `return ${toLua({ silentTicks: silentTicksFor(quick, job, products, catalog) + (blockTicks ?? 0), products, ...(takenShare && { taken }) })}\n`,
       'planet_job.lua': `return ${toLua({
         planet: surfaceId, outputFile: PLANET_FILE, seeds, ...(reseedSec && { reseed_until: reseedSec * 60 }), ...(lateSeed && { late_until: LATE_SEED_SEC * 60 })
       })}\n`
     },
-    gameVersion: surfaceId ? 'space-age' : 'vanilla-2.0', maxTicks: job.maxWarmupTicks + job.measureTicks + 600
+    gameVersion: surfaceId ? 'space-age' : 'vanilla-2.0', maxTicks: job.maxWarmupTicks + job.measureTicks + 600 + (blockTicks ? blockTicks + RECOVER_TICKS + job.measureTicks : 0)
   }, quick);
   // An early-stopped run measured less than requested: rates are computed over the actual time.
   const stopped = !!game.ticks && game.ticks.measure < job.measureTicks;
   if (stopped) job.measureTicks = game.ticks!.measure;
+  // What is not taken is not missing.
+  for (const [index, { ports }] of job.blueprints.entries()) {
+    for (const port of ports) if (port.direction === 'out' && port.resource in taken[index]!) port.ratePerSecond = taken[index]![port.resource]!;
+  }
   const report = compareScenario({ id, label: id }, job, game, TOLERANCE, catalog);
   writeFileSync(path.join(workDir, 'report.txt'), `${formatScenarioReport(report, true)}\n`);
   return {
@@ -303,13 +326,14 @@ export async function catalogOf(request: StandRequest, { intent }: GeneratedRequ
 }
 
 /** Places the request's blueprints in the game on the stand of its surface. */
-export async function measureRequest(request: StandRequest, generated: GeneratedRequest, quick: boolean, name: string): Promise<RequestRun> {
+export async function measureRequest(request: StandRequest, generated: GeneratedRequest, quick: boolean, name: string, player: RequestPlayer = {}): Promise<RequestRun> {
   const { artifact, nodes, intent } = generated as Required<GeneratedRequest>;
   const surfaceId = request.gameVersion === 'space-age' ? intent.options.surfaceId ?? 'nauvis' : undefined;
   const targets = new Set(intent.targets?.map(({ itemId }) => itemId) ?? [intent.targetItem!]);
   const context: Context = {
-    id: request.id, name, quick, reseedSec: request.reseedSec, surfaceId, catalog: await catalogOf(request, generated), artifact, nodes, targets,
+    id: request.id, name, quick, ...player, reseedSec: request.reseedSec, surfaceId, catalog: await catalogOf(request, generated), artifact, nodes, targets,
     nodesOf: (spatial) => (spatial.production?.length ? spatial.production : nodes), products: productsOf(artifact, targets)
   };
+  if (Object.values(player).some(Boolean) && (surfaceId === 'aquilo' || surfaceId === 'space-platform')) throw new Error(`the stand of ${surfaceId} gives the plan and takes everything`);
   return surfaceId === 'aquilo' ? measureAquilo(context) : surfaceId === 'space-platform' ? measurePlatform(context) : measurePlanet(context);
 }

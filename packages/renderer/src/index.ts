@@ -1,5 +1,7 @@
 export { Canvas2DRenderer, detailLevel, detailThresholds, floorColor, floorColorOf } from './Canvas2DRenderer';
 export type { FocusTarget, RendererOptions } from './Canvas2DRenderer';
+export { cameraKey, zoomStep } from './cameraKeys';
+export type { CameraKey } from './cameraKeys';
 export { SiteMapRenderer, terrainLevel, terrainTilePx } from './SiteMapRenderer';
 export type { MapTerrain, SiteMapLabel, SiteMapLayer, SiteMapOptions, SiteMapOutline } from './SiteMapRenderer';
 export { exportBlueprintPng, planPngExport, PngExportSizeError } from './pngExport';

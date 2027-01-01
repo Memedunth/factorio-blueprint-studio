@@ -1,5 +1,7 @@
 import type { SpatialBlueprintIR } from '@fbs/ir';
 import { Canvas2DRenderer } from './Canvas2DRenderer';
+import { PointerGestures } from './pointerGestures';
+import type { GestureEvents, ScreenPoint } from './pointerGestures';
 import type { RailwayGraphics } from './railway';
 import type { EntitySkin } from './skin';
 import type { TileRect } from './spatialIndex';
@@ -54,6 +56,9 @@ export interface SiteMapOptions {
   onSelect?: (id: string | null, tile: { x: number; y: number }) => void;
   /** A blueprint is being dragged: the desired corner in tiles, not yet snapped to the grid. */
   onDrag?: (id: string, x: number, y: number) => void;
+  /** The drag is over; `isCancelled` means a second finger turned it into a zoom, and the blueprint goes back. */
+  onDragEnd?: (id: string, isCancelled: boolean) => void;
+  /** The map tile under the cursor or under the last tap. */
   onHover?: (tile: { x: number; y: number } | null) => void;
   onCamera?: (camera: { x: number; y: number; scale: number }) => void;
 }
@@ -88,7 +93,9 @@ export class SiteMapRenderer {
   private centerX = 0;
   private centerY = 0;
   private frameRequest = 0;
-  private drag: { pointer: number; startX: number; startY: number; lastX: number; lastY: number; moved: boolean; layer?: { id: string; x: number; y: number } } | null = null;
+  private gestures: PointerGestures | null = null;
+  /** The blueprint under the press and its corner at that moment. */
+  private held: { readonly id: string; readonly x: number; readonly y: number; moved: boolean } | null = null;
 
   constructor(private readonly options: SiteMapOptions) {}
 
@@ -103,10 +110,7 @@ export class SiteMapRenderer {
     this.canvas = canvas;
     this.context = canvas.getContext('2d');
     canvas.addEventListener('wheel', this.onWheel, { passive: false });
-    canvas.addEventListener('pointerdown', this.onDown);
-    canvas.addEventListener('pointermove', this.onMove);
-    canvas.addEventListener('pointerleave', this.onLeave);
-    canvas.addEventListener('lostpointercapture', this.onUp);
+    this.gestures = new PointerGestures(canvas, this.gestureEvents, 4);
     this.observer = new ResizeObserver(this.resize);
     this.observer.observe(container);
     this.resize();
@@ -117,10 +121,12 @@ export class SiteMapRenderer {
     this.frameRequest = 0;
     this.observer?.disconnect();
     this.observer = null;
+    this.gestures?.detach();
+    this.gestures = null;
+    this.endDrag(false);
     this.canvas?.remove();
     this.canvas = null;
     this.context = null;
-    this.drag = null;
     for (const { painter } of this.painters.values()) painter.destroy();
     this.painters.clear();
   }
@@ -180,6 +186,11 @@ export class SiteMapRenderer {
     this.setCamera({ ...this.camera, scale: this.scale * factor });
   }
 
+  /** Moves the view by CSS pixels: with a positive `dx` the map goes to the left. */
+  panBy(dx: number, dy: number): void {
+    this.setCamera({ x: this.centerX + dx / this.scale, y: this.centerY + dy / this.scale });
+  }
+
   refresh(): void {
     if (!this.canvas || this.frameRequest) return;
     this.frameRequest = requestAnimationFrame(() => {
@@ -205,24 +216,29 @@ export class SiteMapRenderer {
     this.refresh();
   };
 
-  private toTile(event: { readonly clientX: number; readonly clientY: number }): { x: number; y: number } {
+  private toTile({ x, y }: ScreenPoint): { x: number; y: number } {
     const bounds = this.canvas!.getBoundingClientRect();
     return {
-      x: this.centerX + (event.clientX - bounds.left - this.width / 2) / this.scale,
-      y: this.centerY + (event.clientY - bounds.top - this.height / 2) / this.scale
+      x: this.centerX + (x - bounds.left - this.width / 2) / this.scale,
+      y: this.centerY + (y - bounds.top - this.height / 2) / this.scale
     };
+  }
+
+  /** The tile that was under `from` comes under `to`, `factor` times larger. */
+  private moveView(from: ScreenPoint, to: ScreenPoint, factor: number): void {
+    const before = this.toTile(from);
+    this.scale = Math.min(maxScale, Math.max(minScale, this.scale * factor));
+    const after = this.toTile(to);
+    this.centerX += before.x - after.x;
+    this.centerY += before.y - after.y;
+    this.moved();
   }
 
   private readonly onWheel = (event: WheelEvent): void => {
     event.preventDefault();
-    const at = this.toTile(event);
+    const at = { x: event.clientX, y: event.clientY };
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? this.height : 1;
-    const next = Math.min(maxScale, Math.max(minScale, this.scale * Math.exp(-event.deltaY * unit * 0.0015)));
-    const ratio = this.scale / next;
-    this.centerX = at.x - (at.x - this.centerX) * ratio;
-    this.centerY = at.y - (at.y - this.centerY) * ratio;
-    this.scale = next;
-    this.moved();
+    this.moveView(at, at, Math.exp(-event.deltaY * unit * 0.0015));
   };
 
   /** The topmost movable blueprint under a tile. */
@@ -231,54 +247,63 @@ export class SiteMapRenderer {
       && x < layer.x + layer.blueprint.width && y < layer.y + layer.blueprint.height);
   }
 
-  private readonly onDown = (event: PointerEvent): void => {
-    if (event.button !== 0 || !this.canvas || this.drag) return;
-    const at = this.toTile(event);
-    const layer = this.layerAt(at.x, at.y);
-    this.drag = {
-      pointer: event.pointerId, startX: event.clientX, startY: event.clientY, lastX: event.clientX, lastY: event.clientY, moved: false,
-      ...(layer && { layer: { id: layer.id, x: layer.x, y: layer.y } })
-    };
-    this.canvas.setPointerCapture(event.pointerId);
-    this.canvas.style.cursor = layer ? 'move' : 'grabbing';
-    if (layer) this.options.onSelect?.(layer.id, { x: Math.floor(at.x), y: Math.floor(at.y) });
+  private readonly gestureEvents: GestureEvents = {
+    press: (at, isTouch) => {
+      const tile = this.toTile(at);
+      const layer = this.layerAt(tile.x, tile.y);
+      this.held = layer ? { id: layer.id, x: layer.x, y: layer.y, moved: false } : null;
+      this.canvas!.style.cursor = layer ? 'move' : 'grabbing';
+      // A finger may be the first of two: it selects only with a tap or a drag.
+      if (!isTouch) this.selectHeld(at);
+      return true;
+    },
+    drag: (to, from, start, isTouch) => {
+      const { held } = this;
+      if (isTouch) this.options.onHover?.(null);
+      if (!held) {
+        this.moveView(from, to, 1);
+        return;
+      }
+      if (isTouch && !held.moved) this.selectHeld(start);
+      held.moved = true;
+      this.options.onDrag?.(held.id, held.x + (to.x - start.x) / this.scale, held.y + (to.y - start.y) / this.scale);
+    },
+    pinchStart: () => {
+      this.options.onHover?.(null);
+      this.endDrag(true);
+    },
+    pinch: (from, to, factor) => this.moveView(from, to, factor),
+    release: () => {
+      this.canvas!.style.cursor = 'grab';
+      if (this.held?.moved) this.endDrag(false);
+    },
+    click: (at, isTouch) => {
+      if (!this.held) this.options.onSelect?.(null, this.tileAt(at));
+      else if (isTouch) this.selectHeld(at);
+      if (isTouch) this.options.onHover?.(this.tileAt(at));
+    },
+    hover: (at) => {
+      const tile = this.toTile(at);
+      this.canvas!.style.cursor = this.layerAt(tile.x, tile.y) ? 'move' : 'grab';
+      this.options.onHover?.(this.tileAt(at));
+    },
+    leave: () => this.options.onHover?.(null)
   };
 
-  private readonly onMove = (event: PointerEvent): void => {
-    const { drag } = this;
-    if (!this.canvas) return;
-    const at = this.toTile(event);
-    if (!drag || drag.pointer !== event.pointerId) {
-      this.canvas.style.cursor = this.layerAt(at.x, at.y) ? 'move' : 'grab';
-      this.options.onHover?.({ x: Math.floor(at.x), y: Math.floor(at.y) });
-      return;
-    }
-    if (!drag.moved && Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 4) return;
-    drag.moved = true;
-    if (drag.layer) {
-      this.options.onDrag?.(drag.layer.id, drag.layer.x + (event.clientX - drag.startX) / this.scale, drag.layer.y + (event.clientY - drag.startY) / this.scale);
-    } else {
-      this.centerX -= (event.clientX - drag.lastX) / this.scale;
-      this.centerY -= (event.clientY - drag.lastY) / this.scale;
-      this.moved();
-    }
-    drag.lastX = event.clientX;
-    drag.lastY = event.clientY;
-  };
+  private tileAt(at: ScreenPoint): { x: number; y: number } {
+    const { x, y } = this.toTile(at);
+    return { x: Math.floor(x), y: Math.floor(y) };
+  }
 
-  private readonly onUp = (event: PointerEvent): void => {
-    const { drag } = this;
-    if (!drag || drag.pointer !== event.pointerId) return;
-    this.drag = null;
-    if (this.canvas) this.canvas.style.cursor = 'grab';
-    if (drag.moved || drag.layer) return;
-    const at = this.toTile({ clientX: drag.startX, clientY: drag.startY });
-    this.options.onSelect?.(null, { x: Math.floor(at.x), y: Math.floor(at.y) });
-  };
+  private selectHeld(at: ScreenPoint): void {
+    if (this.held) this.options.onSelect?.(this.held.id, this.tileAt(at));
+  }
 
-  private readonly onLeave = (): void => {
-    if (!this.drag) this.options.onHover?.(null);
-  };
+  private endDrag(isCancelled: boolean): void {
+    const { held } = this;
+    this.held = null;
+    if (held?.moved) this.options.onDragEnd?.(held.id, isCancelled);
+  }
 
   private painterOf({ id, blueprint }: SiteMapLayer): Canvas2DRenderer {
     const known = this.painters.get(id);

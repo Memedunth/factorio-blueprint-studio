@@ -12,6 +12,7 @@ import { surfaceCatalogFor, surfaceScopeOf, surfaceShortfallMessage } from '../s
 import { isSpoilageStep, spoilageMachineId } from '../surfaces/spoilage.js';
 import { requestTechnologyLevels, researchProductivity } from '../constraints/technologyLevels.js';
 import { mergeFuelIntoInputs, solveWithSpoilableFuel } from './spoilableFuel.js';
+import { planWithOutlets } from './coproductOutlet.js';
 
 type Flow = ProductionNode['inputs'][number];
 
@@ -292,23 +293,36 @@ export function productionGraphFromRates(
   return makeGraph(nodes, rawInputs, targets);
 }
 
+export interface LinearProductionSolverOptions {
+  /** Plan a way out for solids that need one (`planWithOutlets`). On by default; a list of materials for a set number of items has no use for it. */
+  outlets?: boolean;
+}
+
 export class LinearProductionSolver implements IProductionSolver {
   readonly id = 'linear-production-solver';
+
+  constructor(private readonly options: LinearProductionSolverOptions = {}) {}
 
   async solve(intent: ProductionIntent, catalog: IGameDataCatalog): Promise<ProductionGraphIR> {
     const model = buildProductionModel(intent, catalog);
     if (!model) return { nodes: [], edges: [], rawInputs: [] };
+    const graphOf = (own: ProductionModel, keepsSurplus: boolean) => this.graphOf(own, catalog, keepsSurplus);
+    return this.options.outlets === false ? graphOf(model, false) : planWithOutlets(model, graphOf);
+  }
+
+  private graphOf(model: ProductionModel, catalog: IGameDataCatalog, keepsSurplus: boolean): ProductionGraphIR {
     const { result, extraByColumn } = solveWithSpoilableFuel(model, catalog, (current) => {
-      const { matrix, required, costs, surplusStart } = current;
+      const { matrix, required, costs, surplusStart, items, materials } = current;
       let rates = solveLinearProgram(matrix, required, costs);
       const hasSurplus = (solution: number[]) => solution.slice(surplusStart).some((rate) => rate >= flowTolerance);
       if (hasSurplus(rates)) {
         // Prefer a fully balanced plan when extra processing can consume every co-product.
         // Keep the economic optimum if the requested mix necessarily leaves a surplus.
-        const balanced = solveLinearProgram(matrix, required, [
-          matrix[0]!.map((_, index) => Number(index >= surplusStart)), ...costs
+        const withLeast = (isCounted: (itemId: string) => boolean) => solveLinearProgram(matrix, required, [
+          matrix[0]!.map((_, index) => Number(index >= surplusStart && isCounted(items[index - surplusStart]!))), ...costs
         ]);
-        if (!hasSurplus(balanced)) rates = balanced;
+        const balanced = withLeast(() => true);
+        if (!hasSurplus(balanced)) rates = keepsSurplus ? withLeast((itemId) => materials.get(itemId) === true) : balanced;
       }
       return { rates };
     });

@@ -7,7 +7,7 @@ import { Program, type Node, type Op } from "./compiler.js";
 import { Evaluator } from "./evaluator.js";
 import { compileSettings, type AutoplaceEntry, type MapGenData, type MapGenOptions } from "./settings.js";
 import type { SpotParams } from "./spot.js";
-import { cliffName, cliffPieces, onCliffLine, pointInBox, trimCliffs, type OrientedBox } from "./cliffs.js";
+import { boxTouchesSquare, cliffName, cliffPieces, onCliffLine, pointInBox, trimCliffs, type OrientedBox } from "./cliffs.js";
 import { CHUNK, placementGroups, rollChunk, type Attempt, type PlacementEntity } from "./placement.js";
 
 export type Rgb = [number, number, number];
@@ -48,6 +48,9 @@ export interface SampleGrid {
   trees: Uint8Array;
   /** 1 where a cliff runs. All zero unless cliffs were requested. */
   cliff: Uint8Array;
+  /** 1 where a building would touch a cliff: wider than the line in `cliff`.
+   *  Worked out only tile by tile and only if cliffs were requested. */
+  cliffFoot: Uint8Array;
   /** 0 for none, else index into `decor` plus one: a rock, a ruin. All
    *  zero unless decor was requested. */
   decor: Uint8Array;
@@ -205,6 +208,8 @@ const DECOR_COLOR: Rgb = [129, 105, 78];
 /** What a cliff collides with where the data does not say: the game's
  *  default for the type. */
 const CLIFF_LAYERS = ["item", "meltable", "object", "player", "water_tile", "is_object", "is_lower_object"];
+/** What a belt or a pipe takes of its tile, half of it: no building of one tile takes more. */
+const BUILDING_HALF = 0.4;
 /** A spawner probability at or above this draws at full strength. */
 const ENEMY_FULL = 0.25;
 
@@ -963,22 +968,23 @@ export class MapSurface {
       enemy: new Uint8Array(total),
       trees: new Uint8Array(total),
       cliff: new Uint8Array(total),
+      cliffFoot: new Uint8Array(total),
       decor: new Uint8Array(total),
       territory: new Uint8Array(total),
     };
     if (options.territories) this.sampleTerritories(grid, x0, y0, step);
     const decor = (options.decor ?? false) && this.decor.length > 0;
     const exactDecor = decor && step <= EXACT_DECOR_STEP;
-    // Tile by tile both the cliffs drawn and the fixtures placed lean on
-    // the game's exact cliffs: work those out once for the lot.
-    if (step < 2 && this.cliffRoots && (options.cliffs || exactDecor)) {
-      const reach = exactDecor ? 1 : 0;
+    // Tile by tile the fixtures placed lean on the game's exact cliffs: work
+    // those out once for the lot.
+    if (step < 2 && this.cliffRoots && exactDecor) {
       this.primeChunkCliffs(
-        Math.floor(x0 / CHUNK) - reach, Math.floor(y0 / CHUNK) - reach,
-        Math.floor((x0 + cols * step - 1) / CHUNK) + reach, Math.floor((y0 + rows * step - 1) / CHUNK) + reach,
+        Math.floor(x0 / CHUNK) - 1, Math.floor(y0 / CHUNK) - 1,
+        Math.floor((x0 + cols * step - 1) / CHUNK) + 1, Math.floor((y0 + rows * step - 1) / CHUNK) + 1,
       );
     }
-    if (options.cliffs) this.sampleCliffs(grid, x0, y0, step);
+    if (options.cliffs && step === 1) this.sampleExactCliffs(grid, x0, y0);
+    else if (options.cliffs) this.sampleCliffs(grid, x0, y0, step);
     const wells = options.wells ?? false;
     const nTiles = this.tileRoots.length;
     const roots = [...this.tileRoots, ...this.resourceRoots, ...this.richnessRoots];
@@ -1009,6 +1015,7 @@ export class MapSurface {
       if (!inside) {
         grid.tile.fill(this.voidTile, start, start + n);
         grid.cliff.fill(0, start, start + n);
+        grid.cliffFoot.fill(0, start, start + n);
         continue;
       }
       const v = this.evaluator.run(roots, xs, ys);
@@ -1017,6 +1024,7 @@ export class MapSurface {
         if (!this.inMap(xs[i]!, ys[i]!)) {
           grid.tile[k] = this.voidTile;
           grid.cliff[k] = 0;
+          grid.cliffFoot[k] = 0;
           continue;
         }
         const best = winningTile(v, 0, nTiles, i);
@@ -1091,16 +1099,44 @@ export class MapSurface {
     const ccols = cx1 - cx0 + 1;
     // Which pieces an ore patch displaced only shows tile by tile, so
     // coarser views leave that work out.
-    const exact = step < 2;
-    const pieces = exact ? null : this.cliffs(cx0, cy0, ccols, cy1 - cy0 + 1, cell, false);
+    const pieces = this.cliffs(cx0, cy0, ccols, cy1 - cy0 + 1, cell, false);
     for (let j = 0; j < rows; j++) {
       const y = y0 + j * step;
       const cy = Math.floor(y / cell);
       for (let i = 0; i < cols; i++) {
         const x = x0 + i * step;
         const cx = Math.floor(x / cell);
-        const code = pieces ? pieces[(cy - cy0) * ccols + (cx - cx0)]! : this.chunkCliffs(cx >> 3, cy >> 3)[(cy & 7) * 8 + (cx & 7)]!;
+        const code = pieces[(cy - cy0) * ccols + (cx - cx0)]!;
         if (code && onCliffLine(code, perCell, (x - cx * cell) / step, (y - cy * cell) / step)) grid.cliff[j * cols + i] = 1;
+      }
+    }
+  }
+
+  /** The game's own cliffs, tile by tile: the line that is drawn, and in `cliffFoot` the tiles that a cliff keeps free of
+   *  buildings, where its box, turned as the game turns it, touches what a belt or a pipe takes of a tile. */
+  private sampleExactCliffs(grid: SampleGrid, x0: number, y0: number): void {
+    if (!this.cliffRoots) return;
+    const { cols, rows } = grid;
+    const [x1, y1] = [x0 + cols - 1, y0 + rows - 1];
+    // A box reaches past its own cell, so one more row of cells all round counts too.
+    const cx0 = Math.floor(x0 / 4) - 1;
+    const cy0 = Math.floor(y0 / 4) - 1;
+    const ccols = Math.floor(x1 / 4) + 2 - cx0;
+    const pieces = this.cliffs(cx0, cy0, ccols, Math.floor(y1 / 4) + 2 - cy0);
+    for (let k = 0; k < pieces.length; k++) {
+      const code = pieces[k]!;
+      if (!code) continue;
+      const left = (cx0 + (k % ccols)) * 4;
+      const top = (cy0 + Math.floor(k / ccols)) * 4;
+      const box = this.cliffBoxes[cliffName(code)!];
+      for (let y = Math.max(y0, top - 4); y <= Math.min(y1, top + 7); y++) {
+        for (let x = Math.max(x0, left - 4); x <= Math.min(x1, left + 7); x++) {
+          const at = (y - y0) * cols + x - x0;
+          const inside = x >= left && y >= top && x < left + 4 && y < top + 4;
+          if (inside && onCliffLine(code, 4, x - left, y - top)) grid.cliff[at] = 1;
+          // The cliff entity stands at the cell centre, half a tile south.
+          if (box && boxTouchesSquare(box, left + 2, top + 2.5, x + 0.5, y + 0.5, BUILDING_HALF)) grid.cliffFoot[at] = 1;
+        }
       }
     }
   }

@@ -12,6 +12,8 @@ import { ValidationPipeline } from '../validators/validationPipeline.js';
 import { sumModules } from '../productionEffects.js';
 import { drillRates, getMiningResource, rotatedDropTile, rotatedFluidBoxes } from './miningModel.js';
 import type { DrillModuleEffects, MiningDrill } from './miningModel.js';
+import { PatchGroundRule } from './patchGround.js';
+import type { PatchPlace } from './patchGround.js';
 
 export interface MiningRuleOptions {
   resourceId: string;
@@ -20,6 +22,8 @@ export interface MiningRuleOptions {
   yields?: ReadonlyMap<string, number>;
   /** Surface the field stands on: where buildings freeze, every one of them must be warm. */
   surfaceId?: string;
+  /** Where a field stands on a real patch of ore: then the ore below the drills is checked too. */
+  place?: PatchPlace;
 }
 
 /** Runs that differ by less than this are equal: planned rates are sums of fractions. */
@@ -64,6 +68,8 @@ export class MiningRule implements IValidationRule {
       const { nodes, edges, byTile, tileKey } = buildLaneNetwork(bp, catalog);
       const loads = new Map<LaneNode, [number, number]>();
       const laneLoad = (node: LaneNode) => loads.get(node) ?? [0, 0];
+      const leaving = new Map<LaneNode, typeof edges>();
+      for (const edge of edges) leaving.set(edge.from, [...(leaving.get(edge.from) ?? []), edge]);
       for (const { entity, drill, rate } of drills) {
         const { dx, dy } = rotatedDropTile(drill, entity.dir);
         let node = byTile.get(tileKey(entity.tx + dx, entity.ty + dy));
@@ -79,7 +85,7 @@ export class MiningRule implements IValidationRule {
           load[lane] += rate;
           loads.set(node, load);
           const current: LaneNode = node;
-          const next = edges.filter(({ from }) => from === current);
+          const next = leaving.get(current) ?? [];
           if (next.length > 1) break;
           if (next[0] && next[0].mapping !== 'keep') lane = next[0].mapping;
           node = next[0]?.to;
@@ -189,5 +195,5 @@ export function createMiningValidation(options: MiningRuleOptions): ValidationPi
       const surface = options.surfaceId === undefined ? undefined : catalog.getSurface?.(options.surfaceId);
       return surface?.requiresHeating ? heating.validate(bp, catalogOnSurface(catalog, surface)) : [];
     }
-  }]);
+  }, ...(options.place ? [new PatchGroundRule(options.place)] : [])]);
 }

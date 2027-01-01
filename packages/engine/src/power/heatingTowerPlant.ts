@@ -1,6 +1,7 @@
 import type { BeltTier, CardinalDir, EntityPrototype, IGameDataCatalog, PlacedEntity, PortSpec, ValidationIssue } from '@fbs/ir';
 import type { WiredBlueprint } from '../codec/blueprintCodec.js';
 import { getEntityFootprint, TileGrid } from '../grid/tileGrid.js';
+import { flowLines, plainWords } from '../naming/playerNames.js';
 import { withBlockPorts } from '../stamps/blockPorts.js';
 import { findHeatingTower } from '../stamps/heatedRow.js';
 import { rotatedHeatConnections, selectNuclearParts } from './nuclearModel.js';
@@ -131,11 +132,12 @@ export function buildHeatingTowerPlant(request: HeatingTowerPlantRequest, catalo
   const blueprint = withBlockPorts<WiredBlueprint>({
     id, label: `Heating tower power ${Number(powerMW.toFixed(3))} MW`, width, height, entities: [...layout.grid.getEntities()], inputs, outputs: [],
     powerConnections: layout.connections,
-    description: [
+    description: plainWords([
+      ...flowLines({ bring: inputs, get: `${Number(powerMW.toFixed(3))} MW` }),
       `${reactorCount} × ${reactor.id}, ${exchangerCount} × ${exchanger.id}, ${turbineCount} × ${turbine.id} (${Number(capacityMW.toFixed(3))} MW), ${layout.pumpCount} × ${pump.id}.`,
       `${Number(powerMW.toFixed(3))} MW for the network and up to ${Number(ownUseMW.toFixed(4))} MW for its own arms: ${Number((reactorCount * fuelPerTower).toFixed(4))} ${fuelItemId}/s, ${Number(waterPerSecond.toFixed(3))} ${waterFluid}/s.`,
       ...issues.map(({ message }) => `${message}.`)
-    ].join('\n')
+    ].join('\n'), catalog)
   }, catalog);
   requirePlaceable(surface, blueprint.entities, catalog);
   const { thermal } = analyseNuclearPlant(blueprint, catalog, { plannedMW: powerMW, fuelItemId, noSpentFuel: true });

@@ -8,7 +8,7 @@ import { layShip } from './shipLayout.js';
 import type { ShipLayout } from './shipLayout.js';
 import { feedLimit, legLoads, magazineSpare, maximumStopSec, mostPropellantLeft, minimumStopSec, orbitLoads, simulateCycle } from './shipLoads.js';
 import type { CycleLoad, LegLoad, OrbitLoad } from './shipLoads.js';
-import { cruiseSpeed, gunBonusLevels, requiredThrust, routeLegs, shipWeight, thrusterOfQuality, thrusterWork } from './shipModel.js';
+import { cruiseSpeed, gunBonusLevels, requiredThrust, routeLegs, shipName, shipWeight, thrusterOfQuality, thrusterWork } from './shipModel.js';
 import { fastestShip } from './maxSpeed.js';
 import type { MaxShipSpeed } from './maxSpeed.js';
 import { shipParts } from './shipParts.js';
@@ -587,9 +587,8 @@ function finish(
       condition: { first_signal: { type: 'fluid', name: fluidId }, constant: store, comparator: '≥' }
     }))
   ];
-  const label = `Ship ${request.route.join('-')} ${request.speedKmPerSec} km/s, ${request.cargoBays} bays`;
   const spatial: ShipBuild['spatial'] = {
-    id: 'ship', label, width: bounds.width, height: bounds.height,
+    id: 'ship', label: shipName(request), width: bounds.width, height: bounds.height,
     entities: canvas.grid.getEntities().map((entity): CodecPlacedEntity => ({ ...entity, tx: entity.tx + dx, ty: entity.ty + dy })),
     tiles: tiles.map(([tx, ty]) => ({ prototypeId: parts.space.foundationId, tx: tx + dx, ty: ty + dy })),
     wires: canvas.wires,

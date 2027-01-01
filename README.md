@@ -44,12 +44,17 @@ v.v......vv.vv.......v.v
 | Kind | What you get | In-game evidence |
 |---|---|---|
 | Belt factories | One compact factory, a main bus, or a book of workshops; optional modules and beacons | 117 of 117 dense factories; 30 of 37 very large ones |
+| Malls | The buildings you choose, one machine and one limited chest each, around belts of up to four materials | All 73 items: every chest fills, a whole mall within 15 % of the calculated time |
+| Balancers | Belt balancers of every size from 1 to 8 belts on each side, on belts of any colour, with what each one guarantees; 34 of the 63 sizes have full throughput for any belts | 81 of 81 designs on yellow, red and blue belts; a belt model checked every set of full inputs and open outputs |
 | Mining | Ore fields and oil wells | 7 of 7 scenarios |
 | Power | Steam, solar, nuclear and fusion plants | Each type measured |
 | Robot factories | Machines fed by logistic robots | 6 of 6 scenarios |
 | City blocks | A railway network with stations, signals, trains and schedules; 7 junctions, 6 styles | Part of the combinations |
 | Space ships | Ships for the inner planets, Aquilo and promethium runs, with turrets, fuel and a schedule | 74 ships up to Aquilo and 69 promethium ships flown without losses |
-| Map | Shows a map seed, reads the base you paste and places blocks beside it | Nauvis ore matches the game; other planets are approximate |
+| Map | Shows a map seed, reads the base you paste, places blocks beside it, puts pumpjacks on real wells and drills on real ore | Nauvis ore matches the game; other planets are approximate; 45 fields on the real ground of five maps: 44 give what the page says, one lacks four wells |
+| Analysis | Reads any blueprint or book you paste: what it makes and needs, machine load, the bottleneck, materials and power | A calculation: within 1.5 % of the plans of 25 generated factories, spare machines counted, and within 0.5 % of 12 that were run with full belts |
+| Upgrade in place | On the same page: better belts, inserters, assemblers and furnaces on the same tiles, with the rate before and after. Finds the smallest upgrade for a rate or the largest useful one | 24 upgrades: 17 give the stated rate, 7 give 6 to 9 % more; only names in the blueprint change, and what would break it is refused |
+| Test run | Runs a generated belt factory or a pasted blueprint item by item without the game: time to the first product and to full speed, output against the plan, what starves first | A model. Against 126 blueprints measured in the game the mean error is half a point of the plan; 9 and 10 points in the worst two. Not for items that spoil or for recyclers |
 | *Space Age* | Factories for Nauvis, Vulcanus, Gleba, Fulgora, Aquilo and a space platform | See below |
 
 In the base game, all 184 items that have a buildable recipe produce a book of blocks at 0.1/s and 1/s.
@@ -70,8 +75,14 @@ The same engine without the site, for scripts, mods and other tools. With Node.j
 npx factorio-blueprint-studio "30 iron-plate/s" --ascii
 ```
 
-It prints the blueprint string. As a library it is one call, `generateBlueprint({ targets: [{ item: 'iron-plate', ratePerSecond: 30 }] })`.
+It prints the blueprint string. `npx factorio-blueprint-studio analyse - < blueprint.txt` tells what any blueprint makes, needs and
+lacks, like the Analysis page; `npx factorio-blueprint-studio upgrade - < blueprint.txt` prints it with better parts in the same
+places. `npx factorio-blueprint-studio mcp` offers the same to AI assistants as an
+[MCP server](packages/cli/README.md#mcp-server). As a library it is one call, `generateBlueprint({ targets: [{ item: 'iron-plate', ratePerSecond: 30 }] })`.
 Options, the result and examples are in [`packages/cli`](packages/cli/README.md).
+
+This describes the next release. Version 0.1.0 on npm has only the goal itself, `check`, `decode` and `items`, with `--layout`, `--belt`,
+`--machine`, `--space-age` and `--surface`; `analyse`, `upgrade`, `mcp` and the other options come with the next version.
 
 ## How it works
 
@@ -102,8 +113,8 @@ optional two-minute search is limited by time.
 reference and as a fallback, and recorded cases check that both give the same results. The site loads three cores (route
 search, validators and row layout); a fourth (railway traffic) serves offline tools.
 
-**Offline foundry.** `tools/foundry` is a Python tool that searches for small repeating machine cells with the OR-Tools
-CP-SAT solver. It is not part of the site.
+**Offline foundry.** `tools/foundry` is a Python tool that searches for small repeating machine cells and for belt balancers
+with the OR-Tools CP-SAT solver. It is not part of the site; the balancers it found are data that the site looks up.
 
 ## How correctness is checked
 
@@ -145,12 +156,14 @@ npm run build        # the cores and the site, into apps/web/dist
 cargo test           # the Rust tests
 ```
 
-These commands need your own copy of Factorio; set `FACTORIO_PATH` if it is not found:
+These commands need Factorio. For the first three, the free headless server is enough on Linux; your own copy is found by itself, or set
+`FACTORIO_PATH`:
 
 ```bash
+npm run verify:get-server                          # the free server, 60 MB from factorio.com
 npm run verify:ingame -- --list                    # list scenarios, does not start the game
 npm run verify:ingame -- --scenario iron-plate-30  # build and measure one scenario
-npm run sprites:gen                                # game textures for the preview
+npm run sprites:gen                                # game textures for the preview, from your own copy
 ```
 
 `sprites:gen` also needs a prototype dump from the game, described in
@@ -183,17 +196,18 @@ its own sprites.
 - On Gleba, a main bus is proven in the game for the agricultural science pack, `electronic-circuit` (0.1/s, 1/s
   and 3/s) and `modular-armor` (0.1/s; for the first 30 minutes put the seed again into machines that have run out of it).
   `plastic-bar`, `copper-plate`, `sulfur`, `carbon-fiber`, `rocket-fuel`, `lubricant` and `low-density-structure` hold 0.1/s
-  too. The site checks whether spoilable items stay fresh in a single factory or main bus, but no message is not proof there:
-  `processing-unit` and `advanced-circuit` make nothing or almost nothing at 0.1/s, `fast-inserter` stops in its second hour,
-  and `logistic-science-pack` needs hours to reach its rate. Try such a factory in a test world first. Most of the remaining items were not
-  run in the game. 26 of 196 are refused as a main bus.
-  The books of `jellynut-seed` and of both artificial soils were not run in the game and may not start either.
+  too. The site checks whether spoilable items stay fresh in a single factory or main bus, and reports, for example,
+  `processing-unit` and `advanced-circuit`, which make nothing or almost nothing at 0.1/s. No message is not proof there: on red
+  belts it is silent about `poison-capsule`, which made almost nothing in the game, and about `fast-inserter`, which stops in its
+  second hour. `logistic-science-pack` needs hours to reach its rate. Try such a factory in a test world first. Most of the
+  remaining items were not run in the game. 26 of 196 are refused as a main bus.
+  The books of `jellynut-seed` and of both artificial soils start and keep their plan in the game at 0.1/s.
 - Promethium factories can hatch biter eggs if the output stays blocked for more than about 30 minutes.
 - Trains share a shortage by arrival order, not by the plan.
 - Large factories can take hours of game time to reach their planned rate, and eight very large ones measured at 1/s stay at
   87 to 97 % of it, for example yellow `fluid-wagon` and red `rocket-silo`: see [the results](docs/in-game-results.md).
 
-Open items are in the [roadmap](docs/roadmap.md).
+Open items are in the [roadmap](docs/roadmap.md), changes in the [changelog](CHANGELOG.md).
 
 ## Contributing
 

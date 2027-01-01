@@ -19,6 +19,7 @@ const cleanPaths = [
   'packages/engine/src/validators/passingConsumerRule.ts',
   'packages/engine/src/productionEffects.ts',
   'packages/engine/src/power',
+  'packages/engine/src/upgrade',
   'packages/engine/src/mining',
   'packages/engine/src/logisticPalette.ts',
   'packages/engine/src/railway/beltTree.ts',
@@ -72,6 +73,7 @@ const cleanPaths = [
   'packages/engine/src/stamps/cells/cellRowStamp.ts',
   'packages/engine/src/rows',
   'packages/engine/src/robots',
+  'packages/engine/src/mall',
   'packages/solver-highs/src'
 ];
 

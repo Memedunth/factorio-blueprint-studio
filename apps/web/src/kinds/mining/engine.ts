@@ -42,8 +42,14 @@ export interface MiningRequest {
 }
 
 export const MINING_SCHEMA = 1;
-/** Limits of form and link fields: the site does not build more in reasonable time. */
-export const miningLimits = { wells: 100, productivityLevel: 100, areaSide: 500 } as const;
+/**
+ * Limits of form and link fields: a link starts its work by itself, so it must not ask for hours of it. The largest fields
+ * inside them take a few seconds.
+ */
+export const miningLimits = { wells: 100, productivityLevel: 100, areaSide: 500, ratePerSecond: 5_000 } as const;
+
+/** The pipe that feeds the drills would be longer than the game allows, for a field by rate and for one by area. */
+const miningPipeIssueCodes = { rate: 'MINING_PIPE_TOO_LONG', area: 'MINING_AREA_TOO_WIDE' } as const;
 
 /** Free tiles between neighbouring wells of the grid: enough for pipes and poles between pumpjacks. */
 const wellGap = 4;
@@ -86,7 +92,7 @@ export function miningRequestFor(catalog: IGameDataCatalog, surfaceId: string, i
   const resource = depositOf(catalog, surfaceId, itemId);
   if (!resource) return undefined;
   const request: MiningRequest = {
-    ...defaultRequest(catalog), resourceId: resource.id, surfaceId, ...(beltTier && { beltTier }), ...(ratePerSecond > 0 && { ratePerSecond })
+    ...defaultRequest(catalog), resourceId: resource.id, surfaceId, ...(beltTier && { beltTier }), ...(ratePerSecond > 0 && { ratePerSecond: Math.min(miningLimits.ratePerSecond, ratePerSecond) })
   };
   if (!isFluidResource(resource)) return request;
   const drill = drillChoices(catalog, resource, surfaceId)[0]!;
@@ -148,7 +154,7 @@ function decode(value: unknown, schema: number, catalog: IGameDataCatalog): Mini
   if (m !== undefined && (surfaceId === undefined || !isId(m) || !moduleChoices(catalog).includes(m))) return undefined;
   const base = defaultRequest(catalog);
   if (b !== undefined && !isTier(catalog, b)) return undefined;
-  if (q !== undefined && !isPositive(q)) return undefined;
+  if (q !== undefined && !(isPositive(q) && q <= miningLimits.ratePerSecond)) return undefined;
   if (a !== undefined && !(Array.isArray(a) && a.length === 2 && a.every((side) => isCount(side, miningLimits.areaSide) && side > 0))) return undefined;
   if (q !== undefined && a !== undefined) return undefined;
   if (n !== undefined && !(isCount(n, miningLimits.wells) && n > 0)) return undefined;
@@ -223,10 +229,10 @@ function build(request: MiningRequest, catalog: IGameDataCatalog, spaceAge: Spac
     return {
       blueprint: field.blueprint, issues: field.issues, yields: field.yields,
       facts: [
-        { key: 'fact.rate', value: field.ratePerSecond, params: { item: resource.results[0]!.itemId } },
+        { key: 'fact.rate', value: field.ratePerSecond, params: { item: resource.results[0]!.itemId }, flow: 'get' },
         count(field.drillId, field.drillCount),
         { key: 'fact.pole', value: field.poleId },
-        ...(field.heatingFuel ? [{ key: 'fact.heatingFuel', value: field.heatingFuel.ratePerSecond, params: { item: field.heatingFuel.itemId } }] : [])
+        ...(field.heatingFuel ? [{ key: 'fact.heatingFuel', value: field.heatingFuel.ratePerSecond, params: { item: field.heatingFuel.itemId }, flow: 'bring' as const }] : [])
       ]
     };
   }
@@ -238,12 +244,12 @@ function build(request: MiningRequest, catalog: IGameDataCatalog, spaceAge: Spac
   return {
     blueprint: field.blueprint, issues: field.issues,
     facts: [
-      { key: 'fact.rate', value: field.plannedRatePerSecond, params: { item: product } },
+      { key: 'fact.rate', value: field.plannedRatePerSecond, params: { item: product }, flow: 'get' },
       { key: 'fact.deliverable', value: field.deliverableRatePerSecond, params: { item: product } },
       count(field.drillId, field.drillCount),
       { key: 'fact.belts', value: field.beltCount },
       { key: 'fact.pole', value: field.poleId },
-      ...(field.requiredFluid ? [{ key: 'fact.fluid', value: field.requiredFluid.ratePerSecond, params: { item: field.requiredFluid.fluidId } }] : []),
+      ...(field.requiredFluid ? [{ key: 'fact.fluid', value: field.requiredFluid.ratePerSecond, params: { item: field.requiredFluid.fluidId }, flow: 'bring' as const }] : []),
       { key: 'fact.oreArea', value: `${field.oreArea.width} × ${field.oreArea.height}` },
       ...(field.moduleId !== undefined ? [{ key: 'fact.modules', value: field.moduleSlots, params: { item: field.moduleId } }] : []),
       ...(field.drainPerSecond !== undefined
@@ -252,18 +258,42 @@ function build(request: MiningRequest, catalog: IGameDataCatalog, spaceAge: Spac
   };
 }
 
+/** The pipe across the drills has a longest length. The largest rate, or the widest area of this height, in whole numbers; 0 without any. */
+function mostOnOnePipe(request: MiningRequest, catalog: IGameDataCatalog, spaceAge: SpaceAgeField | undefined): number {
+  const field = request.target === 'rate' ? 'ratePerSecond' : 'areaWidth';
+  let most = 0;
+  let tooMuch = Math.ceil(request[field]);
+  while (tooMuch - most > 1) {
+    const middle = Math.floor((most + tooMuch) / 2);
+    const smaller = { ...request, [field]: middle };
+    if (validationFailure(validate(smaller, catalog, build(smaller, catalog, spaceAge)))) tooMuch = middle;
+    else most = middle;
+  }
+  return most;
+}
+
+const validate = (request: MiningRequest, catalog: IGameDataCatalog, { blueprint, yields }: Built) => createMiningValidation({
+  resourceId: request.resourceId, productivityBonus: miningProductivityBonus(catalog, request.productivityLevel), ...(yields && { yields }),
+  ...(request.surfaceId !== undefined && { surfaceId: request.surfaceId })
+}).run(blueprint, catalog);
+
 async function run(request: MiningRequest, catalog: IGameDataCatalog, { signal, onProgress }: KindRunOptions = {}): Promise<KindResult> {
   try {
     signal?.throwIfAborted();
     onProgress?.(0);
     const spaceAge = await spaceAgeField(request, catalog);
     signal?.throwIfAborted();
-    const { blueprint, issues: assumptions, yields, facts } = build(request, catalog, spaceAge);
+    const built = build(request, catalog, spaceAge);
+    const { blueprint, issues: assumptions, facts } = built;
     onProgress?.(0.4);
-    const checked = createMiningValidation({
-      resourceId: request.resourceId, productivityBonus: miningProductivityBonus(catalog, request.productivityLevel), ...(yields && { yields }),
-      ...(request.surfaceId !== undefined && { surfaceId: request.surfaceId })
-    }).run(blueprint, catalog);
+    const checked = validate(request, catalog, built);
+    if (checked.some(({ code }) => code === 'THROUGHPUT_PIPE_SEGMENT')) {
+      const most = mostOnOnePipe(request, catalog, spaceAge);
+      if (most > 0) {
+        const [code, size] = request.target === 'rate' ? [miningPipeIssueCodes.rate, `gives at most ${most}/s`] : [miningPipeIssueCodes.area, `of this height is at most ${most} tiles wide`];
+        return { kind: 'failure', issues: [{ code, severity: 'error', message: `The fluid pipe of this field is too long: one field ${size}`, params: { most } }] };
+      }
+    }
     const struck = request.surfaceId !== undefined && surfaceLightning(await loadSpaceAgeDataset(), request.surfaceId) !== undefined;
     const issues = uniqueIssues([...checked, ...assumptions, ...(struck ? [{
       code: 'MINING_LIGHTNING', severity: 'warning' as const, blockId: blueprint.id,

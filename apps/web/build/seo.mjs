@@ -13,7 +13,7 @@ export const ROBOTS_FILE = 'robots.txt';
 export const SITEMAP_FILE = 'sitemap.xml';
 
 /** @typedef {'en' | 'uk'} SeoLocale */
-/** @typedef {'belts' | 'mining' | 'power' | 'rail' | 'robots' | 'ship' | 'space-age' | 'map'} SeoTopicId */
+/** @typedef {'belts' | 'mall' | 'balancer' | 'mining' | 'power' | 'rail' | 'robots' | 'ship' | 'space-age' | 'map' | 'analysis'} SeoTopicId */
 
 /**
  * @typedef {{
@@ -35,7 +35,7 @@ export const SITEMAP_FILE = 'sitemap.xml';
  * @typedef {{
  *   id: SeoTopicId,
  *   slug: string,
- *   entry: { kind?: 'mining' | 'power' | 'rail' | 'robots' | 'ship', game?: 'space-age', page?: 'map' },
+ *   entry: { kind?: 'mall' | 'balancer' | 'mining' | 'power' | 'rail' | 'robots' | 'ship', game?: 'space-age', page?: 'map' | 'analysis' },
  *   en: LocalizedMeta,
  *   uk: LocalizedMeta
  * }} SeoTopic
@@ -65,12 +65,14 @@ export const SEO_TOPICS = [
       ],
       featureList: [
         'Belt factories, compact layouts, main bus and workshop blueprint books',
+        'Malls with one limited chest per building, and belt balancers up to 8 to 8',
         'Mining outposts and crude oil pumpjack blueprints',
         'Steam, solar, nuclear and Space Age fusion power plants',
         'Railway city blocks with 7 junction types, stations, signals and train schedules',
         'Logistic robot factories with roboport coverage and fleet sizing',
         'Flight-tested Space Age ships for Nauvis, Vulcanus, Gleba, Fulgora, Aquilo and promethium',
         'Factorio 2.0 and Space Age map seed viewer and base planner',
+        'Analysis of any pasted blueprint: rates, machine load and the bottleneck',
         'FactorioLab link import, lane load analysis, bill of materials and PNG export'
       ],
       breadcrumbName: 'Blueprint Generator',
@@ -95,18 +97,124 @@ export const SEO_TOPICS = [
       ],
       featureList: [
         'Конвеєрні фабрики, компактні схеми, main bus та книги цехів',
+        'Моли з окремою обмеженою скринею для кожної будівлі та балансири стрічок до 8 на 8',
         'Креслення видобутку руди та нафтових свердловин',
         'Парові, сонячні, атомні та термоядерні електростанції Space Age',
         'Залізничні city blocks із 7 типами перехресть, станціями, світлофорами та потягами',
         'Фабрики на логістичних роботах із розрахунком флоту та робопортів',
-        'Перевірені космічні кораблі Space Age для Наувісу, Вулкану, Гліби, Фульгори, Аквіло та прометію',
-        'Перегляд карти Factorio по сіду та планування бази',
+        'Перевірені космічні кораблі Space Age для Наувісу, Вулкануса, Глеби, Фульгори, Аквіло та прометію',
+        'Перегляд карти Factorio за сідом та планування бази',
+        'Аналіз будь-якого креслення: швидкості, завантаження машин і вузьке місце',
         'Імпорт із FactorioLab, аналіз завантаження конвеєрів, список матеріалів та експорт PNG'
       ],
       breadcrumbName: 'Генератор креслень',
       noscriptHeading: 'Factorio Blueprint Studio',
       noscriptSummary: 'Безкоштовний браузерний генератор перевірених креслень для Factorio 2.0 та Space Age. Вкажіть ціль виробництва — наприклад, 30 залізних пластин/с або наукові пакети — щоб збудувати конвеєрні фабрики, main bus, city blocks, видобуток, електростанції, фабрики на роботах і космічні кораблі.',
       noscriptHint: 'Увімкніть JavaScript, щоб запустити інтерактивний генератор креслень у браузері.'
+    }
+  },
+  {
+    id: 'mall',
+    slug: 'mall',
+    entry: { kind: 'mall' },
+    en: {
+      title: 'Factorio Mall Blueprint Generator — Belts, Inserters & Assemblers in Stock | Factorio Blueprint Studio',
+      description: 'Generate a Factorio 2.0 mall blueprint: choose the buildings to keep in stock, a chest limit for each in stacks, belts and assembler, and get the materials, fill time and power.',
+      ogTitle: 'Factorio Mall Blueprint Generator',
+      ogDescription: 'Choose which buildings your Factorio base keeps in stock and get a belt-fed mall with one chest and one limit per item.',
+      imageAlt: 'Factorio mall blueprint generated in Factorio Blueprint Studio',
+      keywords: [
+        'Factorio mall blueprint',
+        'Factorio mall generator',
+        'Factorio starter mall',
+        'Factorio building supply blueprint',
+        'Factorio chest limit mall'
+      ],
+      featureList: [
+        'One assembling machine and one limited chest per building item',
+        'Lists by game stage: start, logistics and oil, railway, robots',
+        'Up to four materials per belt line, chosen for the items you ask for',
+        'Calculated materials per second, order of filling, size and power'
+      ],
+      breadcrumbName: 'Malls',
+      noscriptHeading: 'Factorio Mall Blueprint Generator',
+      noscriptSummary: 'Generate a belt-fed mall for Factorio 2.0. Choose belts, inserters, machines, poles, pipes and other buildings, set a chest limit for each in stacks, and get the materials it needs, the time to fill it and the power it draws.',
+      noscriptHint: 'Enable JavaScript to choose the items and export your Factorio mall blueprint.'
+    },
+    uk: {
+      title: 'Генератор креслень мола Factorio — конвеєри, маніпулятори й автомати в запас | Factorio Blueprint Studio',
+      description: 'Створіть креслення мола для Factorio 2.0: виберіть будівлі, які мають бути в запасі, обмеження скрині для кожної, стрічки й автомат — і отримайте матеріали, час заповнення та потужність.',
+      ogTitle: 'Генератор креслень мола Factorio',
+      ogDescription: 'Виберіть, які будівлі ваша база Factorio тримає в запасі, й отримайте мол на стрічках: одна скриня та одне обмеження на предмет.',
+      imageAlt: 'Креслення мола Factorio у Factorio Blueprint Studio',
+      keywords: [
+        'мол Factorio креслення',
+        'генератор мола Factorio',
+        'стартовий мол Factorio',
+        'обмеження скрині Factorio'
+      ],
+      featureList: [
+        'Один автомат і одна скриня з обмеженням на кожен предмет',
+        'Списки за етапом гри: початок, логістика й нафта, залізниця, роботи',
+        'До чотирьох матеріалів на лінію стрічок, підібраних під ваші предмети',
+        'Розрахунок матеріалів за секунду, черговості заповнення, розміру та потужності'
+      ],
+      breadcrumbName: 'Моли',
+      noscriptHeading: 'Генератор креслень мола Factorio',
+      noscriptSummary: 'Створіть мол на стрічках для Factorio 2.0. Виберіть конвеєри, маніпулятори, машини, опори ЛЕП, труби та інші будівлі, задайте обмеження скрині в стосах і дізнайтеся, які матеріали потрібні, за скільки все заповниться та яку потужність споживає мол.',
+      noscriptHint: 'Увімкніть JavaScript, щоб вибрати предмети та скопіювати креслення мола.'
+    }
+  },
+  {
+    id: 'balancer',
+    slug: 'balancer',
+    entry: { kind: 'balancer' },
+    en: {
+      title: 'Factorio Belt Balancer Blueprints — Any Size up to 8 to 8, with Checked Throughput | Factorio Blueprint Studio',
+      description: 'Get a Factorio 2.0 belt balancer blueprint: choose the belts in and out and the belt colour, and see what it guarantees — equal outputs, even inputs, full throughput for any belts.',
+      ogTitle: 'Factorio Belt Balancer Blueprints',
+      ogDescription: 'Choose belts in, belts out and the belt colour, and copy a balancer blueprint that says plainly what it guarantees.',
+      imageAlt: 'Factorio belt balancer blueprint in Factorio Blueprint Studio',
+      keywords: [
+        'Factorio balancer blueprint',
+        'Factorio belt balancer',
+        'Factorio 4 to 4 balancer',
+        'Factorio 8 to 8 balancer',
+        'Factorio throughput unlimited balancer'
+      ],
+      featureList: [
+        'Belt balancers up to 8 belts in and 8 belts out',
+        'Yellow, red, blue and Space Age turbo belts',
+        'A variant with full throughput for any belts where one exists',
+        'Every set of full inputs and open outputs checked with a belt model'
+      ],
+      breadcrumbName: 'Belt Balancers',
+      noscriptHeading: 'Factorio Belt Balancer Blueprints',
+      noscriptSummary: 'Belt balancers for Factorio 2.0 and Space Age. Choose how many belts come in and go out and the belt colour, and see whether the balancer gives equal outputs, draws its inputs evenly and keeps full throughput when some belts are empty or backed up.',
+      noscriptHint: 'Enable JavaScript to choose a size and copy the balancer blueprint.'
+    },
+    uk: {
+      title: 'Балансири конвеєрів Factorio — креслення до 8 на 8 з перевіреною пропускною здатністю | Factorio Blueprint Studio',
+      description: 'Креслення балансира для Factorio 2.0: виберіть, скільки стрічок заходить і виходить, та колір конвеєрів — і побачите, що він гарантує: рівні виходи, рівні входи, повну пропускну здатність.',
+      ogTitle: 'Балансири конвеєрів Factorio',
+      ogDescription: 'Виберіть кількість стрічок на вході й виході та колір конвеєрів і скопіюйте балансир, який прямо каже, що він гарантує.',
+      imageAlt: 'Креслення балансира конвеєрів Factorio у Factorio Blueprint Studio',
+      keywords: [
+        'балансир Factorio',
+        'балансир конвеєрів Factorio',
+        'балансир 4 на 4 Factorio',
+        'балансир 8 на 8 Factorio'
+      ],
+      featureList: [
+        'Балансири до 8 стрічок на вході й 8 на виході',
+        'Жовті, червоні, сині конвеєри та турбоконвеєри Space Age',
+        'Варіант із повною пропускною здатністю для будь-яких стрічок, де він є',
+        'Кожен набір повних входів і відкритих виходів перевірено моделлю стрічок'
+      ],
+      breadcrumbName: 'Балансири',
+      noscriptHeading: 'Балансири конвеєрів Factorio',
+      noscriptSummary: 'Балансири стрічок для Factorio 2.0 та Space Age. Виберіть, скільки стрічок заходить і виходить, і колір конвеєрів — і дізнайтеся, чи дає балансир рівні виходи, чи рівномірно бере з входів і чи зберігає повну пропускну здатність, коли частина стрічок порожня або забита.',
+      noscriptHint: 'Увімкніть JavaScript, щоб вибрати розмір і скопіювати креслення балансира.'
     }
   },
   {
@@ -346,7 +454,7 @@ export const SEO_TOPICS = [
     },
     uk: {
       title: 'Генератор креслень кораблів Factorio Space Age — Аквіло, прометій і планети | Factorio Blueprint Studio',
-      description: 'Генеруйте перевірені у польоті космічні платформи та кораблі Factorio Space Age для Наувісу, Вулкану, Гліби, Фульгори, Аквіло та прометію з турелями, паливом і розкладом.',
+      description: 'Генеруйте перевірені у польоті космічні платформи та кораблі Factorio Space Age для Наувісу, Вулкануса, Глеби, Фульгори, Аквіло та прометію з турелями, паливом і розкладом.',
       ogTitle: 'Генератор кораблів Factorio Space Age — космічні платформи',
       ogDescription: 'Створюйте перевірені у польоті космічні кораблі Space Age для внутрішніх планет, Аквіло та прометію з двигунами, турелями й живленням.',
       imageAlt: 'Креслення космічного корабля Factorio Space Age у Factorio Blueprint Studio',
@@ -357,7 +465,7 @@ export const SEO_TOPICS = [
         'корабель для прометію Factorio'
       ],
       featureList: [
-        'Перевірені у польоті кораблі для Наувісу, Вулкану, Гліби, Фульгори, Аквіло та прометію',
+        'Перевірені у польоті кораблі для Наувісу, Вулкануса, Глеби, Фульгори, Аквіло та прометію',
         'Збір і дроблення астероїдів, виробництво палива та окислювача',
         'Оборона турелями під небезпеку обраного маршруту',
         'Сонячне, атомне або термоядерне живлення та готовий розклад польоту'
@@ -398,27 +506,27 @@ export const SEO_TOPICS = [
       noscriptHint: 'Enable JavaScript to generate Space Age factory blueprints in your browser.'
     },
     uk: {
-      title: 'Генератор креслень фабрик Factorio Space Age — Вулкан, Гліба, Фульгора, Аквіло | Factorio Blueprint Studio',
-      description: 'Плануйте й генеруйте креслення фабрик Factorio Space Age для Наувісу, Вулкану, Гліби (з псуванням), Фульгори, Аквіло та космічних платформ із LP-оптимізатором HiGHS.',
+      title: 'Генератор креслень фабрик Factorio Space Age — Вулканус, Глеба, Фульгора, Аквіло | Factorio Blueprint Studio',
+      description: 'Плануйте й генеруйте креслення фабрик Factorio Space Age для Наувісу, Вулкануса, Глеби (з псуванням), Фульгори, Аквіло та космічних платформ із LP-оптимізатором HiGHS.',
       ogTitle: 'Генератор фабрик Factorio Space Age — усі планети',
-      ogDescription: 'Генеруйте перевірені креслення Space Age для ливарень Вулкану, біокамер Гліби, електромагнітних заводів Фульгори, Аквіло та космічних платформ.',
+      ogDescription: 'Генеруйте перевірені креслення Space Age для ливарень Вулкануса, біокамер Глеби, електромагнітних заводів Фульгори, Аквіло та космічних платформ.',
       imageAlt: 'Креслення фабрики Factorio Space Age у Factorio Blueprint Studio',
       keywords: [
         'Factorio Space Age фабрика креслення',
-        'Factorio Гліба креслення',
-        'Factorio Вулкан ливарня креслення',
+        'Factorio Глеба креслення',
+        'Factorio Вулканус ливарня креслення',
         'Factorio Фульгора переробка брухту',
         'Factorio Аквіло креслення'
       ],
       featureList: [
         'LP-оптимізатор HiGHS для циклічних рецептів і побічних продуктів Space Age',
-        'Підтримка Наувісу, Вулкану, Гліби, Фульгори, Аквіло та космічних платформ',
-        'Аналіз свіжості та псування продуктів на Глібі',
+        'Підтримка Наувісу, Вулкануса, Глеби, Фульгори, Аквіло та космічних платформ',
+        'Аналіз свіжості та псування продуктів на Глебі',
         'Машини Space Age: ливарня, електромагнітний завод, біокамера та кріогенний завод'
       ],
       breadcrumbName: 'Фабрики Space Age',
       noscriptHeading: 'Генератор креслень фабрик Factorio Space Age',
-      noscriptSummary: 'Плануйте й генеруйте перевірені креслення фабрик Factorio Space Age для Наувісу, Вулкану, Гліби, Фульгори, Аквіло та космічних платформ у браузері.',
+      noscriptSummary: 'Плануйте й генеруйте перевірені креслення фабрик Factorio Space Age для Наувісу, Вулкануса, Глеби, Фульгори, Аквіло та космічних платформ у браузері.',
       noscriptHint: 'Увімкніть JavaScript, щоб генерувати креслення фабрик Space Age.'
     }
   },
@@ -443,6 +551,7 @@ export const SEO_TOPICS = [
         'Preview Factorio 2.0 and 2.1 map seeds directly in the browser',
         'Terrain and resource deposits for Nauvis, Vulcanus, Gleba, Fulgora and Aquilo',
         'Paste an existing base blueprint to inspect inputs and place new blocks beside it',
+        'Drills on the real shape of an ore patch and pumpjacks on the real wells of your seed',
         'Collision checks for water, cliffs, occupied tiles and offshore pumps'
       ],
       breadcrumbName: 'Map Seed Viewer',
@@ -451,27 +560,84 @@ export const SEO_TOPICS = [
       noscriptHint: 'Enable JavaScript to preview Factorio map seeds in your browser.'
     },
     uk: {
-      title: 'Перегляд карти Factorio по сіду онлайн — планувальник бази | Factorio Blueprint Studio',
-      description: 'Переглядайте карти Factorio 2.0 та Space Age по сіду онлайн для Наувісу, Вулкану, Гліби, Фульгори й Аквіло, вставляйте свою базу та розміщуйте нові блоки поруч.',
-      ogTitle: 'Перегляд карти Factorio по сіду онлайн',
+      title: 'Перегляд карти Factorio за сідом онлайн — планувальник бази | Factorio Blueprint Studio',
+      description: 'Переглядайте карти Factorio 2.0 та Space Age за сідом онлайн для Наувісу, Вулкануса, Глеби, Фульгори й Аквіло, вставляйте свою базу та розміщуйте нові блоки поруч.',
+      ogTitle: 'Перегляд карти Factorio за сідом онлайн',
       ogDescription: 'Введіть будь-який сід карти Factorio, щоб побачити рельєф і родовища ресурсів, знайти свою базу та спланувати нові цехи поруч.',
-      imageAlt: 'Перегляд карти Factorio по сіду у Factorio Blueprint Studio',
+      imageAlt: 'Перегляд карти Factorio за сідом у Factorio Blueprint Studio',
       keywords: [
-        'карта Factorio по сіду онлайн',
+        'карта Factorio за сідом онлайн',
         'перегляд сіду Factorio',
         'генератор карти Factorio',
         'планувальник бази Factorio'
       ],
       featureList: [
         'Перегляд карт Factorio 2.0 та 2.1 за сідом безпосередньо у браузері',
-        'Рельєф і родовища для Наувісу, Вулкану, Гліби, Фульгори та Аквіло',
+        'Рельєф і родовища для Наувісу, Вулкануса, Глеби, Фульгори та Аквіло',
         'Вставка креслення наявної бази для планування нових блоків поруч',
+        'Бури за справжньою формою покладу та качалки на справжніх свердловинах вашого сіда',
         'Перевірка перетинів із водою, скелями, будівлями та помпами'
       ],
-      breadcrumbName: 'Карта по сіду',
-      noscriptHeading: 'Перегляд карти Factorio по сіду онлайн',
-      noscriptSummary: 'Переглядайте карти Factorio 2.0 та Space Age по сіду онлайн для Наувісу, Вулкану, Гліби, Фульгори й Аквіло, вставляйте свою базу та плануйте розміщення нових блоків.',
+      breadcrumbName: 'Карта за сідом',
+      noscriptHeading: 'Перегляд карти Factorio за сідом онлайн',
+      noscriptSummary: 'Переглядайте карти Factorio 2.0 та Space Age за сідом онлайн для Наувісу, Вулкануса, Глеби, Фульгори й Аквіло, вставляйте свою базу та плануйте розміщення нових блоків.',
       noscriptHint: 'Увімкніть JavaScript, щоб переглядати карти Factorio у браузері.'
+    }
+  },
+  {
+    id: 'analysis',
+    slug: 'analysis',
+    entry: { page: 'analysis' },
+    en: {
+      title: 'Factorio Blueprint Analyzer — What Any Blueprint Makes & Its Bottleneck | Factorio Blueprint Studio',
+      description: 'Paste any Factorio 2.0 or Space Age blueprint or book and see what it makes per second, what it needs, its bottleneck, idle machines, materials and power — free in your browser.',
+      ogTitle: 'Factorio Blueprint Analyzer — Rates, Bottleneck & Materials',
+      ogDescription: 'Paste a Factorio blueprint made by anybody: output per second, inputs, machine load, the bottleneck, bill of materials and power.',
+      imageAlt: 'Analysis of a pasted Factorio blueprint in Factorio Blueprint Studio',
+      keywords: [
+        'Factorio blueprint analyzer',
+        'Factorio blueprint viewer',
+        'Factorio blueprint calculator',
+        'Factorio bottleneck finder',
+        'Factorio blueprint string decoder'
+      ],
+      featureList: [
+        'Output and input rates of any pasted Factorio 2.0 or Space Age blueprint or book',
+        'Machine load by recipe, with the machines that lack materials and the bottleneck',
+        'Drawing of the blueprint with a tooltip for every belt and machine',
+        'Upgrade in place: better belts, inserters and machines on the same tiles, with the calculated rate before and after',
+        'Test run of the blueprint item by item, without the game',
+        'Bill of materials, raw cost, size and electricity'
+      ],
+      breadcrumbName: 'Blueprint Analysis',
+      noscriptHeading: 'Factorio Blueprint Analyzer',
+      noscriptSummary: 'Paste any Factorio 2.0 or Space Age blueprint string or book to see its drawing, what it makes per second, what it needs, which machines lack materials, the bottleneck, the bill of materials and the electricity it takes. The rates are calculated, not measured in the game.',
+      noscriptHint: 'Enable JavaScript to analyse Factorio blueprints in your browser.'
+    },
+    uk: {
+      title: 'Аналіз креслень Factorio онлайн — що виробляє й де вузьке місце | Factorio Blueprint Studio',
+      description: 'Вставте будь-яке креслення або книгу Factorio 2.0 чи Space Age: побачите, що воно виробляє за секунду, чого потребує, де вузьке місце, матеріали й електрику — у браузері.',
+      ogTitle: 'Аналіз креслень Factorio — швидкості, вузьке місце й матеріали',
+      ogDescription: 'Вставте чиєсь креслення Factorio: вихід за секунду, входи, завантаження машин, вузьке місце, список матеріалів і електрика.',
+      imageAlt: 'Аналіз вставленого креслення Factorio у Factorio Blueprint Studio',
+      keywords: [
+        'аналіз креслення Factorio',
+        'перегляд креслень Factorio онлайн',
+        'калькулятор креслень Factorio',
+        'розшифрувати рядок креслення Factorio'
+      ],
+      featureList: [
+        'Вихід і входи будь-якого креслення чи книги Factorio 2.0 та Space Age',
+        'Завантаження машин за рецептами, машини, яким бракує матеріалів, і вузьке місце',
+        'Малюнок креслення з підказкою для кожної стрічки й машини',
+        'Покращення на місці: кращі стрічки, маніпулятори й машини на тих самих тайлах, із розрахунком до і після',
+        'Пробний запуск креслення предмет за предметом, без гри',
+        'Список матеріалів, сировина на будівництво, розмір і електрика'
+      ],
+      breadcrumbName: 'Аналіз креслення',
+      noscriptHeading: 'Аналіз креслень Factorio онлайн',
+      noscriptSummary: 'Вставте рядок креслення або книги Factorio 2.0 чи Space Age, щоб побачити малюнок, що воно виробляє за секунду, чого потребує, яким машинам бракує матеріалів, вузьке місце, список матеріалів і потрібну електрику. Швидкості пораховано, а не виміряно в грі.',
+      noscriptHint: 'Увімкніть JavaScript, щоб аналізувати креслення Factorio у браузері.'
     }
   }
 ];

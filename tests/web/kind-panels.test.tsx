@@ -79,6 +79,17 @@ describe('kind result', () => {
     expect(copyButton().textContent).toBe('Copy book');
   });
 
+  it('names the pages of a book of trains in the language of the site, not as the game shows them', () => {
+    const { spatial } = mined.pages[0]!;
+    const pages = [{ label: 'Field: Sulfur 1/s', spatial }, { label: 'Train 1: Coal', spatial, cargo: 'coal' }, { label: 'Train 2: Iron ore', spatial, cargo: 'iron-ore' }];
+    render(<GameAssetsProvider load={false}><I18nProvider initialLocale="uk"><Result result={{ ...mined, pages }} /></I18nProvider></GameAssetsProvider>);
+    const tabs = within(screen.getByRole('tablist', { name: 'Сторінки креслення' })).getAllByRole('tab');
+    expect(tabs.map(({ textContent }) => textContent)).toEqual(['Поле', 'Потяг 1: Вугілля', 'Потяг 2: Залізна руда']);
+    expect(document.querySelector('canvas')!.getAttribute('aria-label')).toMatch(/^Креслення «Поле»/);
+    fireEvent.click(tabs[1]!);
+    expect(document.querySelector('canvas')!.getAttribute('aria-label')).toMatch(/^Креслення «Потяг 1: Вугілля»/);
+  });
+
   it('gives neither PNG nor reports of the previous drawing while a new one is generated', () => {
     const png = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Export PNG' });
     const { rerender } = render(site(<Result result={mined} />));
@@ -131,7 +142,7 @@ describe('kind result', () => {
       { key: 'fact.computedWorkshop', value: 2, params: { workshop: 'Workshop W1', item: 'iron-plate', rate: 2 } }
     ], unknownUi(railKindUi), i18n);
     expect(labels(rail.start)).toEqual([expect.stringMatching(/^Start, step 5/)]);
-    expect(labels(rail.details)).toEqual(['Trains', 'Workshop W1: Iron plate, 2/s']);
+    expect(labels(rail.details)).toEqual(['Trains', 'Workshop: Iron plate, 2/s. Its stops in the game begin with “Workshop W1”']);
     const robots = splitFacts([{ key: 'fact.entities', value: 40 }, { key: 'fact.robots', value: 12 }], unknownUi(robotsKindUi), i18n);
     expect([labels(robots.start), labels(robots.details)]).toEqual([['Robots to put into the roboports: 12'], ['Entities: 40']]);
     const ship = splitFacts([{ key: 'fact.magazines', value: 300 }, { key: 'fact.speed', value: 160 }], unknownUi(shipUi), i18n);

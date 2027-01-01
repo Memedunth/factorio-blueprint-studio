@@ -9,9 +9,9 @@ import type { GameDataId } from '../catalog/gameDataId';
  * Worker) and `ui.tsx` (form and texts, main thread). The registry and the shared interface only plug them in, so kinds do
  * not edit the site's shared files.
  */
-export type FactoryKindId = 'mining' | 'power' | 'robots' | 'rail' | 'ship';
+export type FactoryKindId = 'mall' | 'balancer' | 'mining' | 'power' | 'robots' | 'rail' | 'ship';
 
-export const factoryKindIds: readonly FactoryKindId[] = ['mining', 'power', 'robots', 'rail', 'ship'];
+export const factoryKindIds: readonly FactoryKindId[] = ['mall', 'balancer', 'mining', 'power', 'robots', 'rail', 'ship'];
 
 /**
  * A number or name for the result summary; `key` is a key in `FactoryKindUi.messages`. The key's text is the label of
@@ -23,12 +23,17 @@ export interface KindFact {
   readonly value: string | number;
   /** Substitutions of the text template, if `value` alone is not enough. */
   readonly params?: Readonly<Record<string, string | number>>;
+  /** A rate per second of `params.item` that the player brings or gets: it also stands in the bar under the blueprint. */
+  readonly flow?: 'bring' | 'get';
 }
 
 /** Pages to show: the first is the main blueprint, the rest are book pages (e.g. trains). */
 export interface KindPage {
+  /** Its name in the game, in English. */
   readonly label: string;
   readonly spatial: SpatialBlueprintIR;
+  /** The item or fluid that the train of this page carries. */
+  readonly cargo?: string;
 }
 
 /** A part of the factory that the player places separately (a city block). */
@@ -114,4 +119,11 @@ export interface FactoryKindUi<Request> {
   readonly Form: ComponentType<KindFormProps<Request>>;
   /** Texts by language (`i18n/locales`). */
   readonly messages: KindMessages;
+  /** The "Analysis" page has nothing to say of such a blueprint (robots, space, belts without machines), so the result does not lead there. */
+  readonly isBeyondAnalysis?: true;
+  /**
+   * The same request with another data set, for a kind where the player chooses it; the surface is the default one of the
+   * set. Without the method the set follows from the request.
+   */
+  changeGameData?(request: Request, next: GameDataId): Request;
 }

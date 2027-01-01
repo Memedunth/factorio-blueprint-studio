@@ -1,16 +1,17 @@
 import type {
-  BeltTier, BlueprintInsertPlan, EntityPrototype, IGameDataCatalog, PlacedEntity, PortSpec, ValidationIssue
+  BeltTier, BlueprintInsertPlan, EntityPrototype, IGameDataCatalog, PlacedEntity, PortSpec, ResourcePrototype, ValidationIssue
 } from '@fbs/ir';
 import type { WiredBlueprint } from '../codec/blueprintCodec.js';
 import { getEntityFootprint, TileGrid } from '../grid/tileGrid.js';
 import { isPipe } from '../grid/entityRoles.js';
+import { flowLines, nameOfId, plainWords, rateWords } from '../naming/playerNames.js';
 import { sumModules } from '../productionEffects.js';
 import { withBlockPorts } from '../stamps/blockPorts.js';
 import {
   drillOperationsPerSecond, drillRates, getMiningResource, miningAssumptions, miningProductivityBonus, MiningRequestError,
   poleCandidates, polePowers, rateEpsilon, rotatedDropTile, rotatedFluidBoxes, selectDrill
 } from './miningModel.js';
-import type { DrillModuleEffects, MiningDrill } from './miningModel.js';
+import type { DrillModuleEffects, DrillRates, MiningDrill } from './miningModel.js';
 
 /** At least one of `ratePerSecond` and `area` is required; with both, the rate must fit into the area. */
 export interface MiningFieldRequest {
@@ -62,28 +63,46 @@ export interface MiningField {
   issues: ValidationIssue[];
 }
 
-/** Drills per lane of one belt: `west` loads the right lane of a belt running south, `east` the left one. */
-interface Line {
-  west: number;
-  east: number;
+/**
+ * Rows with a drill on either side of one belt, counted from the output edge: `west` loads the right lane of a belt
+ * running south, `east` the left one. Both lists ascend, and one of them may be empty.
+ */
+export interface DrillLine {
+  west: readonly number[];
+  east: readonly number[];
 }
 
 const ceil = (value: number) => Math.ceil(value - rateEpsilon);
+const rowsUpTo = (count: number) => Array.from({ length: count }, (_, row) => row);
 
-/**
- * A field of electric drills. Each line is a belt running south with a drill row on either side; the rows load one
- * lane each. Drills stand shoulder to shoulder, so poles go into the belt column, where a one-tile underground belt
- * passes below them, and the drills' own fluid connections chain the required fluid from drill to drill.
- */
-export function buildMiningField(request: MiningFieldRequest, catalog: IGameDataCatalog): MiningField {
-  const { resourceId, ratePerSecond, area, beltTier } = request;
-  for (const [name, value] of Object.entries({ ratePerSecond, width: area?.width, height: area?.height })) {
-    if (value !== undefined && !(Number.isFinite(value) && value > 0)) {
-      throw new MiningRequestError('MINING_INVALID_REQUEST', `${name} must be a positive number, got ${value}`);
-    }
-  }
-  if (ratePerSecond === undefined && !area) throw new MiningRequestError('MINING_INVALID_REQUEST', 'A mining field needs a rate or an area');
+/** What every field of one drill, belt and module has in common, whatever its shape. */
+export interface DrillPattern {
+  id: string;
+  request: FieldOptions;
+  resource: ResourcePrototype;
+  drill: MiningDrill;
+  poles: EntityPrototype[];
+  bonus: number;
+  modules: DrillModuleEffects;
+  items?: BlueprintInsertPlan[];
+  rates: DrillRates;
+  laneCapacity: number;
+  /** More drills than this on a lane only wait for a gap on it. */
+  usefulRows: number;
+  /** Tiles of a drill across the belt and along it; drills stand shoulder to shoulder. */
+  depth: number;
+  pitch: number;
+  lineWidth: number;
+  /** Rows of pipe above the drills and of poles below them. */
+  headerHeight: number;
+  bridgeHeight: number;
+  deliver(lines: readonly DrillLine[]): number;
+}
 
+export type FieldOptions = Omit<MiningFieldRequest, 'ratePerSecond' | 'area'>;
+
+export function drillPattern(request: FieldOptions, catalog: IGameDataCatalog): DrillPattern {
+  const { resourceId, beltTier } = request;
   const resource = getMiningResource(catalog, resourceId);
   const surface = request.surfaceId === undefined ? undefined : catalog.getSurface?.(request.surfaceId);
   if (request.surfaceId !== undefined && !surface) {
@@ -107,96 +126,136 @@ export function buildMiningField(request: MiningFieldRequest, catalog: IGameData
   const { width: depth, height: pitch } = getEntityFootprint(drill, 'E');
   const belt = getEntityFootprint(catalog.getEntity(catalog.getBeltEntityId(beltTier)), 'S');
   const lineWidth = 2 * depth + belt.width;
-  const headerHeight = resource.requiredFluid ? 1 : 0;
   const poles = poleCandidates(catalog, request.poleId);
-  // Lines wider than every pole's wire join through one pole each in a row below the drills (the big mining drill).
-  const bridgeHeight = lineWidth > Math.max(...poles.map(({ wireReach }) => wireReach ?? 0)) ? 1 : 0;
+  const lane = (rows: readonly number[]) => Math.min(rows.length * rates.outputPerSecond, laneCapacity);
+  return {
+    id: `${resourceId}-mining`, request, resource, drill, poles, bonus, modules, ...(items && { items }), rates, laneCapacity,
+    usefulRows: ceil(laneCapacity / rates.outputPerSecond), depth, pitch, lineWidth,
+    headerHeight: resource.requiredFluid ? 1 : 0,
+    // Lines wider than every pole's wire join through one pole each in a row below the drills (the big mining drill).
+    bridgeHeight: lineWidth > Math.max(...poles.map(({ wireReach }) => wireReach ?? 0)) ? 1 : 0,
+    deliver: (lines) => lines.reduce((sum, { west, east }) => sum + lane(west) + lane(east), 0)
+  };
+}
 
-  // More drills than this only wait for a gap on the full lane.
-  const usefulRows = ceil(laneCapacity / rates.outputPerSecond);
+/**
+ * A field of electric drills. Each line is a belt running south with a drill row on either side; the rows load one
+ * lane each. Drills stand shoulder to shoulder, so poles go into the belt column, where a one-tile underground belt
+ * passes below them, and the drills' own fluid connections chain the required fluid from drill to drill.
+ */
+export function buildMiningField(request: MiningFieldRequest, catalog: IGameDataCatalog): MiningField {
+  const { ratePerSecond, area, beltTier } = request;
+  for (const [name, value] of Object.entries({ ratePerSecond, width: area?.width, height: area?.height })) {
+    if (value !== undefined && !(Number.isFinite(value) && value > 0)) {
+      throw new MiningRequestError('MINING_INVALID_REQUEST', `${name} must be a positive number, got ${value}`);
+    }
+  }
+  if (ratePerSecond === undefined && !area) throw new MiningRequestError('MINING_INVALID_REQUEST', 'A mining field needs a rate or an area');
+
+  const pattern = drillPattern(request, catalog);
+  const { id, rates, laneCapacity, usefulRows, pitch, lineWidth, headerHeight, bridgeHeight, deliver } = pattern;
   const areaRows = area ? Math.floor((area.height - headerHeight - bridgeHeight) / pitch) : Infinity;
   const areaLines = area ? Math.floor(area.width / lineWidth) : Infinity;
   if (areaRows < 1 || areaLines < 1) {
     throw new MiningRequestError('MINING_AREA_TOO_SMALL', `Area ${area!.width}×${area!.height} does not fit one line of ${lineWidth}×${pitch + headerHeight} tiles`);
   }
   const rows = Math.min(usefulRows, areaRows);
-  const deliver = (lines: readonly Line[]) => lines.reduce((sum, { west, east }) =>
-    sum + Math.min(west * rates.outputPerSecond, laneCapacity) + Math.min(east * rates.outputPerSecond, laneCapacity), 0);
 
-  let lines: Line[];
+  let lines: DrillLine[];
   if (ratePerSecond === undefined) {
-    lines = Array.from({ length: areaLines }, () => ({ west: rows, east: rows }));
+    lines = Array.from({ length: areaLines }, () => ({ west: rowsUpTo(rows), east: rowsUpTo(rows) }));
   } else {
-    const beltCount = ceil(ratePerSecond / (2 * Math.min(rows * rates.outputPerSecond, laneCapacity)));
+    const beltCount = Math.max(1, ceil(ratePerSecond / (2 * Math.min(rows * rates.outputPerSecond, laneCapacity))));
     if (beltCount > areaLines) {
       throw new MiningRequestError('MINING_AREA_TOO_SMALL',
         `${ratePerSecond}/s needs ${beltCount} belts of drills, area ${area!.width}×${area!.height} fits ${areaLines}`);
     }
-    const spread = (drills: number) => Array.from({ length: beltCount }, (_, index): Line => {
+    const spread = (drills: number) => Array.from({ length: beltCount }, (_, index): DrillLine => {
       const count = Math.floor(drills / beltCount) + Number(index < drills % beltCount);
-      return { west: Math.ceil(count / 2), east: Math.floor(count / 2) };
+      return { west: rowsUpTo(Math.ceil(count / 2)), east: rowsUpTo(Math.floor(count / 2)) };
     });
-    let drills = ceil(ratePerSecond / rates.outputPerSecond);
+    let drills = Math.max(1, ceil(ratePerSecond / rates.outputPerSecond));
     lines = spread(drills);
     while (deliver(lines) < ratePerSecond - rateEpsilon) lines = spread(++drills);
   }
-  const deliverable = deliver(lines);
-  const planned = ratePerSecond ?? deliverable;
-
-  const id = `${resourceId}-mining`;
-  const failures: string[] = [];
-  const layouts = poles.flatMap((pole) => {
-    const layout = layField({ id, lines, drill, pole, beltTier, headerHeight, bridge: bridgeHeight > 0, items }, catalog);
-    if (typeof layout !== 'string') return [layout];
-    failures.push(layout);
-    return [];
-  });
-  const [layout] = layouts.sort((a, b) => a.poleCount - b.poleCount || (a.pole.id < b.pole.id ? -1 : 1));
-  if (!layout) throw new MiningRequestError('MINING_POLE_UNSUITABLE', failures.join('; '));
-
-  const { grid, pole, beltColumns, powerConnections, fluidColumn } = layout;
-  const { width, height } = grid.getBounds();
-  const product = resource.results[0]!.itemId;
-  const outputs = lines.map((line, index): PortSpec => ({
-    id: `${id}-out-${index + 1}`, itemId: product, isFluid: false, laneCount: 1, side: 'bottom', offsetTile: beltColumns[index]!,
-    ratePerSec: planned * deliver([line]) / deliverable
-  }));
-  const drillCount = lines.reduce((sum, { west, east }) => sum + west + east, 0);
-  const requiredFluid = resource.requiredFluid && { fluidId: resource.requiredFluid.fluidId, ratePerSecond: drillCount * rates.fluidPerSecond };
-  const inputs: PortSpec[] = requiredFluid ? [{
-    id: `${id}-in-${requiredFluid.fluidId}`, itemId: requiredFluid.fluidId, isFluid: true, laneCount: 1,
-    side: 'top', offsetTile: fluidColumn!, ratePerSec: requiredFluid.ratePerSecond
-  }] : [];
-
-  // The deposit loses the mined amount without productivity, scaled by the drill's drain share.
-  const drainPerSecond = drainShare === undefined ? undefined
-    : drillCount * drillOperationsPerSecond(drill, resource, modules) * resource.results[0]!.amount * drainShare;
-  const issues = miningAssumptions(catalog, id, resource, drill, drainPerSecond);
+  const planned = ratePerSecond ?? deliver(lines);
+  const [layout] = layPattern(pattern, lines, catalog);
+  const issues = patternIssues(pattern, lines, catalog);
   if (ratePerSecond === undefined && areaRows > usefulRows) {
     issues.push({
       code: 'MINING_BELT_LIMITED', severity: 'warning', blockId: id,
       message: `${usefulRows} drills fill a ${beltTier} belt lane: lines stop at ${usefulRows * pitch} of ${area!.height} tiles, a faster belt mines more`
     });
   }
-  const margin = (drill.mining.areaSize - pitch) / 2;
-  const label = `${product} mining ${Number(planned.toFixed(3))}/s`;
+  const field = finishField(pattern, lines, layout!, planned, issues, catalog);
+  const margin = (pattern.drill.mining.areaSize - pitch) / 2;
+  const minedRows = Math.max(...lines.map(({ west, east }) => Math.max(west.length, east.length)));
+  return {
+    ...field, oreArea: { tx: -margin, ty: headerHeight - margin, width: field.blueprint.width + 2 * margin, height: minedRows * pitch + 2 * margin }
+  };
+}
+
+const drillsOf = (lines: readonly DrillLine[]) => lines.reduce((sum, { west, east }) => sum + west.length + east.length, 0);
+
+/** The deposit loses the mined amount without productivity, scaled by the drill's drain share. */
+export function drainOf({ request, resource, drill, modules }: DrillPattern, lines: readonly DrillLine[]): number | undefined {
+  return request.resourceDrainShare === undefined ? undefined
+    : drillsOf(lines) * drillOperationsPerSecond(drill, resource, modules) * resource.results[0]!.amount * request.resourceDrainShare;
+}
+
+export const patternIssues = (pattern: DrillPattern, lines: readonly DrillLine[], catalog: IGameDataCatalog): ValidationIssue[] =>
+  miningAssumptions(catalog, pattern.id, pattern.resource, pattern.drill, drainOf(pattern, lines));
+
+/** The layouts of the lines with every pole that fits, the one with the fewest poles first. */
+export function layPattern(pattern: DrillPattern, lines: readonly DrillLine[], catalog: IGameDataCatalog): FieldLayout[] {
+  const failures: string[] = [];
+  const layouts = pattern.poles.flatMap((pole) => {
+    const layout = layField(pattern, lines, pole, catalog);
+    if (typeof layout !== 'string') return [layout];
+    failures.push(layout);
+    return [];
+  });
+  if (!layouts.length) throw new MiningRequestError('MINING_POLE_UNSUITABLE', failures.join('; '));
+  return layouts.sort((a, b) => a.poleCount - b.poleCount || (a.pole.id < b.pole.id ? -1 : 1));
+}
+
+/** The blueprint of a layout with its ports, rates and description. */
+export function finishField(
+  pattern: DrillPattern, lines: readonly DrillLine[], layout: FieldLayout, planned: number, issues: ValidationIssue[], catalog: IGameDataCatalog
+): Omit<MiningField, 'oreArea'> {
+  const { id, request, resource, drill, bonus, modules, rates, deliver } = pattern;
+  const { moduleId, resourceDrainShare: drainShare } = request;
+  const { grid, pole, beltColumns, powerConnections, fluidColumn } = layout;
+  const { width, height } = grid.getBounds();
+  const deliverable = deliver(lines);
+  const product = resource.results[0]!.itemId;
+  const outputs = lines.map((line, index): PortSpec => ({
+    id: `${id}-out-${index + 1}`, itemId: product, isFluid: false, laneCount: 1, side: 'bottom', offsetTile: beltColumns[index]!,
+    ratePerSec: planned * deliver([line]) / deliverable
+  }));
+  const drillCount = drillsOf(lines);
+  const requiredFluid = resource.requiredFluid && { fluidId: resource.requiredFluid.fluidId, ratePerSecond: drillCount * rates.fluidPerSecond };
+  const inputs: PortSpec[] = requiredFluid ? [{
+    id: `${id}-in-${requiredFluid.fluidId}`, itemId: requiredFluid.fluidId, isFluid: true, laneCount: 1,
+    side: 'top', offsetTile: fluidColumn!, ratePerSec: requiredFluid.ratePerSecond
+  }] : [];
+  const drainPerSecond = drainOf(pattern, lines);
   const extras = [
-    ...(request.moduleId === undefined ? [] : [`${drill.moduleSlots} × ${request.moduleId} in every drill`]),
+    ...(moduleId === undefined ? [] : [`${drill.moduleSlots} × ${moduleId} in every drill`]),
     ...(drainPerSecond === undefined || drainShare === 1 ? [] : [`resource drain ${Math.round(100 * drainShare!)}%`])
   ];
-  const minedRows = Math.max(...lines.map(({ west, east }) => Math.max(west, east)));
   return {
     blueprint: withBlockPorts<WiredBlueprint>({
-      id, label, width, height, entities: [...grid.getEntities()], inputs, outputs, powerConnections,
-      description: [
-        `${drillCount} × ${drill.id}, ${lines.length} × ${beltTier} belt, up to ${Number(deliverable.toFixed(3))}/s, mining productivity +${Math.round(100 * (bonus + modules.productivity))}%${extras.map((extra) => `, ${extra}`).join('')}.`,
+      id, label: `${nameOfId(product)} mining ${rateWords(planned)}`, width, height, entities: [...grid.getEntities()], inputs, outputs, powerConnections,
+      description: plainWords([
+        ...flowLines({ bring: inputs, get: outputs }),
+        `${drillCount} × ${drill.id}, ${lines.length} × ${request.beltTier} belt, up to ${Number(deliverable.toFixed(3))}/s, mining productivity +${Math.round(100 * (bonus + modules.productivity))}%${extras.map((extra) => `, ${extra}`).join('')}.`,
         ...issues.map(({ message }) => `${message}.`)
-      ].join('\n')
+      ].join('\n'), catalog)
     }, catalog),
     drillId: drill.id, poleId: pole.id, drillCount, beltCount: lines.length, ratePerDrill: rates.outputPerSecond,
     plannedRatePerSecond: planned, deliverableRatePerSecond: deliverable, ...(requiredFluid && { requiredFluid }),
-    oreArea: { tx: -margin, ty: headerHeight - margin, width: width + 2 * margin, height: minedRows * pitch + 2 * margin },
-    moduleSlots: drill.moduleSlots ?? 0, ...(request.moduleId !== undefined && { moduleId: request.moduleId }),
+    moduleSlots: drill.moduleSlots ?? 0, ...(moduleId !== undefined && { moduleId }),
     ...(drainPerSecond !== undefined && { drainPerSecond }),
     issues
   };
@@ -220,7 +279,7 @@ function drillModules(catalog: IGameDataCatalog, drill: MiningDrill, moduleId: s
   return { items, effects: { speed, productivity } };
 }
 
-interface FieldLayout {
+export interface FieldLayout {
   grid: TileGrid;
   pole: EntityPrototype;
   poleCount: number;
@@ -228,19 +287,15 @@ interface FieldLayout {
   powerConnections: Array<[number, number]>;
   /** Column of the fluid port on the top edge. */
   fluidColumn?: number;
+  /** Rows below the lowest drill. */
+  bridgeHeight: number;
 }
 
 /** Places the field, or explains why this pole does not fit the drill spacing. */
 function layField(
-  { id, lines, drill, pole, beltTier, headerHeight, bridge: bridgeAllowed, items }: {
-    id: string; lines: readonly Line[]; drill: MiningDrill; pole: EntityPrototype; beltTier: BeltTier; headerHeight: number;
-    /** Lines may join through a bridge row below the drills: no candidate pole reaches from one belt column to the next. */
-    bridge: boolean;
-    items?: BlueprintInsertPlan[];
-  },
-  catalog: IGameDataCatalog
+  { id, request: { beltTier }, drill, depth, pitch, lineWidth, headerHeight, bridgeHeight: bridgeAllowed, items }: DrillPattern,
+  lines: readonly DrillLine[], pole: EntityPrototype, catalog: IGameDataCatalog
 ): FieldLayout | string {
-  const { width: depth, height: pitch } = getEntityFootprint(drill, 'E');
   const beltId = catalog.getBeltEntityId(beltTier);
   const undergroundId = catalog.getUndergroundBeltEntityId(beltTier);
   const beltTile = getEntityFootprint(catalog.getEntity(beltId), 'S');
@@ -251,8 +306,7 @@ function layField(
   if (westDrop.dx !== depth || eastDrop.dx !== -1) return `${drill.id} does not drop onto the neighbouring belt`;
   const dropRows = new Set([westDrop.dy, eastDrop.dy]);
 
-  const lineWidth = 2 * depth + 1;
-  const rowsOf = ({ west, east }: Line) => Math.max(west, east);
+  const rowsOf = ({ west, east }: DrillLine) => Math.max(...west, ...east) + 1;
   const maxRows = Math.max(...lines.map(rowsOf));
   const reach = pole.wireReach ?? 0;
   const bridge = lines.length > 1 && lineWidth > reach;
@@ -263,7 +317,6 @@ function layField(
   const bridgeSpan = depth + 1;
   if (bridge && bridgeSpan > reach) return `${pole.id} wires reach ${reach} tiles, a bridge pole needs ${bridgeSpan}`;
   const height = headerHeight + maxRows * pitch + bridgeHeight;
-  /** Rows are counted from the output edge, so shorter lines leave their gap at the far end. */
   const drillTop = (row: number) => height - bridgeHeight - (row + 1) * pitch;
 
   // From the output up: each pole stands as far as it can while the first unpowered row stays covered.
@@ -286,31 +339,52 @@ function layField(
     while (row < maxRows && polePowers(pole, depth, best, drill, { tx: 0, ty: drillTop(row), dir: 'E' })) row++;
   }
 
+  // A line needs the poles of its own rows only, but neighbours share one: the wire between them runs along that row.
+  const poleOf = (row: number) => poleRows.filter(({ firstRow }) => firstRow <= row).length - 1;
+  const spans = lines.map((line) => ({ first: bridge ? 0 : poleOf(Math.min(...line.west, ...line.east)), last: poleOf(rowsOf(line) - 1) }));
+  for (const [index, span] of spans.entries()) {
+    const before = spans[index - 1];
+    if (!before) continue;
+    // Below its drills a line still has its belt, so its poles can go on down to those of the neighbour.
+    span.first = Math.min(span.first, before.last);
+    before.first = Math.min(before.first, span.last);
+  }
+
   const grid = new TileGrid(catalog);
   const powerConnections: Array<[number, number]> = [];
   const beltColumns: number[] = [];
   const fluidTops: Array<{ tx: number; ty: number }> = [];
-  let previousLinePole: PlacedEntity | undefined;
+  /** Tiles of the fluid chain between drills that do not touch. */
+  const fluidGaps: Array<{ tx: number; ty: number }> = [];
+  const linePoles = new Map<string, PlacedEntity>();
+  // Without drills west of its belt the first line starts at the belt: the blueprint has no empty columns.
+  const indent = lines[0]!.west.length ? 0 : depth;
   for (const [index, line] of lines.entries()) {
-    const left = index * lineWidth;
+    const left = index * lineWidth - indent;
     const beltColumn = left + depth;
     beltColumns.push(beltColumn);
     let firstDrop = height;
-    for (const [count, tx, dir, drop] of [[line.west, left, 'E', westDrop], [line.east, beltColumn + 1, 'W', eastDrop]] as const) {
-      for (let row = count - 1; row >= 0; row--) {
+    for (const [rows, tx, dir, drop] of [[line.west, left, 'E', westDrop], [line.east, beltColumn + 1, 'W', eastDrop]] as const) {
+      for (const row of [...rows].reverse()) {
         grid.place({ prototypeId: drill.id, tx, ty: drillTop(row), dir, ...(items && { items: structuredClone(items) }) });
       }
-      if (!count) continue;
-      firstDrop = Math.min(firstDrop, drillTop(count - 1) + drop.dy);
+      const last = rows.at(-1);
+      if (last === undefined) continue;
+      firstDrop = Math.min(firstDrop, drillTop(last) + drop.dy);
       if (!headerHeight) continue;
       const boxes = rotatedFluidBoxes(drill, dir);
       const intake = boxes.find(({ side }) => side === 'N');
       if (!intake || !boxes.some(({ side, dx }) => side === 'S' && dx === intake.dx)) return `${drill.id} does not pass fluid to the next drill`;
-      fluidTops.push({ tx: tx + intake.dx, ty: drillTop(count - 1) });
+      fluidTops.push({ tx: tx + intake.dx, ty: drillTop(last) });
+      for (const [below, row] of rows.entries()) {
+        for (let ty = drillTop(row) - 1; below + 1 < rows.length && ty >= drillTop(rows[below + 1]!) + pitch; ty--) fluidGaps.push({ tx: tx + intake.dx, ty });
+      }
     }
 
-    const linePoles = poleRows.filter(({ firstRow }) => firstRow < rowsOf(line));
-    const poleTiles = new Set(linePoles.map(({ ty }) => ty));
+    const { first, last } = spans[index]!;
+    const before = spans[index - 1];
+    const shared = before && Math.max(first, before.first);
+    const poleTiles = new Set(poleRows.slice(first, last + 1).map(({ ty }) => ty));
     for (let ty = firstDrop; ty < height; ty++) {
       if (poleTiles.has(ty)) continue;
       const entrance = poleTiles.has(ty + 1);
@@ -319,19 +393,17 @@ function layField(
       if (entrance || exit) grid.place({ prototypeId: undergroundId, tx: beltColumn, ty, dir: 'S', undergroundType: entrance ? 'input' : 'output' });
       else grid.place({ prototypeId: beltId, tx: beltColumn, ty, dir: 'S' });
     }
-    let below: PlacedEntity | undefined;
-    for (const { ty } of linePoles) {
-      const placed = grid.place({ prototypeId: pole.id, tx: beltColumn, ty, dir: 'N' });
+    for (let at = first; at <= last; at++) {
+      const placed = grid.place({ prototypeId: pole.id, tx: beltColumn, ty: poleRows[at]!.ty, dir: 'N' });
+      linePoles.set(`${index}:${at}`, placed);
+      const below = linePoles.get(`${index}:${at - 1}`);
       if (below) powerConnections.push([below.id, placed.id]);
-      else {
-        // Every line has the pole nearest to the output, so this row joins the lines.
-        if (previousLinePole && bridge) {
-          const link = grid.place({ prototypeId: pole.id, tx: left - 1, ty: height - 1, dir: 'N' });
-          powerConnections.push([previousLinePole.id, link.id], [link.id, placed.id]);
-        } else if (previousLinePole) powerConnections.push([previousLinePole.id, placed.id]);
-        previousLinePole = placed;
-      }
-      below = placed;
+      if (at !== shared) continue;
+      const neighbour = linePoles.get(`${index - 1}:${at}`)!;
+      if (bridge) {
+        const link = grid.place({ prototypeId: pole.id, tx: left - 1, ty: height - 1, dir: 'N' });
+        powerConnections.push([neighbour.id, link.id], [link.id, placed.id]);
+      } else powerConnections.push([neighbour.id, placed.id]);
     }
   }
 
@@ -342,9 +414,10 @@ function layField(
     for (const { tx, ty: top } of fluidTops) {
       for (let ty = 1; ty < top; ty++) grid.place({ prototypeId: pipe.id, tx, ty, dir: 'N' });
     }
+    for (const { tx, ty } of fluidGaps) grid.place({ prototypeId: pipe.id, tx, ty, dir: 'N' });
   }
   return {
-    grid, pole, beltColumns, powerConnections, poleCount: grid.getEntities().filter(({ prototypeId }) => prototypeId === pole.id).length,
+    grid, pole, beltColumns, powerConnections, bridgeHeight, poleCount: grid.getEntities().filter(({ prototypeId }) => prototypeId === pole.id).length,
     ...(fluidTops.length > 0 && { fluidColumn: fluidTops[0]!.tx })
   };
 }

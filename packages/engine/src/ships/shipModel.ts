@@ -1,7 +1,9 @@
 import type {
   AsteroidSpawn, IGameDataCatalog, QualityPrototype, SpaceConnection, SpaceProfile, TechnologyPrototype, ThrusterProfile
 } from '@fbs/ir';
+import { nameOfId, shortNumber } from '../naming/playerNames.js';
 import { ShipRequestError } from './types.js';
+import type { ShipRequest } from './types.js';
 
 /** Platform physics: speed, asteroid flow, bullets per asteroid. Checked against game 2.1.28. */
 
@@ -208,3 +210,7 @@ export function asteroidCost(
   visit(asteroidId, 1);
   return { shots, chunks };
 }
+
+/** The ship in the blueprint library: where it flies, how fast and how much it carries. */
+export const shipName = ({ route, turnBackKm, speedKmPerSec, cargoBays }: ShipRequest): string =>
+  `Ship ${route.map(nameOfId).join('-')}${turnBackKm === undefined ? '' : ` and ${turnBackKm} km beyond`}, ${shortNumber(speedKmPerSec)} km/s, ${cargoBays} cargo bay${cargoBays === 1 ? '' : 's'}`;

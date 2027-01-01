@@ -15,13 +15,13 @@ function createSurface(width: number, height: number): OffscreenCanvas | HTMLCan
 }
 
 /** The same as on the rest of the site, and what the catalog does not know by footprint from the table of all game buildings. */
-function siteResolver(catalog: IGameDataCatalog) {
+export function siteResolver(catalog: IGameDataCatalog) {
   const known = entityResolver(catalog);
   return (id: string, dir: CardinalDir): EntityStyle => {
     try {
       return known(id, dir);
     } catch {
-      const [width = 1, height = 1] = buildingFootprints[id] ?? [];
+      const [width = 1, height = 1] = Object.hasOwn(buildingFootprints, id) ? buildingFootprints[id]! : [];
       const turned = dir === 'E' || dir === 'W';
       return { width: turned ? height : width, height: turned ? width : height, category: 'unknown' };
     }
@@ -31,11 +31,12 @@ function siteResolver(catalog: IGameDataCatalog) {
 export interface MapCanvasEvents {
   onSelect: (id: string | null, tile: { x: number; y: number }) => void;
   onDrag: (id: string, x: number, y: number) => void;
+  onDragEnd: (id: string, isCancelled: boolean) => void;
   onHover: (tile: { x: number; y: number } | null) => void;
   onCamera: (camera: { x: number; y: number; scale: number }) => void;
 }
 
-/** Map canvas: React holds only the data, `SiteMapRenderer` draws and listens to the mouse. */
+/** Map canvas: React holds only the data, `SiteMapRenderer` draws and listens to the mouse and the fingers. */
 export function MapCanvas({ catalog, terrain, layers, marks, labels, outlines, grid, events, view }: {
   catalog: IGameDataCatalog;
   terrain: MapTerrain | null;
@@ -61,7 +62,7 @@ export function MapCanvas({ catalog, terrain, layers, marks, labels, outlines, g
     const renderer = new SiteMapRenderer({
       resolveEntity: resolve, createSkin: () => sprites ? sprites.fork() : new SchematicSkin(), railway: railwayGraphics, label: t('map.canvas'),
       onSelect: (id, tile) => latest.current.onSelect(id, tile), onDrag: (id, x, y) => latest.current.onDrag(id, x, y),
-      onHover: (tile) => latest.current.onHover(tile),
+      onDragEnd: (id, isCancelled) => latest.current.onDragEnd(id, isCancelled), onHover: (tile) => latest.current.onHover(tile),
       onCamera: (next) => {
         camera.current = next;
         latest.current.onCamera(next);

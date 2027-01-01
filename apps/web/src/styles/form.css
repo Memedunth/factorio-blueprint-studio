@@ -3,10 +3,9 @@
 .parameters form { flex: 1 0 auto; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .form-end { position: sticky; z-index: 5; bottom: -1px; margin: auto -16px 0; padding: 11px 16px 13px; border-top: 1px solid var(--line); background: var(--panel); }
 .form-end .primary { width: 100%; }
-/* Factory kind: five buttons, 2 + 3 */
-.kind-switch { grid-auto-flow: row; grid-template-columns: repeat(6, 1fr); }
-.kind-switch label { grid-column: span 2; min-height: 36px; }
-.kind-switch label:nth-child(-n + 2) { grid-column: span 3; }
+/* Factory kind: tiles with the picture above the name. The height holds without pictures too, so nothing moves when they load. */
+.kind-switch { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(max-content, 1fr)); }
+.kind-switch label { flex-direction: column; gap: 2px; min-height: 50px; padding: 4px 0 6px; font-size: 12px; }
 
 /* "Label - field" row */
 .field-row { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: 8px; min-height: var(--control-h); }
@@ -68,9 +67,11 @@
 .fold-body legend { margin-bottom: 8px; }
 .fold-body > .machine-options > legend { margin-top: 8px; }
 .supplied-items legend, .recipe-choice legend, .science-options legend { margin-bottom: 4px; color: var(--muted); font-weight: 400; }
-.check-option:has(> small) { flex-wrap: wrap; gap: 0 8px; }
-.check-option > small { flex: 0 0 100%; padding-left: 26px; color: var(--muted); }
-.check-option > .off-surface { flex: none; padding-left: 0; }
+.check-option:has(> .off-surface) { flex-wrap: wrap; gap: 0 8px; }
+.check-option > small { color: var(--muted); }
+/* A hint stands under its label, also where the label takes two lines. */
+.check-option:has(> small:not(.off-surface)) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 8px; }
+.check-option > small:not(.off-surface) { grid-column: 2; }
 .target-adds summary { display: flex; align-items: center; }
 .target-adds .secondary { justify-self: start; }
 .flab-row, .target-item { display: flex; gap: 8px; }
@@ -83,9 +84,9 @@
 .constraint-detail { display: block; color: var(--muted); }
 
 @media (min-width: 861px) and (min-height: 540px) { .parameters { overflow-y: auto; overscroll-behavior-y: contain; } }
+@media (min-width: 600px) and (max-width: 860px) { .kind-switch { grid-auto-flow: column; grid-template-columns: none; } }
 @media (max-width: 860px) {
   .parameters { padding: 12px 16px 16px; }
-  .kind-switch label { min-height: 44px; }
   .form-end { position: fixed; z-index: 50; bottom: 0; left: 0; width: 44%; height: var(--bar-h); margin: 0; padding: 12px 4px 12px 12px; }
   .target-row { grid-template-columns: minmax(0, 1fr) 128px; }
   .target-row:has(> .icon-button) { grid-template-columns: minmax(0, 1fr) 128px 32px; }

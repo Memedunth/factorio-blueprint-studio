@@ -30,3 +30,7 @@ Do not regenerate them: with a newer generator the game measurement no longer de
 `strained-cargo-wagon.json.gz` holds two `SpatialBlueprintIR` of our generator for red `cargo-wagon` 0.6/s, played in
 Factorio 2.1.28: `failing` (81.7 % of plan with 0 validator errors) and `working` (101.7 %). Checked by
 `tests/web/strained-lanes.test.ts`.
+
+`strained-car.json.gz` holds two more for red `car` 1/s, played with unlimited supply: `first` (102.2 %) and `variant`
+(89.7 % after 36,000 s). They are the blueprints that `tests/web/strained-lanes.test.ts` builds. Both files calibrate the
+factory simulation (`tests/invariants/factory-simulation.test.ts`).

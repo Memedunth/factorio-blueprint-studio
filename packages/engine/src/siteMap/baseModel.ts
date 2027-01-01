@@ -1,5 +1,6 @@
-import type { BlueprintInsertPlan, CardinalDir, EntityPrototype, IGameDataCatalog, PlacedEntity, RecipePrototype, SpatialBlueprintIR } from '@fbs/ir';
+import type { CardinalDir, EntityPrototype, IGameDataCatalog, PlacedEntity, RecipePrototype, SpatialBlueprintIR } from '@fbs/ir';
 import { entityPrototype } from '../entityQuality.js';
+import { ejectionTile, ejectsProducts } from '../grid/ejection.js';
 import { EntityRole, isLab, isPipe, isPump, isRocketSilo, isStorageTank, isUndergroundPipe } from '../grid/entityRoles.js';
 import { directionStep, getActiveFluidPorts, getRotatedFluidBox, oppositeDirection } from '../grid/fluidGeometry.js';
 import { beltTransferRate, inserterReach, isInserter } from '../grid/inserterGeometry.js';
@@ -22,6 +23,14 @@ export interface BaseAnswer {
 /** An input of a generated block as its plan has it: the building it enters and what it brings. */
 export interface PlannedInput { readonly entityId: number; readonly itemId: string; readonly ratePerSecond: number }
 
+/** What a blueprint does not show about its drills. */
+export interface BaseMining {
+  /** Mean yield of its wells as a share of the normal one. */
+  readonly wellYield?: number;
+  /** Mining productivity of the research: 0.2 for 20 %. */
+  readonly productivityBonus?: number;
+}
+
 export interface BaseReadingInput {
   /** The blueprint of the base as it lies on the map, and its layout. */
   readonly blueprint: SiteBlueprintDTO;
@@ -31,10 +40,14 @@ export interface BaseReadingInput {
   readonly recipes: readonly RecipePrototype[];
   /** Tiles of each resource under a drill, by the number of the drill in the blueprint (from 1). */
   readonly ores?: Readonly<Record<number, Readonly<Record<string, number>>>>;
+  /** What is known of the mining of this blueprint; otherwise its wells give 100 % and nothing is researched. */
+  readonly mining?: BaseMining;
   /** Answers of the player by the key of the input (`BaseSource.id`). */
   readonly answers?: Readonly<Record<string, BaseAnswer>>;
   /** Inputs of a block this site generated; what the player says goes first. */
   readonly planned?: readonly PlannedInput[];
+  /** The player empties the chests nobody here empties: a mall is then read by what it makes, not as full and idle. */
+  readonly areChestsEmptied?: boolean;
 }
 
 /**
@@ -77,7 +90,13 @@ export interface BaseMachine {
   /** Known processes; those of an open machine come from what reaches it. */
   processes: BaseProcess[];
   /** One that names no recipe: `by-input` (a furnace) makes what is put in, `by-packs` (a laboratory) uses the packs it gets. */
-  readonly open?: { readonly kind: 'by-input' | 'by-packs'; readonly recipes: readonly RecipePrototype[]; process(recipe: RecipePrototype): BaseProcess };
+  readonly open?: {
+    readonly kind: 'by-input' | 'by-packs';
+    readonly recipes: readonly RecipePrototype[];
+    /** What to expect in it when nothing around gives a hint. */
+    readonly expects: readonly string[];
+    process(recipe: RecipePrototype): BaseProcess;
+  };
   /** Joules it burns, when it burns something. */
   readonly fuel?: { readonly itemIds: readonly string[]; readonly usual: string; perSecond(itemId: string): number };
   /** Turned off when the machine lacks a recipe or the game data lack the recipe. */
@@ -92,6 +111,8 @@ export interface BaseLink {
   /** Items it moves; without it, whatever the target takes. */
   readonly only?: ReadonlySet<string>;
   readonly except?: ReadonlySet<string>;
+  /** Number of the arm in the blueprint. */
+  readonly armId?: number;
 }
 
 /** A place where materials come from outside the blueprint. */
@@ -106,8 +127,8 @@ export interface OutsideSource {
   readonly named?: readonly string[];
   /** Items it can carry at all; without it, any. */
   readonly possible?: ReadonlySet<string>;
-  /** Largest rate, when the source has one: what the drills dig. */
-  readonly ratePerSecond?: number;
+  /** What drills dig of each ore: scrap comes faster than iron, uranium slower. */
+  readonly rates?: ReadonlyMap<string, number>;
 }
 
 export interface BaseStation {
@@ -118,7 +139,12 @@ export interface BaseStation {
   readonly load: Holder;
 }
 
-export interface BaseStore { readonly entity: PlacedEntity; readonly holder: Holder }
+export interface BaseStore {
+  readonly entity: PlacedEntity;
+  readonly holder: Holder;
+  /** Robots bring what it asks for. */
+  readonly isRequester: boolean;
+}
 export interface BasePipes { readonly holder: Holder; readonly itemId?: string; readonly entities: readonly PlacedEntity[] }
 
 export interface BaseModel {
@@ -133,6 +159,10 @@ export interface BaseModel {
   readonly pipes: readonly BasePipes[];
   /** Holders from which everything leaves: trains being loaded, steam. */
   readonly drains: ReadonlySet<Holder>;
+  /** Pipes with the steam of boilers and heat exchangers. */
+  readonly steam: ReadonlySet<Holder>;
+  /** Trains at no stop. */
+  readonly nameless?: Holder;
   /** What a holder takes; holders without an entry take anything. */
   readonly accepts: ReadonlyMap<Holder, ReadonlySet<string>>;
   /** The entity on a tile of the layout. */
@@ -143,28 +173,15 @@ export const laneHolder = (node: LaneNode, lane: LaneIndex): Holder => 2 * node.
 
 /** Track behind a stop along which the wagons of its train stand. */
 const TRAIN_TILES = 200;
+/** A machine that takes more kinds of items than this is a recycler; asking which of hundreds comes in makes sense only for ore. */
+const MANY_ITEMS = 24;
 /** Items per second of an arm the catalog has no rate for (the burner inserter). */
 const SLOW_ARM = 0.6;
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
 const text = (value: unknown) => typeof value === 'string' && value ? value : undefined;
-const sideOf = (value: unknown) => value === 'left' || value === 'right' ? value : undefined;
 
-/** Fields of the game that matter for what flows. A strange value of a mod is left out, not an error. */
-function detailed(entity: PlacedEntity, dto: SiteEntityDTO): PlacedEntity {
-  const filter = isRecord(dto.filter) ? text(dto.filter.name) : text(dto.filter);
-  const quality = text(dto.quality);
-  const input = sideOf(dto.input_priority);
-  const output = sideOf(dto.output_priority);
-  const items = Array.isArray(dto.items) && dto.items.every((plan) => isRecord(plan) && isRecord(plan.id) && typeof plan.id.name === 'string' && isRecord(plan.items))
-    ? dto.items as BlueprintInsertPlan[] : undefined;
-  return {
-    ...entity, ...(quality && quality !== 'normal' && { quality }), ...(items && { items }), ...(filter && { splitterFilterItemId: filter }),
-    ...(input && { splitterInputPriority: input }), ...(output && { splitterOutputPriority: output })
-  };
-}
-
-function armFilter(dto: SiteEntityDTO): Pick<BaseLink, 'only' | 'except'> {
+export function armFilter(dto: SiteEntityDTO): Pick<BaseLink, 'only' | 'except'> {
   if (dto.use_filters !== true || !Array.isArray(dto.filters)) return {};
   const names = new Set(dto.filters.flatMap((entry) => isRecord(entry) && text(entry.name) ? [entry.name as string] : []));
   if (!names.size) return {};
@@ -205,18 +222,24 @@ export function itemsInName(name: string, isMaterial: (id: string) => boolean): 
   return last ? [last] : [];
 }
 
+/** The entities of a layout that the catalog knows. */
+export function knownEntities({ spatial, unknown }: SiteLayout, catalog: IGameDataCatalog): PlacedEntity[] {
+  return spatial.entities.filter(({ prototypeId }) => {
+    if (unknown.has(prototypeId)) return false;
+    try {
+      catalog.getEntity(prototypeId);
+      return true;
+    } catch {
+      return false;
+    }
+  });
+}
+
 /** Who takes, makes and moves what in a base: read from the blueprint and the map alone, without guessing. */
 export function buildBaseModel(input: BaseReadingInput): BaseModel {
-  const { blueprint, layout, catalog, recipes, ores = {} } = input;
+  const { blueprint, layout, catalog, recipes, ores = {}, mining: { wellYield = 1, productivityBonus = 0 } = {} } = input;
   const dtos = blueprint.entities ?? [];
-  const entities = layout.spatial.entities.filter(({ prototypeId }) => !layout.unknown.has(prototypeId)).flatMap((entity) => {
-    try {
-      catalog.getEntity(entity.prototypeId);
-    } catch {
-      return [];
-    }
-    return [detailed(entity, dtos[entity.id - 1]!)];
-  });
+  const entities = knownEntities(layout, catalog);
   const spatial: SpatialBlueprintIR = { ...layout.spatial, entities };
   const network = buildLaneNetwork(spatial, catalog);
   const { nodes, edges, byTile, tileKey } = network;
@@ -231,13 +254,21 @@ export function buildBaseModel(input: BaseReadingInput): BaseModel {
   let holders = 2 * nodes.length;
   const accepts = new Map<Holder, ReadonlySet<string>>();
   const drains = new Set<Holder>();
+  const steamPipes = new Set<Holder>();
   const links: BaseLink[] = [];
   const sources: OutsideSource[] = [];
   const materials = new Set(recipes.flatMap(({ ingredients, results }) => [...ingredients, ...results]).map(({ itemId }) => itemId));
+  const raw = new Set((catalog.listResources?.() ?? []).flatMap(({ results }) => results.map(({ itemId }) => itemId)));
+  const isRecycler = (machine: BaseMachine | undefined) => {
+    const [first] = machine?.open?.recipes ?? [];
+    return first !== undefined && ejectsProducts({ recipeId: first.id, inputs: first.ingredients.map(({ itemId, isFluid }) => ({ itemId, isFluid, ratePerSec: 0 })) }, catalog);
+  };
   const solids = (recipe: RecipePrototype) => recipe.ingredients.filter(({ isFluid }) => !isFluid);
 
   // Pipes first: machines and wells name the fluid of their network.
-  const pipeNet = joinPipes(entities, protoOf, layout);
+  const isWetDrill = (entity: PlacedEntity) => Boolean(protoOf(entity).mining?.dropTile) && Object.entries(ores[entity.id] ?? {})
+    .some(([id, count]) => count > 0 && catalog.getResource?.(id)?.requiredFluid);
+  const pipeNet = joinPipes(entities, protoOf, layout, isWetDrill);
   const netHolder = new Map<number, Holder>();
   const netFluid = new Map<Holder, string>();
   const netAt = (tx: number, ty: number, side: CardinalDir, itemId?: string): Holder | undefined => {
@@ -281,7 +312,7 @@ export function buildBaseModel(input: BaseReadingInput): BaseModel {
     accepts.set(machine.input, new Set([...takes, ...machine.fuel?.itemIds ?? []]));
   };
 
-  const unknownDrills: Array<{ entity: PlacedEntity; machine: BaseMachine; possible: Set<string>; ratePerSecond: number }> = [];
+  const unknownDrills: Array<{ entity: PlacedEntity; machine: BaseMachine; rates: Map<string, number> }> = [];
   // Offshore pumps go last: what they pump depends on the planet, and the machines on the pipe name it.
   for (const entity of [...entities.filter((one) => !protoOf(one).offshorePump), ...entities.filter((one) => protoOf(one).offshorePump)]) {
     const proto = protoOf(entity);
@@ -319,8 +350,9 @@ export function buildBaseModel(input: BaseReadingInput): BaseModel {
       if (recipe) add({ entity, ...own, processes: [process(recipe)], ...(fuel && { fuel }) }, solids(recipe).map(({ itemId }) => itemId));
       else if (entity.recipeId === undefined && (proto.category === EntityRole.furnace || isLab(proto))) {
         const known = proto.craftingCategories.flatMap((category) => byCategory.get(category) ?? []);
-        add({ entity, ...own, processes: [], ...(fuel && { fuel }), open: { kind: isLab(proto) ? 'by-packs' : 'by-input', recipes: known, process } },
-          known.flatMap(solids).map(({ itemId }) => itemId));
+        const fits = [...new Set(known.flatMap(solids).map(({ itemId }) => itemId))];
+        const expects = fits.length > MANY_ITEMS ? fits.filter((itemId) => raw.has(itemId)) : fits;
+        add({ entity, ...own, processes: [], ...(fuel && { fuel }), open: { kind: isLab(proto) ? 'by-packs' : 'by-input', recipes: known, expects, process } }, fits);
       } else add({ entity, ...own, processes: [], problem: entity.recipeId === undefined ? 'no-recipe' : 'unknown-recipe' }, []);
       continue;
     }
@@ -336,14 +368,14 @@ export function buildBaseModel(input: BaseReadingInput): BaseModel {
       const digs = (id: string, share: number) => {
         const resource = catalog.getResource?.(id);
         if (!resource || !mining.resourceCategories.includes(resource.category)) return undefined;
-        const operations = share * speed * mining.miningSpeed / resource.miningTimeSec;
+        const operations = share * (resource.infinite ? wellYield : 1) * speed * mining.miningSpeed / resource.miningTimeSec;
         const wet = resource.requiredFluid;
         return {
           takes: wet ? [{ holder: port(wet.fluidId) ?? own.input, itemId: wet.fluidId, ratePerSecond: operations * wet.amount / 10 }] : [],
           gives: resource.results.map(({ itemId, amount, isFluid }): BaseFlow => {
             const net = isFluid ? port(itemId) : undefined;
             if (net !== undefined) madeIn.add(net);
-            return { holder: net ?? own.output, itemId, ratePerSecond: operations * amount * (1 + productivity) };
+            return { holder: net ?? own.output, itemId, ratePerSecond: operations * amount * (1 + productivity + productivityBonus) };
           })
         };
       };
@@ -356,10 +388,9 @@ export function buildBaseModel(input: BaseReadingInput): BaseModel {
       if (!parts.length) {
         const kinds = (catalog.listResources?.() ?? []).flatMap((resource) => {
           const dug = digs(resource.id, 1);
-          return dug ? [{ id: resource.id, itemIds: resource.results.map(({ itemId }) => itemId), rate: dug.gives.reduce((sum, { ratePerSecond }) => sum + ratePerSecond, 0) }] : [];
+          return dug ? dug.gives.map(({ itemId, ratePerSecond }) => [itemId, ratePerSecond] as const) : [];
         });
-        // The usual ores are dug at one speed; the slowest one, uranium, must not set it for all.
-        if (kinds.length) unknownDrills.push({ entity, machine, possible: new Set(kinds.flatMap(({ itemIds }) => itemIds)), ratePerSecond: Math.max(...kinds.map(({ rate }) => rate)) });
+        if (kinds.length) unknownDrills.push({ entity, machine, rates: new Map(kinds) });
       }
       continue;
     }
@@ -393,6 +424,7 @@ export function buildBaseModel(input: BaseReadingInput): BaseModel {
           gives.push({ holder: steam, itemId: heater.outputFluidId, ratePerSecond: heater.outputFluidPerSecond });
           madeIn.add(steam);
           drains.add(steam);
+          steamPipes.add(steam);
         }
       }
       add({ entity, ...own, processes: [{ takes, gives }], ...(burns && { fuel: burns }) }, []);
@@ -434,9 +466,9 @@ export function buildBaseModel(input: BaseReadingInput): BaseModel {
     const { container } = protoOf(entity);
     if (!container) continue;
     const holder = holders++;
-    stores.push({ entity, holder });
-    storeOf.set(entity.id, holder);
     const mode = container.logisticMode;
+    stores.push({ entity, holder, isRequester: mode === 'requester' || mode === 'buffer' });
+    storeOf.set(entity.id, holder);
     if (!mode) continue;
     robots ??= holders++;
     if (mode !== 'requester') links.push({ from: [holder], to: robots, ratePerSecond: Infinity });
@@ -495,9 +527,15 @@ export function buildBaseModel(input: BaseReadingInput): BaseModel {
       if (!from || to === undefined) continue;
       const onBelt = from[0]! < 2 * nodes.length || to < 2 * nodes.length;
       const rate = (onBelt ? beltTransferRate(proto) : proto.directItemsPerSecond ?? beltTransferRate(proto)) || SLOW_ARM;
-      links.push({ from, to, ratePerSecond: rate, ...armFilter(dtos[entity.id - 1]!) });
+      links.push({ from, to, ratePerSecond: rate, armId: entity.id, ...armFilter(dtos[entity.id - 1]!) });
       filled.add(to);
       for (const holder of from) emptied.add(holder);
+    } else if (isRecycler(machineOf.get(entity.id))) {
+      const drop = ejectionTile(proto, entity);
+      const to = target(drop.tx, drop.ty, oppositeDirection[entity.dir], false);
+      if (to === undefined) continue;
+      links.push({ from: [machineOf.get(entity.id)!.output], to, ratePerSecond: Infinity });
+      filled.add(to);
     } else if (proto.mining?.dropTile) {
       const { dropTile } = proto.mining;
       const drop = getRotatedFluidBox(proto, { ...dropTile, side: 'N', role: 'output' }, entity.dir);
@@ -519,11 +557,11 @@ export function buildBaseModel(input: BaseReadingInput): BaseModel {
     else fields.set(field, [drill]);
   }
   for (const field of fields.values()) {
-    const { entity: { tx, ty }, possible, machine } = field[0]!;
+    const { entity: { tx, ty }, rates, machine } = field[0]!;
     // Wells give a fluid, whose name the pipes know.
     if (!protoOf(machine.entity).mining!.dropTile) continue;
-    sources.push({ id: `drills:${machine.entity.id}`, kind: 'drills', tx, ty, possible,
-      holders: field.map((drill) => drill.machine.output), ratePerSecond: field.reduce((sum, drill) => sum + drill.ratePerSecond, 0) });
+    sources.push({ id: `drills:${machine.entity.id}`, kind: 'drills', tx, ty, possible: new Set(rates.keys()), holders: field.map((drill) => drill.machine.output),
+      rates: new Map([...rates.keys()].map((itemId) => [itemId, field.reduce((sum, drill) => sum + drill.rates.get(itemId)!, 0)])) });
   }
 
   for (const { entity: { id, tx, ty }, holder } of stores) {
@@ -597,7 +635,8 @@ export function buildBaseModel(input: BaseReadingInput): BaseModel {
   sources.sort((a, b) => a.ty - b.ty || a.tx - b.tx || (a.id < b.id ? -1 : 1));
 
   return {
-    spatial, network, holders, machines, links, sources, stations, stores, pipes, drains, accepts,
+    spatial, network, holders, machines, links, sources, stations, stores, pipes, drains, steam: steamPipes, accepts,
+    ...(nameless && { nameless: nameless.load }),
     entityAt: (tx, ty) => tiles.get(siteCell(tx, ty))
   };
 }
@@ -618,9 +657,12 @@ function joinRuns(count: number, pairs: ReadonlyArray<readonly [number, number]>
   return find;
 }
 
-/** Pipes, tanks and pumps that share their fluid. */
-function joinPipes(entities: readonly PlacedEntity[], protoOf: (entity: PlacedEntity) => EntityPrototype, layout: SiteLayout) {
+/** Pipes, tanks and pumps that share their fluid. `isPassing` — a drill that hands the acid of its ore on to the next one. */
+function joinPipes(
+  entities: readonly PlacedEntity[], protoOf: (entity: PlacedEntity) => EntityPrototype, layout: SiteLayout, isPassing: (entity: PlacedEntity) => boolean
+) {
   const members: PlacedEntity[] = [];
+  const passing = new Set<number>();
   const openings = new Map<string, number>();
   const tunnels = new Map<string, { index: number; dir: CardinalDir; reach: number; tx: number; ty: number }>();
   const loading = new Set<number>();
@@ -633,8 +675,9 @@ function joinPipes(entities: readonly PlacedEntity[], protoOf: (entity: PlacedEn
       const index = members.push(entity) - 1;
       for (const side of isPipe(proto) ? sides : [dir]) openings.set(key(tx, ty, side), index);
       if (isUndergroundPipe(proto)) tunnels.set(`${tx},${ty}`, { index, dir, reach: proto.maxUndergroundDistance ?? 0, tx, ty });
-    } else if (isStorageTank(proto) || isPump(proto)) {
+    } else if (isStorageTank(proto) || isPump(proto) || isPassing(entity)) {
       const index = members.push(entity) - 1;
+      if (isPassing(entity)) passing.add(index);
       for (const box of proto.fluidBoxes ?? []) {
         const { dx, dy, side, role } = getRotatedFluidBox(proto, box, dir);
         openings.set(key(tx + dx, ty + dy, side), index);
@@ -667,6 +710,7 @@ function joinPipes(entities: readonly PlacedEntity[], protoOf: (entity: PlacedEn
   const net = joinRuns(members.length, pairs);
   const groups = new Map<number, PlacedEntity[]>();
   members.forEach((entity, index) => {
+    if (passing.has(index)) return;
     const group = groups.get(net(index));
     if (group) group.push(entity);
     else groups.set(net(index), [entity]);

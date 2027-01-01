@@ -1,6 +1,6 @@
 import { DatasetCatalog, VanillaCatalog, vanillaDataset, type CatalogDataset } from '@fbs/data';
 import {
-  BlueprintCodec, BlueprintValidationError, CROSSING_KINDS, CityBlockNetworkError, StationModuleError, blockSizes, buildCityBlockCell, buildCityBlockNetwork, catalogWithImports, catalogWithReady, crossingHalf, cutFieldBlocks, fieldFrame, isElevatedCrossing, planAndBuildDense, roomyBlockSize, selectAccumulator, selectSolarPanel, solarRates, sparseBlockSize, sparseRequest, trainLengthTiles, withTriedRate,
+  BlueprintCodec, BlueprintValidationError, CROSSING_KINDS, CityBlockNetworkError, StationModuleError, blockSizes, buildCityBlockCell, buildCityBlockNetwork, catalogWithImports, catalogWithReady, crossingHalf, cutFieldBlocks, fieldFrame, idWords, isElevatedCrossing, nameOfId, outsideLines, planAndBuildDense, roomyBlockSize, selectAccumulator, selectSolarPanel, solarRates, sparseBlockSize, sparseRequest, trainLengthTiles, withTriedRate,
   type CityBlockBuildRequest, type CityBlockNetwork, type CityBlockNetworkRequest, type CityBlockPlan, type CityBlockPlanIssue, type DenseBuild, type DenseBuildRequest, type TrainPhysics
 } from '@fbs/engine';
 import type { IGameDataCatalog, ValidationIssue } from '@fbs/ir';
@@ -323,9 +323,9 @@ function planFacts(network: CityBlockNetwork, { plan: { external }, targets, fue
   const fuel = balance.stations.filter(({ fuelPerSecond }) => fuelPerSecond !== undefined);
   return [
     // A by-product the player ordered is a target too: the count is kept by item, not by workshop.
-    ...perItem(taken.filter(({ itemId }) => wanted.has(itemId))).map(({ item, rate, stops }): KindFact => ({ key: 'fact.goal', value: rate, params: { item, rate, stops } })),
+    ...perItem(taken.filter(({ itemId }) => wanted.has(itemId))).map(({ item, rate, stops }): KindFact => ({ key: 'fact.goal', value: rate, params: { item, rate, stops }, flow: 'get' })),
     ...perItem(external.filter(({ mode }) => mode === 'bring')).map(({ item, rate, stops }): KindFact =>
-      ({ key: 'fact.bring', value: rate, params: { item, rate, stops } })),
+      ({ key: 'fact.bring', value: rate, params: { item, rate, stops }, flow: 'bring' })),
     ...(fuelled && atStops !== undefined ? [{
       key: 'fact.fuelAtStops', value: fuelItemId, params: { item: fuelItemId, rate: perHour(atStops), stops: fuelled }
     }] : []),
@@ -420,11 +420,12 @@ export function networkFacts(network: CityBlockNetwork, planned?: PlannedField):
 }
 
 /** Book pages as spatial blueprints: the field, then a page per train. */
-function bookPages(bookString: string, catalog: IGameDataCatalog): KindPage[] {
+function bookPages({ bookString, balance }: CityBlockNetwork, catalog: IGameDataCatalog): KindPage[] {
   const codec = new BlueprintCodec();
+  const cargo = balance.flows.flatMap(({ from, trains }) => Array.from({ length: trains }, () => from.resourceId));
   return codec.decodeBook(bookString).blueprint_book.blueprints.map(({ index, blueprint }) => {
     const label = blueprint.label ?? String(index);
-    return { label, spatial: codec.fromDto({ blueprint }, catalog, label) };
+    return { label, spatial: codec.fromDto({ blueprint }, catalog, label), ...(index && { cargo: cargo[index - 1] }) };
   });
 }
 
@@ -441,11 +442,16 @@ export function fieldParts(network: CityBlockNetwork, [field, ...trains]: readon
     stations.flatMap(({ station, mode, itemId }) => (mode === 'load' ? [[station, itemId] as const] : []))));
   const pages = blocks.map(({ stations, blueprint }, index) => {
     const products = [...new Set(stations.flatMap((station) => made.get(station) ?? []))].sort();
-    // The number is the order in the book and in the site's list; items in the name are IDs, as in stop names.
-    const label = `Block ${index + 1}${products.length ? `: ${products.join(', ')}` : ''}`;
-    return { label, products, hasStops: stations.length > 0, spatial: { ...blueprint, label } };
+    // The number is the order in the book and in the site's list.
+    const stops = network.external.filter(({ station }) => stations.includes(station));
+    const contents = products.map((id, at) => (at ? idWords(id) : nameOfId(id))).join(', ') || (!stops.length ? 'Roads' : stops.every(({ mode }) => mode === 'fuel') ? 'Fuel depot' : 'Stops outside');
+    const label = `Block ${index + 1}: ${contents}`;
+    const lines = outsideLines(network, stations);
+    // A stop for plates can stand beside a workshop that makes something else.
+    const description = [...lines, ...(lines.length ? ['All of it goes through the stops outside the workshops in this block.'] : [])].join('\n');
+    return { label, products, hasStops: stations.length > 0, spatial: { ...blueprint, label, ...(description && { description }) } };
   });
-  return { pages, blueprintString: new BlueprintCodec().encodeBook('City blocks', [...pages, ...trains].map(({ spatial }) => spatial), catalog) };
+  return { pages, blueprintString: new BlueprintCodec().encodeBook(`${network.name}, block by block`, [...pages, ...trains].map(({ spatial }) => spatial), catalog) };
 }
 
 function abortError(): DOMException {
@@ -622,7 +628,7 @@ async function runRail(asked: RailRequest, gameCatalog: IGameDataCatalog, signal
   const countBuild = () => advance(PLANNED * ++testBuilds / (testBuilds + 6));
   const finish = (network: CityBlockNetwork, warnings: readonly ValidationIssue[], planned?: PlannedField): KindResult => {
     advance(BUILT);
-    const pages = bookPages(network.bookString, catalog);
+    const pages = bookPages(network, catalog);
     const parts = fieldParts(network, pages, planned?.dense ?? false, catalog);
     const result: KindResult = {
       kind: 'success',

@@ -11,6 +11,8 @@ __pycache__/
 
 # Local results of the tools: game data, logs, reports
 .work/
+# The headless server of Factorio, from `npm run verify:get-server`
+tools/ingame-verify/.server/
 tools/catalog-gen/dumps/
 tools/own-sprites/out/
 

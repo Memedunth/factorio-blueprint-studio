@@ -32,7 +32,8 @@ For everyone who changes this repository, people and coding agents alike. Start 
 - `tests/golden` holds known answers and hashes of complete blueprints. Changing one is a deliberate decision: say in the pull
   request what changed, before and after, and why.
 - Size budgets in tests may go down freely. Raising one needs a reason and a run on the in-game stand.
-- The stand (`npm run verify:ingame`) is the final judge of a layout. If you cannot run it, say so.
+- The stand (`npm run verify:ingame`) is the final judge of a layout. It needs no bought game: on Linux `npm run verify:get-server`
+  downloads the free headless server. If you cannot run it, say so.
 
 ## Before you finish
 

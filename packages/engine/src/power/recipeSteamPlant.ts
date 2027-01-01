@@ -8,6 +8,7 @@ import { isPipe } from '../grid/entityRoles.js';
 import { directionStep, getActiveFluidPorts } from '../grid/fluidGeometry.js';
 import { isInserter } from '../grid/inserterGeometry.js';
 import { getEntityFootprint, TileGrid } from '../grid/tileGrid.js';
+import { flowLines, idWords, nameOfId, plainWords } from '../naming/playerNames.js';
 import { withBlockPorts } from '../stamps/blockPorts.js';
 import { createStampValidation } from '../stamps/stampRegistry.js';
 import { meetsSurfaceConditions } from '../surfaces/surfaceScope.js';
@@ -155,13 +156,14 @@ export function buildRecipeSteamPlant(request: RecipeSteamPlantRequest, catalog:
   const capacityMW = generatorCount * generatorMW;
   const { width, height } = layout.grid.getBounds();
   const blueprint = withBlockPorts<WiredBlueprint>({
-    id, label: `${hot.fluidId} power ${Number(powerMW.toFixed(3))} MW (${recipe.id})`, width, height, entities: [...layout.grid.getEntities()], inputs, outputs: [],
+    id, label: `${nameOfId(hot.fluidId)} power ${Number(powerMW.toFixed(3))} MW from ${idWords(recipe.id)}`, width, height, entities: [...layout.grid.getEntities()], inputs, outputs: [],
     powerConnections: layout.connections,
-    description: [
+    description: plainWords([
+      ...flowLines({ bring: inputs, get: `${Number(powerMW.toFixed(3))} MW` }),
       `${machineCount} × ${machine.id} on ${recipe.id} (${hot.fluidId} at ${hot.temperature}°C), ${generatorCount} × ${generator.id} (${Number(capacityMW.toFixed(3))} MW).`,
       `${Number(powerMW.toFixed(3))} MW for the network and up to ${Number(ownUseMW.toFixed(3))} MW for its own machines: ${ingredients.map(({ itemId, ratePerSecond }) => `${Number(ratePerSecond.toFixed(3))} ${itemId}/s`).join(', ')}.`,
       ...issues.map(({ message }) => `${message}.`)
-    ].join('\n')
+    ].join('\n'), catalog)
   }, catalog);
   requirePlaceable(surface, blueprint.entities, catalog);
   return {

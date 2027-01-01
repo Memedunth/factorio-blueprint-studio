@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { VanillaCatalog } from '@fbs/data';
 import {
   BlueprintCodec, buildSolarPlant, createPowerPlantValidation, dayCycleAverage, DEFAULT_SOLAR_DAY_CYCLE,
-  isAccumulatorProfile, isNuclearPowerPlant, isSolarPowerPlant, maxCopperWiresPerPole, poleCoversEntity, PowerRequestError,
+  isAccumulatorProfile, isNuclearPowerPlant, isSolarPowerPlant, maxCopperWiresPerPole, plainWords, poleCoversEntity, PowerRequestError,
   renderGridToAscii, selectAccumulator, selectSolarPanel, solarCounts, solarDayChargeableMJ, solarNightDeficitMJ,
   solarNightPeakDischargeMW, solarPoleCandidates, solarRates, validateSolarPlant
 } from '@fbs/engine';
@@ -186,7 +186,7 @@ describe('solar plant layouts & reference sizes', () => {
       'OOOOOOOOOOOOOOOOOO'
     ]);
     expect(one.issues.map(({ code, severity }) => [code, severity])).toEqual([['POWER_DAY_CYCLE', 'warning']]);
-    expect(one.blueprint.description).toContain(one.issues[0]!.message);
+    expect(one.blueprint.description).toContain(plainWords(one.issues[0]!.message, catalog));
     expectRoundTrip(one.blueprint);
 
     const half = buildSolarPlant({ powerMW: 0.5 }, catalog);
@@ -455,6 +455,17 @@ describe('validateSolarPlant & error handling (negative cases)', () => {
     expect(isSolarPowerPlant(withBoiler, catalog)).toBe(false);
     expect(isNuclearPowerPlant(withBoiler, catalog)).toBe(false);
     expect(check(withBoiler, 1.0)).toContain('POWER_OUTPUT_SHORTFALL');
+  });
+
+  it('takes the pole that needs the fewest, as if it laid out the plant with every one', () => {
+    for (const powerMW of [0.02, 0.1, 0.4, 1, 3.3, 10, 47, 150]) {
+      const [best] = solarPoleCandidates(catalog)
+        .map(({ id }) => buildSolarPlant({ powerMW, poleId: id }, catalog))
+        .sort((a, b) => a.poleCount - b.poleCount || a.blueprint.width * a.blueprint.height - b.blueprint.width * b.blueprint.height || (a.poleId < b.poleId ? -1 : 1));
+      const own = buildSolarPlant({ powerMW }, catalog);
+      expect(own.poleId, `${powerMW} MW`).toBe(best!.poleId);
+      expect(own.blueprint.entities).toEqual(best!.blueprint.entities);
+    }
   });
 
   it('registers all 5 live-verify solar scenarios and validates them via createPowerPlantValidation', () => {

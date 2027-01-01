@@ -1,8 +1,8 @@
 {
   "name": "factorio-blueprint-studio",
   "version": "0.1.0",
-  "description": "Turn a production goal such as \"30 iron-plate/s\" into a checked Factorio blueprint string: command line and library",
-  "keywords": ["factorio", "blueprint", "generator", "space-age", "cli", "layout"],
+  "description": "Turn a production goal such as \"30 iron-plate/s\" into a checked Factorio blueprint string: command line, library and MCP server",
+  "keywords": ["factorio", "blueprint", "generator", "space-age", "cli", "mcp", "layout"],
   "license": "MIT",
   "homepage": "https://memedunth.github.io/factorio-blueprint-studio/",
   "repository": {
@@ -27,7 +27,9 @@
   "files": [
     "dist/**/*.js",
     "dist/index.d.ts",
+    "dist/analysis.d.ts",
     "dist/request.d.ts",
+    "dist/upgrade.d.ts",
     "examples",
     "NOTICE.md"
   ],

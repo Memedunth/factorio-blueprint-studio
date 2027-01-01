@@ -18,7 +18,7 @@ export class SiteReader {
       this.drawings.delete(key);
       return;
     }
-    const { blueprint, ores, answers, planned } = request;
+    const { blueprint, ores, answers, planned, mining } = request;
     const drawing: Drawing = blueprint ? { blueprint, latest: id } : this.drawings.get(key)!;
     this.drawings.set(key, drawing);
     drawing.latest = id;
@@ -27,7 +27,7 @@ export class SiteReader {
       // The player has already changed the answer or removed the blueprint: we count only the latest.
       if (this.drawings.get(key) !== drawing || drawing.latest !== id) return;
       const layout = drawing.layout ??= siteLayout(drawing.blueprint, { catalog, footprints: buildingFootprints });
-      this.answer({ key, id, reading: readBase({ blueprint: drawing.blueprint, layout, catalog, recipes: catalog.listRecipes(), ores, answers, planned }) });
+      this.answer({ key, id, reading: readBase({ blueprint: drawing.blueprint, layout, catalog, recipes: catalog.listRecipes(), ores, answers, planned, ...(mining && { mining }) }) });
     } catch (error) {
       this.answer({ key, id, message: error instanceof Error ? error.message : String(error) });
     }

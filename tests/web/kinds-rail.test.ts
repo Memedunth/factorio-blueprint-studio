@@ -1,11 +1,10 @@
-import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { VanillaCatalog, loadSpaceAgeCatalog } from '@fbs/data';
 import { BlueprintCodec, buildCityBlockNetwork, computeBlueprintMetrics, isElevatedCrossing, planAndBuild, planAndBuildDense } from '@fbs/engine';
 import type { IGameDataCatalog, ValidationIssue } from '@fbs/ir';
-import { CONTROL_REQUEST, siteNetworkRequest } from '../../tools/ingame-verify/src/cityBlockNetworkStand.js';
+import { CONTROL_REQUEST, networkSha, siteNetworkRequest } from '../../tools/ingame-verify/src/cityBlockNetworkStand.js';
 import type { KindResult, KindSuccess } from '../../apps/web/src/kinds/contract';
 import { railDetailCodes } from '../../apps/web/src/kinds/rail/details';
 import { deeperThan, groupIssues, networkFacts, partsInstead, partsLeft, networkRequest, planRefusal, planRequest, railKind, railRequestCodes, smallerRows, withoutKept } from '../../apps/web/src/kinds/rail/engine';
@@ -18,13 +17,10 @@ import { railKindUi } from '../../apps/web/src/kinds/rail/ui';
 import { isPlatform } from '../../apps/web/src/reports/billOfMaterials';
 
 const catalog = new VanillaCatalog();
-const sha = (text: string) => createHash('sha256').update(text).digest('hex');
 const timeout = 120_000;
 
 /** Control request of the `npm run verify:city-block-network` stand: in the game 9.824/s produced and 9.832/s delivered at a plan of 10/s. */
-async function standBook(): Promise<string> {
-  return (await buildCityBlockNetwork(catalog, CONTROL_REQUEST)).bookString;
-}
+const standField = () => buildCityBlockNetwork(catalog, CONTROL_REQUEST);
 
 function success(result: KindResult): KindSuccess {
   if (result.kind !== 'success') throw new Error(`Expected success: ${JSON.stringify(result)}`);
@@ -39,12 +35,13 @@ describe('rail kind engine', () => {
     const started = performance.now();
     const result = success(await railKind.run(control, catalog));
     const ms = performance.now() - started;
-    console.log(`rail control book: ${ms.toFixed(0)} ms, sha256 ${sha(result.blueprintString)}`);
-    expect(sha(result.blueprintString)).toBe(sha(await standBook()));
+    console.log(`rail control book: ${ms.toFixed(0)} ms`);
+    const field = await standField();
+    expect(result.blueprintString).toBe(field.bookString);
     // A book measured in the game: a change means a new stand measurement. One access track without a limit is
     // 72410260…a27e (221 s/h on the main track); stop depot: a0441618…9992 (0 s); access track with a shared limit of 2
     // (by the selection rule): 0 s on the way to the workshop, 9.910/s produced, 9.792/s delivered.
-    expect(sha(result.blueprintString)).toBe('bd216ccc8718b49b48b77cda1508a420cc85ab904a38a2a0d959acab3f5f0416');
+    expect(networkSha(field)).toBe('bd216ccc8718b49b48b77cda1508a420cc85ab904a38a2a0d959acab3f5f0416');
     const trains = result.facts.find(({ key }) => key === 'fact.trains')!.value as number;
     expect(trains).toBe(3);
     expect(result.pages).toHaveLength(trains + 1);
@@ -203,7 +200,7 @@ describe('rail kind targets', () => {
     expect(new Set(starts.map(({ station }) => station)).size).toBe(starts.length);
     for (const { page, station } of starts) {
       expect(stations.filter((other) => other === station), String(station)).toHaveLength(1);
-      expect(result.pages[Number(page)]!.label).toContain(String(station));
+      expect(result.pages[Number(page)]!.spatial.description).toContain(`Place at ${String(station)}.`);
     }
   });
 

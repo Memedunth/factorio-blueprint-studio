@@ -7,12 +7,12 @@ import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/I18nProvider';
 import type { BaseState } from './baseReader';
 
-const inputKeys: Readonly<Record<BaseInput['kind'], MessageKey>> = {
+export const inputKeys: Readonly<Record<BaseInput['kind'], MessageKey>> = {
   belt: 'map.input.belt', chest: 'map.input.chest', train: 'map.input.train', drills: 'map.input.drills', robots: 'map.input.robots', fluid: 'map.input.fluid'
 };
-const machineKeys: Readonly<Record<Extract<BasePlace, { kind: 'machine' }>['state'], MessageKey>> = {
+export const machineKeys: Readonly<Record<Extract<BasePlace, { kind: 'machine' }>['state'], MessageKey>> = {
   works: 'map.machine.works', short: 'map.machine.short', waits: 'map.machine.waits', 'no-recipe': 'map.machine.noRecipe',
-  'unknown-recipe': 'map.machine.unknownRecipe', 'nothing-arrives': 'map.machine.nothing'
+  'unknown-recipe': 'map.machine.unknownRecipe', 'nothing-arrives': 'map.machine.nothing', 'unknown-ground': 'map.machine.unknownGround'
 };
 const shown = 6;
 
@@ -91,9 +91,11 @@ export function BaseSummary({ catalog, state, place, onShow, onAnswer, children 
 }
 
 /** Questions about the unknown are visible; what is already known lies in a collapsed row. */
-export function InputList({ title, reading, amounts, onShow, onAnswer }: {
+export function InputList({ title, reading, guessed, amounts, onShow, onAnswer }: {
   title: string;
-  reading: BaseReading;
+  reading: Pick<BaseReading, 'inputs'>;
+  /** Inputs the site named itself by a guess: the player should check them, so they stay visible too. */
+  guessed?: ReadonlySet<string>;
   amounts: Amounts;
   onShow: (input: BaseInput) => void;
   onAnswer: (ids: readonly string[], answer: BaseAnswer | undefined) => void;
@@ -101,11 +103,16 @@ export function InputList({ title, reading, amounts, onShow, onAnswer }: {
   const { t, number } = useI18n();
   const groups = groupInputs(reading.inputs);
   const asked = groups.filter(([first]) => first!.status === 'ask');
-  const known = groups.filter(([first]) => first!.status !== 'ask');
+  const unsure = groups.filter(([first]) => guessed?.has(first!.id));
+  const known = groups.filter((group) => !asked.includes(group) && !unsure.includes(group));
   return <>
     {asked.length > 0 && <>
       <p className="small warning-text" role="status">{t('map.inputsAsk', { count: asked.length })}</p>
       <InputRows groups={asked} amounts={amounts} onShow={onShow} onAnswer={onAnswer} />
+    </>}
+    {unsure.length > 0 && <>
+      <p className="small warning-text" role="status">{t('analysis.guessed', { count: number(unsure.length) })}</p>
+      <InputRows groups={unsure} amounts={amounts} onShow={onShow} onAnswer={onAnswer} />
     </>}
     {known.length > 0 && <Fold name={title} value={number(known.length)}>
       <InputRows groups={known} amounts={amounts} onShow={onShow} onAnswer={onAnswer} />
@@ -181,7 +188,9 @@ function InputRow({ group, amounts, onShow, onAnswer }: {
   const first = group[0]!;
   const { kind, status, options } = first;
   const isAsked = status === 'ask';
-  const flows = mergeLanes(group.map(({ amounts: own }) => own));
+  /** A pipe nobody is known to draw from: what it holds is known, how much flows is not. */
+  const isStill = kind === 'fluid' && group.every(({ amounts: own }) => own.every(({ ratePerSecond }) => !ratePerSecond));
+  const flows = isStill ? [] : mergeLanes(group.map(({ amounts: own }) => own));
   const ids = group.map(({ id }) => id);
   const save = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

@@ -1,4 +1,4 @@
-import { balancerLayout, balancers as ownBalancers, balancerSupportsTier, VanillaCatalog } from '@fbs/data';
+import { balancerLayout, balancers as ownBalancers, balancerSupportsTier, loadSpaceAgeCatalog, VanillaCatalog } from '@fbs/data';
 import type { BalancerDesign } from '@fbs/data';
 import { BlueprintCodec, createStampValidation, renderGridToAscii } from '@fbs/engine';
 import type { BeltTier } from '@fbs/ir';
@@ -83,10 +83,40 @@ function spread(design: BalancerDesign, input: number, supply: number) {
  */
 const loneUndergrounds = new Set(['1-1-tu-lane', '1-1-tu-lane-alt']);
 
-/** Without the local set (`tools/ingame-verify/README.md`) only the two own layouts from `packages/data` are checked. */
+/** Without the local set (`tools/ingame-verify/README.md`) the designs from `packages/data` are checked. */
 describe('belt balancers', () => {
-  it('in the repository are our own designs only', () => {
-    expect(ownBalancers.map(({ id }) => id)).toEqual(['1-2-tu', '2-1-tu']);
+  it('in the repository are our own designs only, and the search says how it found each of its own', () => {
+    expect(new Set(ownBalancers.map(({ id }) => id)).size).toBe(ownBalancers.length);
+    expect(ownBalancers.filter(({ found }) => !found).map(({ id }) => id)).toEqual(['1-2-tu', '2-1-tu']);
+    for (const { id, inputs, outputs, throughputUnlimited, width, height, found, entities } of ownBalancers) {
+      expect(id).toBe(`${inputs}-${outputs}${throughputUnlimited ? '-tu' : ''}`);
+      if (!found) continue;
+      expect(found).toMatchObject({ model: expect.stringMatching(/^balancers-\d+$/), solver: expect.stringContaining('CP-SAT'), splitters: entities.filter(([kind]) => kind === 2).length });
+      if (found.status === 'optimal') expect(found.areaBound).toBe(width * height);
+      else expect(found.areaBound).toBeLessThan(width * height);
+    }
+  });
+
+  it('fill their box from side to side and from end to end', () => {
+    for (const { id, width, height, entities } of ownBalancers) {
+      const tiles = entities.flatMap(([kind, x, y, dir]) => kind === 2 ? [[x!, y!], dir! % 2 ? [x!, y! + 1] : [x! + 1, y!]] : [[x!, y!]]);
+      for (const [axis, size] of [[0, width], [1, height]] as const) {
+        const line = tiles.map((tile) => tile[axis]!);
+        expect([Math.min(...line), Math.max(...line)], id).toEqual([0, size - 1]);
+      }
+    }
+  });
+
+  it('cover every size up to eight belts, and a plain design is there only if it is smaller', () => {
+    for (let inputs = 1; inputs <= 8; inputs++) for (let outputs = 1; outputs <= 8; outputs++) {
+      const designs = ownBalancers.filter((design) => design.inputs === inputs && design.outputs === outputs);
+      if (inputs === 1 && outputs === 1) expect(designs).toEqual([]);
+      else expect(designs.length, `${inputs}-${outputs}`).toBeGreaterThan(0);
+    }
+    for (const plain of ownBalancers.filter(({ throughputUnlimited }) => !throughputUnlimited)) {
+      const full = ownBalancers.find(({ id }) => id === `${plain.id}-tu`);
+      if (full) expect(plain.width * plain.height, plain.id).toBeLessThan(full.width * full.height);
+    }
   });
 
   it.runIf(hasLocalBalancers)('of the local set cover every pair 1…9 → 1…9, with unique ids', () => {
@@ -122,7 +152,15 @@ describe('belt balancers', () => {
     }
   });
 
-  it.each(['1-2-tu', '2-1-tu'])('%s: layout', (id) => {
+  it('from the repository are valid on turbo belts, with no warning but the one about loops', async () => {
+    const spaceAge = await loadSpaceAgeCatalog();
+    for (const design of ownBalancers) for (const [tier, source] of [['yellow', catalog], ['turbo', spaceAge]] as const) {
+      const issues = createStampValidation().run(balancerLayout(design, tier, source, 'iron-plate'), source);
+      expect(issues.filter(({ code }) => code !== 'LANE_CYCLE'), `${design.id}, ${tier}`).toEqual([]);
+    }
+  });
+
+  it.each(['1-2-tu', '2-1-tu', '4-4', '4-4-tu'])('%s: layout', (id) => {
     const design = balancers.find((candidate) => candidate.id === id)!;
     expect(`\n${renderGridToAscii(balancerLayout(design, 'red', catalog, 'iron-plate'), catalog)}\n`).toMatchSnapshot();
   });

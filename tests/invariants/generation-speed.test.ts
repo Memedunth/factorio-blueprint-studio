@@ -1,11 +1,14 @@
+import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { VanillaCatalog } from '@fbs/data';
-import { BlueprintCodec, createStampValidation, EngineOrchestrator, renderGridToAscii, stopAtFirstError } from '@fbs/engine';
+import { BlueprintCodec, createStampValidation, EngineOrchestrator, renderGridToAscii, simulateFactory, stopAtFirstError } from '@fbs/engine';
 import type { CompactBlueprint, EngineProgress } from '@fbs/engine';
 import type { IValidationRule, SpatialBlueprintIR, ValidationIssue } from '@fbs/ir';
 import { ValidationPipeline } from '../../packages/engine/src/validators/validationPipeline.js';
 import { ProgressSpan, ProgressTracker } from '../../packages/engine/src/orchestrator/progress.js';
 import { SCENARIOS } from '../../tools/engine-bench/src/scenarios.js';
+import { clockLimitMs } from '../support/machineSpeed';
 
 /**
  * Speed: validation stops as soon as the verdict is known (candidates that cannot win are not validated at all), a
@@ -113,5 +116,17 @@ describe('progress', () => {
     const ascii = renderGridToAscii(spatial, catalog);
     expect(ascii).not.toContain('?');
     expect(ascii.split('\n')).toHaveLength(spatial.height);
+  });
+});
+
+describe('the factory simulation', () => {
+  it('lives through 40 minutes of a factory of 756 entities in seconds', () => {
+    const { working } = JSON.parse(gunzipSync(readFileSync(new URL('../fixtures/strained-cargo-wagon.json.gz', import.meta.url))).toString('utf8')) as Record<string, SpatialBlueprintIR>;
+    const started = performance.now();
+    const report = simulateFactory(working!, catalog, { supply: 'unlimited' });
+    const ms = performance.now() - started;
+    expect(report.seconds).toBe(2_400);
+    // About 1.5 s on the reference machine.
+    expect(ms).toBeLessThan(clockLimitMs(5_000));
   });
 });

@@ -1,6 +1,6 @@
 import { getRotatedFluidBoxes, getRotatedSize } from '@fbs/data';
 import type { CardinalDir, IGameDataCatalog, ProductionIntent, SpatialBlueprintIR, ValidationIssue } from '@fbs/ir';
-import { Canvas2DRenderer, SchematicSkin, SpriteSkin } from '@fbs/renderer';
+import { Canvas2DRenderer, SchematicSkin, SpriteSkin, zoomStep } from '@fbs/renderer';
 import type { EntityHover, EntityStyle } from '@fbs/renderer';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { BlueprintAnalyzer } from '../analysis/types';
@@ -42,7 +42,7 @@ function createSurface(width: number, height: number): OffscreenCanvas | HTMLCan
   return Object.assign(document.createElement('canvas'), { width, height });
 }
 
-export function Drawing({ blueprint, issues, compact, name, lanes, focus, intent, caption, layouts, analyzer, previous = false, changed = false }: {
+export function Drawing({ blueprint, issues, compact, name, lanes, focus, intent, caption, layouts, analyzer, resolveEntity: resolveOther, noteOf, previous = false, changed = false }: {
   blueprint?: SpatialBlueprintIR;
   issues: ValidationIssue[];
   compact: boolean;
@@ -56,6 +56,10 @@ export function Drawing({ blueprint, issues, compact, name, lanes, focus, intent
   caption?: readonly string[];
   layouts?: readonly SpatialBlueprintIR[];
   analyzer: BlueprintAnalyzer;
+  /** Styles of entities when the data set may not know some of them (blueprints made elsewhere). */
+  resolveEntity?: (id: string, dir: CardinalDir) => EntityStyle;
+  /** A line for the tooltip: what the entity carries or makes. */
+  noteOf?: (entityId: number) => string | undefined;
   /** The previous blueprint while a new one is generated. */
   previous?: boolean;
   /** A blueprint from settings other than those in the form. */
@@ -64,7 +68,7 @@ export function Drawing({ blueprint, issues, compact, name, lanes, focus, intent
   const { t, number, item, fixed } = useI18n();
   const game = useGameData();
   const blockName = useBlockName();
-  const resolve = useMemo(() => game.id === 'base' ? resolveEntity : entityResolver(game.catalog), [game]);
+  const resolve = useMemo(() => resolveOther ?? (game.id === 'base' ? resolveEntity : entityResolver(game.catalog)), [game, resolveOther]);
   const { graphics, loading, mode } = useGameAssets();
   const host = useRef<HTMLDivElement>(null);
   const renderer = useRef<Canvas2DRenderer | null>(null);
@@ -78,6 +82,8 @@ export function Drawing({ blueprint, issues, compact, name, lanes, focus, intent
   skinRef.current = skin;
   const latest = useRef({ blueprint, issues });
   latest.current = { blueprint, issues };
+  /** The canvas is called what the caption above it says, not by the engine's label. */
+  const shownAs = useRef<string>();
   /** `seq` of the request this renderer has already shown; a new renderer (language, StrictMode) shows the place again. */
   const focused = useRef<number>();
   const loads = lanes?.state.status === 'done' ? lanes.state.result.loads : undefined;
@@ -89,7 +95,7 @@ export function Drawing({ blueprint, issues, compact, name, lanes, focus, intent
     const viewer = new Canvas2DRenderer(resolve, {
       empty: t('renderer.empty'),
       blueprint: (label, width, height) => t('renderer.blueprint', {
-        label: blockName(label), width: number(width), height: number(height)
+        label: shownAs.current ?? label, width: number(width), height: number(height)
       })
     }, { skin: skinRef.current, onHover: setHover, railway: railwayGraphics });
     viewer.mount(host.current!);
@@ -103,7 +109,7 @@ export function Drawing({ blueprint, issues, compact, name, lanes, focus, intent
       setHover(null);
     };
     // The canvas is recreated only when the language or data set changes; a new blueprint and styling arrive in the next effects.
-  }, [t, number, resolve, blockName]);
+  }, [t, number, resolve]);
 
   useEffect(() => {
     renderer.current?.setSkin(skin);
@@ -126,7 +132,8 @@ export function Drawing({ blueprint, issues, compact, name, lanes, focus, intent
   }, [focus, blueprint, t, number, item]);
 
   const shownName = blueprint && (previous ? t('drawing.previous') : name ?? (compact ? t('drawing.factory')
-    : blockName(blueprint.id) === blueprint.id ? blueprint.label : blockName(blueprint.id)));
+    : blockName(blockName(blueprint.id) === blueprint.id ? blueprint.label : blueprint.id)));
+  shownAs.current = shownName;
   // Export of the previous blueprint closes when a new generation starts.
   useEffect(() => {
     if (previous) setExportOpen(false);
@@ -174,9 +181,11 @@ export function Drawing({ blueprint, issues, compact, name, lanes, focus, intent
               renderer.current?.focus(null);
               renderer.current?.resetViewport();
             }}><Icon name="fit" /></button>
+            <button className="icon-button" type="button" aria-label={t('graph.zoomIn')} title={t('graph.zoomIn')} onClick={() => renderer.current?.zoomBy(zoomStep)}><Icon name="plus" /></button>
+            <button className="icon-button" type="button" aria-label={t('graph.zoomOut')} title={t('graph.zoomOut')} onClick={() => renderer.current?.zoomBy(1 / zoomStep)}><Icon name="minus" /></button>
           </div>
         )}
-        {hover && <EntityTooltip hover={hover} lanes={hoverLanes} role={hoverRole} />}
+        {hover && <EntityTooltip hover={hover} lanes={hoverLanes} role={hoverRole} note={noteOf?.(hover.entity.id)} />}
       </div>
     </section>
   );

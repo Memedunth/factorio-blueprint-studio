@@ -17,3 +17,6 @@ export function round(value: number): number {
 }
 
 export const sideKey = (side: 'N' | 'E' | 'S' | 'W'): MessageKey => `side.${side}`;
+
+/** Three decimals, and three significant digits for values up to one: 0.0006/s becomes neither 0.001 nor zero. */
+export const shortRate = (value: number): number => (value < 1 ? Number(value.toPrecision(3)) : Math.round(value * 1000) / 1000);

@@ -11,6 +11,8 @@ import { createTranslator, firstLocale, humanizeId, interpolate, itemName, place
 
 /** The files of a language as they are, without the English texts the site puts in the gaps. */
 const ownTexts = import.meta.glob<Dictionary>('../../apps/web/src/i18n/locales/*/*.ts', { eager: true, import: 'default' });
+/** The test run loads its texts itself, see `useTestRunText`. */
+const files = [...sections, 'testRun'];
 const own = (locale: string, section: string) => ownTexts[`../../apps/web/src/i18n/locales/${locale}/${section}.ts`] ?? {};
 
 describe('languages of the site', () => {
@@ -24,7 +26,7 @@ describe('languages of the site', () => {
   });
 
   it.each(locales)('%s has no unknown keys, no empty texts and the placeholders of the English ones', (locale) => {
-    for (const section of sections) {
+    for (const section of files) {
       const english = own('en', section);
       for (const [key, text] of Object.entries(own(locale, section))) {
         expect(english[key], `${section}: unknown key ${key}`).toBeDefined();
@@ -35,7 +37,7 @@ describe('languages of the site', () => {
   });
 
   it.each(locales.filter((locale) => languages[locale]!.complete))('%s is marked complete and has every text', (locale) => {
-    for (const section of sections) {
+    for (const section of files) {
       expect(Object.keys(own('en', section)).filter((key) => !(key in own(locale, section))), section).toEqual([]);
     }
   });
@@ -66,11 +68,26 @@ describe('languages of the site', () => {
   });
 });
 
+describe('words of the Ukrainian texts', () => {
+  /** One thing has one name; on the right is the word to use. Item names of the game (`names.json`) are not ours. */
+  const rejected: ReadonlyArray<readonly [RegExp, string]> = [
+    [/бойлер/i, 'котел'], [/(?<![а-яіїєґ])вишк|верстат\S*-качалк/i, 'качалка'], [/(?<![а-яіїєґ])мап(?![ео])/i, 'карта'], [/(?<![а-яіїєґ])поїзд/i, 'потяг'],
+    [/мейн.?бас/i, 'головна шина'], [/сіті.?блок/i, 'квартали']
+  ];
+
+  it.each(files)('%s.ts has no second word for the same thing', async (file) => {
+    const { default: texts } = await import(`../../apps/web/src/i18n/locales/uk/${file}.ts`) as { default: Record<string, string> };
+    expect(Object.entries(texts).flatMap(([key, text]) => rejected.filter(([word]) => word.test(text)).map(([, use]) => `${key}: ${use}`))).toEqual([]);
+  });
+});
+
 describe('item names', () => {
   it('builds a name from the ID when the game has none', () => {
     expect(humanizeId('iron-gear-wheel')).toBe('Iron gear wheel');
     expect(itemName('uk', 'no-such-item')).toBe('No such item');
     expect(itemName('en', 'research')).toBe('Research (labs)');
+    expect(itemName('en', 'constructor')).toBe('Constructor');
+    expect(createTranslator('uk').recipe('__proto__')).toBe('__proto__');
   });
 
   const datasets = [vanilla, spaceAge];

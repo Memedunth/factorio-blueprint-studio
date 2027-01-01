@@ -1,5 +1,6 @@
-import { createRowFactoryStrategy, createRowSearchStrategy, rowEntries, rowShapes } from '@fbs/engine';
+import { createRowFactoryStrategy, createRowSearchStrategy, rowEntries, rowLibrary, rowShapes } from '@fbs/engine';
 import type { ILayoutStrategy, RowArrangementOptions, RowSearchKernel } from '@fbs/engine';
+import type { StandRun } from './types';
 
 /**
  * Allowed machine excess (`installed / requested`) for the main `compact-factory` path.
@@ -24,6 +25,8 @@ export interface MainRowStrategies {
   fallback: (maxEntities?: number) => ILayoutStrategy;
   /** A short live search on the Rust kernel: competes with the legacy composer's blueprint when `guarded` missed. */
   search?: (kernel: RowSearchKernel, maxEntities?: number) => ILayoutStrategy;
+  /** The stand run of a blueprint string with this SHA-256. */
+  standRun?: (sha256: string) => StandRun | undefined;
 }
 
 /** Lazy entry point for the row strategy of the site's main path. */
@@ -37,6 +40,10 @@ export function loadMainRowStrategy(): MainRowStrategies {
     fallback: (maxEntities) => createRowFactoryStrategy({ arrangement: { ...firstArrangement, ...(maxEntities !== undefined && { maxEntities }) } }),
     search: (searchKernel, maxEntities) => createRowSearchStrategy({
       searchKernel, budget: firstSearchBudget, arrangement: { effort: 0.1, ...(maxEntities === undefined ? { maxGrowth: 0 } : { maxEntities }) }
-    })
+    }),
+    standRun: (sha256) => {
+      const stand = rowLibrary.entries.find((entry) => entry.stand?.blueprintSha256 === sha256)?.stand;
+      return stand && { itemId: stand.itemId, planned: stand.planned, measured: stand.measured, game: stand.game };
+    }
   };
 }

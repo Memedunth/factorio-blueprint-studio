@@ -119,7 +119,9 @@ export function ItemPicker({ id, value, onChange, label, raw = false }: {
           onKeyDown={handleKey} />
       </div>
       {open && (
-        <ul className={grid ? 'item-options item-options--grid' : 'item-options'} id={listId} role="listbox" ref={list}>
+        <ul className={grid ? 'item-options item-options--grid' : 'item-options'} id={listId} role="listbox" ref={list}
+          // A list that scrolls is a stop of the Tab key in some browsers, and it closes before the focus gets there.
+          tabIndex={-1}>
           {matches.map((match, index) => (
             <li key={match.id} id={optionId(index)} role="option" aria-selected={index === active}
               className={[match.id === value && 'is-current', producible && !producible.has(match.id) && 'is-off-surface'].filter(Boolean).join(' ') || undefined}

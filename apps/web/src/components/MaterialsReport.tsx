@@ -6,6 +6,8 @@ import { useGameAssets } from '../graphics/GameAssets';
 import { useI18n } from '../i18n/I18nProvider';
 import { buildCost, countBuildings, formatMaterialList, isPlatform } from '../reports/billOfMaterials';
 import type { BuildCost, CountedItem, MaterialAmount } from '../reports/billOfMaterials';
+import { materialsCsv } from '../reports/materialsCsv';
+import { downloadFile, fileNamePart } from './downloadFile';
 import { GameIcon } from './GameIcon';
 import { round } from './reportFormat';
 import { useClipboard } from './useClipboard';
@@ -84,6 +86,12 @@ export function MaterialsReport({ layouts, active, singleDrawing }: {
     title, rows: rows.map(({ itemId, value }) => ({ name: item(itemId), value }))
   })));
 
+  function downloadCsv() {
+    if (!current?.value) return;
+    const csv = materialsCsv(list, current.value, item);
+    downloadFile(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `factorio-materials-${scoped.length === 1 ? fileNamePart(scoped[0]!.id) : 'factory'}.csv`);
+  }
+
   return (
     <section className="report" aria-labelledby="materials-heading">
       <header className="report-header">
@@ -100,6 +108,7 @@ export function MaterialsReport({ layouts, active, singleDrawing }: {
         <button className="secondary" type="button" disabled={copying || !current?.value} onClick={() => void copy(text(), 'materials.copied')}>
           {t('materials.copy')}
         </button>
+        <button className="secondary" type="button" disabled={!current?.value} onClick={downloadCsv}>{t('materials.csv')}</button>
       </header>
       {status}
       <div className="report-columns">

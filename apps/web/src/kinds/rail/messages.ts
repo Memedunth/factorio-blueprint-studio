@@ -2,6 +2,7 @@ import type { CityBlockPlanIssueCode } from '@fbs/engine';
 import { kindMessages, type Dictionary } from '../../i18n/locale';
 import { itemName, interpolate, type Locale } from '../../i18n/translate';
 import { parseDetailCode } from './details';
+import english from '../../i18n/locales/en/rail';
 
 /**
  * Texts of the `rail` kind. `issue.<CODE>` keys are codes of the planner (`PLAN_*`), network (`NETWORK_*`), workshop block
@@ -35,4 +36,4 @@ function withDetails(messages: Dictionary, locale: Locale): Dictionary {
   });
 }
 
-export const railMessages = kindMessages('rail', withDetails);
+export const railMessages = kindMessages('rail', english, withDetails);

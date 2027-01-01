@@ -24,15 +24,18 @@ export function humanizeId(id: string): string {
 /** Engine pseudo-recipes: we explain which machine performs them. */
 const pseudoRecipes: Readonly<Record<string, MessageKey>> = { research: 'recipe.research', 'rocket-part': 'recipe.rocketPart' };
 
+/** An entity of a pasted blueprint may be called "constructor", which every object has. */
+const own = <T>(texts: Readonly<Record<string, T>>, id: string): T | undefined => (Object.hasOwn(texts, id) ? texts[id] : undefined);
+
 /** Whether there is an item name with this ID; recipes without a same-named item have only a recipe name. */
 export function hasItemName(id: string): boolean {
-  return id in pseudoRecipes || id in localeTexts(defaultLocale).names.item;
+  return Object.hasOwn(pseudoRecipes, id) || Object.hasOwn(localeTexts(defaultLocale).names.item, id);
 }
 
 export function itemName(locale: Locale, id: string): string {
   const { site, names } = localeTexts(locale);
-  const pseudo = pseudoRecipes[id];
-  return (pseudo && site[pseudo]) ?? names.item[id] ?? humanizeId(id);
+  const pseudo = own(pseudoRecipes, id);
+  return (pseudo && site[pseudo]) ?? own(names.item, id) ?? humanizeId(id);
 }
 
 export interface Translator {
@@ -62,8 +65,8 @@ export function createTranslator(locale: Locale): Translator {
     t: (key, params) => interpolate(site[key]!, params),
     item,
     entity: item,
-    recipe: (id) => recipe[id] ?? item(id),
-    technology: (id) => technology[id] ?? item(id),
+    recipe: (id) => own(recipe, id) ?? item(id),
+    technology: (id) => own(technology, id) ?? item(id),
     number: (value) => numbers.format(value),
     percent: (value) => percents.format(value),
     fixed: (value, digits) => new Intl.NumberFormat(locale, {
@@ -72,7 +75,7 @@ export function createTranslator(locale: Locale): Translator {
   };
 }
 
-const storageKey = 'fbs.locale';
+export const localeStorageKey = 'fbs.locale';
 
 /** First-visit language: the browser's own if the site has it (`de-AT` finds `de`, `zh` finds `zh-CN`), otherwise English. */
 export function firstLocale(browserLanguage: string | undefined): Locale {
@@ -85,7 +88,7 @@ export function firstLocale(browserLanguage: string | undefined): Locale {
 /** A saved choice always wins; without it, the browser language (`firstLocale`). */
 export function savedLocale(storage: Pick<Storage, 'getItem'> | undefined, browserLanguage?: string): Locale {
   try {
-    const stored = storage?.getItem(storageKey);
+    const stored = storage?.getItem(localeStorageKey);
     return isLocale(stored) ? stored : firstLocale(browserLanguage);
   } catch {
     return firstLocale(browserLanguage);
@@ -94,7 +97,7 @@ export function savedLocale(storage: Pick<Storage, 'getItem'> | undefined, brows
 
 export function saveLocale(storage: Pick<Storage, 'setItem'> | undefined, locale: Locale): void {
   try {
-    storage?.setItem(storageKey, locale);
+    storage?.setItem(localeStorageKey, locale);
   } catch {
     // Private mode or blocked storage: the choice simply will not survive a reload.
   }

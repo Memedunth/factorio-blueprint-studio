@@ -1,27 +1,29 @@
 import type { SpatialBlueprintIR } from '@fbs/ir';
 import { useState } from 'react';
 import { useI18n } from '../i18n/I18nProvider';
-import { useBlockName } from '../components/useBlockName';
-import { mapSearch } from './mapRoute';
-import { IndexedDbSiteStore } from './siteStore';
+import { useProductName } from '../components/useBlockName';
+import { mapHref } from './mapRoute';
 import type { PieceInput } from './siteStore';
 
 const inputsOf = ({ ports }: SpatialBlueprintIR): PieceInput[] => (ports ?? []).filter(({ direction }) => direction === 'in')
   .map(({ tx, ty, resourceId, ratePerSecond }) => ({ x: tx, y: ty, itemId: resourceId, ratePerSecond }));
 
-/** Button of the generator result: passes the blueprint to the "Map" page and opens it. */
-export function PlaceOnMap({ text, pages }: { text: string; pages: readonly SpatialBlueprintIR[] }) {
-  const { t, item } = useI18n();
-  const blockName = useBlockName();
+/** Button of a result: passes the blueprint to the "Map" page and opens it. */
+export function PlaceOnMap({ text, pages, name }: {
+  text: string | (() => string);
+  pages: readonly SpatialBlueprintIR[];
+  /** What to call it on the map when its outputs do not say: it has none, or too many. */
+  name?: string | undefined;
+}) {
+  const { t } = useI18n();
+  const nameOf = useProductName();
   const [failed, setFailed] = useState(false);
   if (typeof indexedDB === 'undefined') return null;
   const send = async () => {
-    // Many workshops stand on a map: the name says what this one makes.
-    const makes = [...new Set((pages[0]!.ports ?? []).filter(({ direction }) => direction === 'out').map(({ resourceId }) => resourceId))];
-    const label = makes.length && makes.length <= 2 ? makes.map(item).join(', ') : blockName(pages[0]!.label);
     try {
-      await new IndexedDbSiteStore().sendBlueprint({ label, text, inputs: pages.map(inputsOf) });
-      window.location.href = `${window.location.pathname}${mapSearch(undefined, window.location.search)}${window.location.hash}`;
+      const { IndexedDbSiteStore } = await import('./siteStore');
+      await new IndexedDbSiteStore().sendBlueprint({ label: nameOf(pages[0]!, name), text: typeof text === 'string' ? text : text(), inputs: pages.map(inputsOf) });
+      window.location.href = mapHref(window.location);
     } catch {
       setFailed(true);
     }

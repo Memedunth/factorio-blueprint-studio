@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
+import { deflateSync } from 'node:zlib';
 import { buildingFootprints, landfillTiles, loadSpaceAgeCatalog } from '@fbs/data';
 import {
-  anchorBase, BlueprintCodec, checkSitePlacement, decodeBlueprintJson, encodeBlueprintJson, exportSitePieces, readSiteBlueprints, renderGridToAscii, SITE_TERRAIN,
+  anchorBase, BlueprintCodec, checkSitePlacement, decodeBlueprintJson, encodeBlueprintJson, exportSitePieces, inflateText, readSiteBlueprints, renderGridToAscii, SITE_TERRAIN,
   siteLayout, snapSiteCorner, turnSiteBlueprint
 } from '@fbs/engine';
 import type { SiteBlueprintDTO, SiteLayout, SiteTerrain } from '@fbs/engine';
@@ -56,8 +57,35 @@ describe('blueprints pasted on the map page', () => {
       return undefined;
     };
     expect(problem('hello')).toBe('unreadable');
-    expect(problem(encodeBlueprintJson({ upgrade_planner: {} }))).toBe('nothing-to-place');
+    expect(problem(encodeBlueprintJson({ upgrade_planner: {} }))).toBe('planner');
+    expect(problem(encodeBlueprintJson({ blueprint_book: { blueprints: [] } }))).toBe('nothing-to-place');
     expect(problem(encodeBlueprintJson({ blueprint: { ...page.blueprint, version: 281479275675648 } }))).toBe('old-version');
+    for (const turned of [{ direction: 'north' }, { direction: {} }, { orientation: 'up' }]) {
+      const entities = [{ entity_number: 1, name: 'stone-furnace', position: { x: 1, y: 1 }, ...turned }];
+      expect(problem(encodeBlueprintJson({ blueprint: { version, entities } }))).toBe('damaged');
+    }
+    // No map is that large, and a picture of it would fill the memory.
+    expect(problem(encodeBlueprintJson({ blueprint: { version, entities: [{ entity_number: 1, name: 'stone-furnace', position: { x: 1e15, y: 1 } }] } }))).toBe('damaged');
+    const whole = encodeBlueprintJson(page);
+    expect(problem(whole.slice(0, whole.length - 20))).toBe('damaged');
+  });
+
+  it('stops unpacking at its limit', () => {
+    const packed = deflateSync('{"a":1}'.padEnd(100_000));
+    expect(inflateText(packed)).toHaveLength(100_000);
+    expect(() => inflateText(packed, 50_000)).toThrow(/more than 50000 bytes/);
+  });
+
+  it.each(['constructor', '__proto__', 'toString'])('lays out an entity named %s as any unknown one', (name) => {
+    const { spatial, unknown } = lay(blueprintOf([{ name: 'radar', position: { x: 1.5, y: 1.5 } }, { name, position: { x: 8.2, y: 2.7 } }]));
+    expect([spatial.width, spatial.height]).toEqual([9, 3]);
+    expect([...unknown]).toEqual([[name, 1]]);
+  });
+
+  it('leaves out stacks and a grid that are not written as the game writes them', () => {
+    const odd = blueprintOf([{ name: 'assembling-machine-3', position: { x: 1.5, y: 1.5 }, items: [{ id: { name: 'speed-module' }, items: { in_inventory: [null] } }] }], { 'snap-to-grid': null } as never);
+    expect(lay(odd)).toMatchObject({ spatial: { width: 3, entities: [{ prototypeId: 'assembling-machine-3' }] } });
+    expect(lay(odd).spatial.entities[0]).not.toHaveProperty('items');
   });
 
   it.each(['train', 'robots'])('%s: four quarter turns give the same blueprint', (name) => {

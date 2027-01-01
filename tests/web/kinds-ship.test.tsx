@@ -28,7 +28,8 @@ import { extraTechnologies } from '../../apps/web/src/kinds/ship/technologies';
 import { createShipUi, shipUi } from '../../apps/web/src/kinds/ship/ui';
 import { buildCost, countBuildings } from '../../apps/web/src/reports/billOfMaterials';
 import { decodeKindHash, encodeKindHash } from '../../apps/web/src/share/factoryLink';
-const { en: shipEn, uk: shipUk } = kindMessages('ship') as Record<'en' | 'uk', Record<string, string>>;
+import shipEnglish from '../../apps/web/src/i18n/locales/en/ship';
+const { en: shipEn, uk: shipUk } = kindMessages('ship', shipEnglish) as Record<'en' | 'uk', Record<string, string>>;
 
 const versions = { engine: ENGINE_VERSION, catalog: catalog.version };
 const timeout = 60_000;

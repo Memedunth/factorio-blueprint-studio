@@ -60,7 +60,10 @@ function demandsOf({ reading, isBase }: SitePart) {
     const left = amount - own;
     if (left > Math.max(LEAST, own * SHARE)) add(own > 0 && isBase ? lacking : outside, itemId, left);
   }
-  const machines = reading.places.filter((place): place is MachinePlace => place.kind === 'machine' && place.isCertain);
+  // Drills whose ore the player named are inputs already.
+  const dug = new Set(reading.inputs.flatMap(({ kind, itemIds }) => (kind === 'drills' ? itemIds : [])));
+  const isInput = ({ takes, gives }: MachinePlace) => !takes.length && gives.length > 0 && gives.every(({ itemId }) => dug.has(itemId));
+  const machines = reading.places.filter((place): place is MachinePlace => place.kind === 'machine' && place.isCertain && !isInput(place));
   const hungry = machines.filter(({ state }) => state === 'short');
   // A machine that lacks something itself is not the cause: its own needs are.
   const slowed = new Set(hungry.flatMap(({ gives }) => gives.map(({ itemId }) => itemId)));

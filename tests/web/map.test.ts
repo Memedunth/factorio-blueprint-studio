@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { SITE_TERRAIN, siteLayout } from '@fbs/engine';
+import { checkSitePlacement, SITE_TERRAIN, siteLayout } from '@fbs/engine';
 import type { SiteBlueprintDTO } from '@fbs/engine';
 import { buildingFootprints, loadSpaceAgeCatalog } from '@fbs/data';
 import { MapSurface } from '@fbs/mapgen';
@@ -11,7 +11,8 @@ import { mapResources, nearestShore, paintTile, patchesIn, sampleTile, terrainBi
 import { mapTileSize } from '../../apps/web/src/map/mapProtocol';
 import type { MapWorkerRequest, MapWorkerResponse } from '../../apps/web/src/map/mapProtocol';
 import { isMapSearch, mainPageHref, mapHref, mapSearch, parseMapRoute, parseSeed } from '../../apps/web/src/map/mapRoute';
-import { defaultMapSettings, mapControls, mapGenOptions, nearestStep } from '../../apps/web/src/map/mapSettings';
+import { defaultMapSettings, isSameLand, mapControls, mapGenOptions, nearestStep } from '../../apps/web/src/map/mapSettings';
+import type { MapSettings } from '../../apps/web/src/map/mapSettings';
 import { freeCorner, SiteChecks, snapGrid } from '../../apps/web/src/map/siteLayouts';
 import { IndexedDbSiteStore } from '../../apps/web/src/map/siteStore';
 
@@ -46,6 +47,16 @@ describe('map settings', () => {
     const names = mapControls(data, settings).map(({ name }) => name);
     expect(names.slice(0, 2)).toEqual(['iron-ore', 'copper-ore']);
     expect(names).toContain('water');
+  });
+
+  it('knows settings that give the same land: a slider put back to its preset changes nothing', () => {
+    const info = { controls: mapControls(data, defaultMapSettings), startingArea: 1 };
+    const isSame = (a: Partial<MapSettings>, b: Partial<MapSettings>) => isSameLand({ ...defaultMapSettings, ...a }, { ...defaultMapSettings, ...b }, info);
+    expect(isSame({}, { controls: { coal: { size: 1, richness: 1 } }, startingArea: 1 })).toBe(true);
+    expect(isSame({ controls: { coal: { size: 2 } } }, { controls: { stone: { size: 1 }, coal: { frequency: 1, size: 2 } } })).toBe(true);
+    expect(isSame({}, { controls: { coal: { richness: 2 } } })).toBe(false);
+    expect(isSame({}, { startingArea: 2 })).toBe(false);
+    expect(isSame({}, { preset: 'rail-world' })).toBe(false);
   });
 });
 
@@ -124,6 +135,30 @@ describe('map workers', () => {
     expect([client.bitsAt(-1, 3), client.bitsAt(0, 3)]).toEqual([SITE_TERRAIN.wet, 0]);
   });
 
+  it('gives the land of a small block before the pictures of the screen, and of a large base after them', async () => {
+    const order = async (side: number, asked = false) => {
+      LakeWorker.jobs = [];
+      const client = new MapClient(createWorker, 1);
+      client.open(defaultMapSettings);
+      for (let cx = 0; cx < 6; cx++) client.image(1, cx, 0);
+      client.image(0, 0, 0);
+      // The check of another block asked for the same land.
+      if (asked) client.bitsAt(3, 3);
+      await client.load({ x0: 0, y0: 0, x1: side, y1: side });
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      return LakeWorker.jobs;
+    };
+    const pictures = ['1:5:0', '1:4:0', '1:3:0', '1:2:0', '1:1:0', '1:0:0'];
+    for (const asked of [false, true]) {
+      const small = await order(300, asked);
+      expect(small.slice(0, 4).sort()).toEqual(['0:0:0', '0:0:1', '0:1:0', '0:1:1']);
+      expect(small.slice(4).sort()).toEqual([...pictures].sort());
+    }
+    const large = await order(1200);
+    expect(large.slice(0, 6).sort()).toEqual([...pictures].sort());
+    expect(large).toHaveLength(6 + 25);
+  });
+
   it('forgets the old map when another one opens', async () => {
     const client = new MapClient(createWorker, 1);
     client.open(defaultMapSettings);
@@ -158,6 +193,11 @@ describe('blocks on the map', async () => {
     const chunk = layout({ 'snap-to-grid': { x: 32, y: 32 }, 'absolute-snapping': true });
     const snapped = freeCorner(chunk, { x: 40, y: 3 }, [], lake);
     expect([Math.abs(snapped.x % 32), Math.abs(snapped.y % 32)]).toEqual([0, 0]);
+    // A pump fits nowhere but at a shore: inland the block still must not land on another one.
+    const pump = siteLayout({ version, entities: [{ entity_number: 1, name: 'offshore-pump', position: { x: 0.5, y: 1 } }, { entity_number: 2, name: 'boiler', position: { x: 4.5, y: 1 } }] } as SiteBlueprintDTO,
+      { catalog, footprints: buildingFootprints });
+    const inland = freeCorner(pump, { x: 100, y: 0 }, [{ layout: plain, x: 100, y: 0 }], lake);
+    expect(checkSitePlacement({ layout: pump, ...inland }, [{ layout: plain, x: 100, y: 0 }], lake, new Set()).blocked.map(({ problem }) => problem)).toEqual(['needs-water']);
     expect(snapGrid('auto', plain)).toBeUndefined();
     expect(snapGrid('chunk', plain)).toEqual({ width: 32, height: 32, at: { x: 0, y: 0 } });
   });
@@ -191,6 +231,14 @@ describe('saved maps', () => {
     expect(await store.load({ ...defaultMapSettings, game: '2.0' })).toBeUndefined();
     expect(await store.list()).toEqual([{ seed: 123456, planet: 'nauvis', game: '2.1' }]);
     await store.sendBlueprint({ label: 'a', text: '0abc' });
-    expect(await Promise.all([store.takeBlueprint(), store.takeBlueprint()])).toEqual([{ label: 'a', text: '0abc' }, undefined]);
+    // It waits for the map to keep it, and the save of an older one does not take it away.
+    const older = await store.passedBlueprint();
+    expect(older).toMatchObject({ label: 'a', text: '0abc' });
+    await store.sendBlueprint({ label: 'a', text: '0abc' });
+    await store.save(first, older);
+    const passed = await store.passedBlueprint();
+    expect(passed).toMatchObject({ label: 'a', text: '0abc' });
+    await store.save(first, passed);
+    expect(await store.passedBlueprint()).toBeUndefined();
   });
 });

@@ -32,6 +32,17 @@
 .ship-planets { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
 /* The last of an odd number of speed positions takes the whole row. */
 .kind-form .two-rows label:last-child:nth-child(odd) { grid-column: 1 / -1; }
+/* Mall: lists by stage, and an item with its limit on the right and the reason under it. */
+.button-choice { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.mall-groups { display: grid; grid-template-columns: minmax(0, 1fr); }
+.mall-item { display: grid; grid-template-columns: minmax(0, 1fr) 60px; align-items: center; gap: 0 8px; min-height: 32px; }
+.mall-item > small { grid-column: 1 / -1; padding: 0 0 6px 26px; }
+.mall-item input[type="number"] { width: 100%; color: var(--text); }
+.mall-refused { display: grid; gap: 4px; margin-top: 4px; }
+.mall-refused b { font-size: inherit; }
+.balancer-any > span { flex: 1 1 0; min-width: 0; }
+.balancer-report { display: grid; gap: 8px; }
+.balancer-report ul { display: grid; gap: 4px; padding-left: 18px; list-style: disc; }
 .rail-workshop { padding-bottom: 12px; border-bottom: 1px solid var(--line); }
 .rail-workshop .icon-button { width: 24px; }
 .rail-inputs { display: grid; gap: 6px; }
@@ -40,6 +51,7 @@
 .kind-actions { flex: none; display: flex; gap: 4px; }
 .kind-actions .icon-button { width: 36px; background: var(--raised); color: var(--text); }
 .kind-actions .icon-button:hover { background: var(--hover); }
+.kind-analysis { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .kind-lines { display: grid; gap: 6px; overflow-wrap: anywhere; }
 .steps li { overflow-wrap: anywhere; }
 .kind-step { display: flex; justify-content: space-between; gap: 16px; }

@@ -4,11 +4,11 @@ import type { Locale } from '../i18n/locale';
 import { factoryKindIds } from '../kinds/contract';
 import type { FactoryKindId } from '../kinds/contract';
 
-export type SeoTopicId = 'belts' | FactoryKindId | 'space-age' | 'map';
+export type SeoTopicId = 'belts' | FactoryKindId | 'space-age' | 'map' | 'analysis';
 
 export interface PageEntry {
   readonly locale?: Locale;
-  readonly page?: 'map';
+  readonly page?: 'map' | 'analysis';
   readonly kind?: FactoryKindId;
   readonly game?: GameDataId;
 }
@@ -31,6 +31,26 @@ export const PAGE_META: Readonly<Record<SeoTopicId, Readonly<Record<'en' | 'uk',
     uk: {
       title: 'Factorio Blueprint Studio — Безкоштовний генератор креслень Factorio та Space Age',
       description: 'Генеруйте перевірені креслення для Factorio 2.0 та Space Age у браузері: конвеєрні фабрики, main bus, city blocks, потяги, видобуток, електростанції, кораблі та карта.'
+    }
+  },
+  mall: {
+    en: {
+      title: 'Factorio Mall Blueprint Generator — Belts, Inserters & Assemblers in Stock | Factorio Blueprint Studio',
+      description: 'Generate a Factorio 2.0 mall blueprint: choose the buildings to keep in stock, a chest limit for each in stacks, belts and assembler, and get the materials, fill time and power.'
+    },
+    uk: {
+      title: 'Генератор креслень мола Factorio — конвеєри, маніпулятори й автомати в запас | Factorio Blueprint Studio',
+      description: 'Створіть креслення мола для Factorio 2.0: виберіть будівлі, які мають бути в запасі, обмеження скрині для кожної, стрічки й автомат — і отримайте матеріали, час заповнення та потужність.'
+    }
+  },
+  balancer: {
+    en: {
+      title: 'Factorio Belt Balancer Blueprints — Any Size up to 8 to 8, with Checked Throughput | Factorio Blueprint Studio',
+      description: 'Get a Factorio 2.0 belt balancer blueprint: choose the belts in and out and the belt colour, and see what it guarantees — equal outputs, even inputs, full throughput for any belts.'
+    },
+    uk: {
+      title: 'Балансири конвеєрів Factorio — креслення до 8 на 8 з перевіреною пропускною здатністю | Factorio Blueprint Studio',
+      description: 'Креслення балансира для Factorio 2.0: виберіть, скільки стрічок заходить і виходить, та колір конвеєрів — і побачите, що він гарантує: рівні виходи, рівні входи, повну пропускну здатність.'
     }
   },
   mining: {
@@ -80,7 +100,7 @@ export const PAGE_META: Readonly<Record<SeoTopicId, Readonly<Record<'en' | 'uk',
     },
     uk: {
       title: 'Генератор креслень кораблів Factorio Space Age — Аквіло, прометій і планети | Factorio Blueprint Studio',
-      description: 'Генеруйте перевірені у польоті космічні платформи та кораблі Factorio Space Age для Наувісу, Вулкану, Гліби, Фульгори, Аквіло та прометію з турелями, паливом і розкладом.'
+      description: 'Генеруйте перевірені у польоті космічні платформи та кораблі Factorio Space Age для Наувісу, Вулкануса, Глеби, Фульгори, Аквіло та прометію з турелями, паливом і розкладом.'
     }
   },
   'space-age': {
@@ -89,8 +109,8 @@ export const PAGE_META: Readonly<Record<SeoTopicId, Readonly<Record<'en' | 'uk',
       description: 'Plan and generate Factorio Space Age factory blueprints for Nauvis, Vulcanus, Gleba spoilage chains, Fulgora scrap recycling, Aquilo and space platforms with the HiGHS LP solver.'
     },
     uk: {
-      title: 'Генератор креслень фабрик Factorio Space Age — Вулкан, Гліба, Фульгора, Аквіло | Factorio Blueprint Studio',
-      description: 'Плануйте й генеруйте креслення фабрик Factorio Space Age для Наувісу, Вулкану, Гліби (з псуванням), Фульгори, Аквіло та космічних платформ із LP-оптимізатором HiGHS.'
+      title: 'Генератор креслень фабрик Factorio Space Age — Вулканус, Глеба, Фульгора, Аквіло | Factorio Blueprint Studio',
+      description: 'Плануйте й генеруйте креслення фабрик Factorio Space Age для Наувісу, Вулкануса, Глеби (з псуванням), Фульгори, Аквіло та космічних платформ із LP-оптимізатором HiGHS.'
     }
   },
   map: {
@@ -99,8 +119,18 @@ export const PAGE_META: Readonly<Record<SeoTopicId, Readonly<Record<'en' | 'uk',
       description: 'Preview Factorio 2.0 & Space Age map seeds online for Nauvis, Vulcanus, Gleba, Fulgora and Aquilo, paste your base blueprint and plan new factory blocks beside it.'
     },
     uk: {
-      title: 'Перегляд карти Factorio по сіду онлайн — планувальник бази | Factorio Blueprint Studio',
-      description: 'Переглядайте карти Factorio 2.0 та Space Age по сіду онлайн для Наувісу, Вулкану, Гліби, Фульгори й Аквіло, вставляйте свою базу та розміщуйте нові блоки поруч.'
+      title: 'Перегляд карти Factorio за сідом онлайн — планувальник бази | Factorio Blueprint Studio',
+      description: 'Переглядайте карти Factorio 2.0 та Space Age за сідом онлайн для Наувісу, Вулкануса, Глеби, Фульгори й Аквіло, вставляйте свою базу та розміщуйте нові блоки поруч.'
+    }
+  },
+  analysis: {
+    en: {
+      title: 'Factorio Blueprint Analyzer — What Any Blueprint Makes & Its Bottleneck | Factorio Blueprint Studio',
+      description: 'Paste any Factorio 2.0 or Space Age blueprint or book and see what it makes per second, what it needs, its bottleneck, idle machines, materials and power — free in your browser.'
+    },
+    uk: {
+      title: 'Аналіз креслень Factorio онлайн — що виробляє й де вузьке місце | Factorio Blueprint Studio',
+      description: 'Вставте будь-яке креслення або книгу Factorio 2.0 чи Space Age: побачите, що воно виробляє за секунду, чого потребує, де вузьке місце, матеріали й електрику — у браузері.'
     }
   }
 };
@@ -118,7 +148,7 @@ export function readPageEntry(doc: Pick<Document, 'querySelector'> | undefined =
     const record = parsed as Record<string, unknown>;
     return {
       ...(isLocale(record.locale) && { locale: record.locale }),
-      ...(record.page === 'map' && { page: 'map' as const }),
+      ...((record.page === 'map' || record.page === 'analysis') && { page: record.page }),
       ...(isFactoryKind(record.kind) && { kind: record.kind }),
       ...(record.game === 'space-age' && { game: 'space-age' as const })
     };

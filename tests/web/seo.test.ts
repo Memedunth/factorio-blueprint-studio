@@ -17,7 +17,8 @@ import {
   SITE_URL,
   SITEMAP_FILE
 } from '../../apps/web/build/seo.mjs';
-import { isMapPath, isMapRoute, mainPageHref } from '../../apps/web/src/map/mapRoute';
+import { isMapPath, mainPageHref } from '../../apps/web/src/map/mapRoute';
+import { pageOf } from '../../apps/web/src/SiteRoot';
 import { applyPageMeta, PAGE_META, readPageEntry } from '../../apps/web/src/seo/pageEntry';
 
 const webDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../apps/web');
@@ -153,10 +154,16 @@ describe('SEO runtime helpers', () => {
     expect(isMapPath('/factorio-blueprint-studio/uk/map/')).toBe(true);
     expect(isMapPath('/factorio-blueprint-studio/map/index.html')).toBe(true);
     expect(isMapPath('/factorio-blueprint-studio/')).toBe(false);
-    expect(isMapRoute('/factorio-blueprint-studio/map/', '')).toBe(true);
     expect(mainPageHref({ pathname: '/factorio-blueprint-studio/map/', search: '?map=42', hash: '' }))
       .toBe('/factorio-blueprint-studio/');
     expect(mainPageHref({ pathname: '/factorio-blueprint-studio/uk/map/', search: '?r=abc&map=42', hash: '#v1' }))
       .toBe('/factorio-blueprint-studio/uk/?r=abc#v1');
+  });
+
+  it('chooses the page by the query first and then by the path', () => {
+    const base = '/factorio-blueprint-studio/';
+    expect([pageOf(base, ''), pageOf(base, '?r=abc'), pageOf(`${base}mining/`, '')]).toEqual(['app', 'app', 'app']);
+    expect([pageOf(base, '?map='), pageOf(`${base}map/`, ''), pageOf(`${base}uk/map/`, ''), pageOf(`${base}analysis/`, '?map=7')]).toEqual(['map', 'map', 'map', 'map']);
+    expect([pageOf(base, '?r=abc&analysis='), pageOf(`${base}analysis/`, ''), pageOf(`${base}uk/analysis/index.html`, '')]).toEqual(['analysis', 'analysis', 'analysis']);
   });
 });

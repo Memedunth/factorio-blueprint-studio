@@ -64,7 +64,9 @@ function candidateRoots(): string[] {
     path.join(home, '.steam/steam/steamapps/common/Factorio'),
     path.join(home, '.local/share/Steam/steamapps/common/Factorio'),
     path.join(home, 'factorio'),
-    '/opt/factorio'
+    '/opt/factorio',
+    // The free server that `npm run verify:get-server` downloads.
+    path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '.server', 'factorio')
   ];
 }
 
@@ -81,7 +83,8 @@ export function locateFactorio(env: NodeJS.ProcessEnv = process.env): FactorioIn
   if (!executable) {
     throw new FactorioNotFoundError(explicit
       ? `FACTORIO_PATH points to "${explicit}", but there is no game binary there`
-      : 'Factorio not found. Set FACTORIO_PATH: path to factorio.exe or to the game installation folder');
+      : 'Factorio not found. Set FACTORIO_PATH: path to factorio.exe or to the game installation folder. On Linux '
+        + '`npm run verify:get-server` downloads the free headless server, which is enough');
   }
   // bin/x64/factorio -> installation root -> data
   const dataDir = path.resolve(path.dirname(executable), '..', '..', 'data');
@@ -145,6 +148,18 @@ export function prepareWorkDir(
   };
 }
 
+const serverBuilds = new Map<string, boolean>();
+
+/** The free headless server from factorio.com runs the same scenarios as the full game: `--version` says `(build …, headless)`. */
+function isServerBuild(executable: string): boolean {
+  let server = serverBuilds.get(executable);
+  if (server === undefined) {
+    server = process.platform === 'linux' && /^Version:.*\bheadless\b/m.test(execFileSync(executable, ['--version'], { encoding: 'utf8' }));
+    serverBuilds.set(executable, server);
+  }
+  return server;
+}
+
 export interface RunOutcome {
   exitCode: number | null;
   timedOut: boolean;
@@ -164,7 +179,8 @@ export function runTestScenario(
     '--mod-directory', path.join(files.workDir, 'mods'),
     '--test-scenario', SCENARIO_NAME,
     '--test-ticks', String(maxTicks),
-    '--disable-audio',
+    // The free server build has no sound and ends with an error at the option.
+    ...(isServerBuild(install.executable) ? [] : ['--disable-audio']),
     '--no-log-rotation'
   ];
   return new Promise((resolve, reject) => {

@@ -1,9 +1,11 @@
 import type { DatasetCatalog } from '@fbs/data';
 import { exportSitePieces, readSiteBlueprints, siteCell, snapSiteCorner } from '@fbs/engine';
 import type { BaseAnchor, BaseAnswer, BaseInput, SiteBlueprint, SiteLayout, SiteProblem, SiteReport } from '@fbs/engine';
+import { cameraKey, zoomStep } from '@fbs/renderer';
 import type { SiteMapLabel, SiteMapLayer, SiteMapOutline, SiteMapRenderer } from '@fbs/renderer';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { KeyboardEvent } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
+import { baseGameData } from '../catalog/gameData';
 import { loadGameCatalog } from '../catalog/gameDataId';
 import { Fold } from '../components/Fold';
 import { Icon } from '../components/Icon';
@@ -12,34 +14,49 @@ import { SiteHeader } from '../components/SiteHeader';
 import { useClipboard } from '../components/useClipboard';
 import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/I18nProvider';
+import { useLabelText } from '../i18n/useLabelText';
 import { applyPageMeta } from '../seo/pageEntry';
 import { createBaseWorker, plannedFor, useSiteReadings } from './baseReader';
 import type { BaseState, ReadPart } from './baseReader';
 import { BaseSummary, InputList, placeLine, useAmounts } from './BaseSummary';
+import { createFieldWorker } from './fieldBuilder';
+import type { OreOptions } from './fieldBuilder';
+import { FieldNotes, homeOf, isHome } from './FieldNotes';
 import { MapCanvas } from './MapCanvas';
 import { MapClient, mapWorkerCount } from './mapClient';
+import { resourceIdOf } from './mapProtocol';
 import type { MapInfo, MapPatch } from './mapProtocol';
 import { mainPageHref, mapSearch, parseMapRoute } from './mapRoute';
 import type { MapIdentity } from './mapRoute';
-import { defaultMapSettings } from './mapSettings';
+import { defaultMapSettings, isSameLand } from './mapSettings';
 import type { MapSettings } from './mapSettings';
 import { MapSettingsForm } from './MapSettingsForm';
+import { beltsFor, OreForm, oreOptionsFor } from './OreForm';
 import { PasteBlueprint } from './PasteBlueprint';
+import { changeSite, dropSiteStep, historyKey, isTextField, openSite, redoSite, undoSite } from './siteHistory';
+import type { SiteHistory } from './siteHistory';
 import { freeCorner, SiteChecks, SiteLayouts, snapGrid, snapModes } from './siteLayouts';
 import type { SnapMode } from './siteLayouts';
 import { SiteNeedsPanel } from './SiteNeedsPanel';
+import { mineHref, siteBeltTier, siteGameId } from './siteOffers';
 import { IndexedDbSiteStore } from './siteStore';
-import type { PieceInput, SavedPiece, SavedSite, SiteStore } from './siteStore';
+import type { IncomingBlueprint, PieceInput, PieceOre, SavedPiece, SavedSite, SiteStore } from './siteStore';
+import { canBuildFields, useFieldBlocks } from './useFieldBlocks';
 import { useMapNames } from './useMapNames';
 
 const baseId = 'base';
 /** Radius within which the page names deposits. */
 const patchRadius = 500;
+/** The camera of a map without blocks: the start with its first deposits. */
+const startView = { x: 0, y: 0, scale: 1.5 };
+/** Arrow presses with a longer pause between them are separate steps of the history. */
+const runPauseMs = 1000;
 const defaultStore = typeof indexedDB === 'undefined' ? undefined : new IndexedDbSiteStore();
 const createMapWorker = () => new Worker(new URL('./map.worker.ts', import.meta.url), { type: 'module' });
 
 /** The blueprint being placed: from the generator, together with its inputs. */
 type PickedBlueprint = SiteBlueprint & Pick<SavedPiece, 'inputs' | 'answers'>;
+interface PassedBlueprint { readonly blueprint: IncomingBlueprint; readonly isPlaced: boolean }
 type Search = { status: 'searching' } | { status: 'none' } | { status: 'found'; anchor: BaseAnchor };
 const problemKeys: Readonly<Record<SiteProblem, MessageKey>> = {
   'on-water': 'map.problem.water', 'on-cliff': 'map.problem.cliff', occupied: 'map.problem.occupied', 'needs-water': 'map.problem.pump'
@@ -49,6 +66,8 @@ const problemKeys: Readonly<Record<SiteProblem, MessageKey>> = {
 const isUnsure = ({ matched, total, alternatives }: BaseAnchor) => matched < total || Boolean(alternatives);
 
 const newSite = (settings: MapSettings): SavedSite => ({ schema: 1, settings, pieces: [] });
+/** On a phone the map can be off screen above the lists, and with it the button that builds on the chosen deposit. */
+const showMap = () => document.querySelector('.map-stage')?.scrollIntoView?.({ block: 'nearest' });
 const freeId = (pieces: readonly SavedPiece[]) => {
   let n = pieces.length + 1;
   while (pieces.some(({ id }) => id === `piece-${n}`)) n++;
@@ -56,14 +75,15 @@ const freeId = (pieces: readonly SavedPiece[]) => {
 };
 
 /** The "Map" page: map by seed, the player's base and the blocks they place themselves. A separate lazy chunk. */
-export default function MapPage({ store = defaultStore, createWorker = createMapWorker, createReader = createBaseWorker }: {
+export default function MapPage({ store = defaultStore, createWorker = createMapWorker, createReader = createBaseWorker, createBuilder = createFieldWorker }: {
   store?: SiteStore;
   createWorker?: () => Worker;
   createReader?: () => Worker;
+  createBuilder?: () => Worker;
 }) {
   const { t, locale } = useI18n();
   const [catalog, setCatalog] = useState<DatasetCatalog>();
-  const [site, setSite] = useState<SavedSite>();
+  const [history, setHistory] = useState<SiteHistory>();
   /** No map has been chosen yet: it is neither in the address nor in storage. */
   const [isFirst, setFirst] = useState(false);
   const [failure, setFailure] = useState<string>();
@@ -85,8 +105,8 @@ export default function MapPage({ store = defaultStore, createWorker = createMap
         if (live) setStorageFailed(true);
       }
       if (!live) return;
-      setFirst(!route && !saved);
-      setSite(saved ?? newSite({ ...defaultMapSettings, ...route }));
+      setFirst(saved ? saved.isSample === true : !route);
+      setHistory(openSite(saved ?? newSite({ ...defaultMapSettings, ...route })));
     })();
     return () => {
       live = false;
@@ -96,9 +116,9 @@ export default function MapPage({ store = defaultStore, createWorker = createMap
   return (
     <main className="is-map">
       <SiteHeader page="map" />
-      {catalog && site
-        ? <MapWorkspace catalog={catalog} site={site} isFirst={isFirst} onSite={setSite} store={store} createWorker={createWorker} createReader={createReader}
-          storageFailed={storageFailed} onStorageFailed={() => setStorageFailed(true)} />
+      {catalog && history
+        ? <MapWorkspace catalog={catalog} history={history} isFirst={isFirst} onChosen={() => setFirst(false)} onHistory={setHistory} store={store} createWorker={createWorker} createReader={createReader}
+          createBuilder={createBuilder} storageFailed={storageFailed} onStorageFailed={() => setStorageFailed(true)} />
         : <p className={failure ? 'page-loading error-text' : 'page-loading'} role={failure ? 'alert' : 'status'}>
           {failure ? t('game.loadFailed', { message: failure }) : t('map.loading')}
         </p>}
@@ -106,18 +126,22 @@ export default function MapPage({ store = defaultStore, createWorker = createMap
   );
 }
 
-function MapWorkspace({ catalog, site, isFirst, onSite, store, createWorker, createReader, storageFailed, onStorageFailed }: {
+function MapWorkspace({ catalog, history, isFirst, onChosen, onHistory, store, createWorker, createReader, createBuilder, storageFailed, onStorageFailed }: {
   catalog: DatasetCatalog;
-  site: SavedSite;
+  history: SiteHistory;
   isFirst: boolean;
-  onSite: (update: (site: SavedSite | undefined) => SavedSite | undefined) => void;
+  /** The player has named a seed. */
+  onChosen: () => void;
+  onHistory: (update: (history: SiteHistory | undefined) => SiteHistory | undefined) => void;
   store: SiteStore | undefined;
   createWorker: () => Worker;
   createReader: () => Worker;
+  createBuilder: () => Worker;
   storageFailed: boolean;
   onStorageFailed: () => void;
 }) {
   const { t, number, locale } = useI18n();
+  const labelOf = useLabelText();
   const { resourceName, compact } = useMapNames();
   const view = useRef<SiteMapRenderer | null>(null);
   const [client, setClient] = useState<MapClient | null>(null);
@@ -143,8 +167,19 @@ function MapWorkspace({ catalog, site, isFirst, onSite, store, createWorker, cre
   const [saved, setSaved] = useState<readonly MapIdentity[]>([]);
   const layouts = useMemo(() => new SiteLayouts(catalog), [catalog]);
   const checks = useRef(new SiteChecks());
+  const { site } = history;
   const { settings, base, pieces } = site;
-  const update = useCallback((change: (site: SavedSite) => SavedSite) => onSite((current) => current && change(current)), [onSite]);
+  /** Changes with the same `group` in a row are one step of undo. */
+  const update = useCallback((change: (site: SavedSite) => SavedSite, group?: string) =>
+    onHistory((current) => current && changeSite(current, change(current.site), group)), [onHistory]);
+  const steps = useRef(0);
+  const run = useRef({ name: '', at: 0, count: 0 });
+  /** The group of repeated small moves: an arrow held down, a number being typed. */
+  const runOf = (name: string, at: number) => {
+    const isSame = run.current.name === name && at - run.current.at < runPauseMs;
+    run.current = { name, at, count: run.current.count + (isSame ? 0 : 1) };
+    return `${name}:${run.current.count}`;
+  };
 
   // Map Workers live while the page is open; a new map arrives to the same ones.
   useEffect(() => {
@@ -188,46 +223,90 @@ function MapWorkspace({ catalog, site, isFirst, onSite, store, createWorker, cre
     if (!view.current || opened.current === settings) return;
     const isOther = opened.current?.seed !== settings.seed || opened.current.planet !== settings.planet;
     opened.current = settings;
-    if (isOther) view.current.setCamera(site.camera ?? { x: 0, y: 0, scale: 1.5 });
+    if (isOther) view.current.setCamera(site.camera ?? startView);
   }, [settings, site.camera]);
 
-  const saveTimer = useRef(0);
+  const saveTimer = useRef<number>();
   const latestSite = useRef(site);
   latestSite.current = site;
+  const isSample = useRef(isFirst);
+  isSample.current = isFirst;
+  /** The storage has blocks on this map. */
+  const wasKept = useRef(Boolean(site.base) || site.pieces.length > 0);
   const camera = useRef(site.camera);
-  const save = useCallback(() => {
-    if (!store) return;
+  /** The blueprint another page passed. State, like the map: it becomes placed in the same render in which the block is on the map. */
+  const [passed, setPassed] = useState<PassedBlueprint>();
+  const latestPassed = useRef(passed);
+  latestPassed.current = passed;
+  /** The passed blueprint that this page has already saved on the map. */
+  const settled = useRef<IncomingBlueprint>();
+  const saveNow = useCallback(() => {
     window.clearTimeout(saveTimer.current);
-    saveTimer.current = window.setTimeout(() => {
-      const record = { ...latestSite.current, ...(camera.current && { camera: camera.current }) };
-      store.save(record).then(() => store.list()).then(setSaved, onStorageFailed);
-    }, 600);
+    saveTimer.current = undefined;
+    const { isSample: _, ...current } = latestSite.current;
+    const arrived = latestPassed.current;
+    const placed = arrived?.isPlaced && arrived.blueprint !== settled.current ? arrived.blueprint : undefined;
+    const hasBlocks = Boolean(current.base) || current.pieces.length > 0;
+    // The map of a seed nobody named is worth keeping only with blocks on it, and without them once they are removed.
+    if (!store || (isSample.current && !hasBlocks && !wasKept.current && !placed)) return;
+    wasKept.current = hasBlocks;
+    if (placed) settled.current = placed;
+    store.save({ ...current, ...(camera.current && { camera: camera.current }), ...(isSample.current && { isSample: true }) }, placed)
+      .then(() => store.list()).then(setSaved, onStorageFailed);
   }, [store, onStorageFailed]);
-  useEffect(save, [save, site]);
+  const save = useCallback(() => {
+    window.clearTimeout(saveTimer.current);
+    saveTimer.current = window.setTimeout(saveNow, 600);
+  }, [saveNow]);
+  useEffect(save, [save, site, passed]);
+  // The last move must not be lost with a quick "Back"; a phone may close a hidden page without `pagehide`.
+  useEffect(() => {
+    const flush = () => {
+      if (saveTimer.current !== undefined) saveNow();
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') flush();
+    };
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('pagehide', flush);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [saveNow]);
 
   /** `isSaved` — a map from the list: its settings are in storage, not in the form. */
   const openMap = (next: MapSettings, isSaved = false) => {
     setMapOpen(false);
     setSelected(null);
+    chooseField(undefined);
     setSearch(undefined);
     camera.current = undefined;
     const isSame = next.seed === settings.seed && next.planet === settings.planet && next.game === settings.game;
+    onChosen();
     if (isSame) {
       update((current) => ({ ...current, settings: next }));
+      save();
       return;
     }
-    // Another map has its own base and blocks.
+    // Another map has its own base and blocks. Those on the map the site showed first were meant for the player's own; only
+    // fields stand on the ore and wells of that very map and stay there.
+    const { base: ownBase, pieces: own } = latestSite.current;
+    const isField = ({ wells, ore }: SavedPiece) => Boolean(wells ?? ore);
+    const moved = isFirst ? { ...(ownBase && { base: { ...ownBase, locked: false } }), pieces: own.filter((piece) => !isField(piece)) } : undefined;
     void Promise.resolve(store?.load(next)).catch(() => undefined).then((known) => {
-      onSite(() => known ? { ...known, ...(!isSaved && { settings: next }) } : newSite(next));
+      onHistory(() => openSite(known ? { ...known, ...(!isSaved && { settings: next }) } : { ...newSite(next), ...moved }));
+      if (moved && !known) void store?.save({ ...newSite(settings), pieces: own.filter(isField) }).catch(() => undefined);
     });
   };
 
   const baseLayout = base && layouts.of(base).layout;
   const placed = useMemo(() => pieces.map((piece) => ({ ...piece, ...layouts.of(piece) })), [pieces, layouts]);
   const placedBase = useMemo(() => base && { ...base, ...layouts.of(base) }, [base, layouts]);
-  const readParts = useMemo((): ReadPart[] => [...placedBase ? [placedBase] : [], ...placed].map(({ id, blueprint, layout, x, y, answers, inputs, turns, label }) => {
+  const readParts = useMemo((): ReadPart[] => [...placedBase ? [placedBase] : [], ...placed].map(({ id, blueprint, layout, x, y, answers, inputs, turns, label, wells, ore }) => {
     const own = turns ? pieces.find((piece) => piece.id === id) : undefined;
-    return { id, blueprint, layout, x, y, answers, planned: plannedFor(inputs, () => own ? layouts.of({ id, label, blueprint: own.blueprint, turns: 0 }).layout : layout) };
+    const mining = (wells ?? ore)?.mining;
+    return { id, blueprint, layout, x, y, answers, planned: plannedFor(inputs, () => own ? layouts.of({ id, label, blueprint: own.blueprint, turns: 0 }).layout : layout), ...(mining && { mining }) };
   }), [placedBase, placed, pieces, layouts]);
   const readings = useSiteReadings({ catalog, client, map: settings, parts: readParts, createWorker: createReader });
   const reading: BaseState = (base && readings.get(baseId)) ?? { status: 'none' };
@@ -250,14 +329,27 @@ function MapWorkspace({ catalog, site, isFirst, onSite, store, createWorker, cre
     return { ...current, pieces: current.pieces.map((piece) => piece.id === part ? answered(piece) : piece) };
   });
 
-  const findBase = (piece: SavedPiece) => {
-    if (!client) return;
-    setSearch({ status: 'searching' });
+  /** `group` — the step of pasting the base: finding its place belongs to it. */
+  const findBase = (piece: SavedPiece, group?: string) => {
     const { bodies, parity, grid, spatial: { width, height } } = layouts.of(piece).layout;
+    // Nothing of it stands on ore, wells or water: without this the whole map would be calculated to find no place.
+    if (!bodies.some(({ mining, intake }) => mining || intake)) {
+      setSearch({ status: 'none' });
+      setPositionOpen(true);
+      return;
+    }
+    if (!client) return;
+    const searching: Search = { status: 'searching' };
+    setSearch(searching);
     const part = { bodies, spatial: { width, height }, ...(parity && { parity }), ...(grid && { grid }) };
     void (async () => {
       let anchor = await client.anchor(part, 2);
       if (!anchor || anchor.matched < anchor.total * 0.6) anchor = await client.anchor(part, 4) ?? anchor;
+      // Meanwhile the base was removed or the paste undone: the place is not for the base of now, which may have its own search.
+      if (latestSite.current.base?.blueprint !== piece.blueprint) {
+        setSearch((current) => current === searching ? undefined : current);
+        return;
+      }
       setPositionOpen(!anchor || isUnsure(anchor));
       if (!anchor) {
         setSearch({ status: 'none' });
@@ -265,7 +357,7 @@ function MapWorkspace({ catalog, site, isFirst, onSite, store, createWorker, cre
       }
       const { x, y } = anchor;
       setSearch({ status: 'found', anchor });
-      update((current) => current.base ? { ...current, base: { ...current.base, x, y, locked: true } } : current);
+      update((current) => current.base ? { ...current, base: { ...current.base, x, y, locked: true } } : current, group);
       view.current?.focus({ x0: x, y0: y, x1: x + width, y1: y + height });
     })().catch(() => setSearch(undefined));
   };
@@ -280,8 +372,9 @@ function MapWorkspace({ catalog, site, isFirst, onSite, store, createWorker, cre
     setRefused(undefined);
     setPicked(null);
     const placed = { ...piece, ...snapSiteCorner(-layout.spatial.width / 2, -layout.spatial.height / 2, layout) };
-    update((current) => ({ ...current, base: { ...placed, locked: false } }));
-    findBase(placed);
+    const group = `paste:${++steps.current}`;
+    update((current) => ({ ...current, base: { ...placed, locked: false } }), group);
+    findBase(placed, group);
   };
 
   const addPiece = useCallback(async ({ label, blueprint, inputs, answers }: PickedBlueprint, turns = 0) => {
@@ -305,23 +398,72 @@ function MapWorkspace({ catalog, site, isFirst, onSite, store, createWorker, cre
   }, [client, layouts, t, update]);
 
   // A blueprint passed from the generator by the "Put on map" button.
+  const isPassedRead = useRef(false);
   useEffect(() => {
-    if (!client) return;
-    void store?.takeBlueprint().then((incoming) => {
+    if (!client || !store || isPassedRead.current) return;
+    isPassedRead.current = true;
+    void store.passedBlueprint().then(async (incoming) => {
       if (!incoming) return;
-      const pages = readSiteBlueprints(incoming.text);
-      const inputs: ReadonlyArray<readonly PieceInput[]> = incoming.inputs?.length === pages.length ? incoming.inputs : [];
-      const found = pages.map((page, i): PickedBlueprint => ({ ...page, ...(inputs[i] && { inputs: inputs[i] }) }));
-      void addPiece({ ...found[0]!, label: incoming.label || found[0]!.label });
-      if (found.length > 1) {
-        setOffered(found);
-        setAddOpen(true);
+      setPassed({ blueprint: incoming, isPlaced: false });
+      try {
+        const pages = readSiteBlueprints(incoming.text);
+        const inputs: ReadonlyArray<readonly PieceInput[]> = incoming.inputs?.length === pages.length ? incoming.inputs : [];
+        const found = pages.map((page, i): PickedBlueprint => ({ ...page, ...(inputs[i] && { inputs: inputs[i] }) }));
+        if (found.length > 1) {
+          setOffered(found);
+          setAddOpen(true);
+        }
+        await addPiece({ ...found[0]!, label: incoming.label || found[0]!.label });
+      } finally {
+        // Also one that could not be placed: it would fail again on every visit.
+        setPassed({ blueprint: incoming, isPlaced: true });
       }
     }).catch(() => undefined);
-    // A second read finds nothing.
-  }, [store, client, addPiece]);
+  }, [store, client, addPiece, t]);
 
-  const movePiece = (id: string, x: number, y: number, isFree = false) => update((current) => {
+  const fieldBlocks = useFieldBlocks({ client, info, layouts, latestSite, catalog, createWorker: createBuilder, onBuilt: (piece, replaced) => {
+    const { pieces: placedNow } = latestSite.current;
+    // Removed while it was being built again.
+    if (replaced && !placedNow.some((known) => known.id === replaced)) return;
+    const id = replaced ?? freeId(placedNow);
+    update((current) => ({ ...current, pieces: id === replaced ? current.pieces.map((known) => known.id === id ? { ...piece, id } : known) : [...current.pieces, { ...piece, id }] }));
+    setSelected(id);
+  } });
+  const { field, progress, chooseField, pickField } = fieldBlocks;
+  const allLayouts = useMemo(() => [...placedBase ? [placedBase] : [], ...placed].map(({ layout }) => layout), [placedBase, placed]);
+  /** What the player chose for fields of drills; the rest is what their map already has. */
+  const [oreChoice, setOreChoice] = useState<Partial<OreOptions>>({});
+  const oreOptions = useCallback((resourceId: string) => oreOptionsFor(catalog, {
+    gameId: siteGameId(settings.planet, allLayouts, catalog), planet: settings.planet, resourceId, beltTier: siteBeltTier({ catalog }, allLayouts)
+  }, oreChoice), [catalog, settings.planet, allLayouts, oreChoice]);
+  /** The chosen patch of solid ore with what a field on it would be built with. */
+  const chosenOre = useMemo(() => {
+    const resource = field && !field.wells ? info?.resources[field.resource] : undefined;
+    const resourceId = resource && resourceIdOf(resource);
+    const options = resourceId && oreOptions(resourceId);
+    return field && resource && resourceId && options ? { field, resource, resourceId, options } : undefined;
+  }, [field, info, oreOptions]);
+  /** `ratePerSecond` — what is missing: then a part of a large patch can be enough. */
+  const buildField = (patch: MapPatch, ratePerSecond?: number) => {
+    // A field with pumpjacks already in place shows them instead of building others. Ore may have room for a second block.
+    const known = pieces.find((piece) => piece.wells?.field.x === patch.x && piece.wells.field.y === patch.y && isHome(piece)
+      && info && isSameLand(piece.wells.settings, settings, info));
+    chooseField(known ? undefined : patch);
+    setSelected(known?.id ?? null);
+    const options = info && oreOptions(resourceIdOf(info.resources[patch.resource]!));
+    const maxBelts = options && (options.maxBelts ?? (ratePerSecond && beltsFor(catalog, options, ratePerSecond)));
+    if (!known && options) fieldBlocks.build(patch, { ...options, ...(maxBelts && { maxBelts }) });
+    const { x, y, width, height } = patch;
+    view.current?.focus({ x0: x - width / 2 - 10, y0: y - height / 2 - 10, x1: x + width / 2 + 10, y1: y + height / 2 + 10 });
+    showMap();
+  };
+  const rebuildOre = ({ id, ore }: SavedPiece, options: OreOptions) => {
+    const resource = info?.resources.findIndex((entry) => resourceIdOf(entry) === ore?.resourceId) ?? -1;
+    if (ore && resource >= 0) fieldBlocks.build({ resource, tile: ore.tile, ...ore.tile }, options, id);
+  };
+  const isBuildable = canBuildFields(catalog, settings.planet);
+
+  const movePiece = (id: string, x: number, y: number, { isFree = false, group }: { isFree?: boolean; group?: string } = {}) => update((current) => {
     if (id === baseId) {
       if (!current.base) return current;
       return { ...current, base: { ...current.base, ...snapSiteCorner(x, y, layouts.of(current.base).layout) } };
@@ -332,7 +474,10 @@ function MapWorkspace({ catalog, site, isFirst, onSite, store, createWorker, cre
       const at = snapSiteCorner(x, y, layout, isFree ? undefined : snapGrid(snap, layout));
       return at.x === piece.x && at.y === piece.y ? piece : { ...piece, ...at };
     }) };
-  });
+  }, group);
+
+  const returnHome = (id: string) => update((current) => ({ ...current, pieces: current.pieces.map((piece) =>
+    piece.id === id ? { ...piece, ...homeOf(piece) } : piece) }));
 
   const turnPiece = (id: string) => update((current) => ({ ...current, pieces: current.pieces.map((piece) => {
     if (piece.id !== id) return piece;
@@ -347,6 +492,23 @@ function MapWorkspace({ catalog, site, isFirst, onSite, store, createWorker, cre
     setSelected(null);
     update((current) => ({ ...current, pieces: current.pieces.filter((piece) => piece.id !== id) }));
   };
+
+  const step = useCallback((isRedo: boolean) => {
+    // The clicked building is counted from the corner of a base that may be gone now.
+    setPicked(null);
+    onHistory((current) => current && (isRedo ? redoSite : undoSite)(current));
+  }, [onHistory]);
+  // On the whole page: a removed block takes its buttons away, and the focus with them.
+  useEffect(() => {
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      const key = historyKey(event);
+      if (!key || event.defaultPrevented || isTextField(event.target)) return;
+      event.preventDefault();
+      step(key === 'redo');
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [step]);
 
   const reports = useMemo(() => client
     ? checks.current.run(placed, base && baseLayout && { layout: baseLayout, x: base.x, y: base.y }, client.bitsAt, tiles)
@@ -376,31 +538,64 @@ function MapWorkspace({ catalog, site, isFirst, onSite, store, createWorker, cre
         .map(({ tx, ty }) => ({ x: x + tx, y: y + ty, width: 1, height: 1, kind: 'question' as const }));
     });
     const { box } = pickedPlace ?? {};
-    return [...asked, ...base && box ? [{ ...box, x: base.x + box.x, y: base.y + box.y, kind: 'selected' as const }] : []];
-  }, [base, pieces, readings, pickedPlace]);
+    const chosen = field && { x: Math.round(field.x - field.width / 2), y: Math.round(field.y - field.height / 2), width: field.width, height: field.height, kind: 'selected' as const };
+    return [...asked, ...chosen ? [chosen] : [], ...base && box ? [{ ...box, x: base.x + box.x, y: base.y + box.y, kind: 'selected' as const }] : []];
+  }, [base, pieces, readings, pickedPlace, field]);
 
   const blockedPieces = placed.filter(({ id }) => reports.get(id)?.blocked.length).length;
   const exportPieces = () => exportSitePieces(placed, t('map.exportLabel', { seed: settings.seed }), catalog);
 
+  /** The base and all blocks; without them the start. */
+  const showAll = () => {
+    if (!layers.length) {
+      view.current?.setCamera(startView);
+      return;
+    }
+    view.current?.focus({
+      x0: Math.min(...layers.map(({ x }) => x)), y0: Math.min(...layers.map(({ y }) => y)),
+      x1: Math.max(...layers.map(({ x, blueprint }) => x + blueprint.width)), y1: Math.max(...layers.map(({ y, blueprint }) => y + blueprint.height))
+    });
+  };
+
   const onKeyDown = (event: KeyboardEvent) => {
     // Arrows in the "Grid" field switch it, not the block.
-    if (!active || event.target instanceof HTMLSelectElement) return;
-    const { x, y, width, height } = { ...active, ...(grid ?? { width: 1, height: 1 }), x: active.x, y: active.y };
-    // With a grid an arrow moves to the next cell, without one by a tile; rails move by two.
-    const [stepX, stepY] = [width, height].map((size) => active.layout.parity && size === 1 ? 2 : size) as [number, number];
-    const moves: Record<string, () => void> = {
-      ArrowLeft: () => movePiece(active.id, x - stepX, y), ArrowRight: () => movePiece(active.id, x + stepX, y),
-      ArrowUp: () => movePiece(active.id, x, y - stepY), ArrowDown: () => movePiece(active.id, x, y + stepY),
-      KeyR: () => turnPiece(active.id), Delete: () => removePiece(active.id), Escape: () => setSelected(null)
-    };
-    const move = moves[event.code];
-    if (!move || event.ctrlKey || event.metaKey) return;
+    if (event.target instanceof HTMLSelectElement || event.ctrlKey || event.metaKey || event.altKey) return;
+    const act = (active && pieceKey(active, event)) ?? viewKey(event);
+    if (!act) return;
     event.preventDefault();
-    move();
+    act();
+  };
+
+  const pieceKey = (piece: NonNullable<typeof active>, { code, timeStamp }: KeyboardEvent): (() => void) | undefined => {
+    const { id, x, y, layout } = piece;
+    // With a grid an arrow moves to the next cell, without one by a tile; rails move by two.
+    const [stepX, stepY] = [grid?.width ?? 1, grid?.height ?? 1].map((size) => layout.parity && size === 1 ? 2 : size) as [number, number];
+    const move = (dx: number, dy: number) => () => movePiece(id, x + dx * stepX, y + dy * stepY, { group: runOf(`keys:${id}`, timeStamp) });
+    const keys: Record<string, () => void> = {
+      ArrowLeft: move(-1, 0), ArrowRight: move(1, 0), ArrowUp: move(0, -1), ArrowDown: move(0, 1),
+      KeyR: () => turnPiece(id), Delete: () => removePiece(id), Escape: () => setSelected(null)
+    };
+    return keys[code];
+  };
+
+  const viewKey = (event: KeyboardEvent): (() => void) | undefined => {
+    const key = cameraKey(event);
+    if (!key) return undefined;
+    if (key === 'fit') return showAll;
+    return 'zoom' in key ? () => view.current?.zoomBy(key.zoom) : () => view.current?.panBy(...key.pan);
   };
 
   const nearest = info?.resources.map((resource, index) => ({ resource, found: patches.filter((patch) => patch.resource === index) })).filter(({ found }) => found.length) ?? [];
   const isTerrainKnown = settings.planet === 'nauvis';
+
+  /** The same ore in the generator, where a patch always has the right shape. */
+  const idealHref = () => {
+    const resourceId = chosenOre?.resourceId ?? active?.ore?.resourceId;
+    const itemId = resourceId && catalog.getResource(resourceId)?.results[0]?.itemId;
+    if (!itemId) return undefined;
+    const isBase = siteGameId(settings.planet, allLayouts, catalog) === 'base';
+    return mineHref(window.location, isBase ? baseGameData : { id: 'space-age', catalog }, settings.planet, itemId, 0, (chosenOre?.options ?? active?.ore?.options)?.beltTier);
+  };
 
   const isAddOpen = addOpen ?? !placed.length;
   const isAnotherSaved = !saved.some(({ game, planet, seed }) => game === settings.game && planet === settings.planet && seed === settings.seed);
@@ -440,7 +635,7 @@ function MapWorkspace({ catalog, site, isFirst, onSite, store, createWorker, cre
               setPicked({ x: tx, y: ty });
               view.current?.setCamera({ x: base.x + tx, y: base.y + ty, scale: 16 });
             }}>
-              <p><strong>{base.label}</strong><br /><span className="small muted">{t('map.baseFacts', {
+              <p><strong>{labelOf(base.label)}</strong><br /><span className="small muted">{t('map.baseFacts', {
                 width: number(baseLayout.spatial.width), height: number(baseLayout.spatial.height), count: number(base.blueprint.entities?.length ?? 0)
               })}</span></p>
               {baseLayout.unknown.size > 0 && <p className="small warning-text">{t('map.unknown', {
@@ -453,7 +648,7 @@ function MapWorkspace({ catalog, site, isFirst, onSite, store, createWorker, cre
               </p>}
             </BaseSummary>
             <Fold name={t('map.position')} value={`${base.x}, ${base.y}`} open={isPositionOpen} onToggle={setPositionOpen}>
-              <PlaceFields x={base.x} y={base.y} onChange={(x, y) => movePiece(baseId, x, y)} />
+              <PlaceFields x={base.x} y={base.y} onChange={(x, y) => movePiece(baseId, x, y, { group: runOf('fields:base', performance.now()) })} />
               <label className="check-option"><input type="checkbox" checked={base.locked} onChange={(event) => {
                 const locked = event.currentTarget.checked;
                 update((current) => current.base ? { ...current, base: { ...current.base, locked } } : current);
@@ -483,31 +678,50 @@ function MapWorkspace({ catalog, site, isFirst, onSite, store, createWorker, cre
                 const { width, height } = piece.layout.spatial;
                 return (
                   <li key={piece.id}>
-                    <button type="button" className="block" aria-pressed={piece.id === selected} title={piece.label} onClick={() => {
+                    <button type="button" className="block" aria-pressed={piece.id === selected} title={labelOf(piece.label)} onClick={() => {
+                      chooseField(undefined);
                       setSelected(piece.id);
                       view.current?.focus({ x0: piece.x - 20, y0: piece.y - 20, x1: piece.x + width + 20, y1: piece.y + height + 20 });
                     }}>
-                      <span>{piece.label}</span><small className={report?.blocked.length ? 'error-text' : 'success-text'}>{t(report?.blocked.length ? 'map.blocked' : 'map.fits')}</small>
+                      <span>{labelOf(piece.label)}</span><small className={report?.blocked.length ? 'error-text' : 'success-text'}>{t(report?.blocked.length ? 'map.blocked' : 'map.fits')}</small>
                     </button>
                   </li>
                 );
               })}
             </ul>
           )}
-          {active && <ActivePiece piece={active} layout={active.layout} report={reports.get(active.id)} onMove={(x, y) => movePiece(active.id, x, y, true)}
+          {passed && !passed.isPlaced && <p className="small muted" role="status">{t('map.placing', { label: labelOf(passed.blueprint.label) })}</p>}
+          {active && <ActivePiece piece={active} layout={active.layout} report={reports.get(active.id)} onMove={(x, y) => movePiece(active.id, x, y, { isFree: true, group: runOf(`fields:${active.id}`, performance.now()) })}
             state={readings.get(active.id)} catalog={catalog} onAnswer={(ids, answer) => answerInputs(active.id, ids, answer)}
-            onShow={({ tx, ty }) => view.current?.setCamera({ x: active.x + tx, y: active.y + ty, scale: 16 })} />}
+            onShow={({ tx, ty }) => view.current?.setCamera({ x: active.x + tx, y: active.y + ty, scale: 16 })}>
+            <FieldNotes piece={active} settings={settings} info={info} catalog={catalog} onReturn={() => returnHome(active.id)} />
+            {active.ore && <OreSettings key={active.id} ore={active.ore} catalog={catalog} planet={settings.planet} isBuilding={progress.status === 'building'}
+              onBuild={(options) => {
+                setOreChoice(options);
+                rebuildOre(active, options);
+              }} />}
+          </ActivePiece>}
+          {chosenOre && !active && isBuildable && <ShownPanel of={chosenOre.field}>
+            <p><strong>{resourceName(chosenOre.resource.name)}</strong> <span className="small muted">{t('map.oreSize', {
+              amount: compact(chosenOre.field.amount), width: number(chosenOre.field.width), height: number(chosenOre.field.height)
+            })}</span></p>
+            <OreForm catalog={catalog} planet={settings.planet} resourceId={chosenOre.resourceId} value={chosenOre.options} onChange={setOreChoice} />
+            <div className="map-actions"><button type="button" className="secondary" disabled={progress.status === 'building'} onClick={() => buildField(chosenOre.field)}>
+              {t(progress.status === 'building' ? 'map.oreBuilding' : 'map.oreBuild')}</button></div>
+          </ShownPanel>}
           <Fold name={t('map.add')} open={isAddOpen} onToggle={(open) => {
             // The event also comes from the page itself (a block appeared, the row collapsed): only a change is the player's choice.
             if (open !== isAddOpen) setAddOpen(open);
           }}>
             <p className="small muted">{t('map.piecesHint')} <a href={mainPageHref(window.location)}>{t('map.openGenerator')}</a></p>
+            {isBuildable && patches.length > 0 && <p className="small muted">{t('map.fieldsHint')}</p>}
             <PasteBlueprint label={t('map.piecePaste')} action={t('map.pieceAdd')} offered={offered} onPick={(blueprint: PickedBlueprint) => void addPiece(blueprint)} />
           </Fold>
           {refused === 'piece' && <p className="error-text" role="alert">{t('map.platform')}</p>}
         </section>
 
         <SiteNeedsPanel catalog={catalog} planet={settings.planet} base={placedBase} pieces={placed} readings={readings} patches={found} info={info} client={client}
+          onBuild={isBuildable ? buildField : undefined}
           onShow={({ x, y }) => view.current?.setCamera({ x, y, scale: 6 })} />
 
         <section className="fields more" aria-labelledby="map-patches-heading">
@@ -519,11 +733,19 @@ function MapWorkspace({ catalog, site, isFirst, onSite, store, createWorker, cre
                   <span className="map-swatch" style={{ background: resource.color }} aria-hidden="true" />
                   <span>{resourceName(resource.name)}</span>
                   <span className="map-patch-links">
-                    {found.slice(0, 3).map(({ x, y, amount, wells }) => (
-                      <button key={`${x}:${y}`} type="button" className="link-button" title={`${x}, ${y}`} onClick={() => view.current?.setCamera({ x, y, scale: 6 })}>
-                        {wells ? t('map.wells', { count: wells }) : compact(amount)}
-                      </button>
-                    ))}
+                    {found.slice(0, 3).map((patch) => {
+                      const { x, y, amount, wells } = patch;
+                      return (
+                        <button key={`${x}:${y}`} type="button" className="link-button" title={`${x}, ${y}`} onClick={() => {
+                          view.current?.setCamera({ x, y, scale: 6 });
+                          setSelected(null);
+                          chooseField(patch);
+                          showMap();
+                        }}>
+                          {wells ? t('map.wells', { count: wells }) : compact(amount)}
+                        </button>
+                      );
+                    })}
                   </span>
                 </li>
               ))}
@@ -537,33 +759,53 @@ function MapWorkspace({ catalog, site, isFirst, onSite, store, createWorker, cre
           <MapCanvas catalog={catalog} terrain={client} layers={layers} marks={marks} labels={labels} outlines={outlines} grid={grid} view={view} events={{
             onSelect: (id, tile) => {
               setSelected(id === baseId ? null : id);
+              if (id === null) pickField(tile, patches);
+              else chooseField(undefined);
               const isOnBase = base && baseLayout && (id === null || id === baseId) && tile.x >= base.x && tile.y >= base.y
                 && tile.x < base.x + baseLayout.spatial.width && tile.y < base.y + baseLayout.spatial.height;
               setPicked(isOnBase ? { x: tile.x - base.x, y: tile.y - base.y } : null);
-            }, onDrag: movePiece, onHover: setHover,
+            }, onHover: setHover, onDrag: (id, x, y) => movePiece(id, x, y, { group: `drag:${steps.current}` }),
+            onDragEnd: (_, isCancelled) => {
+              const group = `drag:${steps.current++}`;
+              if (isCancelled) onHistory((current) => current && dropSiteStep(current, group));
+            },
             onCamera: (next) => {
               camera.current = next;
               save();
             }
           }} />
           <div className="map-top">
-            <div className="map-tools" role="toolbar" aria-label={t(active ? 'map.toolbar' : 'map.snap')}>
+            <div className="map-tools" role="toolbar" aria-label={t(active ? 'map.toolbar' : 'map.tools')}>
+              {/* First: several undos in a row must not move the button when the selected block goes. */}
+              <button type="button" className="icon-button" aria-label={t('map.undo')} title={t('map.undo')} disabled={!history.past.length} onClick={() => step(false)}><Icon name="undo" /></button>
+              <button type="button" className="icon-button" aria-label={t('map.redo')} title={t('map.redo')} disabled={!history.future.length} onClick={() => step(true)}><Icon name="redo" /></button>
               {active && <>
                 <button type="button" className="quiet" onClick={() => turnPiece(active.id)}>{t('map.turn')}</button>
                 <button type="button" className="quiet" onClick={() => void addPiece(active, active.turns)}>{t('map.duplicate')}</button>
                 <button type="button" className="quiet" onClick={() => removePiece(active.id)}>{t('map.remove')}</button>
               </>}
-              <select aria-label={t('map.snap')} title={t('map.snap')} value={snap} onChange={(event) => setSnap(snapModes.find((id) => id === event.currentTarget.value)!)}>
-                {snapModes.map((id) => <option key={id} value={id}>{t(`map.snap.${id}`)}</option>)}
-              </select>
+              {field && !active && isBuildable
+                ? <button type="button" className="secondary" disabled={progress.status === 'building'} onClick={() => buildField(field)}>
+                  {progress.status === 'building' ? t(chosenOre ? 'map.oreBuilding' : 'map.wellsBuilding')
+                    : chosenOre ? t('map.oreBuild') : t('map.wellsBuild', { count: number(field.wells) })}</button>
+                : <select aria-label={t('map.snap')} title={t('map.snap')} value={snap} onChange={(event) => setSnap(snapModes.find((id) => id === event.currentTarget.value)!)}>
+                  {snapModes.map((id) => <option key={id} value={id}>{t(`map.snap.${id}`)}</option>)}
+                </select>}
             </div>
+            {field && !isBuildable && <p className="map-warning" role="status">{t('map.wellsFrozen')}</p>}
+            {progress.status === 'none-usable' && <p className="map-warning" role="alert">{chosenOre || active?.ore
+              ? <>{t('map.oreNone')} <a href={idealHref()}>{t('map.oreIdeal')}</a></> : t('map.wellsNone')}</p>}
+            {progress.status === 'broken' && <p className="map-warning" role="alert">{t('map.wellsFailed', { message: progress.message })}</p>}
             {!isTerrainKnown && <p className="map-warning">{t('map.planetNote')}</p>}
           </div>
-          <p className="map-status">{hover ? `${hover.x}, ${hover.y}${hoverText ? ` · ${hoverText}` : ''}` : t('map.canvasHint')}</p>
+          {client && !client.isDrawn && !mapError && <p className="map-drawing" role="status">{t('map.drawing')}</p>}
+          <p className="map-status">{hover ? `${hover.x}, ${hover.y}${hoverText ? ` · ${hoverText}` : ''}` : <>
+            <span className="for-mouse">{t('map.canvasHint')}</span><span className="for-touch">{t('map.canvasHintTouch')}</span>
+          </>}</p>
           <div className="canvas-tools">
-            <button type="button" className="quiet" onClick={() => view.current?.setCamera({ x: 0, y: 0, scale: 1.5 })}>{t('map.toStart')}</button>
-            <button type="button" className="icon-button" aria-label={t('graph.zoomIn')} title={t('graph.zoomIn')} onClick={() => view.current?.zoomBy(1.6)}><Icon name="plus" /></button>
-            <button type="button" className="icon-button" aria-label={t('graph.zoomOut')} title={t('graph.zoomOut')} onClick={() => view.current?.zoomBy(1 / 1.6)}><Icon name="minus" /></button>
+            <button type="button" className="quiet" onClick={() => view.current?.setCamera(startView)}>{t('map.toStart')}</button>
+            <button type="button" className="icon-button" aria-label={t('graph.zoomIn')} title={t('graph.zoomIn')} onClick={() => view.current?.zoomBy(zoomStep)}><Icon name="plus" /></button>
+            <button type="button" className="icon-button" aria-label={t('graph.zoomOut')} title={t('graph.zoomOut')} onClick={() => view.current?.zoomBy(1 / zoomStep)}><Icon name="minus" /></button>
           </div>
         </section>
         <div className="result-bar">
@@ -609,7 +851,7 @@ function PlaceFields({ x, y, onChange }: { x: number; y: number; onChange: (x: n
 }
 
 /** The chosen block below the list; rotating, copying and removing it are on the map panel. */
-function ActivePiece({ piece, layout, report, state, catalog, onMove, onAnswer, onShow }: {
+function ActivePiece({ piece, layout, report, state, catalog, onMove, onAnswer, onShow, children }: {
   piece: SavedPiece;
   layout: SiteLayout;
   report: SiteReport | undefined;
@@ -618,32 +860,58 @@ function ActivePiece({ piece, layout, report, state, catalog, onMove, onAnswer, 
   catalog: DatasetCatalog;
   onAnswer: (ids: readonly string[], answer: BaseAnswer | undefined) => void;
   onShow: (input: BaseInput) => void;
+  children?: ReactNode;
 }) {
   const { t, number } = useI18n();
   const amounts = useAmounts(catalog);
-  const panel = useRef<HTMLDivElement>(null);
-  // A block chosen on the map shows its fields even if the panel is scrolled. Where the whole page scrolls (phone),
-  // the map with the block buttons stays on screen.
-  useEffect(() => {
-    const scroller = panel.current?.closest('.parameters');
-    if (scroller && getComputedStyle(scroller).overflowY === 'auto') panel.current?.scrollIntoView?.({ block: 'nearest' });
-  }, [piece.id]);
   const counts = new Map<SiteProblem, number>();
   for (const { problem } of report?.blocked ?? []) counts.set(problem, (counts.get(problem) ?? 0) + 1);
   return (
-    <div className="map-active" ref={panel}>
+    <ShownPanel of={piece.id}>
       <p className="small muted">{t('drawing.size', { width: number(layout.spatial.width), height: number(layout.spatial.height) })}</p>
+      {children}
       <ul className="issues small">
         {[...counts].map(([problem, count]) => <li key={problem} className="error-text">{t(problemKeys[problem], { count: number(count) })}</li>)}
         {!!report?.shared && <li className="muted">{t('map.shared', { count: number(report.shared) })}</li>}
         {!!report?.trees && <li className="warning-text">{t('map.trees', { count: number(report.trees) })}</li>}
-        {!!report?.ore && <li className="warning-text">{t('map.ore', { count: number(report.ore) })}</li>}
+        {!!report?.ore && !homeOf(piece) && <li className="warning-text">{t('map.ore', { count: number(report.ore) })}</li>}
         {layout.unknown.size > 0 && <li className="warning-text">{t('map.unknown', {
           count: [...layout.unknown.values()].reduce((sum, count) => sum + count, 0), names: [...layout.unknown.keys()].slice(0, 4).join(', ')
         })}</li>}
       </ul>
       <Fold name={t('map.position')} value={`${piece.x}, ${piece.y}`}><PlaceFields x={piece.x} y={piece.y} onChange={onMove} /></Fold>
       {state?.status === 'done' && <InputList title={t('map.blockInputs')} reading={state.reading} amounts={amounts} onAnswer={onAnswer} onShow={onShow} />}
-    </div>
+    </ShownPanel>
+  );
+}
+
+/** What was chosen on the map. Its fields come into view even if the panel is scrolled; `of` changes with the choice. */
+function ShownPanel({ of, children }: { of: unknown; children: ReactNode }) {
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // Where the whole page scrolls (phone), the map with the block buttons stays on screen.
+    const scroller = panel.current?.closest('.parameters');
+    if (scroller && getComputedStyle(scroller).overflowY === 'auto') panel.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [of]);
+  return <div className="map-active" ref={panel}>{children}</div>;
+}
+
+/** The same patch with another belt, drill or research: the new block takes the place of this one. */
+function OreSettings({ ore, catalog, planet, isBuilding, onBuild }: {
+  ore: PieceOre;
+  catalog: DatasetCatalog;
+  planet: string;
+  isBuilding: boolean;
+  onBuild: (options: OreOptions) => void;
+}) {
+  const { t } = useI18n();
+  const [options, setOptions] = useState(ore.options);
+  useEffect(() => setOptions(ore.options), [ore.options]);
+  return (
+    <Fold name={t('map.oreSettings')}>
+      <OreForm catalog={catalog} planet={planet} resourceId={ore.resourceId} value={options} onChange={setOptions} />
+      <div className="map-actions"><button type="button" className="secondary" disabled={isBuilding} onClick={() => onBuild(options)}>
+        {t(isBuilding ? 'map.oreBuilding' : 'map.oreRebuild')}</button></div>
+    </Fold>
   );
 }

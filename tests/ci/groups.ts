@@ -1,3 +1,6 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import path from 'node:path';
+
 /**
  * Test groups for CI.
  *
@@ -6,6 +9,9 @@
  *   They run one file at a time on one worker (`fileParallelism: false`): there are no neighbouring test processes that
  *   would take the CPU and stretch the measured time. Explicit wall-clock limits are also scaled by machine speed
  *   (tests/support/machineSpeed.ts). No limit is skipped.
+ *
+ * - `wasm`: files that load a Rust core, found by their imports. They also belong to one of the groups above, but there the
+ *   parts that need a WASM build are skipped. The CI job `tests wasm` has the builds and sets `FBS_REQUIRE_WASM=1`.
  *
  * `npm test` runs both groups (`fast` first, then `timed`); `vitest run` without `--mode` runs everything together.
  */
@@ -31,8 +37,18 @@ export const TIMED_TESTS = [
   'tests/invariants/validator-kernel.test.ts'
 ];
 
-export type TestGroup = 'fast' | 'timed' | 'all';
+/** The modules of `tools/` that load a WASM build. */
+const WASM_LOADER = /from '[^']*tools\/(?:(?:kernel|validators)-wasm\/src\/index|row-composer\/src\/(?:channelKernel|searchKernel))(?:\.js)?'/;
+
+export function wasmTests(root: string): string[] {
+  return readdirSync(path.join(root, 'tests'), { recursive: true, encoding: 'utf8' })
+    .map((file) => `tests/${file.split(path.sep).join('/')}`)
+    .filter((file) => /\.test\.tsx?$/.test(file) && WASM_LOADER.test(readFileSync(path.join(root, file), 'utf8')))
+    .sort();
+}
+
+export type TestGroup = 'fast' | 'timed' | 'wasm' | 'all';
 
 export function testGroupOf(mode: string): TestGroup {
-  return mode === 'fast' || mode === 'timed' ? mode : 'all';
+  return mode === 'fast' || mode === 'timed' || mode === 'wasm' ? mode : 'all';
 }

@@ -54,7 +54,8 @@ export class SiteChecks {
 
 /**
  * The place nearest to the wanted one where the blueprint fits: first neighbouring cells of its grid, then wider circles.
- * Without such a place nearby, the wanted one: the player will move the block.
+ * Without such a place nearby, the player will move the block: then the nearest free land for one that only lacks its shore,
+ * or the wanted place.
  */
 export function freeCorner(layout: SiteLayout, wish: { x: number; y: number }, others: readonly SitePiece[], terrain: SiteTerrain): { x: number; y: number } {
   const grid = snapGrid('auto', layout);
@@ -62,14 +63,17 @@ export function freeCorner(layout: SiteLayout, wish: { x: number; y: number }, o
   const [stepX, stepY] = grid ? [grid.width, grid.height] : [Math.max(8, Math.ceil(width / 2)), Math.max(8, Math.ceil(height / 2))];
   const tried = Array.from({ length: 81 }, (_, i) => ({ dx: (i % 9 - 4) * stepX, dy: (Math.floor(i / 9) - 4) * stepY }))
     .sort((a, b) => Math.hypot(a.dx, a.dy) - Math.hypot(b.dx, b.dy));
+  let onLand: { x: number; y: number } | undefined;
   for (const { dx, dy } of tried) {
     const at = snapSiteCorner(wish.x + dx, wish.y + dy, layout, grid);
     const piece = { layout, ...at };
     const { blocked, shared } = checkSitePlacement(piece, others.filter((other) => overlap(piece, other)), terrain, landfill);
     // Shared poles on a boundary are good, while an exact copy on its original adds nothing.
-    if (!blocked.length && shared * 2 < layout.solid.size) return at;
+    if (shared * 2 >= layout.solid.size) continue;
+    if (!blocked.length) return at;
+    if (blocked.every(({ problem }) => problem === 'needs-water')) onLand ??= at;
   }
-  return snapSiteCorner(wish.x, wish.y, layout, grid);
+  return onLand ?? snapSiteCorner(wish.x, wish.y, layout, grid);
 }
 
 /** `auto` — the blueprint's own grid (city block), and without it a tile. */

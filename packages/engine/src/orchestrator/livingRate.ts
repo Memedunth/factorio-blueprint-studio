@@ -1,6 +1,7 @@
 import type { BlueprintQualityReport, ExportArtifact, IGameDataCatalog, PipelineTrace, ProductionIntent, SpatialBlueprintIR, ValidationIssue } from '@fbs/ir';
 import { withSurplusRecycler } from '../assemblers/surplusTail.js';
 import type { BlueprintCodec } from '../codec/blueprintCodec.js';
+import { namedArtifact } from '../naming/artifactNames.js';
 import { evaluateBlueprintQuality } from '../blueprintQualityEvaluator.js';
 import { productionTargets } from '../solvers/productionTargets.js';
 import { burnsSpoilableFuel, freshnessIssues } from '../validators/freshnessRule.js';
@@ -49,10 +50,11 @@ export async function runAtLivingRate<T extends RunResult>(engine: LivingRateEng
   const tier = intent.options.beltTier;
   const belts = { belt: catalog.getBeltEntityId(tier), splitter: catalog.getSplitterEntityId(tier), underground: catalog.getUndergroundBeltEntityId(tier) };
   for (const factor of RAISES) {
+    const more = { ...intent, targetItem: undefined, targetRate: undefined,
+      targets: targets.map(({ itemId, ratePerSec }) => ({ itemId, ratePerSecond: Number((ratePerSec * factor).toPrecision(12)) })) } as ProductionIntent;
     let raised: T;
     try {
-      raised = await engine.run({ ...intent, targetItem: undefined, targetRate: undefined,
-        targets: targets.map(({ itemId, ratePerSec }) => ({ itemId, ratePerSecond: Number((ratePerSec * factor).toPrecision(12)) })) } as ProductionIntent);
+      raised = await engine.run(more);
     } catch (error) {
       if (engine.isRefusal(error)) return asked;
       throw error;
@@ -72,7 +74,7 @@ export async function runAtLivingRate<T extends RunResult>(engine: LivingRateEng
         + 'supply it for that rate and take what you need, the recycler at the output destroys the rest'
     };
     return {
-      ...raised, artifact: { ...raised.artifact, blueprintString, blocks: [{ ...block, spatial, blueprintString }] },
+      ...raised, artifact: namedArtifact({ ...raised.artifact, blueprintString, blocks: [{ ...block, spatial, blueprintString }] }, more),
       trace: { ...raised.trace, issues: [warning, ...raised.trace.issues] },
       quality: { ...raised.quality, factory: { ...raised.quality.factory,
         ...evaluateBlueprintQuality([spatial], engine.priced, { profile: intent.options.optimizationProfile ?? 'compact',

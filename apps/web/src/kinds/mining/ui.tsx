@@ -7,6 +7,7 @@ import { baseGameData } from '../../catalog/gameData';
 import type { GameData } from '../../catalog/gameData';
 import { GameDataSwitch } from '../../components/GameDataSwitch';
 import { useI18n } from '../../i18n/I18nProvider';
+import { mapHref } from '../../map/mapRoute';
 import type { FactoryKindUi, KindFormProps } from '../contract';
 import { IdSelect, KindMoreSettings, NumberField } from '../fields';
 import { useKindGameData } from '../useKindGameData';
@@ -15,8 +16,9 @@ import { drillChoices, isFluidResource, miningResources, miningSurfaces, moduleC
 import { miningEngine, miningLimits } from './engine';
 import type { MiningRequest } from './engine';
 import { kindMessages } from '../../i18n/locale';
+import english from '../../i18n/locales/en/mining';
 
-const messages = kindMessages('mining');
+const messages = kindMessages('mining', english);
 
 /** What the form shows from the data set: resources (for Space Age, the surface's deposits), belts, poles, modules. */
 function formChoices(game: GameData, surfaceId: string | undefined) {
@@ -102,7 +104,7 @@ function MiningForm({ value, onChange, advanced }: KindFormProps<MiningRequest>)
           <NumberField label={kt('form.wells')} value={value.wellCount} integer min={1} max={miningLimits.wells} invalidText={invalid}
             onChange={(wellCount) => set({ wellCount })} />
           {resource?.infinite && <NumberField label={kt('form.yield')} value={value.yieldPercent} invalidText={invalid} onChange={(yieldPercent) => set({ yieldPercent })} />}
-          <p className="small muted">{kt('form.wellsHint')}</p>
+          <p className="small muted">{kt('form.wellsHint')} <a href={mapHref(window.location)}>{kt('form.wellsMap')}</a></p>
         </> : <>
           <div className="field-row">
             <span aria-hidden="true">{kt('form.target')}</span>
@@ -116,13 +118,14 @@ function MiningForm({ value, onChange, advanced }: KindFormProps<MiningRequest>)
             </div>
           </div>
           {value.target === 'rate'
-            ? <NumberField label={kt('form.rate')} value={value.ratePerSecond} invalidText={invalid} onChange={(ratePerSecond) => set({ ratePerSecond })} />
+            ? <NumberField label={kt('form.rate')} value={value.ratePerSecond} max={miningLimits.ratePerSecond} invalidText={invalid} onChange={(ratePerSecond) => set({ ratePerSecond })} />
             : <>
               <NumberField label={kt('form.width')} value={value.areaWidth} integer min={1} max={miningLimits.areaSide} invalidText={invalid}
                 onChange={(areaWidth) => set({ areaWidth })} />
               <NumberField label={kt('form.height')} value={value.areaHeight} integer min={1} max={miningLimits.areaSide} invalidText={invalid}
                 onChange={(areaHeight) => set({ areaHeight })} />
             </>}
+          <p className="small muted">{kt('form.oreHint')} <a href={mapHref(window.location)}>{kt('form.wellsMap')}</a></p>
         </>}
       </>}
       <GameDataSwitch value={spaceAge ? 'space-age' : 'base'} {...(value.surfaceId !== undefined && { surfaceId: value.surfaceId })}
@@ -162,4 +165,4 @@ function MiningForm({ value, onChange, advanced }: KindFormProps<MiningRequest>)
   );
 }
 
-export const miningUi: FactoryKindUi<MiningRequest> = { id: 'mining', Form: MiningForm, messages };
+export const miningUi: FactoryKindUi<MiningRequest> = { id: 'mining', Form: MiningForm, messages, changeGameData: changeGame };

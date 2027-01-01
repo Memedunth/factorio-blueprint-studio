@@ -14,7 +14,8 @@ import { linkVersions } from '../../apps/web/src/share/linkVersions';
 /** What the map page offers instead of what is missing. */
 const spaceAge = await loadSpaceAgeCatalog();
 const space = await loadGameData('space-age');
-const place = { pathname: '/', search: '?map=77&game=2.0' };
+/** The player came to the map from an improved result: its `?r=` must not win over the request of a link. */
+const place = { pathname: '/', search: '?r=AAAAAAAAAAAAAAAAAAAAAA&map=77&game=2.0' };
 const hash = (href: string) => {
   expect(href.startsWith('/#')).toBe(true);
   return href.slice(1);
@@ -101,6 +102,8 @@ describe('ore, water and materials', () => {
     expect(blockMaterials([first], new Set(), spaceAge)).toEqual([
       { itemId: 'rail', count: 4 }, { itemId: 'speed-module', count: 2 }, { itemId: 'assembling-machine-3', count: 1 }, { itemId: 'big-electric-pole', count: 1 }
     ]);
+    // No item places it, though every object has a field of this name.
+    expect(blockMaterials([part([{ name: 'constructor', x: 0.5, y: 0.5 }])], new Set(), spaceAge)).toEqual([]);
     // The same copy in the same place adds nothing, a shifted one adds everything.
     expect(blockMaterials([first], standing([first]), spaceAge)).toEqual([]);
     expect(blockMaterials([first, part(block, 100)], new Set(), spaceAge)[0]).toEqual({ itemId: 'rail', count: 8 });

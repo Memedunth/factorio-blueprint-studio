@@ -4,7 +4,8 @@ Bug reports are the most useful contribution, above all "this blueprint does not
 
 ## Reporting a blueprint that does not work
 
-Please include:
+The shortest way: open "Details" under the blueprint on the site and choose "This does not work in my game". It opens the issue form with
+the link and the versions filled in. Otherwise please include:
 
 1. the link from the address bar of the site (it holds the whole request) or the blueprint string;
 2. the Factorio version, and whether *Space Age* is on;
@@ -43,7 +44,12 @@ part you changed:
 | Texts, translations | `npx vitest run tests/web/i18n.test.ts` |
 | The site | `npx vitest run tests/web/app.smoke.test.tsx` and the test of your part in `tests/web` |
 | The engine | `npx vitest run --changed origin/main` |
-| A blueprint layout | also `npx vitest run tests/golden`: hashes of complete blueprints must not change by accident |
+| A blueprint layout | also `npx vitest run tests/golden tests/invariants/blueprint-bytes.test.ts`: hashes of complete blueprints must not change by accident |
+| `crates/` | also build the cores (`npm run kernel:wasm`, `validators:wasm`, `rows:wasm`) and run `npm run test:wasm`: both versions must agree |
+
+If blueprints change on purpose, raise `ENGINE_VERSION` in `packages/engine/src/version.ts` and record the new hashes with
+`FBS_UPDATE_BYTES=1 npx vitest run tests/invariants/blueprint-bytes.test.ts`. Add a line to [`CHANGELOG.md`](CHANGELOG.md) for
+everything a user can notice.
 
 ### Pull requests
 
@@ -59,7 +65,8 @@ Rules that reviews look at first:
 - **Determinism.** No `Math.random()` or `Date.now()` in the engine: the same request gives the same bytes.
 - **No hard-coded numbers.** Belt speeds, crafting times and sizes come from the game data catalogue.
 - **Proof.** A new layout needs a test that the validators report no errors and that the codec round trip is exact.
-  A run on the in-game stand (`npm run verify:ingame`) is the final judge; say in the pull request if you could not run it.
+  A run on the in-game stand (`npm run verify:ingame`) is the final judge. You do not have to own the game: on Linux
+  `npm run verify:get-server` downloads the free headless server. Say in the pull request if you could not run it.
 - **Licences.** Do not copy code or blueprints from projects under GPL or AGPL, or without a licence. Ideas are fine.
 
 ## Adding a language
@@ -77,10 +84,12 @@ A language is one folder in `apps/web/src/i18n/locales`. Nothing else has to cha
 3. Run `npm run dev` and choose the language in the header.
 
 You can stop here: a part is welcome. Texts and files that are missing are shown in English. The other files are `rail.ts` (city
-blocks), `robots.ts`, `ship.ts`, `mining.ts` and `power.ts`. When all are translated, set `complete` to `true`.
+blocks), `mall.ts`, `balancer.ts`, `robots.ts`, `ship.ts`, `mining.ts`, `power.ts` and `testRun.ts` (the test run). When all
+are translated, set `complete` to `true`.
 
 - **Names of items and recipes** come from the game, in `names.json`. Do not translate them by hand. If you own Factorio, run
-  `npm run names:gen -- --game "<Factorio folder>"`; if not, leave the file out and a maintainer will add it.
+  `npm run names:gen` (add `-- --game "<Factorio folder>"` if it does not find the game); if not, leave the file out and a
+  maintainer will add it.
 - **Check:** `npx vitest run tests/web/i18n.test.ts` finds unknown keys and lost placeholders. Look at the site in a phone-sized
   window too: long words can break buttons.
 - Use the words players know from the game in your language.

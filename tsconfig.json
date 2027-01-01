@@ -32,6 +32,9 @@
       "path": "./tools/engine-bench"
     },
     {
+      "path": "./tools/simulate"
+    },
+    {
       "path": "./tools/cell-synth"
     },
     {

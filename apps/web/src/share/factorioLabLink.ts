@@ -130,9 +130,12 @@ function mappingOf(game: GameData): GameMapping {
   return mapping;
 }
 
+/** The data set of a link; a name that every object has is not one. */
+const modOf = (datasetId: string): FactorioLabMod | undefined => (Object.hasOwn(factorioLabMods, datasetId) ? factorioLabMods[datasetId] : undefined);
+
 /** Game data a FactorioLab dataset opens with: datasets with Space Age planets use Space Age, the rest the base game. */
 export function gameDataIdOfDataset(datasetId: string): GameDataId | undefined {
-  const mod = factorioLabMods[datasetId];
+  const mod = modOf(datasetId);
   return mod ? (mod.spaceAge ? 'space-age' : 'base') : undefined;
 }
 
@@ -149,7 +152,7 @@ function splitLink(link: string): { dataset?: string; query: string } {
 
 /** `a=1&o=x&o=y` → { a: ['1'], o: ['x', 'y'] }; a value is split at the first `=`. */
 function toParams(query: string, decode: boolean): Params | undefined {
-  const params: Params = {};
+  const params = Object.create(null) as Params;
   for (const section of query.split('&')) {
     if (!section) continue;
     const at = section.indexOf('=');
@@ -239,7 +242,7 @@ export function parseFactorioLabParams(
   if (version === undefined || !readableVersions.includes(version)) {
     return { kind: 'error', reason: 'unsupported-version', detail: version ?? '0', dropped };
   }
-  const mod = factorioLabMods[datasetId];
+  const mod = modOf(datasetId);
   if (!mod) return { kind: 'error', reason: 'unsupported-dataset', detail: datasetId, dropped };
   if (gameDataIdOfDataset(datasetId) !== game.id) return { kind: 'error', reason: 'game-data', detail: datasetId, dropped };
   const { catalog } = game;

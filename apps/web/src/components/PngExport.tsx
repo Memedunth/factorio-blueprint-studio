@@ -12,6 +12,7 @@ import { railwayGraphics } from '../graphics/railwayGraphics';
 import { useI18n } from '../i18n/I18nProvider';
 import type { Translator } from '../i18n/translate';
 import { buildLaneOverlay } from '../reports/laneOverlay';
+import { downloadFile, fileNamePart } from './downloadFile';
 import { useBlockName } from './useBlockName';
 
 const scales = [2, 4, 8, 16, 32];
@@ -25,21 +26,6 @@ function exportCaption(intent: ProductionIntent, { t, item, number }: Translator
     return t('png.goal', { item: item(itemId), rate: speed });
   });
   return [t('targets.legend'), ...goals, t('png.engine', { version: ENGINE_VERSION })];
-}
-
-function downloadPng(blob: Blob, filename: string): void {
-  const urls = URL;
-  const url = urls.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  document.body.append(link);
-  try {
-    link.click();
-  } finally {
-    link.remove();
-    setTimeout(() => urls.revokeObjectURL(url), 1000);
-  }
 }
 
 export function PngExport({ id, blueprint, layouts, intent, caption, issues, resolveEntity, createSkin, overdraw, analyzer, includeLanes }: {
@@ -103,13 +89,13 @@ export function PngExport({ id, blueprint, layouts, intent, caption, issues, res
         signal.throwIfAborted();
         const overlay = loads && buildLaneOverlay(page, loads, catalog);
         const named = blockName(page.id);
-        const label = named === page.id ? page.label : named;
+        const label = named === page.id ? blockName(page.label) : named;
         drawings.push({ blueprint: page, label, overlay });
       }
       analyzing = false;
       const blob = await exportBlueprintPng({ drawings, pixelsPerTile, caption: lines, resolveEntity, skin, railway: railwayGraphics, issues, signal });
       signal.throwIfAborted();
-      downloadPng(blob, `factorio-${wholeFactory ? 'factory' : blueprint.id.replace(/[^\w-]/g, '-')}.png`);
+      downloadFile(blob, `factorio-${wholeFactory ? 'factory' : fileNamePart(blueprint.id)}.png`);
       setStatus('done');
     } catch (error) {
       if (signal.aborted) return;

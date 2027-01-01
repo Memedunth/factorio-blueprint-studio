@@ -3,10 +3,12 @@ import type { ReactNode } from 'react';
 import { useGameAssets } from '../graphics/GameAssets';
 import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/I18nProvider';
+import { downloadFile, fileNamePart } from './downloadFile';
 import { GameIcon } from './GameIcon';
 import { Icon } from './Icon';
 import { useClipboard } from './useClipboard';
 import { useDismiss } from './useDismiss';
+import { shortcutAria, shortcutText, useShortcut } from './useShortcut';
 
 /** State in the bottom row: a short heading and one line of explanation (`<p className="small muted">`) or progress. */
 export function StatusLine({ tone, title, children }: { tone?: 'ok' | 'warning' | 'error'; title: ReactNode; children?: ReactNode }) {
@@ -97,13 +99,25 @@ export function FlowStrip({ bring, get }: { bring: readonly FlowRate[]; get: rea
   );
 }
 
+/** From this length on, the site reminds of the file: some players report trouble with pasting very long strings. */
+const longText = 250_000;
+
+/** Beside "In the game press Import string" for a very long string; nothing for the others. */
+export function LongStringNote({ text }: { text: string | undefined }) {
+  const { t } = useI18n();
+  return text !== undefined && text.length > longText ? <p className="small muted">{t('copy.long')}</p> : null;
+}
+
 /**
- * The single main copy button. The place is stable: with nothing to copy the button is disabled and the status line says why.
+ * The single main copy button, and beside it the same string as a text file. The place is stable: with nothing to copy the
+ * buttons are disabled and the status line says why.
  * Shows "Copied" for two seconds; a new blueprint (`text`) brings the normal label back at once.
  */
-export function CopyMain({ text, label, done, next = false, onFailed }: {
-  /** Blueprint string; without it the button is disabled. */
+export function CopyMain({ text, label, done, file, next = false, onFailed }: {
+  /** Blueprint string; without it the buttons are disabled. */
   text: string | undefined;
+  /** What the text file is named after: a blueprint ID. */
+  file?: string | undefined;
   label: string;
   /** What a screen reader hears after copying. */
   done: MessageKey;
@@ -114,6 +128,7 @@ export function CopyMain({ text, label, done, next = false, onFailed }: {
   const { t } = useI18n();
   const { copy, copying, copied, failed, reset, status } = useClipboard();
   useEffect(reset, [reset, text]);
+  const button = useShortcut('C');
   // The button is not disabled while copying, so as not to lose keyboard focus.
   async function run() {
     if (text === undefined || copying) return;
@@ -121,8 +136,13 @@ export function CopyMain({ text, label, done, next = false, onFailed }: {
   }
   return (
     <div className="copy-main">
-      <button type="button" className={next ? 'primary is-next' : 'primary'} disabled={text === undefined} onClick={() => void run()}>
+      <button ref={button} type="button" className={next ? 'primary is-next' : 'primary'} disabled={text === undefined}
+        title={t('copy.keys', { keys: shortcutText('C') })} aria-keyshortcuts={shortcutAria('C')} onClick={() => void run()}>
         <Icon name={copied ? 'ok' : 'copy'} />{copied ? t('copy.short') : label}
+      </button>
+      <button type="button" className="icon-button" disabled={text === undefined} aria-label={t('copy.file')} title={t('copy.file')}
+        onClick={() => { if (text !== undefined) downloadFile(new Blob([text], { type: 'text/plain' }), `factorio-${fileNamePart(file ?? 'blueprint')}.txt`); }}>
+        <Icon name="save" />
       </button>
       <div className={failed ? 'copy-note' : 'visually-hidden'}>{status}</div>
     </div>

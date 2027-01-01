@@ -195,11 +195,32 @@ export function encodeBlueprintJson(dto: object): string {
   return '0' + toBase64(pako.deflate(json, { level: 9 }));
 }
 
+/**
+ * The most JSON one string may unpack to. Books of whole bases need less, and without a limit a string of a few hundred
+ * kilobytes, which anybody can post, unpacks to gigabytes and takes the page or the server with it.
+ */
+const mostBlueprintBytes = 256 * 1024 * 1024;
+
+/** `most` is for tests. */
+export function inflateText(packed: Uint8Array, most = mostBlueprintBytes): string {
+  const decoder = new TextDecoder();
+  const parts: string[] = [];
+  let size = 0;
+  const inflator = new pako.Inflate();
+  inflator.onData = (chunk: Uint8Array) => {
+    size += chunk.length;
+    if (size > most) throw new RangeError(`The blueprint string unpacks to more than ${most} bytes`);
+    parts.push(decoder.decode(chunk, { stream: true }));
+  };
+  inflator.push(packed, true);
+  if (inflator.err) throw new Error(inflator.msg || 'Damaged blueprint string');
+  return parts.join('') + decoder.decode();
+}
+
 /** The JSON inside an exchange string, unchecked: a planner or a blueprint of a mod is returned as it is. */
 export function decodeBlueprintJson(blueprintString: string): object {
   if (!blueprintString.startsWith('0')) throw new Error('Invalid Factorio blueprint prefix');
-  const inflated = pako.inflate(fromBase64(blueprintString.slice(1)));
-  return JSON.parse(new TextDecoder().decode(inflated)) as object;
+  return JSON.parse(inflateText(fromBase64(blueprintString.slice(1)))) as object;
 }
 
 function decodeDto(blueprintString: string): FactorioBlueprintDTO | FactorioBlueprintBookDTO {
@@ -500,7 +521,7 @@ export class BlueprintCodec {
 
   /** Ordinary buildings use cardinal directions. Rail and signal directions bypass this conversion. */
   static directionFromFactorio(dir?: number): CardinalDir {
-    const cardinal = FACTORIO_2_0_TO_DIR[dir ?? 0];
+    const cardinal = typeof (dir ?? 0) === 'number' ? FACTORIO_2_0_TO_DIR[dir ?? 0] : undefined;
     if (!cardinal) throw new Error(`Factorio direction ${String(dir)} is not N, E, S or W`);
     return cardinal;
   }

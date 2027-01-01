@@ -3,6 +3,7 @@ import { drillAreas, drillRates } from '@fbs/engine';
 import type { SiteLayout } from '@fbs/engine';
 import type { BeltTier, IGameDataCatalog } from '@fbs/ir';
 import { baseGameData, defaultSurfaceId } from '../catalog/gameData';
+import { availableBeltTiers } from '../catalog/gameCatalog';
 import type { GameData, GameDataId } from '../catalog/gameData';
 import { buildIntent, defaultMachinesOf, defaultOptions, newRow } from '../form/factoryForm';
 import { depositOf, drillChoices, isFluidResource } from '../kinds/mining/choices';
@@ -14,6 +15,8 @@ import { placingItems, tileItem } from '../reports/billOfMaterials';
 import type { CountedItem } from '../reports/billOfMaterials';
 import { encodeFactoryHash, encodeKindHash, normalizeIntent } from '../share/factoryLink';
 import { linkVersions } from '../share/linkVersions';
+import { resultParam } from '../storage/resultStore';
+import { resourceIdOf } from './mapProtocol';
 import type { MapPatch, MapResource } from './mapProtocol';
 import { mainPageHref } from './mapRoute';
 import type { SavedPiece } from './siteStore';
@@ -21,6 +24,13 @@ import type { SavedPiece } from './siteStore';
 /** A base or block with its layout. */
 export type PlacedPart = SavedPiece & { readonly layout: SiteLayout };
 type Place = Pick<Location, 'pathname' | 'search'>;
+
+/** Main page with a request of its own: the `?r=<ID>` of the factory the player came from would win over it. */
+function requestHref({ pathname, search }: Place, hash: string): string {
+  const params = new URLSearchParams(search);
+  params.delete(resultParam);
+  return mainPageHref({ pathname, search: params.toString(), hash: `#${hash}` });
+}
 
 const idsOf = (catalog: IGameDataCatalog) => new Set((catalog.listEntities?.() ?? []).map(({ id }) => id));
 
@@ -32,8 +42,8 @@ export function siteGameId(planet: string, layouts: readonly SiteLayout[], space
 }
 
 /** The belt tier that is most common on the map. */
-export function siteBeltTier(game: GameData, layouts: readonly SiteLayout[]): BeltTier | undefined {
-  const tiers = new Map(game.beltTiers.map((tier) => [game.catalog.getBeltEntityId(tier), tier]));
+export function siteBeltTier({ catalog }: Pick<GameData, 'catalog'>, layouts: readonly SiteLayout[]): BeltTier | undefined {
+  const tiers = new Map(availableBeltTiers(catalog).map((tier) => [catalog.getBeltEntityId(tier), tier]));
   const counts = new Map<BeltTier, number>();
   for (const { spatial } of layouts) for (const { prototypeId } of spatial.entities) {
     const tier = tiers.get(prototypeId);
@@ -72,7 +82,7 @@ export function workshopHref(location: Place, game: GameData, planet: string, { 
   const intent = buildIntent([newRow(itemId, String(enough(ratePerSecond)))],
     { ...defaultOptions, machines: defaultMachinesOf(game), layoutMode: 'compact-factory', ...(beltTier && { beltTier }) }, 'advanced',
     { game, suppliedItems: supplied, ...(game.id === 'space-age' && { surfaceId: planet }) });
-  return mainPageHref({ ...location, hash: `#${encodeFactoryHash(normalizeIntent(intent), linkVersions, game.id === 'space-age' ? 'highs' : 'linear')}` });
+  return requestHref(location, encodeFactoryHash(normalizeIntent(intent), linkVersions, game.id === 'space-age' ? 'highs' : 'linear'));
 }
 
 /** Where a planet's raw material comes from and how many drills, wells (at 100 %) or pumps it needs. */
@@ -91,12 +101,12 @@ export function rawSource(catalog: DatasetCatalog, planet: string, itemId: strin
 }
 
 /** Link to a mine or wells; in the base game the request has no surface. */
-export function mineHref(location: Place, game: GameData, planet: string, itemId: string, ratePerSecond: number, beltTier: BeltTier | undefined): string | undefined {
+export function mineHref(location: Place, game: Pick<GameData, 'id' | 'catalog'>, planet: string, itemId: string, ratePerSecond: number, beltTier: BeltTier | undefined): string | undefined {
   const request = miningRequestFor(game.catalog, planet, itemId, enough(ratePerSecond), beltTier);
   if (!request) return undefined;
   const { surfaceId, ...rest } = request;
   const record = miningEngine.encode(game.id === 'space-age' ? { ...rest, surfaceId } : rest);
-  return mainPageHref({ ...location, hash: `#${encodeKindHash({ kind: 'mining', schema: miningEngine.schema, record }, linkVersions)}` });
+  return requestHref(location, encodeKindHash({ kind: 'mining', schema: miningEngine.schema, record }, linkVersions));
 }
 
 /** The plant usually built on this planet: the local one, steam with local fuel, towers, and without water fusion. */
@@ -114,7 +124,7 @@ export function powerHref(location: Place, game: GameData, planet: string, power
     plant: plantFor(game.catalog, game.id, planet), powerMW: Math.min(maxPowerMW, Math.max(1, Math.ceil(powerMW))), beltTier: beltTier ?? game.beltTiers[0]!,
     ...(game.id === 'space-age' && { gameData: 'space-age' as const, surfaceId: planet })
   };
-  return mainPageHref({ ...location, hash: `#${encodeKindHash({ kind: 'power', schema: powerEngine.schema, record: powerEngine.encode(request) }, linkVersions)}` });
+  return requestHref(location, encodeKindHash({ kind: 'power', schema: powerEngine.schema, record: powerEngine.encode(request) }, linkVersions));
 }
 
 export interface NearPatch extends MapPatch { readonly distance: number; readonly isMined: boolean }
@@ -123,7 +133,7 @@ export interface NearPatch extends MapPatch { readonly distance: number; readonl
 export function nearestPatch(
   patches: readonly MapPatch[], resources: readonly MapResource[], resourceId: string, from: { x: number; y: number }, drills: ReadonlyArray<{ x: number; y: number }>
 ): NearPatch | undefined {
-  return patches.filter(({ resource }) => resources[resource]?.name.replaceAll('_', '-') === resourceId).map((patch) => ({
+  return patches.filter(({ resource }) => resourceIdOf(resources[resource]!) === resourceId).map((patch) => ({
     ...patch, distance: Math.hypot(patch.x - from.x, patch.y - from.y),
     isMined: drills.some(({ x, y }) => Math.abs(x - patch.x) * 2 <= patch.width && Math.abs(y - patch.y) * 2 <= patch.height)
   })).sort((a, b) => Number(a.isMined) - Number(b.isMined) || a.distance - b.distance)[0];
@@ -159,7 +169,7 @@ export function blockMaterials(parts: Blueprints, already: ReadonlySet<string>, 
   for (const { entity: { name, items }, key } of placesOf(parts)) {
     if (already.has(key) || seen.has(key)) continue;
     seen.add(key);
-    const rails = railPieces[name];
+    const rails = Object.hasOwn(railPieces, name) ? railPieces[name] : undefined;
     const item = placing.get(rails ? 'straight-rail' : name);
     if (item) add(item, rails ?? 1);
     if (!Array.isArray(items)) continue;

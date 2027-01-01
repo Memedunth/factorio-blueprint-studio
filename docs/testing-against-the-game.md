@@ -51,6 +51,12 @@ feeds exactly the planned amount. A compact research factory that gives its full
 **Recovery is a separate question.** Another mode blocks the outputs and opens them again. One factory looked fine 10 and 30
 minutes after that and failed at 60: it had started to oscillate.
 
+**Taking less is a test too.** Some factories on Vulcanus and one for rocket fuel met their plan for hours and stopped for good when the
+player took only half of it: a by-product had no way out any more. A model of single items found them, and the game agreed to the
+letter. The stand can now close the outputs for a while or take a part.
+
+**Anybody can be this judge.** The headless server of Factorio is free, and the stand runs on it.
+
 ## Same idea, applied to the code
 
 The slow parts, route search and the validators among them, exist twice: in TypeScript and in Rust compiled to WebAssembly. The
@@ -64,7 +70,8 @@ Hashes of 15 complete blueprints are kept in the tests. When one changes, somebo
 The point of an independent judge is that it disagrees. Some of what it found is still open:
 
 - Of 37 very large single factories, 7 fall short. The worst reaches 86.6 % of its rate, and no validator warns about it.
-- On the planet Gleba, where items spoil, eight main buses show no error and make almost nothing.
+- On the planet Gleba, where items spoil, eight main buses made almost nothing and showed no error. A check that simulates 40
+  minutes of the factory now reports seven of them on red belts. `poison-capsule` still passes it.
 - Blocks of one book joined port to port gave 1.125 processing units per second instead of 2.
 
 The dense single factories do better: 117 of 117 reached their rate. A pass proves one blueprint at one rate and nothing about its

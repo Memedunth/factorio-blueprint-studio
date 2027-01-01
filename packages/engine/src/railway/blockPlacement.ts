@@ -352,6 +352,9 @@ class Arrangement {
   /** Costs of the blocks, and behind them those of the terminals. */
   private readonly parts: PartCost[];
   private readonly lanes: ReadonlyArray<readonly number[]>;
+  private readonly laneCount: number;
+  /** `network.distance` in one row, `laneCount` after `laneCount`. */
+  private readonly distance: Float64Array;
   private readonly terminalLanes: ReadonlyArray<readonly [number, number]>;
   /** Stops of every kind on every side, and the costs of blocks and terminals by what stands in them. */
   private readonly kindsAt: number[][];
@@ -363,18 +366,33 @@ class Arrangement {
   private readonly blocks: number;
   private readonly workshops: number;
   private readonly sides: number;
-  /** Lanes where the trains of every site come from (0) and go to (1). */
-  private readonly ends: Array<readonly [number, number]>;
+  /** Lanes where the trains of every site come from and go to. */
+  private readonly arriveAt: number[];
+  private readonly leaveAt: number[];
   private readonly waysOf: ReadonlyArray<readonly number[]>;
   /** The last change that counted a way, so that none counts twice. */
   private readonly counted: number[];
   private turn = 0;
   /** Trips in ten hours through every junction, and the junctions between two lanes. */
   private readonly loads: number[] = [];
-  private readonly passed: Array<readonly number[] | undefined> = [];
+  private readonly passed: Array<readonly number[] | undefined>;
   private readonly junctions = new Map<string, number>();
+  /** What the last change found in place of what it wrote: most changes are taken back, and that must not cost as much as the change. */
+  private readonly before = {
+    cost: 0, wrong: 0, places: [] as readonly number[], sides: [] as readonly number[],
+    parts: [] as number[], partCosts: [] as PartCost[], sites: [] as number[], arriveAt: [] as number[], leaveAt: [] as number[],
+    junctions: [] as number[], loads: [] as number[]
+  };
+  /** So many entries of the lists above belong to the last change. To empty them each time would cost more than the change. */
+  private readonly filled = { parts: 0, sites: 0, junctions: 0 };
+  /** The last change that touched a part or a site. */
+  private readonly partTurn: number[];
+  private readonly siteTurn: number[];
 
   constructor(private readonly room: YardRoom, grid: BlockGrid, terminals: readonly YardSite[], private readonly network: LaneNetwork, private readonly ways: ReturnType<typeof mergeLegs>, private readonly mostTrips: number) {
+    this.laneCount = network.lanes.length;
+    this.distance = Float64Array.from(network.distance.flat());
+    this.passed = Array<readonly number[] | undefined>(this.laneCount * this.laneCount).fill(undefined);
     this.blocks = grid.blocks.length;
     this.workshops = room.workshops.workshops.length;
     this.sides = 2 * this.blocks + terminals.length;
@@ -392,7 +410,10 @@ class Arrangement {
     const sites = Array.from({ length: this.workshops + this.sideOf.length }, (_, site) => site);
     this.waysOf = sites.map((site) => ways.flatMap(({ from, to }, index) => from === site || to === site ? [index] : []));
     this.counted = ways.map(() => 0);
-    this.ends = sites.map((site) => this.endsOf(site));
+    this.arriveAt = sites.map((site) => this.endsOf(site)[0]);
+    this.leaveAt = sites.map((site) => this.endsOf(site)[1]);
+    this.siteTurn = sites.map(() => 0);
+    this.partTurn = Array<number>(this.blocks + terminals.length).fill(0);
     this.parts = Array.from({ length: this.blocks + terminals.length }, (_, part) => this.partCost(part));
     for (const part of this.parts) this.add(part, 1);
     for (const way of ways) this.addWay(way, 1);
@@ -404,18 +425,24 @@ class Arrangement {
   }
 
   private addWay({ from, to, weight, trips }: { readonly from: number; readonly to: number; readonly weight: number; readonly trips: number }, sign: 1 | -1): void {
-    const [start, end] = [this.ends[from]![1], this.ends[to]![0]];
-    const tiles = this.network.distance[start]![end]!;
+    const key = this.leaveAt[from]! * this.laneCount + this.arriveAt[to]!;
+    const tiles = this.distance[key]!;
     if (tiles >= UNREACHABLE) {
       this.wrong += sign;
       return;
     }
     this.cost += sign * weight * tiles;
     if (!trips) return;
-    for (const junction of this.junctionsBetween(start, end)) {
-      const load = this.loads[junction] ?? 0;
-      this.loads[junction] = load + sign * trips;
-      this.cost += this.crowd(load + sign * trips) - this.crowd(load);
+    const { loads, before, filled } = this;
+    const junctions = this.passed[key] ?? this.junctionsBetween(this.leaveAt[from]!, this.arriveAt[to]!);
+    for (let index = 0; index < junctions.length; index++) {
+      const junction = junctions[index]!;
+      const load = loads[junction]!;
+      const next = load + sign * trips;
+      before.junctions[filled.junctions] = junction;
+      before.loads[filled.junctions++] = load;
+      loads[junction] = next;
+      this.cost += this.crowd(next) - this.crowd(load);
     }
   }
 
@@ -426,26 +453,18 @@ class Arrangement {
   }
 
   private junctionsBetween(from: number, to: number): readonly number[] {
-    const key = from * this.network.lanes.length + to;
-    let found = this.passed[key];
-    if (!found) {
-      found = passedJunctions(this.network, from, to, (junction) => {
-        const name = junction.join();
-        if (!this.junctions.has(name)) this.junctions.set(name, this.junctions.size);
-        return this.junctions.get(name)!;
-      });
-      this.passed[key] = found;
-    }
+    const found = passedJunctions(this.network, from, to, (junction) => {
+      const name = junction.join();
+      if (!this.junctions.has(name)) this.junctions.set(name, this.loads.push(0) - 1);
+      return this.junctions.get(name)!;
+    });
+    this.passed[from * this.laneCount + to] = found;
     return found;
   }
 
   /** Workshops of a block, the turned one last. */
   workshopsIn(block: number): number[] {
     return [this.at[2 * block]!, this.at[2 * block + 1]!].filter((workshop) => workshop < this.workshops);
-  }
-
-  private partOf(side: number): number {
-    return side < 2 * this.blocks ? side >> 1 : side - this.blocks;
   }
 
   private partCost(part: number): PartCost {
@@ -481,7 +500,7 @@ class Arrangement {
 
   /** Trips in ten hours through the busiest junction with these places. */
   busiest({ placeOf, sideOf }: Found): number {
-    this.apply(placeOf.map((place, piece) => [piece, place] as const), sideOf.map((side, stop) => [stop, side] as const));
+    this.apply(placeOf.flatMap((place, piece) => [piece, place]), sideOf.flatMap((side, stop) => [stop, side]));
     return this.loads.reduce((most, trips) => Math.max(most, trips), 0);
   }
 
@@ -496,62 +515,130 @@ class Arrangement {
       const [from, to] = [this.placeOf[a]!, this.placeOf[b]!];
       const [left, right] = [from >> 1, to >> 1];
       // The stops of a block move with its workshop, or stay.
-      const moved = random(2) && left !== right ? this.sideOf.flatMap((side, stop): Array<[number, number]> => (
-        side >= places || (side >> 1 !== left && side >> 1 !== right) ? [] : [[stop, 2 * (side >> 1 === left ? right : left) + (side & 1)]])) : [];
-      this.apply([[a, to], [b, from]], moved);
+      const moved: number[] = [];
+      if (random(2) && left !== right) {
+        for (let stop = 0; stop < stops; stop++) {
+          const side = this.sideOf[stop]!;
+          if (side >> 1 === left || side >> 1 === right) moved.push(stop, 2 * (side >> 1 === left ? right : left) + (side & 1));
+        }
+      }
+      this.apply([a, to, b, from], moved);
     } else if (kind === 1) {
-      this.apply([], [[random(stops), random(this.sides)]]);
+      this.apply([], [random(stops), random(this.sides)]);
     } else {
       const [a, b] = [random(stops), random(stops)];
       if (a === b) return false;
-      this.apply([], [[a, this.sideOf[b]!], [b, this.sideOf[a]!]]);
+      this.apply([], [a, this.sideOf[b]!, b, this.sideOf[a]!]);
     }
     return true;
   }
 
-  private last: { readonly places: Array<[number, number]>; readonly sides: Array<[number, number]> } = { places: [], sides: [] };
-
   undo(): void {
-    this.apply(this.last.places, this.last.sides);
+    const { before, filled } = this;
+    this.move(before.places, before.sides);
+    for (let index = 0; index < filled.parts; index++) this.parts[before.parts[index]!] = before.partCosts[index]!;
+    for (let index = 0; index < filled.sites; index++) {
+      const site = before.sites[index]!;
+      this.arriveAt[site] = before.arriveAt[index]!;
+      this.leaveAt[site] = before.leaveAt[index]!;
+    }
+    for (let index = filled.junctions - 1; index >= 0; index--) this.loads[before.junctions[index]!] = before.loads[index]!;
+    this.cost = before.cost;
+    this.wrong = before.wrong;
   }
 
-  /** New places of workshops and new sides of stops, with the costs of everything that they touch. */
-  private apply(places: ReadonlyArray<readonly [number, number]>, sides: ReadonlyArray<readonly [number, number]>): void {
-    const { workshops, placeOf, sideOf, at } = this;
-    this.last = { places: places.map(([piece]) => [piece, placeOf[piece]!]), sides: sides.map(([stop]) => [stop, sideOf[stop]!]) };
-    const touched = new Set<number>();
-    for (const [piece, place] of places) touched.add(placeOf[piece]! >> 1).add(place >> 1);
-    const sites = new Set(sides.map(([stop]) => workshops + stop));
-    for (const block of touched) for (const workshop of this.workshopsIn(block)) sites.add(workshop);
-    for (const [stop, side] of sides) touched.add(this.partOf(sideOf[stop]!)).add(this.partOf(side));
-    this.count(sites, -1);
-    for (const [piece, place] of places) {
-      placeOf[piece] = place;
-      at[place] = piece;
+  /**
+   * New places of workshops and new sides of stops, with the costs of everything that they touch. Both lists are flat, a number and
+   * its new place in turn: a search makes hundreds of thousands of changes.
+   */
+  private apply(places: readonly number[], sides: readonly number[]): void {
+    const { workshops, blocks, placeOf, sideOf, at, before, filled } = this;
+    this.turn++;
+    before.cost = this.cost;
+    before.wrong = this.wrong;
+    filled.parts = filled.sites = filled.junctions = 0;
+    before.places = places.map((value, index) => index % 2 ? placeOf[places[index - 1]!]! : value);
+    before.sides = sides.map((value, index) => index % 2 ? sideOf[sides[index - 1]!]! : value);
+    for (let index = 0; index < places.length; index += 2) {
+      this.touchPart(placeOf[places[index]!]! >> 1);
+      this.touchPart(places[index + 1]! >> 1);
     }
-    for (const [stop, side] of sides) {
-      const kind = this.room.kindOf[stop]!;
-      this.kindsAt[sideOf[stop]!]![kind]!--;
-      this.kindsAt[side]![kind]!++;
-      this.codeAt[sideOf[stop]!]! -= this.digits[kind]!;
-      this.codeAt[side]! += this.digits[kind]!;
-      sideOf[stop] = side;
+    for (let index = 0; index < sides.length; index += 2) this.touchSite(workshops + sides[index]!);
+    // Only blocks so far: a workshop that turns comes and goes by other lanes.
+    for (let index = filled.parts - 1; index >= 0; index--) {
+      const block = before.parts[index]!;
+      if (at[2 * block]! < workshops) this.touchSite(at[2 * block]!);
+      if (at[2 * block + 1]! < workshops) this.touchSite(at[2 * block + 1]!);
     }
-    for (const part of touched) {
+    for (let index = 0; index < sides.length; index += 2) {
+      const [from, to] = [sideOf[sides[index]!]!, sides[index + 1]!];
+      this.touchPart(from < 2 * blocks ? from >> 1 : from - blocks);
+      this.touchPart(to < 2 * blocks ? to >> 1 : to - blocks);
+    }
+    this.count(-1);
+    this.move(places, sides);
+    for (let index = 0; index < filled.parts; index++) {
+      const part = before.parts[index]!;
       this.add(this.parts[part]!, -1);
       this.parts[part] = this.partCost(part);
       this.add(this.parts[part]!, 1);
     }
-    for (const site of sites) this.ends[site] = this.endsOf(site);
-    this.count(sites, 1);
+    for (let index = 0; index < filled.sites; index++) {
+      const site = before.sites[index]!;
+      const ends = this.endsOf(site);
+      this.arriveAt[site] = ends[0];
+      this.leaveAt[site] = ends[1];
+    }
+    this.count(1);
   }
 
-  private count(sites: ReadonlySet<number>, sign: 1 | -1): void {
-    this.turn++;
-    for (const site of sites) for (const way of this.waysOf[site]!) {
-      if (this.counted[way] === this.turn) continue;
-      this.counted[way] = this.turn;
-      this.addWay(this.ways[way]!, sign);
+  private touchPart(part: number): void {
+    if (this.partTurn[part] === this.turn) return;
+    this.partTurn[part] = this.turn;
+    this.before.parts[this.filled.parts] = part;
+    this.before.partCosts[this.filled.parts++] = this.parts[part]!;
+  }
+
+  private touchSite(site: number): void {
+    if (this.siteTurn[site] === this.turn) return;
+    this.siteTurn[site] = this.turn;
+    this.before.sites[this.filled.sites] = site;
+    this.before.arriveAt[this.filled.sites] = this.arriveAt[site]!;
+    this.before.leaveAt[this.filled.sites++] = this.leaveAt[site]!;
+  }
+
+  private move(places: readonly number[], sides: readonly number[]): void {
+    const { placeOf, sideOf, at, kindsAt, codeAt } = this;
+    for (let index = 0; index < places.length; index += 2) {
+      const [piece, place] = [places[index]!, places[index + 1]!];
+      placeOf[piece] = place;
+      at[place] = piece;
+    }
+    for (let index = 0; index < sides.length; index += 2) {
+      const [stop, side] = [sides[index]!, sides[index + 1]!];
+      const kind = this.room.kindOf[stop]!;
+      const last = sideOf[stop]!;
+      kindsAt[last]![kind]!--;
+      kindsAt[side]![kind]!++;
+      codeAt[last]! -= this.digits[kind]!;
+      codeAt[side]! += this.digits[kind]!;
+      sideOf[stop] = side;
+    }
+  }
+
+  /** Every way of the touched sites, each once. */
+  private count(sign: 1 | -1): void {
+    const { counted, ways, waysOf, before: { sites }, filled } = this;
+    // Two counts in one change: the sign keeps them apart.
+    const mark = sign * this.turn;
+    for (let index = 0; index < filled.sites; index++) {
+      const own = waysOf[sites[index]!]!;
+      for (let way = 0; way < own.length; way++) {
+        const number = own[way]!;
+        if (counted[number] === mark) continue;
+        counted[number] = mark;
+        this.addWay(ways[number]!, sign);
+      }
     }
   }
 }

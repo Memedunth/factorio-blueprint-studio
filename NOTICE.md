@@ -22,6 +22,12 @@ Factorio folder; the browser reads them locally and sends them nowhere.
 
 If you represent Wube Software and want something changed or removed, please open an issue.
 
+## Belt balancers
+
+The designs in `packages/data/src/generated/balancerDesigns.json` are results of this project's own search
+(`tools/foundry`), and each record says with which model and solver it was found. No blueprint, book, code or result of other
+projects or players was used for them. They are under the MIT licence like the rest of the repository.
+
 ## Third-party code
 
 | Part | Source | Licence |

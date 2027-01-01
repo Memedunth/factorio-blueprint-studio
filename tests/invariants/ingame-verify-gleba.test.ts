@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadSpaceAgeCatalog } from '@fbs/data';
 import { createStampValidation } from '@fbs/engine';
-import { hasLocalBalancers } from '../../tools/ingame-verify/src/balancerDesigns.js';
 import { LOOP_BLOCK } from '../../tools/ingame-verify/src/catalystLoops.js';
 import {
   analyzeFishBreeding, auditSpoilageAndProbe, buildGlebaJob, deliveryVerdict, glebaScenarios, planGlebaScenario, seedSigma
@@ -30,8 +29,7 @@ describe('Gleba in-game stand', () => {
       'nauvis-fish-breeding'
     ]);
 
-    // A linked book needs balancers from the local set (`tools/ingame-verify/README.md`).
-    for (const scenario of scenarios.filter(({ linkedBook }) => hasLocalBalancers || !linkedBook)) {
+    for (const scenario of scenarios) {
       const planned = await planGlebaScenario(scenario);
       expect(planned.artifact.blocks.length).toBeGreaterThan(0);
 

@@ -10,6 +10,9 @@
   },
   "references": [
     {
+      "path": "../kernel-wasm"
+    },
+    {
       "path": "../../packages/engine"
     }
   ],

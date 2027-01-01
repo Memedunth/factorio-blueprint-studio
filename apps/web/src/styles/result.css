@@ -59,6 +59,7 @@
 .drawing { height: 100%; min-height: 0; }
 .drawing > .canvas-container { height: 100%; }
 .canvas-host { position: absolute; inset: 0; }
+.canvas-host canvas:focus-visible { outline-offset: -3px; }
 /* The blueprint is not from this request: the previous one during generation, or with other form parameters. */
 .canvas-host.is-old { opacity: .35; }
 .canvas-host.is-changed { opacity: .6; }
@@ -77,7 +78,7 @@
 .tooltip-value { display: inline-flex; align-items: center; gap: 4px; }
 .tooltip-modules { display: grid; gap: 2px; justify-items: end; }
 .tooltip-note { margin-top: 6px; }
-.lane-bar { position: absolute; bottom: 12px; left: 12px; display: grid; gap: 4px; max-width: calc(100% - 72px); padding: 6px 10px; border-radius: var(--radius); background: var(--raised); box-shadow: var(--float); pointer-events: none; }
+.lane-bar { position: absolute; bottom: 12px; left: 12px; display: grid; gap: 4px; max-width: calc(100% - 140px); padding: 6px 10px; border-radius: var(--radius); background: var(--raised); box-shadow: var(--float); pointer-events: none; }
 .lane-bar p:empty { display: none; }
 .png-export { display: grid; gap: 8px; padding: 4px 0 8px; }
 .png-export .secondary { background: var(--hover); }
@@ -100,7 +101,7 @@
 .improve-progress { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; }
 .improve-progress progress { flex: none; width: 80px; margin: 0; }
 .result-bar > .secondary { flex: none; }
-.copy-main { position: relative; margin-left: 8px; }
+.copy-main { position: relative; display: flex; align-items: center; gap: 4px; margin-left: 8px; }
 .copy-main .primary { min-width: 196px; }
 .copy-note { position: absolute; right: 0; bottom: calc(100% + 16px); width: max-content; max-width: 320px; padding: 8px 12px; border-radius: var(--radius); background: var(--raised); box-shadow: var(--float); }
 .result-bar > .copy-note { right: 16px; bottom: calc(100% + 4px); }
@@ -119,6 +120,7 @@
 .stats dd { text-align: right; }
 .steps { display: grid; gap: 10px; }
 .quality-card { display: grid; gap: 8px; }
+.broken-blueprint .fold-body { display: grid; justify-items: start; gap: 8px; }
 .blueprint-string textarea { margin-top: 8px; font: 12px/16px ui-monospace, monospace; word-break: break-all; }
 
 /* Factory graph */
@@ -149,7 +151,7 @@
 .factory-controls { display: flex; gap: 2px; padding: 2px; border-radius: var(--radius); background: var(--raised); box-shadow: var(--float); }
 
 /* Reports */
-#view-reports, #kind-view-reports { overflow-y: auto; overscroll-behavior-y: contain; }
+#view-reports, #view-test, #kind-view-reports { overflow-y: auto; overscroll-behavior-y: contain; }
 .reports { display: grid; gap: 24px; padding: 16px; }
 .report-jumps { position: sticky; z-index: 1; top: 0; display: flex; flex-wrap: wrap; gap: 4px; margin: -16px -16px -8px; padding: 8px 6px; background: var(--bg); }
 .report { display: grid; gap: 12px; min-width: 0; }
@@ -191,7 +193,9 @@
   .result-bar { flex-wrap: wrap; justify-content: flex-end; }
   .status { flex: 1 0 100%; margin: 0 0 4px; }
 }
-@media (max-width: 1023px) {
+@media (max-width: 1139px) {
+  /* Beside four tabs there is no room for the name or the legend. */
+  .workbench:has(#tab-test) .drawing-header > span { display: none; }
   .factory-graph { display: grid; grid-template-rows: auto minmax(0, 1fr); }
   .graph-header { position: static; flex-wrap: wrap; justify-content: space-between; height: auto; padding: 4px 4px 4px 16px; white-space: normal; }
 }
@@ -203,19 +207,27 @@
   /* The failure reason stands before the "The reason is written above" line. */
   .is-failed .status { order: 0; }
   .copy-main { position: fixed; z-index: 50; right: 0; bottom: 0; width: 56%; height: var(--bar-h); margin: 0; padding: 12px 12px 12px 4px; border-top: 1px solid var(--line); background: var(--panel); }
-  .copy-main .primary { width: 100%; min-width: 0; }
+  .copy-main .primary { flex: 1; min-width: 0; }
   .copy-note { right: 12px; bottom: calc(100% + 8px); }
   .result-bar > .copy-note { position: static; width: auto; max-width: none; margin: 0 16px 12px; }
   /* "Cancel" and "Stop" are under the state, above the blueprint. */
   .result-bar > .secondary { order: -2; align-self: flex-start; margin: 4px 16px; }
   .result.is-failed:has(> .workbench > :is(#view-canvas, #kind-view-canvas):not([hidden])) > .notices { flex: none; padding: 8px 16px 16px; }
+  /* The page scrolls here, so nothing has to be cut in the middle of a line. */
+  .notices { max-height: none; }
   .pieces { flex-direction: column; gap: 4px; }
   .blocks { flex: none; width: 100%; max-height: 140px; }
   .issue-link { min-height: 44px; }
   .pieces > .secondary { width: 100%; }
   .workbench { flex: none; display: block; }
   .workspace-tabs { height: 44px; }
+  .workspace-tabs button { min-width: 44px; }
+  /* Four tabs fill the row of a phone: the menu of the drawing lies on the drawing, and the row scrolls. */
+  .workspace-tabs { overflow-x: auto; scrollbar-width: none; }
+  .drawing { position: relative; }
   .drawing-header { right: 12px; height: 44px; }
+  .workbench:has(#tab-test) .drawing-header { top: 8px; right: 24px; }
+  .workbench:has(#tab-test) .drawing-header .menu > summary { background: var(--raised); box-shadow: var(--float); }
   .graph-header { height: auto; }
   .drawing-header > span { display: none; }
   /* Side fields leave room to scroll the page with a finger. */

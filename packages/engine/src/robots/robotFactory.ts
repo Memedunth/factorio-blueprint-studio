@@ -3,12 +3,13 @@ import type { CodecPlacedEntity, LogisticRequestFiltersDTO, WiredBlueprint } fro
 import { ejectionTile, ejectsProducts } from '../grid/ejection.js';
 import { getEntityFootprint, TileGrid } from '../grid/tileGrid.js';
 import { polePowers } from '../mining/miningModel.js';
+import { flowLines, plainWords, productWords } from '../naming/playerNames.js';
 import { surfaceScopeOf } from '../surfaces/surfaceCatalog.js';
 import { meetsSurfaceConditions } from '../surfaces/surfaceScope.js';
 import { maxCopperWiresPerPole } from '../validators/powerCoverageRule.js';
 import {
-  armRate, chestArms, fleetNeed, inLogisticArea, passiveProviderMode, requestCount, requesterMode, robotBonuses,
-  robotEpsilon, robotPoleCandidates, robotRates, RobotRequestError, roboportsJoin, selectLogisticChest, selectLogisticRobot,
+  armRate, chestArms, fleetNeed, inLogisticArea, mostRobotMachines, passiveProviderMode, requestCount, requesterMode, robotBonuses,
+  robotEpsilon, robotPoleCandidates, robotRates, RobotRequestError, roboportsJoin, RoboportSquares, selectLogisticChest, selectLogisticRobot,
   selectRoboport
 } from './robotModel.js';
 import type { Delivery, FleetNeed, LogisticChest, Point, Roboport, RobotRates } from './robotModel.js';
@@ -119,8 +120,14 @@ interface Unit {
   pole: UnitTile;
 }
 
+/** The same unit several times side by side: a large factory has thousands of units of a few kinds. */
+interface UnitRun {
+  unit: Unit;
+  count: number;
+}
+
 interface Shelf {
-  units: Array<{ unit: Unit; dx: number }>;
+  runs: Array<UnitRun & { dx: number }>;
   width: number;
   height: number;
   /** Fluid boxes of its machines that decide its rows of pipe; empty without any. */
@@ -194,7 +201,9 @@ export function buildRobotFactory(graph: ProductionGraphIR, request: RobotFactor
   const rates = robotRates(robot, robotBonuses(catalog, request.researchedTechnologies));
   const arms = chestArms(catalog, request.inserterId);
   const flows = planFlows(graph, catalog);
+  checkMachineCount(graph.nodes.map(({ ceilMachineCount }) => ceilMachineCount));
   const plans = orderNodes(graph).map((node) => planMachines(node, arms, catalog));
+  checkMachineCount(plans.map(({ count }) => count));
   // A player feeds an intake chest from a belt, and empties an outtake chest onto one, with one arm each.
   const beltArmRate = Math.max(...arms.map(({ beltItemsPerSecond }) => beltItemsPerSecond ?? 0));
   if (!(beltArmRate > 0)) throw new RobotRequestError('ROBOTS_INSERTER_UNSUITABLE', 'No arm of the catalog moves items from a belt');
@@ -205,7 +214,7 @@ export function buildRobotFactory(graph: ProductionGraphIR, request: RobotFactor
   const intakeItems = split(flows.raw);
   const outtakeItems = split(flows.out);
 
-  const units = plans.flatMap((plan): Unit[] => {
+  const runs = plans.flatMap((plan): UnitRun[] => {
     const { width, height } = plan.size;
     if (plan.ejects) {
       const drop = ejectionTile(plan.machine, { tx: 0, ty: 0, dir: plan.dir });
@@ -215,7 +224,7 @@ export function buildRobotFactory(graph: ProductionGraphIR, request: RobotFactor
       const alone: Unit = {
         plan, machines: 1, width: width + 2, height, provider, requester: { dx: width + 1, dy: armRow }, pole: { dx: width + 1, dy: provider.dy }
       };
-      return Array.from({ length: plan.count }, () => alone);
+      return [{ unit: alone, count: plan.count }];
     }
     const chests = { requester: { dx: width + 1, dy: 0 }, provider: { dx: width + 1, dy: 1 }, pole: { dx: width + 1, dy: 2 } };
     const unitHeight = Math.max(height, 3);
@@ -223,14 +232,21 @@ export function buildRobotFactory(graph: ProductionGraphIR, request: RobotFactor
     const gap = Math.max(lanesOn(plan.pins, 'top'), lanesOn(plan.pins, 'bottom')) > 1 ? 1 : 0;
     const pair: Unit = { plan, machines: 2, width: 2 * width + 3 + gap, height: unitHeight, ...chests };
     const single: Unit = { plan, machines: 1, width: width + 2 + gap, height: unitHeight, ...chests };
-    return [...Array.from({ length: Math.floor(plan.count / 2) }, () => pair), ...(plan.count % 2 ? [single] : [])];
+    return [{ unit: pair, count: Math.floor(plan.count / 2) }, { unit: single, count: plan.count % 2 }].filter(({ count }) => count > 0);
   });
   const roboportSize = getEntityFootprint(roboport, 'N');
   const radius = roboport.roboport.logisticsRadius;
   const shelfWidths = (from: number, to: number) => Array.from({ length: Math.max(0, to - from + 1) }, (_, index) => from + index);
-  const narrowest = Math.max(roboportSize.width + 1, ...units.map(({ width }) => width));
-  const widest = Math.max(narrowest, units.reduce((sum, { width }) => sum + width, 0));
-  const lay = (innerWidth: number, roboports: number, largest = Infinity) => arrange(units, (catalog.fluidSegmentLimit ?? Infinity) - MOST_EDGE_COLUMNS, innerWidth, roboports, roboportSize, radius, intakeItems, outtakeItems, largest);
+  const narrowest = Math.max(roboportSize.width + 1, ...runs.map(({ unit }) => unit.width));
+  const widest = Math.max(narrowest, runs.reduce((sum, { unit, count }) => sum + unit.width * count, 0));
+  const longestPipe = (catalog.fluidSegmentLimit ?? Infinity) - MOST_EDGE_COLUMNS;
+  const unitTiles = runs.reduce((sum, { unit, count }) => sum + unit.width * unit.height * count, 0);
+  const lay = (innerWidth: number, roboports: number, largest = Infinity) => {
+    // No packing is smaller than its units, each roboport with its pole column, and one band. For a large factory most of the thousands of widths end here.
+    const bandTiles = Math.max(innerWidth, roboports * (roboportSize.width + 1)) * roboportSize.height;
+    if (unitTiles + bandTiles > largest) return undefined;
+    return arrange(runs, longestPipe, innerWidth, roboports, roboportSize, radius, intakeItems, outtakeItems, largest);
+  };
   const need = (geometry: Geometry) => fleetNeed(deliveries(geometry, catalog), roboportCenters(geometry, roboportSize), rates, roboport.roboport);
   /** Smallest rectangle first, then the squarer one, then the narrower one. */
   const better = (a: Geometry, b: Geometry | undefined) => !b || a.width * a.height < b.width * b.height
@@ -238,7 +254,7 @@ export function buildRobotFactory(graph: ProductionGraphIR, request: RobotFactor
   /** The `count` best shelf widths for a number of roboports; a factory is at least one shelf and one band high. */
   const bestWidths = (roboports: number, count: number): Array<{ innerWidth: number; geometry: Geometry }> => {
     const ranked: Array<{ innerWidth: number; geometry: Geometry }> = [];
-    const lowest = Math.min(...units.map(({ height }) => height)) + roboportSize.height;
+    const lowest = Math.min(...runs.map(({ unit }) => unit.height)) + roboportSize.height;
     for (const innerWidth of shelfWidths(narrowest, widest)) {
       const top = ranked[0]?.geometry;
       if (top && (innerWidth + 2) * lowest > top.width * top.height) break;
@@ -326,20 +342,23 @@ export function buildRobotFactory(graph: ProductionGraphIR, request: RobotFactor
   const machines = plans.map(({ node, machine, count, inputArm, outputArm }): RobotFactoryMachines => ({
     nodeId: node.id, recipeId: node.recipeId, machineId: machine.id, count, ...(inputArm && { inputArmId: inputArm.id }), ...(outputArm && { outputArmId: outputArm.id })
   }));
-  const label = `Robot factory: ${out}`;
+  const named = (list: PlanFlows['raw']) => list.map(({ itemId, ratePerSecond }) => ({ itemId, ratePerSec: ratePerSecond }));
+  const pipedFlows = (direction: RobotFactoryPipe['direction']) => named(pipes.filter((pipe) => pipe.direction === direction));
+  const label = `${productWords(named([...flows.out, ...flows.kept]))} by robots`;
   return {
     blueprint: {
       id, label, width: geometry.width, height: geometry.height, entities: layout.entities, ports: [],
       inputs: pipePorts(pipes, 'in'), outputs: pipePorts(pipes, 'out'),
       powerConnections: layout.powerConnections,
       production: plans.map(({ node, count }) => ({ ...node, ceilMachineCount: count })),
-      description: [
+      description: plainWords([
+        ...flowLines({ bring: [...named(flows.raw), ...pipedFlows('in')], get: named(flows.out), surplus: pipedFlows('out') }),
         `${machines.map(({ machineId, count, recipeId }) => `${count} × ${machineId} (${recipeId})`).join(', ')}.`,
         `${geometry.roboports.length} × ${roboport.id}, ${robotCount} × ${robot.id} at ${round(rates.tilesPerSecond)} tiles/s and ${rates.payload} per trip.`,
         `In on the west edge: ${raw || 'only fluids'}. Out on the east edge: ${out}.`,
         `Peak power ${round((machineKW + inserterKW + roboportKW) / 1000)} MW.`,
         ...issues.map(({ message }) => `${message}.`)
-      ].join('\n')
+      ].join('\n'), catalog)
     },
     robotId: robot.id, roboportId: roboport.id, requesterId: requester.id, providerId: provider.id, poleId: layout.pole.id,
     machines, roboportCount: geometry.roboports.length, robotCount, fleet: { ...fleet, ...rates },
@@ -368,6 +387,12 @@ function checkSurface(roboport: EntityPrototype, catalog: IGameDataCatalog): voi
   if (!meetsSurfaceConditions(surface.properties, roboport.surfaceConditions)) throw refuse(`${roboport.id} is not allowed there`);
   if (surface.requiresHeating) throw refuse('its buildings freeze, and this factory lays no heat pipes');
   if ((surface.properties[robotDrainProperty] ?? 1) !== 1) throw refuse(`robots use ${surface.properties[robotDrainProperty]} times the energy there`);
+}
+
+/** Refuses a plan that would keep the caller busy for minutes, before anything is placed. */
+function checkMachineCount(counts: readonly number[]): void {
+  const count = counts.reduce((sum, own) => sum + own, 0);
+  if (!(count <= mostRobotMachines)) throw new RobotRequestError('ROBOTS_TOO_LARGE', `The plan needs ${count} machines, a robot factory takes at most ${mostRobotMachines}`);
 }
 
 /** Raw items and products of the plan; it fails on what a robot factory of this stage cannot build. */
@@ -479,44 +504,59 @@ const solid = <Flow extends { isFluid: boolean }>(flows: readonly Flow[]): Flow[
  * Shelves with pipes: machines with the same fluids stand side by side from the west, so few rows of pipe serve them all, and the
  * machines without any fill the rest of these shelves and then their own. The shelves keep the order of the units.
  */
-function packPipedShelves(units: readonly Unit[], innerWidth: number, longestPipe: number): Shelf[] {
+function packPipedShelves(runs: readonly UnitRun[], innerWidth: number, longestPipe: number): Shelf[] {
   const shelves: Array<Shelf & { first: number; key: string }> = [];
-  const put = (index: number) => {
-    const unit = units[index]!;
+  const put = ({ unit, count }: UnitRun, first: number) => {
     const { pins } = unit.plan;
     const key = pins.length ? `${unit.height} ${lanesKey(pins)}` : '';
-    let shelf = shelves.find((candidate) => (!key || candidate.key === key) && candidate.width + unit.width <= (key ? Math.min(innerWidth, longestPipe) : innerWidth));
-    if (!shelf) shelves.push(shelf = { units: [], width: 0, height: 0, pins, first: index, key });
-    shelf.units.push({ unit, dx: shelf.width });
-    shelf.width += unit.width;
-    shelf.height = Math.max(shelf.height, unit.height);
+    const limit = key ? Math.min(innerWidth, longestPipe) : innerWidth;
+    for (let at = 0, placed = 0; placed < count; at++) {
+      const shelf = shelves[at];
+      if (shelf) placed += !key || shelf.key === key ? fillShelf(shelf, unit, count - placed, limit) : 0;
+      else {
+        const fresh = { runs: [], width: 0, height: 0, pins, first: first + placed, key };
+        shelves.push(fresh);
+        placed += fillShelf(fresh, unit, count - placed, limit);
+      }
+    }
   };
-  const order = units.map((_, index) => index);
-  order.filter((index) => units[index]!.plan.pins.length).forEach(put);
-  order.filter((index) => !units[index]!.plan.pins.length).forEach(put);
-  return shelves.sort((a, b) => a.first - b.first).map(({ units: own, width, height, pins }) => {
+  let first = 0;
+  const starts = runs.map(({ count }) => (first += count) - count);
+  runs.forEach((run, index) => run.unit.plan.pins.length && put(run, starts[index]!));
+  runs.forEach((run, index) => run.unit.plan.pins.length || put(run, starts[index]!));
+  return shelves.sort((a, b) => a.first - b.first).map(({ runs: own, width, height, pins }) => {
     const below = lanesOn(pins, 'bottom');
     // One free row keeps the pipes below a shelf off those above the next one.
-    return { units: own, width, height: lanesOn(pins, 'top') + height + (below && below + 1), pins };
+    return { runs: own, width, height: lanesOn(pins, 'top') + height + (below && below + 1), pins };
   });
 }
 
 /** Units in order, row by row: a shelf takes units while they fit its width. */
-function packShelves(units: readonly Unit[], innerWidth: number, longestPipe: number): Shelf[] {
-  if (units.some(({ plan }) => plan.pins.length)) return packPipedShelves(units, innerWidth, longestPipe);
+function packShelves(runs: readonly UnitRun[], innerWidth: number, longestPipe: number): Shelf[] {
+  if (runs.some(({ unit }) => unit.plan.pins.length)) return packPipedShelves(runs, innerWidth, longestPipe);
   const shelves: Shelf[] = [];
-  let shelf: Shelf | undefined;
-  for (const unit of units) {
-    if (!shelf || shelf.width + unit.width > innerWidth) {
-      shelf = { units: [], width: 0, height: 0, pins: [] };
-      shelves.push(shelf);
+  for (const { unit, count } of runs) {
+    for (let placed = 0; placed < count;) {
+      const last = shelves.at(-1);
+      placed += last ? fillShelf(last, unit, count - placed, innerWidth) : 0;
+      if (placed < count) shelves.push({ runs: [], width: 0, height: 0, pins: [] });
     }
-    shelf.units.push({ unit, dx: shelf.width });
-    shelf.width += unit.width;
-    shelf.height = Math.max(shelf.height, unit.height);
   }
   return shelves;
 }
+
+/** Puts up to `count` units at the end of a shelf and says how many: as many as fit `limit`, and at least one on an empty shelf. */
+function fillShelf(shelf: Shelf, unit: Unit, count: number, limit: number): number {
+  const fitting = Math.min(count, Math.max(shelf.width ? 0 : 1, Math.floor((limit - shelf.width) / unit.width)));
+  if (fitting <= 0) return 0;
+  shelf.runs.push({ unit, count: fitting, dx: shelf.width });
+  shelf.width += fitting * unit.width;
+  shelf.height = Math.max(shelf.height, unit.height);
+  return fitting;
+}
+
+/** Units of a shelf one by one. */
+const shelfUnits = ({ runs }: Shelf) => runs.flatMap(({ unit, count, dx }) => Array.from({ length: count }, (_, index) => ({ unit, dx: dx + index * unit.width })));
 
 /**
  * Shelves grouped around bands of roboports: each deck takes as many shelves above and below its band as the logistic
@@ -525,24 +565,26 @@ function packShelves(units: readonly Unit[], innerWidth: number, longestPipe: nu
 function planDecks(shelves: readonly Shelf[], bandHeight: number, radius: number): Deck[] | undefined {
   const decks: Deck[] = [];
   for (let index = 0; index < shelves.length;) {
-    const rest = shelves.slice(index);
+    const rest = shelves.length - index;
     // Shelves above: the deck's top chest row is within reach of the band's middle.
     let aboveMax = 0;
-    for (let height = 0; aboveMax < rest.length; aboveMax++) {
-      if (height + rest[aboveMax]!.height + bandHeight / 2 - 0.5 > radius + robotEpsilon) break;
-      height += rest[aboveMax]!.height;
+    for (let height = 0; aboveMax < rest; aboveMax++) {
+      const shelf = shelves[index + aboveMax]!;
+      if (height + shelf.height + bandHeight / 2 - 0.5 > radius + robotEpsilon) break;
+      height += shelf.height;
     }
     // Shelves below: the second row of the lowest shelf is within reach.
     let belowMax = 0;
-    for (let height = 0; belowMax < rest.length; belowMax++) {
-      if (bandHeight / 2 + height + lanesOn(rest[belowMax]!.pins, 'top') + 1.5 > radius + robotEpsilon) break;
-      height += rest[belowMax]!.height;
+    for (let height = 0; belowMax < rest; belowMax++) {
+      const shelf = shelves[index + belowMax]!;
+      if (bandHeight / 2 + height + lanesOn(shelf.pins, 'top') + 1.5 > radius + robotEpsilon) break;
+      height += shelf.height;
     }
-    const total = Math.min(rest.length, aboveMax + belowMax);
+    const total = Math.min(rest, aboveMax + belowMax);
     if (total === 0) return undefined;
     let above = Math.min(aboveMax, Math.ceil(total / 2));
     if (total - above > belowMax) above = total - belowMax;
-    decks.push({ above: rest.slice(0, above), below: rest.slice(above, total) });
+    decks.push({ above: shelves.slice(index, index + above), below: shelves.slice(index + above, index + total) });
     index += total;
   }
   return decks;
@@ -562,104 +604,171 @@ function spreadRoboports(count: number, from: number, span: number, roboportWidt
   return positions;
 }
 
+/** Items of the chests of one edge, one entry per chest. */
+type EdgeItems = ReadonlyArray<{ itemId: string; ratePerSecond: number }>;
+
+/** A value that is worked out when somebody asks, and then kept. */
+function once<Value>(work: () => Value): () => Value {
+  let known: { value: Value } | undefined;
+  return () => (known ??= { value: work() }).value;
+}
+
+/** Units of the shelves, `left` columns in; `tops` are the top edges of the shelves. */
+function placeUnits(shelves: readonly Shelf[], tops: readonly number[], left: number): PlacedUnit[] {
+  return shelves.flatMap((shelf, index) => shelfUnits(shelf).map(({ unit, dx }) => ({ ...unit, tx: left + dx, ty: tops[index]! + lanesOn(shelf.pins, 'top') })));
+}
+
+/** Rows of pipe of one shelf. */
+function shelfPipes(shelf: Shelf, shelfTop: number, firstColumn: number): PipeRow[] {
+  const top = shelfTop + lanesOn(shelf.pins, 'top');
+  const units = shelf.pins.length ? shelfUnits(shelf) : [];
+  return shelf.pins.map((pin) => {
+    const at = units.flatMap(({ unit, dx }) => {
+      const own = unit.plan.pins.find(({ side, lane }) => side === pin.side && lane === pin.lane);
+      if (!own) return [];
+      const left = firstColumn + dx;
+      const row = own.side === 'top' ? top - 1 : top + unit.plan.size.height;
+      return [left, ...(unit.machines === 2 ? [left + unit.plan.size.width + 3] : [])].map((tx) => ({ tx: tx + own.dx, ty: row }));
+    });
+    const ratePerSecond = units.reduce((sum, { unit: { plan, machines } }) => sum + (pin.role === 'input' ? plan.node.inputs : plan.node.outputs)
+      .reduce((own, { itemId, ratePerSec }) => own + (itemId === pin.itemId && plan.pins.length ? ratePerSec * machines / plan.count : 0), 0), 0);
+    const unitHeight = Math.max(...units.filter(({ unit }) => unit.plan.pins.length).map(({ unit }) => unit.plan.size.height));
+    return { ty: pin.side === 'top' ? top - 1 - pin.lane : top + unitHeight + pin.lane, pin, at, ratePerSecond };
+  });
+}
+
 /**
  * Places shelves, bands and edge chests for one shelf width. Each band gets the fewest roboports whose areas reach both
  * edges, or its share of `wanted` if that is more, in as many rows as they need; every chest must lie in a roboport's area
  * and every roboport must join one network. Nothing for a layout of more than `largest` tiles: more columns for the edge chests only widen it. Edge chests take the rows nearest to a band first.
  */
 function arrange(
-  units: readonly Unit[], longestPipe: number, innerWidth: number, wanted: number, roboportSize: { width: number; height: number }, radius: number,
-  intakeItems: ReadonlyArray<{ itemId: string; ratePerSecond: number }>, outtakeItems: ReadonlyArray<{ itemId: string; ratePerSecond: number }>, largest: number
+  runs: readonly UnitRun[], longestPipe: number, innerWidth: number, wanted: number, roboportSize: { width: number; height: number }, radius: number,
+  intakeItems: EdgeItems, outtakeItems: EdgeItems, largest: number
 ): Geometry | undefined {
   const capacity = Math.floor(innerWidth / (roboportSize.width + 1));
   if (capacity < 1) return undefined;
-  const shelves = packShelves(units, innerWidth, longestPipe);
+  const shelves = packShelves(runs, innerWidth, longestPipe);
+  const shelvesHeight = shelves.reduce((sum, { height }) => sum + height, 0);
+  /** The bands tried last: whether their roboports reach every chest, and the edges with room for their own chests. */
+  let found: { rows: number; count: number; reachesAll: () => boolean; intake: boolean; outtake: boolean } | undefined;
   for (let intakeColumns = 1, outtakeColumns = outtakeItems.length ? 1 : 0; intakeColumns + outtakeColumns <= MOST_EDGE_COLUMNS;) {
     const width = intakeColumns + innerWidth + outtakeColumns;
-    // The fewest roboports in a row whose areas reach both edges.
-    let perRow = 0;
-    for (let count = 1; count <= capacity && !perRow; count++) {
-      const centers = spreadRoboports(count, intakeColumns, innerWidth, roboportSize.width)!.map((tx) => tx + roboportSize.width / 2);
-      const reaches = (x: number) => centers.some((cx) => Math.abs(cx - x) <= radius + robotEpsilon);
-      if (reaches(0.5) && reaches(width - 0.5)
-        && centers.every((cx, index) => index === 0 || cx - centers[index - 1]! <= 2 * radius + robotEpsilon)) perRow = count;
-    }
-    if (!perRow) return undefined;
+    // Too many tiles even with one band of one row.
+    if (width * (shelvesHeight + roboportSize.height) > largest) return undefined;
+    /** The fewest roboports in a row whose areas reach both edges, or 0. */
+    const perRow = once(() => {
+      // Areas side by side from edge to edge: no smaller number can reach.
+      for (let count = Math.max(1, Math.ceil((width - 1) / (2 * radius) - 1)); count <= capacity; count++) {
+        const lefts = spreadRoboports(count, intakeColumns, innerWidth, roboportSize.width)!;
+        const toMiddle = roboportSize.width / 2 - 0.5;
+        if (lefts[0]! + toMiddle <= radius + robotEpsilon && width - 1 - (lefts.at(-1)! + toMiddle) <= radius + robotEpsilon
+          && lefts.every((left, index) => index === 0 || left - lefts[index - 1]! <= 2 * radius + robotEpsilon)) return count;
+      }
+      return 0;
+    });
+    // So many always reach: one tile is left for the rounding of their places. The exact number is needed only below it.
+    const reach = radius - Math.max(intakeColumns, outtakeColumns) - 1;
+    const enough = reach > 0 ? Math.ceil(innerWidth / (2 * reach)) : Infinity;
+    if (enough > capacity && !perRow()) return undefined;
     // Thicker bands reach fewer shelves, so more decks share the roboports: rows grow until they hold every band's share.
     let rows = 1;
-    let count = perRow;
+    let count: number;
     let decks: Deck[] | undefined;
     for (;;) {
       decks = planDecks(shelves, rows * roboportSize.height, radius);
       if (!decks) return undefined;
-      count = Math.max(perRow, Math.ceil(wanted / decks.length - robotEpsilon));
+      count = Math.ceil(wanted / decks.length - robotEpsilon);
+      if (count < enough) count = Math.max(perRow(), count);
       if (Math.ceil(count / capacity) <= rows) break;
       rows = Math.ceil(count / capacity);
     }
     const bandHeight = rows * roboportSize.height;
+    const height = shelvesHeight + decks.length * bandHeight;
+    if (width * height > largest) return undefined;
 
-    const placed: PlacedUnit[] = [];
+    /** Top edge of each shelf and of each band. */
+    const tops: number[] = [];
     const bands: number[] = [];
     let ty = 0;
-    const pipeRows: PipeRow[] = [];
-    const placeShelf = (shelf: Shelf) => {
-      const top = ty + lanesOn(shelf.pins, 'top');
-      for (const { unit, dx } of shelf.units) placed.push({ ...unit, tx: intakeColumns + dx, ty: top });
-      for (const pin of shelf.pins) {
-        const at = shelf.units.flatMap(({ unit, dx }) => {
-          const own = unit.plan.pins.find(({ side, lane }) => side === pin.side && lane === pin.lane);
-          if (!own) return [];
-          const left = intakeColumns + dx;
-          const row = own.side === 'top' ? top - 1 : top + unit.plan.size.height;
-          return [left, ...(unit.machines === 2 ? [left + unit.plan.size.width + 3] : [])].map((tx) => ({ tx: tx + own.dx, ty: row }));
-        });
-        const ratePerSecond = shelf.units.reduce((sum, { unit: { plan, machines } }) => sum + (pin.role === 'input' ? plan.node.inputs : plan.node.outputs)
-          .reduce((own, { itemId, ratePerSec }) => own + (itemId === pin.itemId && plan.pins.length ? ratePerSec * machines / plan.count : 0), 0), 0);
-        const unitHeight = Math.max(...shelf.units.filter(({ unit }) => unit.plan.pins.length).map(({ unit }) => unit.plan.size.height));
-        pipeRows.push({ ty: pin.side === 'top' ? top - 1 - pin.lane : top + unitHeight + pin.lane, pin, at, ratePerSecond });
-      }
+    const stack = (shelf: Shelf) => {
+      tops.push(ty);
       ty += shelf.height;
     };
     for (const { above, below } of decks) {
-      above.forEach(placeShelf);
+      above.forEach(stack);
       bands.push(ty);
       ty += bandHeight;
-      below.forEach(placeShelf);
+      below.forEach(stack);
     }
-    const height = ty;
-    if (width * height > largest) return undefined;
-    const roboports: Array<{ tx: number; ty: number }> = [];
-    for (const band of bands) {
-      for (let row = 0; row < rows; row++) {
+    const firstColumn = intakeColumns;
+    /** Rows of roboports from the top down; those with the same number stand in the same columns. */
+    const portRows = once(() => {
+      const spread = new Map<number, number[]>();
+      return bands.flatMap((band) => Array.from({ length: rows }, (_, row) => {
         const inRow = Math.floor(count / rows) + Number(row < count % rows);
-        for (const tx of spreadRoboports(inRow, intakeColumns, innerWidth, roboportSize.width)!) {
-          roboports.push({ tx, ty: band + row * roboportSize.height });
-        }
-      }
+        const lefts = spread.get(inRow) ?? spreadRoboports(inRow, firstColumn, innerWidth, roboportSize.width)!;
+        spread.set(inRow, lefts);
+        return { ty: band + row * roboportSize.height, lefts };
+      }));
+    });
+    const roboports = once(() => portRows().flatMap(({ ty: top, lefts }) => lefts.map((tx) => ({ tx, ty: top }))));
+    // One more edge column moves machines and roboports together: what was found about the same bands still holds.
+    if (found?.rows !== rows || found.count !== count) {
+      if (found && !found.reachesAll()) return undefined;
+      const reachesAll = once(() => {
+        const unitChests = placeUnits(shelves, tops, firstColumn).flatMap((unit) => [requesterTile(unit), providerTile(unit)].map(({ tx, ty: top }) => center(tx, top)));
+        const centers = roboports().map(({ tx, ty: top }) => center(tx, top, roboportSize.width, roboportSize.height));
+        const gaps = robotNetworkGaps(unitChests, centers, radius);
+        return !gaps.uncovered.length && !gaps.detached.length;
+      });
+      found = { rows, count, reachesAll, intake: false, outtake: false };
     }
-    const centers = roboports.map(({ tx, ty: top }) => center(tx, top, roboportSize.width, roboportSize.height));
-    const unitChests = placed.flatMap((unit) => [requesterTile(unit), providerTile(unit)].map(({ tx, ty: top }) => center(tx, top)));
-    const gaps = robotNetworkGaps(unitChests, centers, radius);
-    if (gaps.uncovered.length || gaps.detached.length) return undefined;
 
-    const toBand = Array.from({ length: height }, (_, row) => Math.min(...bands.map((band) => Math.abs(row + 0.5 - (band + bandHeight / 2)))));
-    const isCovered = areaTest(centers, radius);
-    const piped = new Set(pipeRows.map((pipe) => pipe.ty));
-    const edge = (items: ReadonlyArray<{ itemId: string; ratePerSecond: number }>, columns: number[]) => {
-      const free = columns.flatMap((tx) => Array.from({ length: height }, (_, row) => ({ tx, ty: row })))
-        .filter(({ tx, ty: row }) => !piped.has(row) && isCovered(center(tx, row)))
-        .sort((a, b) => toBand[a.ty]! - toBand[b.ty]! || a.tx - b.tx || a.ty - b.ty);
-      if (free.length < items.length) return undefined;
-      // Chests of one item stay together, in row order.
-      const taken = free.slice(0, items.length).sort((a, b) => b.tx - a.tx || a.ty - b.ty);
-      return items.map((item, index) => ({ ...taken[index]!, ...item }));
+    const edges = once(() => {
+      const pipeRows = shelves.flatMap((shelf, index) => shelfPipes(shelf, tops[index]!, intakeColumns)).sort((a, b) => a.ty - b.ty);
+      const piped = new Set(pipeRows.map((pipe) => pipe.ty));
+      let nearest = 0;
+      const toBand = Array.from({ length: height }, (_, row) => {
+        const away = (band: number) => Math.abs(row + 0.5 - (bands[band]! + bandHeight / 2));
+        while (nearest + 1 < bands.length && away(nearest + 1) <= away(nearest)) nearest++;
+        return away(nearest);
+      });
+      const edge = (items: EdgeItems, columns: number[]) => {
+        const free = columns.flatMap((tx) => {
+          // Only the roboports near the edge matter here, and a large factory has thousands of others.
+          const covering = new Map<number[], boolean>();
+          const isCovered = new Set<number>();
+          for (const { ty: top, lefts } of portRows()) {
+            if (!covering.has(lefts)) covering.set(lefts, lefts.some((left) => Math.abs(left + roboportSize.width / 2 - (tx + 0.5)) <= radius + robotEpsilon));
+            if (!covering.get(lefts)) continue;
+            const middle = top + roboportSize.height / 2 - 0.5;
+            for (let row = Math.max(0, Math.ceil(middle - radius - robotEpsilon)); row < height && row <= middle + radius + robotEpsilon; row++) isCovered.add(row);
+          }
+          return [...isCovered].filter((row) => !piped.has(row)).map((row) => ({ tx, ty: row }));
+        }).sort((a, b) => toBand[a.ty]! - toBand[b.ty]! || a.tx - b.tx || a.ty - b.ty);
+        if (free.length < items.length) return undefined;
+        // Chests of one item stay together, in row order.
+        const taken = free.slice(0, items.length).sort((a, b) => b.tx - a.tx || a.ty - b.ty);
+        return items.map((item, index) => ({ ...taken[index]!, ...item }));
+      };
+      return {
+        pipeRows,
+        intake: once(() => edge(intakeItems, Array.from({ length: intakeColumns }, (_, index) => index))),
+        outtake: once(() => edge(outtakeItems, Array.from({ length: outtakeColumns }, (_, index) => width - 1 - index)))
+      };
+    });
+    found.intake ||= intakeColumns * height >= intakeItems.length && !!edges().intake();
+    found.outtake ||= outtakeColumns * height >= outtakeItems.length && !!edges().outtake();
+    if (!found.intake) intakeColumns++;
+    if (!found.outtake) outtakeColumns++;
+    if (!found.intake || !found.outtake) continue;
+    if (!found.reachesAll()) return undefined;
+    const { pipeRows, intake, outtake } = edges();
+    return {
+      width, height, intakeColumns, outtakeColumns, units: placeUnits(shelves, tops, intakeColumns), pipeRows, roboports: roboports(),
+      bands: bands.length, intake: intake()!, outtake: outtake()!
     };
-    const intake = edge(intakeItems, Array.from({ length: intakeColumns }, (_, index) => index));
-    const outtake = edge(outtakeItems, Array.from({ length: outtakeColumns }, (_, index) => width - 1 - index));
-    if (!intake) intakeColumns++;
-    if (!outtake) outtakeColumns++;
-    if (!intake || !outtake) continue;
-    return { width, height, intakeColumns, outtakeColumns, units: placed, pipeRows: pipeRows.sort((a, b) => a.ty - b.ty), roboports, bands: bands.length, intake, outtake };
   }
   return undefined;
 }
@@ -688,7 +797,7 @@ function unitRequests(unit: Unit, catalog: IGameDataCatalog): UnitRequest[] {
 function sources(geometry: Geometry): Map<string, Array<Point & { share: number }>> {
   const found = new Map<string, Array<Point & { weight: number }>>();
   const add = (itemId: string, tile: { tx: number; ty: number }, weight: number) =>
-    found.set(itemId, [...(found.get(itemId) ?? []), { ...center(tile.tx, tile.ty), weight }]);
+    void (found.get(itemId) ?? found.set(itemId, []).get(itemId)!).push({ ...center(tile.tx, tile.ty), weight });
   for (const chest of geometry.intake) add(chest.itemId, chest, chest.ratePerSecond);
   for (const unit of geometry.units) {
     for (const { itemId, ratePerSec } of solid(unit.plan.node.outputs)) add(itemId, providerTile(unit), ratePerSec * unit.machines / unit.plan.count);
@@ -828,6 +937,34 @@ interface Tile {
   ty: number;
 }
 
+/** Poles by squares with sides of one wire, so those a wire reaches stand in the nine squares around a tile. */
+class PoleSquares {
+  private readonly squares = new Map<number, PlacedEntity[]>();
+  private readonly columns: number;
+
+  constructor(private readonly side: number, width: number) {
+    this.columns = Math.ceil(width / side);
+  }
+
+  add(pole: PlacedEntity): void {
+    const key = Math.floor(pole.ty / this.side) * this.columns + Math.floor(pole.tx / this.side);
+    (this.squares.get(key) ?? this.squares.set(key, []).get(key)!).push(pole);
+  }
+
+  /** Poles of the squares at most `span` rows and columns away. */
+  around({ tx, ty }: Tile, span: number): PlacedEntity[] {
+    const row = Math.floor(ty / this.side);
+    const column = Math.floor(tx / this.side);
+    const found: PlacedEntity[] = [];
+    for (let y = row - span; y <= row + span; y++) {
+      for (let x = Math.max(0, column - span); x <= Math.min(this.columns - 1, column + span); x++) {
+        for (const pole of this.squares.get(y * this.columns + x) ?? []) found.push(pole);
+      }
+    }
+    return found;
+  }
+}
+
 /**
  * Joins the stamps' poles into one network: groups that wires already join are linked by the shortest chains of new
  * poles on free tiles, then a spanning tree of wires (shortest first, at most `maxCopperWiresPerPole` per pole) is drawn.
@@ -838,38 +975,41 @@ function joinPoles(
   const reach = pole.wireReach ?? 0;
   const near = (a: Tile, b: Tile) => (a.tx - b.tx) ** 2 + (a.ty - b.ty) ** 2 <= reach * reach + robotEpsilon;
   const poles = [...stamped];
-  const groups = (): PlacedEntity[][] => {
-    const seen = new Set<number>();
-    const result: PlacedEntity[][] = [];
-    for (const start of poles) {
-      if (seen.has(start.id)) continue;
-      const group = [start];
-      seen.add(start.id);
-      for (let index = 0; index < group.length; index++) {
-        for (const other of poles) {
-          if (seen.has(other.id) || !near(group[index]!, other)) continue;
-          seen.add(other.id);
-          group.push(other);
-        }
+  const placed = new PoleSquares(Math.max(1, reach), width);
+  for (const own of poles) placed.add(own);
+  /** Poles that wires join to the first one. */
+  const joined = new Set<PlacedEntity>();
+  const join = (starts: readonly PlacedEntity[]) => {
+    const queue = [...starts];
+    for (const start of starts) joined.add(start);
+    for (const from of queue) {
+      for (const other of placed.around(from, 1)) {
+        if (joined.has(other) || !near(from, other)) continue;
+        joined.add(other);
+        queue.push(other);
       }
-      result.push(group);
     }
-    return result;
   };
-  for (let found = groups(); found.length > 1; found = groups()) {
-    const [first, ...others] = found;
-    const path = shortestChain(first!, others.flat(), near, reach, width, height, (tile) => grid.canPlace(pole.id, tile.tx, tile.ty, 'N'));
+  join(poles.slice(0, 1));
+  while (joined.size < poles.length) {
+    const isNearOther = (tile: Tile) => placed.around(tile, 1).some((other) => !joined.has(other) && near(tile, other));
+    const canPlace = (tile: Tile) => grid.canPlace(pole.id, tile.tx, tile.ty, 'N');
+    // One new pole is enough only beside a pole with another group within two wires: such poles are few, so they are asked first.
+    const close = [...joined].filter((own) => placed.around(own, 2).some((other) => !joined.has(other)));
+    const path = shortestChain(close, isNearOther, near, reach, width, height, canPlace, 1)
+      ?? shortestChain([...joined], isNearOther, near, reach, width, height, canPlace);
     if (!path) return `${pole.id} wires cannot join the poles over free tiles`;
-    for (const tile of path) poles.push(grid.place({ prototypeId: pole.id, ...tile, dir: 'N' }));
+    const added = path.map((tile) => grid.place({ prototypeId: pole.id, ...tile, dir: 'N' }));
+    for (const own of added) {
+      poles.push(own);
+      placed.add(own);
+    }
+    join(added);
   }
   // Kruskal over pairs in reach, shortest first; ties go to the lower ids.
   const pairs: Array<{ a: PlacedEntity; b: PlacedEntity; length: number }> = [];
-  for (let i = 0; i < poles.length; i++) {
-    for (let j = i + 1; j < poles.length; j++) {
-      const a = poles[i]!;
-      const b = poles[j]!;
-      if (near(a, b)) pairs.push({ a, b, length: (a.tx - b.tx) ** 2 + (a.ty - b.ty) ** 2 });
-    }
+  for (const a of poles) {
+    for (const b of placed.around(a, 1)) if (a.id < b.id && near(a, b)) pairs.push({ a, b, length: (a.tx - b.tx) ** 2 + (a.ty - b.ty) ** 2 });
   }
   pairs.sort((x, y) => x.length - y.length || Math.min(x.a.id, x.b.id) - Math.min(y.a.id, y.b.id)
     || Math.max(x.a.id, x.b.id) - Math.max(y.a.id, y.b.id));
@@ -894,19 +1034,19 @@ function joinPoles(
 }
 
 /**
- * The shortest chain of new poles on free tiles from a pole of `from` to a pole of `to`, by wire hops. Ties go to the
- * tile that comes first in row order, so the result depends only on the layout.
+ * The shortest chain of at most `longest` new poles on free tiles from a pole of `from` to a tile near another group, by wire
+ * hops. Ties go to the tile that comes first in row order, so the result depends only on the layout.
  */
 function shortestChain(
-  from: readonly PlacedEntity[], to: readonly PlacedEntity[], near: (a: Tile, b: Tile) => boolean, reach: number,
-  width: number, height: number, canPlace: (tile: Tile) => boolean
+  from: readonly PlacedEntity[], isNearOther: (tile: Tile) => boolean, near: (a: Tile, b: Tile) => boolean, reach: number,
+  width: number, height: number, canPlace: (tile: Tile) => boolean, longest = Infinity
 ): Tile[] | undefined {
   const order = (a: Tile, b: Tile) => a.ty - b.ty || a.tx - b.tx;
   const span = Math.floor(reach);
   const parents = new Map<string, Tile | undefined>();
   let frontier: Tile[] = [...from].sort(order).map(({ tx, ty }) => ({ tx, ty }));
   const starts = new Set(frontier.map(({ tx, ty }) => `${tx},${ty}`));
-  while (frontier.length) {
+  for (let length = 1; frontier.length && length <= longest; length++) {
     const next: Tile[] = [];
     for (const node of frontier) {
       for (let dy = -span; dy <= span; dy++) {
@@ -922,7 +1062,7 @@ function shortestChain(
     }
     next.sort(order);
     for (const tile of next) {
-      if (!to.some((entity) => near(tile, entity))) continue;
+      if (!isNearOther(tile)) continue;
       const path: Tile[] = [];
       for (let step: Tile | undefined = tile; step; step = parents.get(`${step.tx},${step.ty}`)) path.push(step);
       return path.reverse();
@@ -933,29 +1073,33 @@ function shortestChain(
 }
 
 /** Whether a point lies in the area of some roboport. Points come side by side, so the one that covered the last point is asked first. */
-function areaTest(roboports: readonly Point[], radius: number): (point: Point) => boolean {
+function areaTest(roboports: readonly Point[], radius: number, squares: RoboportSquares): (point: Point) => boolean {
   let last: Point | undefined;
   return (point) => {
     if (last && inLogisticArea(last, radius, point)) return true;
-    last = roboports.find((port) => inLogisticArea(port, radius, point));
-    return last !== undefined;
+    last = undefined;
+    for (const { ports } of squares.around(squares.at(point), 1)) {
+      const index = ports.find((port) => inLogisticArea(roboports[port]!, radius, point));
+      if (index !== undefined) return !!(last = roboports[index]);
+    }
+    return false;
   };
 }
 
 /** Every chest of the factory lies in a roboport's area and every roboport joins the network of the first one. */
 export function robotNetworkGaps(chests: readonly Point[], roboports: readonly Point[], radius: number): { uncovered: number[]; detached: number[] } {
-  const isCovered = areaTest(roboports, radius);
+  const squares = new RoboportSquares(roboports, radius);
+  const isCovered = areaTest(roboports, radius, squares);
   const uncovered = chests.flatMap((chest, index) => (isCovered(chest) ? [] : [index]));
-  const queue = roboports.slice(0, 1);
-  let detached = Array.from({ length: Math.max(0, roboports.length - 1) }, (_, index) => index + 1);
-  for (let head = 0; head < queue.length && detached.length; head++) {
-    const from = queue[head]!;
-    detached = detached.filter((index) => {
-      const port = roboports[index]!;
-      if (!roboportsJoin(from, port, radius)) return true;
-      queue.push(port);
-      return false;
-    });
+  const queue = squares.all.slice(0, 1);
+  const joined = new Set(queue);
+  for (const from of queue) {
+    for (const square of squares.around(from, 2)) {
+      if (joined.has(square) || !from.ports.some((a) => square.ports.some((b) => roboportsJoin(roboports[a]!, roboports[b]!, radius)))) continue;
+      joined.add(square);
+      queue.push(square);
+    }
   }
-  return { uncovered, detached };
+  const detached = squares.all.filter((square) => !joined.has(square)).flatMap(({ ports }) => ports);
+  return { uncovered, detached: detached.sort((a, b) => a - b) };
 }

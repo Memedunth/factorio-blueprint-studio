@@ -1,5 +1,6 @@
 import type { GenerationState } from '../generation/useGeneration';
 import type { GenerationFailure, GenerationFailureCode, GenerationProgress, LayoutFallback } from '../generation/types';
+import { engineFailureText } from '../i18n/engineFailure';
 import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/I18nProvider';
 import { issueText } from '../reports/issueText';
@@ -33,7 +34,7 @@ const maxReasons = 5;
 function useFailureText() {
   const { t } = useI18n();
   return ({ code, message }: Pick<GenerationFailure, 'code' | 'message'>) =>
-    code === 'engine' ? t('error.engine', { message: message ?? '' }) : t(failureMessages[code]);
+    code === 'engine' ? engineFailureText(t, message ?? '') : t(failureMessages[code]);
 }
 
 /** One sentence on why another layout is shown, and expandable details on why the chosen one failed. */

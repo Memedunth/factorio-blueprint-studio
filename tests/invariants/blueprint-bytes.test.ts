@@ -3,14 +3,19 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { VanillaCatalog, vanillaSciencePacks } from '@fbs/data';
-import { EngineOrchestrator } from '@fbs/engine';
+import { ENGINE_VERSION, EngineOrchestrator } from '@fbs/engine';
 import type { ProductionIntent } from '@fbs/ir';
+import { nextLock, sealOf } from '../support/bytesLock';
+import type { BytesLock } from '../support/bytesLock';
+import { engineArtifactString } from '../support/engineStrings';
 
 /**
  * Byte-for-byte determinism lock: the same `ProductionIntent` must give the same `blueprintString`.
  * The scenarios repeat `tests/benchmarks/beacon-density.test.ts` and two main bus presets.
- * The hashes are in `tests/golden/blueprint-bytes.json`. A deliberate layout change updates them with
- * `FBS_UPDATE_BYTES=1 npx vitest run tests/invariants/blueprint-bytes.test.ts`.
+ * The hashes are in `tests/golden/blueprint-bytes.json`, one of the string and one of it without the names for the player: when
+ * only the first changes, every building stands where it stood. A deliberate layout change raises `ENGINE_VERSION` and updates them
+ * with `FBS_UPDATE_BYTES=1 npx vitest run tests/invariants/blueprint-bytes.test.ts`. The same command is needed after a new
+ * engine version that leaves these hashes alone.
  */
 const goldenPath = path.resolve(__dirname, '../golden/blueprint-bytes.json');
 const update = process.env.FBS_UPDATE_BYTES === '1';
@@ -41,17 +46,31 @@ const scenarios = matrix.flatMap(([label, targets, layoutMode, densities, extra 
   intent: { targets, ...(layoutMode && { layoutMode }), options: { ...options, ...extra, beaconDensity } } as ProductionIntent
 })));
 
-const golden: Record<string, string> = update ? {} : JSON.parse(readFileSync(goldenPath, 'utf8'));
+const golden: BytesLock = JSON.parse(readFileSync(goldenPath, 'utf8'));
 const actual: Record<string, string> = {};
 
 describe('blueprint byte lock', () => {
   it.each(scenarios)('$label', { timeout: 120_000 }, async ({ label, intent }) => {
     const { artifact } = await new EngineOrchestrator().run(intent, catalog);
-    actual[label] = createHash('sha256').update(artifact.blueprintString).digest('hex');
-    if (!update) expect(actual[label]).toBe(golden[label]);
+    for (const [name, text] of [[label, artifact.blueprintString], [`${label} · without names`, engineArtifactString(artifact)]] as const) {
+      actual[name] = createHash('sha256').update(text).digest('hex');
+      if (!update) expect(actual[name], name).toBe(golden.hashes[name]);
+    }
   });
 
   it.runIf(update)('writes the golden hashes', () => {
-    writeFileSync(goldenPath, `${JSON.stringify(actual, null, 2)}\n`);
+    writeFileSync(goldenPath, `${JSON.stringify(nextLock(golden, actual, ENGINE_VERSION), null, 2)}\n`);
+  });
+
+  it.skipIf(update)('belongs to the current engine version and was not edited by hand', () => {
+    expect(golden.engineVersion, 'ENGINE_VERSION changed: update the lock with FBS_UPDATE_BYTES=1').toBe(ENGINE_VERSION);
+    expect(golden.seal, 'hashes changed without the update command').toBe(sealOf(golden.engineVersion, golden.hashes));
+  });
+
+  it('needs a new engine version for a changed hash, not for a new scenario', () => {
+    const lock: BytesLock = { engineVersion: '1.0.0', seal: '', hashes: { a: '1', b: '2' } };
+    expect(() => nextLock(lock, { a: '1', b: '3' }, '1.0.0')).toThrow(/raise ENGINE_VERSION.*Changed: b$/);
+    expect(nextLock(lock, { a: '1', b: '3' }, '1.1.0').engineVersion).toBe('1.1.0');
+    expect(nextLock(lock, { a: '1', b: '2', c: '4' }, '1.0.0').hashes).toHaveProperty('c');
   });
 });

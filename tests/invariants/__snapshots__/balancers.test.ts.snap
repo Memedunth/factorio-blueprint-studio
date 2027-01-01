@@ -15,3 +15,24 @@ SS
 ^^
 "
 `;
+
+exports[`belt balancers > 4-4: layout 1`] = `
+"
+.SSSS
+.^^^^
+>>^>^
+^^^^.
+SSSS.
+"
+`;
+
+exports[`belt balancers > 4-4-tu: layout 1`] = `
+"
+.SSSS
+.^SS^
+>>^^^
+^^>>^
+^SS^.
+SSSS.
+"
+`;

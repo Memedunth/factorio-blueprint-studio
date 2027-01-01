@@ -1,4 +1,4 @@
-import { decodeBlueprintJson } from '../codec/blueprintCodec.js';
+import { decodeBlueprintJson, encodeBlueprintJson } from '../codec/blueprintCodec.js';
 
 /**
  * Blueprints a player pastes on the map page. They hold anything the game or a mod can build, so they stay as the game
@@ -42,7 +42,8 @@ export interface SiteBlueprint {
   readonly blueprint: SiteBlueprintDTO;
 }
 
-export type SiteBlueprintProblem = 'unreadable' | 'nothing-to-place' | 'old-version';
+/** `planner`: an upgrade or deconstruction planner, which holds no buildings. `damaged`: a blueprint string that was cut off or changed. */
+export type SiteBlueprintProblem = 'unreadable' | 'damaged' | 'nothing-to-place' | 'old-version' | 'planner';
 
 export class SiteBlueprintError extends Error {
   constructor(readonly problem: SiteBlueprintProblem) {
@@ -52,48 +53,84 @@ export class SiteBlueprintError extends Error {
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
-const isPoint = (value: unknown): value is Point => isObject(value) && Number.isFinite(value.x) && Number.isFinite(value.y);
+/** Maps are two million tiles wide, so nothing in a blueprint lies farther from its middle. */
+const FARTHEST = 2_000_000;
+/** A place the game could have written. Without the limit a picture of the tiles between two entities fills the memory. */
+export const isMapPoint = (value: unknown): value is Point => isObject(value) && [value.x, value.y].every((at) => typeof at === 'number' && Math.abs(at) <= FARTHEST);
+const isTurn = (value: unknown) => value === undefined || value === null || Number.isFinite(value);
+
+/** The version digit and base64, as every string of the game begins. */
+const looksPacked = /^0e[AFJN][\w+/=-]*$/;
+
+/** Books inside books: nobody nests them so deep by hand, and a deeper string would overflow the stack. */
+export const DEEPEST_BOOK = 100;
+/** A label goes into lists and headings; the game lets nobody type a longer one. */
+const LONGEST_LABEL = 500;
+const shortLabel = (label: string) => (label.length > LONGEST_LABEL ? `${label.slice(0, LONGEST_LABEL)}…` : label);
 
 /** Major version of the game that wrote a blueprint: the highest of its four 16-bit fields. */
 const majorVersion = (version: unknown) => typeof version === 'number' ? Math.floor(version / 2 ** 48) : 0;
 
 function isReadable({ entities, tiles }: Record<string, unknown>): boolean {
   const lists = [entities, tiles].map((list) => list === undefined || list === null ? [] : list);
-  return lists.every((list) => Array.isArray(list) && list.every((entry) => isObject(entry) && typeof entry.name === 'string' && isPoint(entry.position)));
+  return lists.every((list) => Array.isArray(list) && list.every((entry) => isObject(entry) && typeof entry.name === 'string' && isMapPoint(entry.position)
+    && isTurn(entry.direction) && isTurn(entry.orientation)));
 }
 
 /**
- * Every blueprint of a string or a book, in the order of the pages; planners and empty pages are skipped. Before 2.0
+ * The JSON of a string and its blueprints in the order of the pages; planners and empty pages are skipped. Before 2.0
  * directions and rails were written differently, and only the game converts them.
  */
-export function readSiteBlueprints(text: string): SiteBlueprint[] {
+function openSite(text: string): { root: unknown; pages: SiteBlueprint[] } {
+  const packed = text.replace(/\s+/g, '');
   let root: unknown;
   try {
-    root = decodeBlueprintJson(text.replace(/\s+/g, ''));
+    root = decodeBlueprintJson(packed);
   } catch {
-    throw new SiteBlueprintError('unreadable');
+    throw new SiteBlueprintError(looksPacked.test(packed) ? 'damaged' : 'unreadable');
   }
-  const found: SiteBlueprint[] = [];
+  const pages: SiteBlueprint[] = [];
+  let depth = 0;
   let old = 0;
+  let planners = 0;
   const visit = (value: unknown, path: readonly string[]): void => {
     if (!isObject(value)) return;
     if (isObject(value.blueprint_book)) {
       const { label, blueprints } = value.blueprint_book;
       const here = typeof label === 'string' && label ? [...path, label] : path;
+      if (++depth > DEEPEST_BOOK) throw new SiteBlueprintError('damaged');
       if (Array.isArray(blueprints)) for (const page of blueprints) visit(page, here);
+      depth--;
       return;
     }
+    if (isObject(value.upgrade_planner) || isObject(value.deconstruction_planner)) planners++;
     if (!isObject(value.blueprint)) return;
     const { blueprint } = value;
-    if (!isReadable(blueprint)) throw new SiteBlueprintError('unreadable');
+    if (!isReadable(blueprint)) throw new SiteBlueprintError('damaged');
     const read = blueprint as SiteBlueprintDTO;
     if (!read.entities?.length && !read.tiles?.length) return;
     if (majorVersion(read.version) < 2) old++;
-    else found.push({ label: [...path, ...(read.label ? [read.label] : [])].join(' / '), blueprint: read });
+    else pages.push({ label: shortLabel([...path, ...(typeof read.label === 'string' && read.label ? [read.label] : [])].join(' / ')), blueprint: read });
   };
   visit(root, []);
-  if (!found.length) throw new SiteBlueprintError(old ? 'old-version' : 'nothing-to-place');
-  return found;
+  if (!pages.length) throw new SiteBlueprintError(old ? 'old-version' : planners ? 'planner' : 'nothing-to-place');
+  return { root, pages };
+}
+
+/** Every blueprint of a string or a book, in the order of the pages. */
+export const readSiteBlueprints = (text: string): SiteBlueprint[] => openSite(text).pages;
+
+/**
+ * The same string with new names for some entities of one blueprint. `page` counts as `readSiteBlueprints` does, `names` go
+ * by the number of the entity in the list (from 1). The rest of the blueprint and of its book stays as it was.
+ */
+export function renameSiteEntities(text: string, page: number, names: ReadonlyMap<number, string>): string {
+  const { root, pages } = openSite(text);
+  const entities = pages[page]?.blueprint.entities as Array<{ name: string }> | undefined;
+  if (!entities) throw new RangeError(`No blueprint ${page} in the string`);
+  // This JSON was decoded a line above and nobody else holds it: a change in place cannot lose a field.
+  for (const [id, name] of names) entities[id - 1]!.name = name;
+  return encodeBlueprintJson(root as Record<string, unknown>);
 }
 
 const turn = ({ x, y }: Point): Point => ({ x: y === 0 ? 0 : -y, y: x });

@@ -2,8 +2,7 @@ import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { VanillaCatalog } from '@fbs/data';
 import {
-  BlueprintCodec, BlueprintValidationError, EngineOrchestrator, LinearProductionSolver, createRowFactoryStrategy,
-  createStampValidation, renderGridToAscii
+  BlueprintCodec, BlueprintValidationError, createRowFactoryStrategy, createStampValidation, EngineOrchestrator, engineString, LinearProductionSolver, renderGridToAscii
 } from '@fbs/engine';
 import type { ProductionIntent } from '@fbs/ir';
 import { exportable } from '../../packages/engine/src/rows/exportable';
@@ -48,7 +47,7 @@ describe('choosing and composing verified rows', () => {
     // Records of b2 shapes are reproduced by row-links.test.ts and row-copy-stacks.test.ts.
     for (const proof of verifiedRuns.filter(({ label }) => !b2RequestId(label))) {
       const { artifact, trace } = await engine.run(request(proof.id), catalog);
-      const served = digest(artifact.blueprintString);
+      const served = digest(engineString(artifact.blocks[0]!));
       if (served !== proof.sha256 && superseded.includes(proof.id)) {
         const items = JSON.stringify(proof.targets.map(([itemId]) => itemId));
         expect(verifiedRuns.some(({ sha256, targets }) => sha256 === served && JSON.stringify(targets.map(([itemId]) => itemId)) === items), proof.id).toBe(true);

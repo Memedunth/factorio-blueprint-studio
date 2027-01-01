@@ -1,4 +1,4 @@
-import type { BlockPort, BlockSpec, BuildContext, CardinalDir, ExportArtifact, IGameDataCatalog, FactoryPlanIR, ValidationIssue } from '@fbs/ir';
+import type { BlockPort, BlockSpec, BuildContext, CardinalDir, ExportArtifact, FactoryPlanIR, ValidationIssue } from '@fbs/ir';
 import { evaluateBlueprintQuality } from '../blueprintQualityEvaluator.js';
 import { BlueprintCodec } from '../codec/blueprintCodec.js';
 import type { WiredBlueprint } from '../codec/blueprintCodec.js';
@@ -318,11 +318,15 @@ export class CompactFactoryComposer {
     return this.finish(this.compose(built, plan, ctx), ctx);
   }
 
-  /** A base-game factory whose shared fluids are held back where it needs that (`guardSurplusPumps`, `reserveSharedFluid`), if it still passes every rule. */
+  /**
+   * A factory whose shared fluids are held back where it needs that, if it still passes every rule. `guardSurplusPumps` only in the
+   * base game, where it was measured. Without `reserveSharedFluid`, *Space Age* `rocket-fuel` and `nuclear-fuel` stood still for good in
+   * the simulation as soon as less of them was taken than planned.
+   */
   private withHeldFluids(spatial: CompactBlueprint, { intent, catalog }: BuildContext): CompactBlueprint {
-    if (intent.options.gameVersion !== 'vanilla-2.0') return spatial;
+    const guards = intent.options.gameVersion === 'vanilla-2.0' ? [guardSurplusPumps, reserveSharedFluid] : [reserveSharedFluid];
     let held = spatial;
-    for (const guard of [guardSurplusPumps, reserveSharedFluid]) held = guard(held, catalog) ?? held;
+    for (const guard of guards) held = guard(held, catalog) ?? held;
     return held === spatial || this.validation.run(held, catalog).some(({ severity }) => severity === 'error') ? spatial : held;
   }
 
@@ -347,7 +351,7 @@ export class CompactFactoryComposer {
    * the last rung; up to 12 blocks a quick flat composition (the bus clusters' budget, no placement search or channel
    * narrowing) runs first, at extra cost. Set by `EngineOrchestrator` with `compact.fastFirst` and `onPreliminary`.
    */
-  preliminary: ((artifact: ExportArtifact, catalog: IGameDataCatalog) => void) | undefined;
+  preliminary: ((artifact: ExportArtifact, ctx: BuildContext) => void) | undefined;
 
   /** Diagnostics of the last `compose` call: attempts, routing phase, search nodes and router outcomes. */
   lastStats: CompactStats | undefined;
@@ -404,7 +408,7 @@ export class CompactFactoryComposer {
       try {
         this.mainBus.progress = undefined;
         earlyBus = { result: this.mainBus.compose(built, plan, ctx, 'compact-factory') };
-        if (valid(earlyBus.result)) this.preliminary(this.artifact(earlyBus.result!.spatial, ctx), ctx.catalog);
+        if (valid(earlyBus.result)) this.preliminary(this.artifact(earlyBus.result!.spatial, ctx), ctx);
       } catch (error) {
         if (!(error instanceof CompactRoutingError)) throw error;
         earlyBus = { error };
@@ -412,7 +416,7 @@ export class CompactFactoryComposer {
     } else if (this.preliminary) {
       try {
         const quick = this.composeBlocks(balanced, plan, ctx, { fastBudget: true });
-        if (valid(quick)) this.preliminary(this.artifact(quick.spatial, ctx), ctx.catalog);
+        if (valid(quick)) this.preliminary(this.artifact(quick.spatial, ctx), ctx);
       } catch (error) {
         if (!(error instanceof CompactRoutingError)) throw error;
       }

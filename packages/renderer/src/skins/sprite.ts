@@ -61,7 +61,7 @@ export class SpriteSkin implements EntitySkin {
     for (const entity of entities) {
       if (entity.railway) continue;
       const graphics = this.manifest.entities[entity.prototypeId];
-      if (!graphics) continue;
+      if (!graphics || !Object.hasOwn(this.manifest.entities, entity.prototypeId)) continue;
       this.resolved.set(entity.id, this.resolve(entity, graphics, at));
     }
   }
@@ -181,7 +181,7 @@ export class SpriteSkin implements EntitySkin {
 
   drawOverlay(ctx: CanvasRenderingContext2D, entity: DrawEntity, frame: SkinFrame): void {
     const { tx, ty, width, height } = entity;
-    const recipeIcon = entity.recipeId ? this.manifest.recipeIcons[entity.recipeId] : undefined;
+    const recipeIcon = entity.recipeId && Object.hasOwn(this.manifest.recipeIcons, entity.recipeId) ? this.manifest.recipeIcons[entity.recipeId] : undefined;
     const filter = entity.splitterFilterItemId;
     const modules = entity.items?.flatMap(({ id, items }) => id.name.includes('-module') ? (items.in_inventory ?? []).map(() => id.name) : []) ?? [];
     if (recipeIcon && width >= 2) {
@@ -210,7 +210,7 @@ export class SpriteSkin implements EntitySkin {
 
   /** Item or fluid icon by ID; returns `false` if the atlas does not have it. */
   icon(ctx: CanvasRenderingContext2D, id: string, x: number, y: number, size: number, frame: Pick<SkinFrame, 'devicePxPerTile'>): boolean {
-    const rect = this.manifest.icons[id];
+    const rect = Object.hasOwn(this.manifest.icons, id) ? this.manifest.icons[id] : undefined;
     if (rect === undefined) return false;
     const [sx, sy, sw, sh, page] = this.manifest.rects[rect]!;
     const level = Math.max(0, Math.min(3, Math.floor(Math.log2(sw / Math.max(1, size * frame.devicePxPerTile)))));

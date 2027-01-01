@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Menu } from '../../apps/web/src/components/Menu';
 import { MoreSettings, SiteModeContext } from '../../apps/web/src/components/MoreSettings';
 import { openInvalid } from '../../apps/web/src/components/openInvalid';
-import { CopyMain, FlowStrip, PieceStrip, Sheet, StatusLine } from '../../apps/web/src/components/ResultParts';
+import { CopyMain, FlowStrip, LongStringNote, PieceStrip, Sheet, StatusLine } from '../../apps/web/src/components/ResultParts';
 import { SiteHeader } from '../../apps/web/src/components/SiteHeader';
 import { GameAssetsProvider } from '../../apps/web/src/graphics/GameAssets';
 import { I18nProvider } from '../../apps/web/src/i18n/I18nProvider';
@@ -104,7 +104,7 @@ describe('result parts', () => {
     clipboard(async (text) => void written.push(text));
     const page = (text?: string) => site(<CopyMain text={text} label="Copy book" done="copy.bookDone" next />);
     const { rerender } = render(page('0a'));
-    const button = screen.getByRole('button') as HTMLButtonElement;
+    const button = screen.getByRole('button', { name: 'Copy book' }) as HTMLButtonElement;
     expect(button.className).toBe('primary is-next');
     await act(async () => { fireEvent.click(button); });
     expect(written).toEqual(['0a']);
@@ -123,10 +123,33 @@ describe('result parts', () => {
     clipboard(async () => { throw new Error('denied'); });
     const onFailed = vi.fn();
     render(site(<CopyMain text="0a" label="Copy blueprint" done="copy.drawingDone" onFailed={onFailed} />));
-    await act(async () => { fireEvent.click(screen.getByRole('button')); });
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Copy blueprint' })); });
     expect(onFailed).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('status').textContent).toContain('clipboard');
-    expect(screen.getByRole('button').textContent).toBe('Copy blueprint');
+    expect(screen.getByRole('button', { name: 'Copy blueprint' })).toBeTruthy();
+  });
+
+  it('saves the same string as a text file', async () => {
+    let saved: { name: string; blob: Blob } | undefined;
+    let blob: Blob | undefined;
+    vi.stubGlobal('URL', { createObjectURL: (made: Blob) => { blob = made; return 'blob:test'; }, revokeObjectURL: () => undefined });
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) { saved = { name: this.download, blob: blob! }; });
+    const page = (text?: string) => site(<CopyMain text={text} file="city/block" label="Copy book" done="copy.bookDone" />);
+    const { rerender } = render(page('0abc'));
+    const button = screen.getByRole('button', { name: 'Save the string as a .txt file' }) as HTMLButtonElement;
+    fireEvent.click(button);
+    expect(saved?.name).toBe('factorio-city-block.txt');
+    expect(saved?.blob.size).toBe(4);
+    rerender(page());
+    expect(button.disabled).toBe(true);
+    vi.unstubAllGlobals();
+  });
+
+  it('reminds of the file only beside a very long string', () => {
+    const { container, rerender } = render(site(<LongStringNote text={'0'.repeat(250_000)} />));
+    expect(container.textContent).toBe('');
+    rerender(site(<LongStringNote text={'0'.repeat(250_001)} />));
+    expect(container.textContent).toContain('.txt');
   });
 
   it('strips name their lists and the status keeps its role', () => {

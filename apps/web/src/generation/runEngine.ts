@@ -1,14 +1,15 @@
-import { artifactScore, BlueprintValidationError, constraintIssueCodes, EngineOrchestrator, isLongStrip, surfaceIssueCodes } from '@fbs/engine';
+import { artifactScore, BlueprintValidationError, constraintIssueCodes, EngineOrchestrator, engineString, isLongStrip, surfaceIssueCodes } from '@fbs/engine';
 import type { EngineProgressListener, ILayoutStrategy, ModuleBuild, ModuleBuilds } from '@fbs/engine';
 import type { ExportArtifact, IGameDataCatalog, ProductionIntent } from '@fbs/ir';
 import { catalog } from '../catalog/gameCatalog';
 import { gameDataOfIntent, loadGameCatalog } from '../catalog/gameDataId';
 import { drawingLimits } from '../improve/drawingLimits';
+import { sha256Hex } from '../share/sha256';
 import { createKernelHost } from './kernelHost';
 import type { EngineKernels } from './kernelHost';
 import type { PlannerId } from './planner';
 import type { MainRowStrategies } from './rowStrategy';
-import type { GenerationResult } from './types';
+import type { GenerationResult, StandRun } from './types';
 import type { ModuleTask } from './workerProtocol';
 
 /**
@@ -200,7 +201,10 @@ export function createEngineRunner(
     try {
       engine = await engineFor(planner, strategySet ? 'rows' : 'plain', strategySet && [quiet(strategySet.guarded), compared(strategySet.fallback())]);
       const usual = await engine.run(intent, catalog);
-      return { kind: 'success', ...strategySet ? await challenged(usual, intent, planner, strategySet) : usual };
+      if (!strategySet) return { kind: 'success', ...usual };
+      const best = await challenged(usual, intent, planner, strategySet);
+      const standRun = await standRunOf(best, strategySet);
+      return { kind: 'success', ...best, ...(standRun && { standRun }) };
     } catch (error) {
       const loose = error instanceof BlueprintValidationError && strategySet
         ? looseRows as EngineResult | undefined ?? await challenger(intent, planner, quiet(strategySet.fallback())) : undefined;
@@ -283,6 +287,14 @@ function beats(next: ExportArtifact, present: ExportArtifact, usual: ExportArtif
 const recordedRows = 'layout:rows';
 /** Whether recorded rows composed the blueprint. */
 const usesRows = ({ trace }: EngineResult) => Object.values(trace.selectedStamps).some(({ stampId }) => stampId === recordedRows);
+
+/** The stand run of the blueprint the player copies, whatever its name; only recorded rows have one. */
+async function standRunOf(result: EngineResult, { standRun }: MainRowStrategies): Promise<StandRun | undefined> {
+  const [block, ...others] = result.artifact.blocks;
+  if (!standRun || !block || others.length || !usesRows(result)) return undefined;
+  const sha256 = await sha256Hex(engineString(block)).catch(() => undefined);
+  return sha256 === undefined ? undefined : standRun(sha256);
+}
 
 /** Errors of the request itself (nothing to craft, unknown item imported): no layout changes them. */
 const requestIssue = /^(NO_BUILDABLE_BLOCKS$|SUPPLIED_|TECHNOLOGY_LEVEL_)/;
