@@ -15,6 +15,7 @@ const robots = {
   'form.providerId': 'Provider chest',
   'form.inserterId': 'Inserter',
   'form.poleId': 'Electric pole',
+  'fact.goal': '{item}, per second',
   'fact.size': 'Size, tiles',
   'fact.entities': 'Entities: {value}',
   'fact.copies': 'Factories like this one for the whole request: {value}',

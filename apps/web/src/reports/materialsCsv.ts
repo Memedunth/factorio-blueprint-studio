@@ -1,9 +1,12 @@
 import type { BuildCost, BuildingList } from './billOfMaterials';
 
-/** A text cell: spreadsheets run a cell that starts with one of these characters as a formula, so it gets an apostrophe. */
+/**
+ * A text cell: spreadsheets run a cell that starts with one of these characters as a formula, so it gets an apostrophe. Many
+ * languages separate columns with a semicolon, so a name with one is quoted too.
+ */
 function cell(text: string): string {
   const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
-  return /[",\r\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
+  return /[",;\t\r\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
 }
 
 /** Three decimals as in the report, always with a point and without a thousands separator. */

@@ -8,9 +8,15 @@ import AnalysisPage from '../../apps/web/src/blueprint/AnalysisPage';
 import { answerAnalysis } from '../../apps/web/src/blueprint/blueprintReader';
 import type { AnalysisWorkerRequest, AnalysisWorkerResponse } from '../../apps/web/src/blueprint/blueprintReader';
 import { exampleBlueprint } from '../../apps/web/src/blueprint/exampleBlueprint';
+import { catalog } from '../../apps/web/src/catalog/gameCatalog';
+import { buildIntent, defaultOptions, newRow } from '../../apps/web/src/form/factoryForm';
+import { runEngine } from '../../apps/web/src/generation/runEngine';
 import { GameAssetsProvider } from '../../apps/web/src/graphics/GameAssets';
 import { I18nProvider } from '../../apps/web/src/i18n/I18nProvider';
+import { runKind } from '../../apps/web/src/kinds/generation';
+import { loadKindModule } from '../../apps/web/src/kinds/useKindModule';
 import { mainPageHref, mapHref } from '../../apps/web/src/map/mapRoute';
+import { normalizeIntent } from '../../apps/web/src/share/factoryLink';
 import { SiteRoot } from '../../apps/web/src/SiteRoot';
 
 /** The analysis without a separate thread: the calculation itself is real. */
@@ -46,6 +52,7 @@ beforeAll(() => {
 });
 afterEach(() => {
   cleanup();
+  sessionStorage.clear();
   window.history.replaceState(null, '', '/');
 });
 
@@ -68,14 +75,19 @@ describe('analysis page', () => {
     expect(screen.getByRole('alert').textContent).toMatch(/^This is an upgrade or deconstruction planner/);
     paste(encodeBlueprintJson({ blueprint: { ...furnace.blueprint, version: 281479278886912 } }));
     expect(screen.getByRole('alert').textContent).toMatch(/before version 2\.0/);
+    const whole = encodeBlueprintJson(furnace);
+    paste(whole.slice(0, whole.length - 20));
+    expect(screen.getByRole('alert').textContent).toBe('This blueprint string is damaged or cut off. Copy it again, whole.');
   });
 
   it('shows what a page of a book makes, what holds it back, its machines and materials', { timeout: 30_000 }, async () => {
     open();
     paste(encodeBlueprintJson({ blueprint_book: { item: 'blueprint-book', label: 'Friend', version, blueprints: [{ index: 0, ...furnace }, { index: 1, ...gears }] } }));
+    // The first page opens at once, and the list stays for the others.
+    expect(await screen.findByText(/^Makes Iron plate/, {}, slow)).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Blueprint of the book'), { target: { value: '1' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Analyse' }));
     expect(await screen.findByText('Makes Iron gear wheel 1.15 items/s', {}, slow)).toBeTruthy();
+    expect((screen.getByLabelText('Blueprint of the book') as HTMLSelectElement).value).toBe('1');
     expect(screen.getByText(/^Iron gear wheel: “Iron plate” does not reach the machines fast enough/)).toBeTruthy();
     expect(screen.getByText('Machines that lack something: 1. They are framed in yellow on the drawing.')).toBeTruthy();
     // The building of a mod is counted and named, and does not stop the reading.
@@ -145,7 +157,6 @@ describe('upgrade in place', () => {
     open();
     paste(encodeBlueprintJson(book));
     fireEvent.change(screen.getByLabelText('Blueprint of the book'), { target: { value: '1' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Analyse' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Calculate the upgrade' }, slow));
     expect(await screen.findByRole('heading', { name: 'Iron gear wheel: 1.15 → 2.5 items/s' }, slow)).toBeTruthy();
     expect(screen.getAllByText(/^Now the limit is the machines that make “Iron gear wheel” \(Assembling machine 3: 1\).* The game has no better part/).length).toBeGreaterThan(0);
@@ -187,6 +198,97 @@ describe('upgrade in place', () => {
     fireEvent.click(screen.getByRole('button', { name: 'До синіх' }));
     expect([...assemblers().options].map(({ text, disabled }) => [text, disabled])).toEqual([['Лишити як є', false], ['Складальний автомат 3 (не досліджено)', true]]);
     expect((screen.getByRole('button', { name: 'Розрахувати покращення' }) as HTMLButtonElement).disabled).toBe(true);
+  });
+});
+
+describe('the blueprint of this tab', () => {
+  it('comes back after a reload with its page, the answers and the upgrade, until another string takes its place', { timeout: 30_000 }, async () => {
+    const book = { blueprint_book: { item: 'blueprint-book', label: 'Friend', version, blueprints: [{ index: 0, ...gears }, { index: 1, ...furnace }] } };
+    open();
+    paste(encodeBlueprintJson(book));
+    fireEvent.change(screen.getByLabelText('Blueprint of the book'), { target: { value: '1' } });
+    fireEvent.click(await screen.findByRole('button', { name: 'Change' }, slow));
+    fireEvent.change(screen.getByLabelText('Item, or the right lane'), { target: { value: 'copper-ore' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText(/^Makes Copper plate/, {}, slow)).toBeTruthy();
+    fireEvent.click(screen.getByLabelText('By hand'));
+    fireEvent.change(screen.getByLabelText(/^Belts \d/), { target: { value: '2' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Calculate the upgrade' }));
+    expect(await screen.findByRole('tab', { name: 'Upgrade' }, slow)).toBeTruthy();
+    cleanup();
+
+    open();
+    expect((await screen.findByLabelText('Blueprint of the book') as HTMLSelectElement).value).toBe('1');
+    expect(await screen.findByRole('tab', { name: 'Upgrade' }, slow)).toBeTruthy();
+    expect((screen.getByLabelText(/^Belts \d/) as HTMLSelectElement).value).toBe('2');
+    fireEvent.click(screen.getByRole('tab', { name: 'Blueprint' }));
+    fireEvent.click(screen.getByLabelText('Before'));
+    expect(screen.getByText(/^Makes Copper plate/)).toBeTruthy();
+
+    // A wrong string does not leave the old blueprint under its message as if it were the answer.
+    paste('hello world');
+    expect(screen.getByRole('alert').textContent).toBe('This is not a Factorio blueprint string.');
+    expect(screen.queryByText(/^Makes/)).toBeNull();
+    expect(screen.queryByLabelText('Blueprint of the book')).toBeNull();
+    cleanup();
+    open();
+    expect(screen.getByRole('button', { name: 'Show an example' })).toBeTruthy();
+  });
+
+  it('comes back when the page is left before the answer, but not when the page broke on it', async () => {
+    open();
+    paste(encodeBlueprintJson(gears));
+    fireEvent(window, new Event('pagehide'));
+    cleanup();
+    open();
+    expect(screen.queryByRole('button', { name: 'Show an example' })).toBeNull();
+    // The page goes without a word, as after a crash.
+    cleanup();
+    open();
+    expect(screen.getByRole('button', { name: 'Show an example' })).toBeTruthy();
+    paste(encodeBlueprintJson(gears));
+    expect(await screen.findByText('Makes Iron gear wheel 1.15 items/s', {}, slow)).toBeTruthy();
+    cleanup();
+    open();
+    expect(screen.queryByRole('button', { name: 'Show an example' })).toBeNull();
+  });
+});
+
+describe('blueprints of this site that the model follows badly', () => {
+  const made = async (id: 'robots' | 'mall') => {
+    const { engine } = await loadKindModule(id);
+    const result = await runKind(id, engine.defaultRequest(catalog), catalog);
+    if (result.kind !== 'success') throw new Error(id);
+    return result.blueprintString;
+  };
+
+  it('says that robots are beyond the model, and not that nothing comes out', { timeout: 30_000 }, async () => {
+    open();
+    paste(await made('robots'));
+    expect(await screen.findByText('Its rates cannot be worked out here', {}, slow)).toBeTruthy();
+    expect(screen.getAllByText(/^Logistic chests: \d+\. Robots are taken to bring any amount at once/)).toHaveLength(2);
+    expect(screen.queryByText(/does not leave fast enough|framed in yellow/)).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: 'Test run' }));
+    expect(await screen.findByText(/^No test run for this blueprint: robots carry its items/, {}, slow)).toBeTruthy();
+  });
+
+  it('does not call the machines of a mall hungry', { timeout: 30_000 }, async () => {
+    open();
+    paste(await made('mall'));
+    expect(await screen.findByText(/^Makes very roughly/, {}, slow)).toBeTruthy();
+    expect(screen.getByText(/^Chests with products: \d+\. All are taken for being emptied at once/)).toBeTruthy();
+    expect(screen.queryByText(/framed in yellow/)).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: 'Test run' }));
+    expect(await screen.findByText(/^No test run for this blueprint: its products stay in chests/, {}, slow)).toBeTruthy();
+  });
+
+  it('frames no machine of a factory that gives its rate within the error of the model', { timeout: 30_000 }, async () => {
+    const built = await runEngine(normalizeIntent(buildIntent([newRow('electronic-circuit', '5')], { ...defaultOptions, layoutMode: 'compact-factory' }, 'advanced')));
+    if (built.kind !== 'success') throw new Error(built.kind);
+    open();
+    paste(built.artifact.blocks[0]!.blueprintString);
+    expect(await screen.findByText(/^Makes Electronic circuit (4\.[89]|5)/, {}, slow)).toBeTruthy();
+    expect(screen.queryByText(/framed in yellow/)).toBeNull();
   });
 });
 

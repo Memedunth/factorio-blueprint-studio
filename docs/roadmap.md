@@ -30,7 +30,7 @@ What works, what comes next and what is known to be broken. Measurements are in 
   main bus is the next step.
 - **Malls.** Run the prepared scenario on the in-game stand. Then the items that need a fluid or more than four materials, *Space
   Age* items, and a mall fed by robots.
-- **Gleba main buses.** About 171 of 196 items build, but some of them stop in the game (see "Known defects").
+- **Gleba main buses.** About 170 of 196 items build, but some of them stop in the game (see "Known defects").
 - **Large factories.** Eight very large ones stay at 87 to 97 % of their rate without a warning; the cause is not known yet.
 - **Balancers.** Run the prepared scenarios on the in-game stand. Full throughput for every set of belts is missing for 29 of
   63 sizes, most of them with 3, 5, 6 or 7 outputs; the designs 6 → 5, 7 → 5 and 8 → 5 take too much room;
@@ -60,15 +60,18 @@ on the size of a blueprint and a choice of sides for inputs and outputs; quality
   not taken for an exit of an item that is used here; Kovarex together with oil in some factories for nuclear fuel and
   atomic bombs, where the flows swing; and single ones whose products wait for each other (for recyclers on Fulgora, for
   foundries on Vulcanus, for railgun ammo on a platform). Circuits and quality are ignored; the page says so. Where the
-  flows never level out, the page calls its numbers approximate.
+  flows never level out, the page calls its numbers approximate. A factory whose goods are all carried by robots and a space platform get
+  no rates at all, and a mall is counted as if all its chests were emptied at once; the page says that too.
 - The upgrade in place uses the same model. It leaves an underground belt as it is when a newly raised end would stand
   between its ends, because nobody has measured what the game does then. Modules are not added to the new slots of a better
   assembler. Parts that do the same job are raised together (machines of one recipe, one connected belt line), even where a
   few of them would do. Where two ingredients are short at once, the model can show a
   loss or a gain of a few percent that is not real.
-- The test run does not see power, robots, trains, drills, heat or pipe throughput, and refuses blueprints with items that spoil or with recyclers (so nearly all of Fulgora). One
-  compact factory that works in the game reads 94 % there. Other kinds of factories have no test run: malls give no output that it
-  could measure, and mining, power, robots, city blocks and ships run on what it does not model.
+- *Space Age* has to be chosen again in every kind of factory: the choice made for belts is not carried over.
+- The names of generated blueprints are words of the engine ("rows ec2.5-yellow-compact x2", "iron-ore mining 15/s"). They are part of the
+  bytes of a blueprint, so better ones need a new engine version.
+- The test run does not see power, robots, trains, drills, heat or pipe throughput, and refuses blueprints with items that spoil or with recyclers (so nearly all of Fulgora). Other kinds of factories have no test run: the products of a mall stay in
+  its chests, and mining, power, robots, city blocks and ships run on what it does not model.
 - The mining form of the generator puts oil wells on a regular grid and drills on ideal ore. Fields on a real deposit are built
   on the map page, except on Aquilo, where wells lie in the ammonia ocean. These fields were not measured in the game.
 - A field on a real patch does not know what the player has already mined, and its lifetime is an average: the drills on the

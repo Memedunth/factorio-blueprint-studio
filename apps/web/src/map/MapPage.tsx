@@ -39,7 +39,7 @@ import type { SnapMode } from './siteLayouts';
 import { SiteNeedsPanel } from './SiteNeedsPanel';
 import { mineHref, siteBeltTier, siteGameId } from './siteOffers';
 import { IndexedDbSiteStore } from './siteStore';
-import type { PieceInput, PieceOre, SavedPiece, SavedSite, SiteStore } from './siteStore';
+import type { IncomingBlueprint, PieceInput, PieceOre, SavedPiece, SavedSite, SiteStore } from './siteStore';
 import { canBuildFields, useFieldBlocks } from './useFieldBlocks';
 import { useMapNames } from './useMapNames';
 
@@ -55,6 +55,7 @@ const createMapWorker = () => new Worker(new URL('./map.worker.ts', import.meta.
 
 /** The blueprint being placed: from the generator, together with its inputs. */
 type PickedBlueprint = SiteBlueprint & Pick<SavedPiece, 'inputs' | 'answers'>;
+interface PassedBlueprint { readonly blueprint: IncomingBlueprint; isPlaced: boolean }
 type Search = { status: 'searching' } | { status: 'none' } | { status: 'found'; anchor: BaseAnchor };
 const problemKeys: Readonly<Record<SiteProblem, MessageKey>> = {
   'on-water': 'map.problem.water', 'on-cliff': 'map.problem.cliff', occupied: 'map.problem.occupied', 'needs-water': 'map.problem.pump'
@@ -103,7 +104,7 @@ export default function MapPage({ store = defaultStore, createWorker = createMap
         if (live) setStorageFailed(true);
       }
       if (!live) return;
-      setFirst(!route && !saved);
+      setFirst(saved ? saved.isSample === true : !route);
       setHistory(openSite(saved ?? newSite({ ...defaultMapSettings, ...route })));
     })();
     return () => {
@@ -115,7 +116,7 @@ export default function MapPage({ store = defaultStore, createWorker = createMap
     <main className="is-map">
       <SiteHeader page="map" />
       {catalog && history
-        ? <MapWorkspace catalog={catalog} history={history} isFirst={isFirst} onHistory={setHistory} store={store} createWorker={createWorker} createReader={createReader}
+        ? <MapWorkspace catalog={catalog} history={history} isFirst={isFirst} onChosen={() => setFirst(false)} onHistory={setHistory} store={store} createWorker={createWorker} createReader={createReader}
           createBuilder={createBuilder} storageFailed={storageFailed} onStorageFailed={() => setStorageFailed(true)} />
         : <p className={failure ? 'page-loading error-text' : 'page-loading'} role={failure ? 'alert' : 'status'}>
           {failure ? t('game.loadFailed', { message: failure }) : t('map.loading')}
@@ -124,10 +125,12 @@ export default function MapPage({ store = defaultStore, createWorker = createMap
   );
 }
 
-function MapWorkspace({ catalog, history, isFirst, onHistory, store, createWorker, createReader, createBuilder, storageFailed, onStorageFailed }: {
+function MapWorkspace({ catalog, history, isFirst, onChosen, onHistory, store, createWorker, createReader, createBuilder, storageFailed, onStorageFailed }: {
   catalog: DatasetCatalog;
   history: SiteHistory;
   isFirst: boolean;
+  /** The player has named a seed. */
+  onChosen: () => void;
   onHistory: (update: (history: SiteHistory | undefined) => SiteHistory | undefined) => void;
   store: SiteStore | undefined;
   createWorker: () => Worker;
@@ -221,19 +224,49 @@ function MapWorkspace({ catalog, history, isFirst, onHistory, store, createWorke
     if (isOther) view.current.setCamera(site.camera ?? startView);
   }, [settings, site.camera]);
 
-  const saveTimer = useRef(0);
+  const saveTimer = useRef<number>();
   const latestSite = useRef(site);
   latestSite.current = site;
+  const isSample = useRef(isFirst);
+  isSample.current = isFirst;
+  /** The storage has blocks on this map. */
+  const wasKept = useRef(Boolean(site.base) || site.pieces.length > 0);
   const camera = useRef(site.camera);
-  const save = useCallback(() => {
-    if (!store) return;
+  /** The blueprint another page passed, from its arrival until it is saved on this map. */
+  const passed = useRef<PassedBlueprint>();
+  const saveNow = useCallback(() => {
     window.clearTimeout(saveTimer.current);
-    saveTimer.current = window.setTimeout(() => {
-      const record = { ...latestSite.current, ...(camera.current && { camera: camera.current }) };
-      store.save(record).then(() => store.list()).then(setSaved, onStorageFailed);
-    }, 600);
+    saveTimer.current = undefined;
+    const { isSample: _, ...current } = latestSite.current;
+    const placed = passed.current?.isPlaced ? passed.current.blueprint : undefined;
+    const hasBlocks = Boolean(current.base) || current.pieces.length > 0;
+    // The map of a seed nobody named is worth keeping only with blocks on it, and without them once they are removed.
+    if (!store || (isSample.current && !hasBlocks && !wasKept.current && !placed)) return;
+    wasKept.current = hasBlocks;
+    if (placed) passed.current = undefined;
+    store.save({ ...current, ...(camera.current && { camera: camera.current }), ...(isSample.current && { isSample: true }) }, placed)
+      .then(() => store.list()).then(setSaved, onStorageFailed);
   }, [store, onStorageFailed]);
+  const save = useCallback(() => {
+    window.clearTimeout(saveTimer.current);
+    saveTimer.current = window.setTimeout(saveNow, 600);
+  }, [saveNow]);
   useEffect(save, [save, site]);
+  // The last move must not be lost with a quick "Back"; a phone may close a hidden page without `pagehide`.
+  useEffect(() => {
+    const flush = () => {
+      if (saveTimer.current !== undefined) saveNow();
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') flush();
+    };
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('pagehide', flush);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [saveNow]);
 
   /** `isSaved` — a map from the list: its settings are in storage, not in the form. */
   const openMap = (next: MapSettings, isSaved = false) => {
@@ -243,13 +276,20 @@ function MapWorkspace({ catalog, history, isFirst, onHistory, store, createWorke
     setSearch(undefined);
     camera.current = undefined;
     const isSame = next.seed === settings.seed && next.planet === settings.planet && next.game === settings.game;
+    onChosen();
     if (isSame) {
       update((current) => ({ ...current, settings: next }));
+      save();
       return;
     }
-    // Another map has its own base and blocks.
+    // Another map has its own base and blocks. Those on the map the site showed first were meant for the player's own; only
+    // fields stand on the ore and wells of that very map and stay there.
+    const { base: ownBase, pieces: own } = latestSite.current;
+    const isField = ({ wells, ore }: SavedPiece) => Boolean(wells ?? ore);
+    const moved = isFirst ? { ...(ownBase && { base: { ...ownBase, locked: false } }), pieces: own.filter((piece) => !isField(piece)) } : undefined;
     void Promise.resolve(store?.load(next)).catch(() => undefined).then((known) => {
-      onHistory(() => openSite(known ? { ...known, ...(!isSaved && { settings: next }) } : newSite(next)));
+      onHistory(() => openSite(known ? { ...known, ...(!isSaved && { settings: next }) } : { ...newSite(next), ...moved }));
+      if (moved && !known) void store?.save({ ...newSite(settings), pieces: own.filter(isField) }).catch(() => undefined);
     });
   };
 
@@ -284,10 +324,16 @@ function MapWorkspace({ catalog, history, isFirst, onHistory, store, createWorke
 
   /** `group` — the step of pasting the base: finding its place belongs to it. */
   const findBase = (piece: SavedPiece, group?: string) => {
+    const { bodies, parity, grid, spatial: { width, height } } = layouts.of(piece).layout;
+    // Nothing of it stands on ore, wells or water: without this the whole map would be calculated to find no place.
+    if (!bodies.some(({ mining, intake }) => mining || intake)) {
+      setSearch({ status: 'none' });
+      setPositionOpen(true);
+      return;
+    }
     if (!client) return;
     const searching: Search = { status: 'searching' };
     setSearch(searching);
-    const { bodies, parity, grid, spatial: { width, height } } = layouts.of(piece).layout;
     const part = { bodies, spatial: { width, height }, ...(parity && { parity }), ...(grid && { grid }) };
     void (async () => {
       let anchor = await client.anchor(part, 2);
@@ -345,21 +391,33 @@ function MapWorkspace({ catalog, history, isFirst, onHistory, store, createWorke
   }, [client, layouts, t, update]);
 
   // A blueprint passed from the generator by the "Put on map" button.
+  const isPassedRead = useRef(false);
+  /** Its name, while the land for it is being calculated. */
+  const [arriving, setArriving] = useState<string>();
   useEffect(() => {
-    if (!client) return;
-    void store?.takeBlueprint().then((incoming) => {
+    if (!client || !store || isPassedRead.current) return;
+    isPassedRead.current = true;
+    void store.passedBlueprint().then(async (incoming) => {
       if (!incoming) return;
-      const pages = readSiteBlueprints(incoming.text);
-      const inputs: ReadonlyArray<readonly PieceInput[]> = incoming.inputs?.length === pages.length ? incoming.inputs : [];
-      const found = pages.map((page, i): PickedBlueprint => ({ ...page, ...(inputs[i] && { inputs: inputs[i] }) }));
-      void addPiece({ ...found[0]!, label: incoming.label || found[0]!.label });
-      if (found.length > 1) {
-        setOffered(found);
-        setAddOpen(true);
+      const waiting: PassedBlueprint = passed.current = { blueprint: incoming, isPlaced: false };
+      setArriving(incoming.label || t('map.unnamed'));
+      try {
+        const pages = readSiteBlueprints(incoming.text);
+        const inputs: ReadonlyArray<readonly PieceInput[]> = incoming.inputs?.length === pages.length ? incoming.inputs : [];
+        const found = pages.map((page, i): PickedBlueprint => ({ ...page, ...(inputs[i] && { inputs: inputs[i] }) }));
+        if (found.length > 1) {
+          setOffered(found);
+          setAddOpen(true);
+        }
+        await addPiece({ ...found[0]!, label: incoming.label || found[0]!.label });
+      } finally {
+        // Also one that could not be placed: it would fail again on every visit.
+        waiting.isPlaced = true;
+        setArriving(undefined);
+        save();
       }
     }).catch(() => undefined);
-    // A second read finds nothing.
-  }, [store, client, addPiece]);
+  }, [store, client, addPiece, save, t]);
 
   const fieldBlocks = useFieldBlocks({ client, info, layouts, latestSite, catalog, createWorker: createBuilder, onBuilt: (piece, replaced) => {
     const { pieces: placedNow } = latestSite.current;
@@ -630,6 +688,7 @@ function MapWorkspace({ catalog, history, isFirst, onHistory, store, createWorke
               })}
             </ul>
           )}
+          {arriving !== undefined && <p className="small muted" role="status">{t('map.placing', { label: arriving })}</p>}
           {active && <ActivePiece piece={active} layout={active.layout} report={reports.get(active.id)} onMove={(x, y) => movePiece(active.id, x, y, { isFree: true, group: runOf(`fields:${active.id}`, performance.now()) })}
             state={readings.get(active.id)} catalog={catalog} onAnswer={(ids, answer) => answerInputs(active.id, ids, answer)}
             onShow={({ tx, ty }) => view.current?.setCamera({ x: active.x + tx, y: active.y + ty, scale: 16 })}>
@@ -737,6 +796,7 @@ function MapWorkspace({ catalog, history, isFirst, onHistory, store, createWorke
             {progress.status === 'broken' && <p className="map-warning" role="alert">{t('map.wellsFailed', { message: progress.message })}</p>}
             {!isTerrainKnown && <p className="map-warning">{t('map.planetNote')}</p>}
           </div>
+          {client && !client.isDrawn && !mapError && <p className="map-drawing" role="status">{t('map.drawing')}</p>}
           <p className="map-status">{hover ? `${hover.x}, ${hover.y}${hoverText ? ` · ${hoverText}` : ''}` : <>
             <span className="for-mouse">{t('map.canvasHint')}</span><span className="for-touch">{t('map.canvasHintTouch')}</span>
           </>}</p>

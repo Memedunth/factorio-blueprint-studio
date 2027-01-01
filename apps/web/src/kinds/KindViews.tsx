@@ -1,4 +1,4 @@
-import { BlueprintCodec, ENGINE_VERSION } from '@fbs/engine';
+import { ENGINE_VERSION } from '@fbs/engine';
 import type { SpatialBlueprintIR } from '@fbs/ir';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { FormEvent, ReactNode, RefObject } from 'react';
@@ -19,6 +19,7 @@ import { ReportJumps } from '../components/ReportJumps';
 import type { LinkNotice } from '../components/ResultPanel';
 import { StartSeedNotes } from '../components/StartSeedNotes';
 import { openInvalid } from '../components/openInvalid';
+import { shortRate } from '../components/reportFormat';
 import { CopyLink, CopyMain, CopyPiece, FlowStrip, LongStringNote, PieceStrip, Sheet, StatusLine } from '../components/ResultParts';
 import type { FlowRate } from '../components/ResultParts';
 import { tabKeys } from '../components/tabKeys';
@@ -28,6 +29,7 @@ import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/I18nProvider';
 import type { Translator } from '../i18n/translate';
 import { isPlatform } from '../reports/billOfMaterials';
+import { pollutionReport } from '../reports/pollution';
 import { powerReport } from '../reports/power';
 import type { FactoryKindId, FactoryKindUi, KindFact, KindIssue, KindPage, KindPart, KindResult } from './contract';
 import { KIND_WORKER_CRASH, KIND_WORKER_START } from './generation';
@@ -112,7 +114,7 @@ export function KindParameters({ module, request, advanced, running, next = true
     <form onSubmit={submit} onInvalidCapture={openInvalid}>
       <Form value={request} onChange={onChange} advanced={advanced} />
       <div className="form-end">
-        <GenerateButton next={next} disabled={running} />
+        <GenerateButton next={next} busy={running} />
       </div>
     </form>
   );
@@ -174,6 +176,13 @@ const startFacts: ReadonlySet<string> = new Set([
   'fact.import.nauvis', 'fact.import.vulcanus', 'fact.import.gleba', 'fact.import.fulgora', 'fact.startMagazines', 'fact.magazines', 'fact.heatingFuel', 'fact.coolantFill'
 ]);
 
+/**
+ * What holds for every result of a kind and asks the player for nothing: plain text in "Details". A yellow mark at each
+ * mall and balancer would hide the warnings that matter.
+ */
+const noteCodes: ReadonlySet<string> = new Set(['MALL_CALCULATED', 'BALANCER_CALCULATED', 'MINING_ORE_COVERAGE', 'MINING_DEPLETION']);
+const isNote = ({ code, severity }: KindIssue) => severity === 'warning' && noteCodes.has(code);
+
 interface FactLine {
   readonly label: string;
   readonly value: string;
@@ -226,7 +235,7 @@ function KindStatus({ state, result, text, blocks, hasStart, changed, goal, elap
   if (!result) return <StatusLine title={t('kinds.loading')} />;
   if (result.kind === 'failure') return <StatusLine tone="error" title={t('result.notBuilt')}>{hint(t('result.notBuiltHint'))}</StatusLine>;
   if (changed) return <StatusLine title={t('result.changed')}>{goal && hint(t('result.changedHint', { goal }))}</StatusLine>;
-  const warnings = result.issues.filter(({ severity }) => severity === 'warning').length;
+  const warnings = result.issues.filter((issue) => issue.severity === 'warning' && !isNote(issue)).length;
   return (
     <StatusLine tone={warnings ? 'warning' : 'ok'} title={warnings ? t('result.readyWarnings', { count: number(warnings) }) : blocks ? t('result.readyBlocks', { count: number(blocks) }) : t('result.ready')}>
       {hint(t(hasStart ? 'result.startHint' : 'copy.where'))}
@@ -235,11 +244,20 @@ function KindStatus({ state, result, text, blocks, hasStart, changed, goal, elap
   );
 }
 
-/** Blueprint string of the chosen city block: for copying and for the map. */
+/** Blueprint string of the chosen city block: for copying and for the map. Only city blocks need the encoder here, so it is not in the start bundle. */
 function usePartString(view: KindView): string | undefined {
   const { catalog } = useGameData();
   const part = view.parts?.[view.index]?.spatial;
-  return useMemo(() => part && new BlueprintCodec().encode(part, catalog), [part, catalog]);
+  const [encoded, setEncoded] = useState<{ part: SpatialBlueprintIR; text: string }>();
+  useEffect(() => {
+    if (!part) return;
+    let live = true;
+    void import('./partString').then(({ partString }) => live && setEncoded({ part, text: partString(part, catalog) }), () => undefined);
+    return () => {
+      live = false;
+    };
+  }, [part, catalog]);
+  return encoded?.part === part ? encoded?.text : undefined;
 }
 
 /** City blocks above the blueprint: the chosen one is on the canvas. Right of a list with blocks only: copying the chosen one and composing into one field. */
@@ -274,8 +292,9 @@ function KindParts({ view, parts, partString, onFailed }: {
 }
 
 /** Summary, map and blueprint string: everything not needed every time. */
-function KindDetails({ facts, view, partString, text, copied, link, seconds, open, onToggle, stringOpen, onString, field }: {
+function KindDetails({ facts, notes, view, partString, text, copied, link, seconds, open, onToggle, stringOpen, onString, field }: {
   facts: readonly FactLine[];
+  notes: readonly string[];
   view: KindView;
   partString: string | undefined;
   /** String for manual copying: the whole book or a city block that could not be copied. */
@@ -303,6 +322,7 @@ function KindDetails({ facts, view, partString, text, copied, link, seconds, ope
         </dl>
       )}
       {lines.length > 0 && <ul className="kind-lines">{lines.map(({ label }, index) => <li key={index}>{label}</li>)}</ul>}
+      {notes.map((note) => <p key={note} className="small muted">{note}</p>)}
       <p className="small muted">{t('gen.done', { seconds })}</p>
       {/* A ship is not placed on a planet map. */}
       {!isPlatform(pages) && (part && partString !== undefined ? <PlaceOnMap pages={[part]} text={partString} /> : <PlaceOnMap pages={pages} text={view.blueprintString ?? text} />)}
@@ -363,10 +383,11 @@ export function KindResultPanel({ state, view, elapsedMs, onCancel, ui, notices,
   const partString = usePartString(view);
   const facts = useMemo(() => built && ui ? splitFacts(built.facts, ui, i18n, game.isKnownId) : { start: [], details: [] }, [built, ui, i18n, game]);
   const start = parts ? [{ label: t('cityBlock.hint'), value: '' }, ...facts.start] : facts.start;
-  const flow = (key: string): FlowRate[] => (built?.facts ?? []).filter((fact) => fact.key === key)
-    .map(({ value, params }) => ({ itemId: String(params?.item), rate: `${typeof value === 'number' ? number(value) : value}${t('unit.perSecond')}` }));
+  const flows = (side: NonNullable<KindFact['flow']>): FlowRate[] => (built?.facts ?? []).filter(({ flow }) => flow === side)
+    .map(({ value, params }) => ({ itemId: String(params?.item), rate: `${typeof value === 'number' ? number(shortRate(value)) : value}${t('unit.perSecond')}` }));
   const book = built !== undefined && view.pages.length > 1;
-  const issues = failure?.issues ?? built?.issues ?? [];
+  const all: readonly KindIssue[] = failure?.issues ?? built?.issues ?? [];
+  const issues = all.filter((issue) => !isNote(issue));
   const noticed = notices.length > 0 || failure !== undefined || issues.length > 0;
   // Without a blueprint the reason takes its place.
   const failed = noticed && state.status !== 'running' && !built;
@@ -391,7 +412,7 @@ export function KindResultPanel({ state, view, elapsedMs, onCancel, ui, notices,
         </div>
       )}
       {children}
-      <FlowStrip bring={flow('fact.bring')} get={flow('fact.goal')} />
+      <FlowStrip bring={flows('bring')} get={flows('get')} />
       <div className="result-bar">
         <KindStatus state={state} result={failure ?? built} text={text} blocks={parts?.length} hasStart={start.length > 0} changed={changed} goal={goal} elapsedMs={elapsedMs} onCancel={onCancel} />
         {start.length > 0 && (
@@ -402,7 +423,7 @@ export function KindResultPanel({ state, view, elapsedMs, onCancel, ui, notices,
           </Sheet>
         )}
         {text !== undefined && (
-          <KindDetails facts={facts.details} view={view} partString={partString} text={partString !== undefined && failedPart === partString ? partString : text} copied={text} link={link}
+          <KindDetails facts={facts.details} notes={all.filter(isNote).map((issue) => issueText(issue, ui, i18n))} view={view} partString={partString} text={partString !== undefined && failedPart === partString ? partString : text} copied={text} link={link}
             seconds={fixed(elapsedMs / 1000, 1)} open={detailsOpen} onToggle={setDetailsOpen} stringOpen={stringOpen} onString={setStringOpen} field={stringField} />
         )}
         {link && state.status === 'done' && <CopyLink link={link} />}
@@ -433,7 +454,12 @@ export function KindWorkbench({ result, view, title, analyzer, previous = false,
   // A city block is named by number, as in the list above the blueprint; a book page by its own label.
   const name = view.parts ? t('cityBlock.name', { index: pageIndex + 1 }) : pages.length > 1 && page ? page.label : title;
   const layouts = useMemo(() => pages.map(({ spatial }) => spatial), [pages]);
-  const issues = useMemo(() => result?.kind === 'success' ? result.issues.filter(({ blockId }) => !blockId || blockId === page?.spatial.id) : [],
+  /** In the reports city blocks have the names of the list above, not those of the engine. */
+  const named = useMemo(() => !view.parts ? layouts : layouts.map((layout, index) => {
+    const blockName = t('cityBlock.name', { index: index + 1 });
+    return { ...layout, id: blockName, label: blockName };
+  }), [view.parts, layouts, t]);
+  const issues = useMemo(() => result?.kind === 'success' ? result.issues.filter((issue) => !isNote(issue) && (!issue.blockId || issue.blockId === page?.spatial.id)) : [],
     [result, page]);
   const caption = useMemo(() => [title, t('png.engine', { version: ENGINE_VERSION })], [title, t]);
   return (
@@ -460,7 +486,7 @@ export function KindWorkbench({ result, view, title, analyzer, previous = false,
           {...(!previous && { caption })} layouts={layouts} analyzer={analyzer} previous={previous} changed={changed} />}
       </div>
       <div id="kind-view-reports" role="tabpanel" aria-labelledby="kind-tab-reports" hidden={tab !== 'reports'}>
-        {tab === 'reports' && <KindReports layouts={previous ? noLayouts : layouts} active={previous ? undefined : page?.spatial} />}
+        {tab === 'reports' && <KindReports layouts={previous ? noLayouts : named} active={previous ? undefined : named[pageIndex]} />}
       </div>
     </section>
   );
@@ -477,14 +503,17 @@ function KindReports({ layouts, active }: { layouts: readonly SpatialBlueprintIR
   // A space platform has neither pollution nor room for a ground power plant.
   const platform = isPlatform(layouts);
   const power = useMemo(() => layouts.length ? powerReport(undefined, layouts, catalog, undefined) : undefined, [layouts, catalog]);
+  const isPolluting = useMemo(() => !platform && Object.values(pollutionReport(undefined, layouts, catalog).total).some((perMinute) => perMinute !== 0), [platform, layouts, catalog]);
   if (!layouts.length || !power) return <div className="factory-empty" role="status">{t('reports.empty')}</div>;
+  // Nothing in a balancer runs on electricity or pollutes.
+  const isPowered = power.totalMW > 0;
   return (
     <div className="reports" aria-label={t('reports.label')}>
-      <ReportJumps ids={['materials', 'power', ...(platform ? [] : ['plants', 'pollution'] as const), 'research']} />
+      <ReportJumps ids={['materials', ...(isPowered ? ['power'] as const : []), ...(isPowered && !platform ? ['plants'] as const : []), ...(isPolluting ? ['pollution'] as const : []), 'research']} />
       <MaterialsReport layouts={layouts} active={active} singleDrawing={single} />
-      <PowerReport report={power} />
-      {!platform && <PowerPlantReport demandMW={power.totalMW} />}
-      {!platform && <PollutionReport layouts={layouts} active={active} singleDrawing={single} />}
+      {isPowered && <PowerReport report={power} />}
+      {!platform && isPowered && <PowerPlantReport demandMW={power.totalMW} />}
+      {isPolluting && <PollutionReport layouts={layouts} active={active} singleDrawing={single} />}
       <ResearchReport layouts={layouts} />
     </div>
   );

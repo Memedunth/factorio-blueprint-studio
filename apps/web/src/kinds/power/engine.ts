@@ -109,7 +109,8 @@ interface Built {
 
 const count = (entity: string, value: number): KindFact => ({ key: 'fact.count', value, params: { entity } });
 const megawatts = (key: string, value: number): KindFact => ({ key, value: Math.round(value * 1000) / 1000 });
-const rate = (itemId: string, value: number): KindFact => ({ key: 'fact.rate', value: Math.round(value * 10_000) / 10_000, params: { item: itemId } });
+const rate = (itemId: string, value: number, flow: KindFact['flow'] = 'bring'): KindFact =>
+  ({ key: 'fact.rate', value: Math.round(value * 10_000) / 10_000, params: { item: itemId }, flow });
 
 /**
  * `IGameDataCatalog` does not carry the numbers of fusion power, lightning and recipe steam temperature yet (the IR fields
@@ -181,7 +182,7 @@ function build(request: PowerRequest, catalog: IGameDataCatalog, { fusion, light
           megawatts('fact.plannedMW', plant.plannedMW), megawatts('fact.capacityMW', plant.capacityMW), megawatts('fact.ownUseMW', plant.ownUseMW),
           { key: 'fact.reactorGrid', value: `${rows} × ${columns}`, params: { entity: plant.reactorId } },
           count(plant.exchangerId, plant.exchangerCount), count(plant.turbineId, plant.turbineCount), count(plant.pumpId, plant.pumpCount),
-          rate(plant.fuel.itemId, plant.fuel.ratePerSecond), rate(plant.spentFuel.itemId, plant.spentFuel.ratePerSecond),
+          rate(plant.fuel.itemId, plant.fuel.ratePerSecond), rate(plant.spentFuel.itemId, plant.spentFuel.ratePerSecond, 'get'),
           rate(plant.water.fluidId, plant.water.ratePerSecond),
           { key: 'fact.exchangerTemp', value: Math.round(plant.minExchangerTempC * 10) / 10 },
           { key: 'fact.waterTiles', value: plant.waterTiles.length }
@@ -200,7 +201,7 @@ function build(request: PowerRequest, catalog: IGameDataCatalog, { fusion, light
           count(plant.reactorId, plan.reactors), count(plant.generatorId, plan.generators), count(plant.coolerId, plan.coolers),
           rate(plant.fuelItemId, plan.fuelPerSecond),
           { key: 'fact.coolantFill', value: plant.coolantFluidId },
-          ...(plant.heatingFuel ? [{ key: 'fact.heatingFuel', value: plant.heatingFuel.ratePerSecond, params: { item: plant.heatingFuel.itemId } }] : [])
+          ...(plant.heatingFuel ? [{ key: 'fact.heatingFuel', value: plant.heatingFuel.ratePerSecond, params: { item: plant.heatingFuel.itemId }, flow: 'bring' as const }] : [])
         ]
       };
     }

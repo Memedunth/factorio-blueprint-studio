@@ -72,6 +72,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  sessionStorage.clear();
   vi.unstubAllGlobals();
 });
 
@@ -146,6 +147,9 @@ describe('what may run', () => {
     // The recipe of a pasted furnace is known only from its reading.
     expect(testRunRefusal(of(3, undefined, 'electric-furnace'), catalog, [])).toBe('empty');
     expect(testRunRefusal(of(3, undefined, 'electric-furnace'), catalog, ['iron-plate'])).toBeUndefined();
+    // Parts of mods, and buildings the catalog has no use for.
+    expect(testRunRefusal(of(3, 'kr-mod-plate', 'kr-wall'), catalog)).toBe('empty');
+    expect(testRunRefusal(of(3, undefined, 'radar'), catalog, ['kr-mod-plate', 'iron-gear-wheel'])).toBeUndefined();
   });
 
   it('limits the events by the size alone', () => {
@@ -311,14 +315,15 @@ describe('pages', () => {
     expect(FakeWorker.all).toHaveLength(0);
     fireEvent.click(start);
     expect(screen.getByRole('button', { name: 'Stop' })).toBeTruthy();
-    expect(await screen.findByText('In this run the factory keeps its plan', {}, slow)).toBeTruthy();
+    expect(await screen.findByText('In this run “Iron plate” keeps its plan', {}, slow)).toBeTruthy();
+    expect(screen.getByText(/^The run covers only “Iron plate”, the part that is shown/)).toBeTruthy();
     expect(lastWorker().task).toMatchObject({ gameData: 'base', supply: 'planned' });
     expect(lastWorker().task!.blueprint).toBe(iron);
     rerender(page(iron!.id, 'canvas'));
     rerender(page(iron!.id));
-    expect(screen.getByText('In this run the factory keeps its plan')).toBeTruthy();
+    expect(screen.getByText('In this run “Iron plate” keeps its plan')).toBeTruthy();
     rerender(page(other!.id));
-    expect(screen.queryByText('In this run the factory keeps its plan')).toBeNull();
+    expect(screen.queryByText(/keeps its plan$/)).toBeNull();
     expect(screen.getByText(/^The blueprint or its inputs changed/)).toBeTruthy();
   });
 
@@ -341,7 +346,7 @@ describe('pages', () => {
     fireEvent.click(await screen.findByRole('tab', { name: 'Пробний запуск' }, slow));
     fireEvent.click(await screen.findByRole('button', { name: 'Почати пробний запуск' }, slow));
     expect(screen.queryByRole('radio', { name: 'Повні стрічки' })).toBeNull();
-    expect(await screen.findByText('Схоже, машини працюють не на повну', {}, slow)).toBeTruthy();
+    expect(await screen.findByText('Виходить стільки, скільки й пораховано, а машини могли б більше', {}, slow)).toBeTruthy();
     expect(lastWorker().task!.supply).toBe('unlimited');
     expect(screen.getByText('Машини, які роблять «Мідний дріт», працюють без перерви, але їх замало.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /^Складальний автомат 1 \(/ }));
@@ -352,7 +357,7 @@ describe('pages', () => {
     await screen.findByText('Вихід залежить від родовища, на якому це поставити', {}, slow);
     fireEvent.click(screen.getByRole('tab', { name: 'Пробний запуск' }));
     expect(await screen.findByText(/^Запускати нічого/, {}, slow)).toBeTruthy();
-    await waitFor(() => expect(screen.queryByText('Схоже, машини працюють не на повну')).toBeNull());
+    await waitFor(() => expect(screen.queryByText(/^Виходить стільки/)).toBeNull());
   });
 
   it('the Analysis page: a rate that the player named limits the input', { timeout: 40_000 }, async () => {
@@ -372,9 +377,25 @@ describe('pages', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Test run' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Start the test run' }, slow));
     expect(screen.getByRole<HTMLInputElement>('radio', { name: 'At your rates' }).checked).toBe(true);
-    expect(await screen.findByText('The machines seem to work below full speed', {}, slow)).toBeTruthy();
+    expect(await screen.findByText('It makes as much as calculated, and its machines could make more', {}, slow)).toBeTruthy();
     expect(screen.getByText('0.25/s (40%)')).toBeTruthy();
     expect(screen.getByText('Too little “Iron ore” comes in from outside.')).toBeTruthy();
+  });
+
+  it('the Analysis page: parts of mods and buildings the catalog lacks do not stop the run of the others', { timeout: 40_000 }, async () => {
+    FakeWorker.isReal = true;
+    openAnalysis('en');
+    const at = (name: string, x: number, y: number, more = {}) => ({ name, position: { x, y }, ...more });
+    const belt = (y: number) => Array.from({ length: 6 }, (_, i) => at('transport-belt', 0.5 + i, y, { direction: 4 }));
+    const gears = (x: number, recipe: string) => at('assembling-machine-2', x, 3.5, { recipe });
+    const entities = [...belt(0.5), at('fast-inserter', 1.5, 1.5, { direction: 0 }), gears(1.5, 'iron-gear-wheel'), at('fast-inserter', 1.5, 5.5, { direction: 0 }), ...belt(6.5),
+      gears(5.5, 'kr-mod-plate'), at('radar', 12.5, 1.5), at('car', 12.5, 6.5), at('kr-wall', 16.5, 1.5)].map((entity, k) => ({ entity_number: k + 1, ...entity }));
+    const text = encodeBlueprintJson({ blueprint: { item: 'blueprint', label: 'Mixed', version: 562954250027018, entities } });
+    fireEvent.paste(screen.getByLabelText('Blueprint string'), { clipboardData: { getData: () => text } });
+    fireEvent.click(await screen.findByRole('tab', { name: 'Test run' }, slow));
+    fireEvent.click(await screen.findByRole('button', { name: 'Start the test run' }, slow));
+    expect(await screen.findByText(/^(It makes as much as calculated|In this run the machines work at full speed)/, {}, slow)).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Iron gear wheel' })).toBeTruthy();
   });
 });
 

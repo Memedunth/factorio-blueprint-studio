@@ -13,7 +13,7 @@ const MapPage = lazy(() => import('./map/MapPage'));
 const AnalysisPage = lazy(() => import('./blueprint/AnalysisPage'));
 
 /** The query says more than the path: `/analysis/?map=7` is a link to the map. */
-function pageOf(pathname: string, search: string): 'app' | 'map' | 'analysis' {
+export function pageOf(pathname: string, search: string): 'app' | 'map' | 'analysis' {
   if (isMapSearch(search)) return 'map';
   if (isAnalysisSearch(search)) return 'analysis';
   if (isMapPath(pathname)) return 'map';

@@ -14,6 +14,7 @@ import { answerFieldBlock } from '../../apps/web/src/map/fieldBlock';
 import type { FieldAnswer, FieldRequest } from '../../apps/web/src/map/fieldBuilder';
 import { SiteReader } from '../../apps/web/src/map/siteReader';
 import { IndexedDbSiteStore } from '../../apps/web/src/map/siteStore';
+import type { SavedPiece } from '../../apps/web/src/map/siteStore';
 import { decodeFactoryHash, decodeKindHash } from '../../apps/web/src/share/factoryLink';
 import { loadSpaceAgeCatalog } from '@fbs/data';
 import { linkVersions } from '../../apps/web/src/share/linkVersions';
@@ -353,7 +354,7 @@ describe('map page', () => {
       options: { gameVersion: 'vanilla-2.0', beltTier: 'yellow', suppliedItems: [{ itemId: 'iron-plate' }] }
     } });
     expect(needs.getByText(/The base blueprint has no generators/)).toBeTruthy();
-    expect(decodeKindHash(hashOf(needs.getByRole('link', { name: 'Generate a power station for 1 MW' })), linkVersions))
+    expect(decodeKindHash(hashOf(needs.getByRole('link', { name: 'Generate a power plant for 1 MW' })), linkVersions))
       .toMatchObject({ kind: 'ok', link: { kind: 'power', record: { t: 'steam', w: 1 } } });
 
     const details = needs.getByText('Materials for the new blocks').closest('details')!;
@@ -433,6 +434,77 @@ describe('map page', () => {
     fireEvent.change(screen.getByLabelText('Map preset'), { target: { value: 'rail-world' } });
     fireEvent.click(screen.getByRole('button', { name: 'Show the map' }));
     await waitFor(async () => expect((await store.load({ seed: 5, planet: 'nauvis', game: '2.1' }))?.settings.preset).toBe('rail-world'), { timeout: 3000 });
+  });
+
+  it('takes the block along to the seed a new player names, and leaves no copy behind', { timeout: 20_000 }, async () => {
+    await store.sendBlueprint({ label: 'My smelter', text: smelter });
+    open('/?map=');
+    await screen.findByRole('button', { name: /^My smelter/ }, { timeout: 5000 });
+    expect((screen.getByLabelText('Seed') as HTMLInputElement).value).toBe('123456');
+    await waitFor(async () => expect(await store.list()).toHaveLength(1), { timeout: 3000 });
+    cleanup();
+    // The address names the sample map now, but the player still has not.
+    open('/?map=123456');
+    await screen.findByRole('button', { name: /^My smelter/ }, { timeout: 5000 });
+    fireEvent.change(screen.getByLabelText('Seed'), { target: { value: '777' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Show the map' }));
+    await waitFor(async () => expect(await store.list()).toEqual([{ seed: 777, planet: 'nauvis', game: '2.1' }]), { timeout: 3000 });
+    expect(screen.getByRole('button', { name: /^My smelter/ })).toBeTruthy();
+    // From now on another seed is another map.
+    fireEvent.change(screen.getByLabelText('Seed'), { target: { value: '5' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Show the map' }));
+    await waitFor(() => expect(screen.queryByRole('button', { name: /^My smelter/ })).toBeNull());
+  });
+
+  it('keeps a block that the player removed from the sample map away, and leaves its fields on their wells', { timeout: 20_000 }, async () => {
+    const settings = { seed: 123456, planet: 'nauvis', game: '2.1', preset: 'default', controls: {} } as const;
+    const { blueprint: furnaces } = decodeBlueprintJson(smelter) as { blueprint: SavedPiece['blueprint'] };
+    const piece = { id: '1', label: 'My smelter', blueprint: furnaces, turns: 0, x: 0, y: 0 };
+    const field = { ...piece, id: '2', label: 'My wells', x: 50, wells: { settings, field: { x: 50, y: 0 }, home: { x: 50, y: 0 }, used: 0, ratePerSecond: 0, mining: { wellYield: 1 }, left: [] } } as unknown as SavedPiece;
+    await store.save({ schema: 1, settings, isSample: true, pieces: [piece] });
+    open('/?map=');
+    fireEvent.click(await screen.findByRole('button', { name: /^My smelter/ }, { timeout: 5000 }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    await waitFor(async () => expect((await store.load(settings))?.pieces).toEqual([]), { timeout: 3000 });
+    cleanup();
+
+    await store.save({ schema: 1, settings, isSample: true, pieces: [piece, field] });
+    open('/?map=');
+    await screen.findByRole('button', { name: /^My wells/ }, { timeout: 5000 });
+    fireEvent.change(screen.getByLabelText('Seed'), { target: { value: '777' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Show the map' }));
+    await waitFor(async () => expect((await store.load({ ...settings, seed: 777 }))?.pieces).toMatchObject([{ label: 'My smelter' }]), { timeout: 3000 });
+    expect((await store.load(settings))?.pieces).toMatchObject([{ label: 'My wells' }]);
+  });
+
+  it('loses neither a passed block nor the last move when the page is left at once', { timeout: 20_000 }, async () => {
+    await store.sendBlueprint({ label: 'My smelter', text: smelter });
+    const leave = () => {
+      fireEvent(window, new Event('pagehide'));
+      cleanup();
+    };
+    open('/?map=77');
+    await screen.findByText('Looking for a free place for “My smelter”…', {}, { timeout: 5000 });
+    leave();
+    expect(await store.passedBlueprint()).toBeDefined();
+    open('/?map=77');
+    await screen.findByRole('button', { name: /^My smelter/ }, { timeout: 5000 });
+    fireEvent.change(section('Blocks and workshops').getByLabelText('X of the left edge'), { target: { value: '30' } });
+    leave();
+    await waitFor(async () => expect((await store.load({ seed: 77, planet: 'nauvis', game: '2.1' }))?.pieces).toMatchObject([{ label: 'My smelter', x: 30 }]));
+    expect(await store.passedBlueprint()).toBeUndefined();
+  });
+
+  it('does not search for the place of a base without drills and pumps', { timeout: 20_000 }, async () => {
+    open('/?map=77');
+    await screen.findByLabelText('Base blueprint');
+    paste('Base blueprint', smelter);
+    expect(await screen.findByText(/^This blueprint does not tell its place/)).toBeTruthy();
+    expect(screen.queryByText(/^Looking for the place of the base/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    paste('Block or workshop blueprint', smelter);
+    // Nobody can cover anything without a base.
+    expect(await screen.findByText('The blocks need nothing ready-made.', {}, { timeout: 5000 })).toBeTruthy();
   });
 
   it('refuses a space platform', { timeout: 20_000 }, async () => {

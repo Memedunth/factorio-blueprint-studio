@@ -131,7 +131,7 @@ describe('kind result', () => {
       { key: 'fact.computedWorkshop', value: 2, params: { workshop: 'Workshop W1', item: 'iron-plate', rate: 2 } }
     ], unknownUi(railKindUi), i18n);
     expect(labels(rail.start)).toEqual([expect.stringMatching(/^Start, step 5/)]);
-    expect(labels(rail.details)).toEqual(['Trains', 'Workshop W1: Iron plate, 2/s']);
+    expect(labels(rail.details)).toEqual(['Trains', 'Workshop: Iron plate, 2/s. Its stops in the game begin with “Workshop W1”']);
     const robots = splitFacts([{ key: 'fact.entities', value: 40 }, { key: 'fact.robots', value: 12 }], unknownUi(robotsKindUi), i18n);
     expect([labels(robots.start), labels(robots.details)]).toEqual([['Robots to put into the roboports: 12'], ['Entities: 40']]);
     const ship = splitFacts([{ key: 'fact.magazines', value: 300 }, { key: 'fact.speed', value: 160 }], unknownUi(shipUi), i18n);

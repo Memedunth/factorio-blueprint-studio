@@ -123,7 +123,7 @@ export function SiteNeedsPanel({ catalog, planet, base, pieces, readings, patche
         ))}
 
         <h3>{t('map.needsItems')}</h3>
-        {!items.length && <p className={result.unclear.length ? 'small muted' : 'small success-text'}>{t(result.unclear.length ? 'map.needsNothingYet' : pieces.length ? 'map.needsNothing' : 'map.needsNothingBase')}</p>}
+        {!items.length && <p className={result.unclear.length ? 'small muted' : 'small success-text'}>{t(result.unclear.length ? 'map.needsNothingYet' : !base ? 'map.needsNothingAlone' : pieces.length ? 'map.needsNothing' : 'map.needsNothingBase')}</p>}
         {items.length > 0 && <ul className="map-need-list">
           {items.map((need) => (
             <li className="map-need" key={need.itemId}>

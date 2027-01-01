@@ -117,7 +117,6 @@ const ship = {
   'issue.SHIP_HEAVY_ROCKET_RESEARCH': 'This route needs stronger explosives level {level}: rockets are what stops big asteroids.',
   'issue.SHIP_HEAVY_RAILGUN_RESEARCH': 'This route needs railgun damage level {level}.',
   'issue.SHIP_HEAVY_RAILGUN_SPEED_RESEARCH': 'This route needs railgun shooting speed level {level}.',
-  'issue.SHIP_HEAVY_NOT_READY': 'Ships to Aquilo and past the edge of the solar system cannot be built here yet.',
   'issue.SHIP_TURNBACK_RANGE': 'This ship can turn back between {min} and {max} km past the edge.',
   'issue.SHIP_TURNBACK_RANGE_PLAIN': 'With your researches the ship cannot fly that far past the edge. Choose a shorter distance.',
   'issue.SHIP_EDGE_STOP': 'The ship does not stop there: asteroids never end. It turns back in flight.',

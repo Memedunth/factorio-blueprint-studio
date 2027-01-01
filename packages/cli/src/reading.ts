@@ -1,6 +1,6 @@
 import { buildingFootprints } from '@fbs/data';
 import type { DatasetCatalog } from '@fbs/data';
-import { analyseBlueprint, readSiteBlueprints, SiteBlueprintError } from '@fbs/engine';
+import { analyseBlueprint, isRoughAnalysis, readSiteBlueprints, SiteBlueprintError } from '@fbs/engine';
 import type { AnalysisDoubt, BaseInput, BlueprintAnalysis, BlueprintAnalysisInput, SiteBlueprint } from '@fbs/engine';
 import type { AnalysedDoubt, AnalysisOptions, InputAnswer } from './analysis.js';
 import { oneOf } from './catalog.js';
@@ -8,6 +8,7 @@ import { BlueprintError } from './request.js';
 
 const problems: Readonly<Record<SiteBlueprintError['problem'], string>> = {
   unreadable: 'This is not a readable blueprint string.',
+  damaged: 'This blueprint string is damaged or cut off. Copy it again, whole.',
   'nothing-to-place': 'The string has no blueprints with buildings.',
   'old-version': 'The blueprint was saved before version 2.0. Open it in the game and export it again.',
   planner: 'This is an upgrade or deconstruction planner: it holds no buildings. Copy a blueprint or a book instead.'
@@ -72,9 +73,8 @@ export function analysePage(entry: Page, answers: Readonly<Record<string, InputA
 /** What a pipe or robots bring is known from the blueprint; the site asks about the rest. */
 export const isChangeable = ({ kind }: BaseInput) => kind !== 'fluid' && kind !== 'robots';
 
-/** Doubts that touch the rates themselves, as on the site. */
-const roughKinds: ReadonlySet<AnalysisDoubt['kind']> = new Set(['mixed', 'recyclers', 'unsettled', 'uncertain', 'loops', 'full']);
-export const isRough = ({ doubts }: BlueprintAnalysis) => doubts.some(({ kind }) => roughKinds.has(kind));
+/** The doubts touch the rates themselves, as on the site. */
+export const isRough = isRoughAnalysis;
 
 export const doubtsOf = ({ doubts, unknown }: BlueprintAnalysis): AnalysedDoubt[] =>
   doubts.map(({ kind, count }) => ({ kind, count, message: doubtText[kind](count, [...unknown.keys()]) }));
@@ -92,5 +92,8 @@ const doubtText: Readonly<Record<AnalysisDoubt['kind'], (count: number, unknown:
   loops: (count) => `Machines that need their own product, as in Kovarex enrichment: ${count}. They are taken for started. A loop through several machines may read too low, or as standing still.`,
   full: (count) => `Machines with a product that nothing takes out: ${count}. In the game they stop when they are full; here somebody is expected to empty them.`,
   ground: (count) => `Drills or pumpjacks on an unknown field: ${count}. The blueprint does not tell what they bring.`,
-  quality: (count) => `Machines with quality modules or quality recipes: ${count}. Items of better quality are counted as ordinary ones.`
+  quality: (count) => `Machines with quality modules or quality recipes: ${count}. Items of better quality are counted as ordinary ones.`,
+  robots: (count) => `Logistic chests: ${count}. Robots are taken to bring any amount at once, and a product that stays in their network is not counted.`,
+  platform: () => 'This is a space platform: what it catches in space is not known, so its rates are not worked out.',
+  mall: (count) => `Chests with products: ${count}. All are taken for being emptied at once. In the game they fill up one after another, so a machine short of materials only waits for its turn.`
 };

@@ -47,8 +47,11 @@ export interface MachineWait {
 }
 
 export interface TestRunSummary {
-  /** `cutEarly`: stopped before anything was measured. `unclear`: products without a plan. */
-  readonly verdict: 'cutEarly' | 'noProduct' | 'nothing' | 'short' | 'asPlanned' | 'unclear';
+  /**
+   * `cutEarly`: stopped before anything was measured. `unclear`: products without a plan. `asRead`: a pasted blueprint whose
+   * machines could make more, and that gives all its reading promised.
+   */
+  readonly verdict: 'cutEarly' | 'noProduct' | 'nothing' | 'short' | 'asPlanned' | 'asRead' | 'unclear';
   /** How far the flows are to be trusted: `cut` by the event limit, or `waves`: still filling or going up and down. */
   readonly flows: 'settled' | 'waves' | 'cut';
   /** Those that fall short first. */
@@ -112,16 +115,18 @@ function machineWaits(machines: Report['machines']): MachineWait[] {
 
 const order: Readonly<Record<ProductSummary['standing'], number>> = { none: 0, short: 1, asPlanned: 2, noPlan: 3, more: 4 };
 
-/** The report of the engine in the terms of the page. */
-export function summarise({ report }: Pick<TestRunResult, 'report'>): TestRunSummary {
+/** The report of the engine in the terms of the page. `read`: what the reading of a pasted blueprint says it gives, per second. */
+export function summarise({ report }: Pick<TestRunResult, 'report'>, read?: ReadonlyMap<string, number>): TestRunSummary {
   const { outputs, complete, settled, measuredSeconds, shortfall } = report;
   const products = outputs.map((output) => productOf(output, settled)).sort((a, b) => order[a.standing] - order[b.standing] || (a.standing === 'short' ? a.share! - b.share! : 0));
   const isShort = products.some(({ standing, planned }) => standing === 'short' || (standing === 'none' && planned > 0));
+  const isAsRead = products.every(({ itemId, standing, rate }) => standing !== 'short' || rate >= (1 - modelError) * (read?.get(itemId) ?? Infinity))
+    && products.every(({ standing }) => standing !== 'none');
   const verdict = !measuredSeconds ? 'cutEarly' : !products.length ? 'noProduct' : products.every(({ rate }) => !rate) ? 'nothing'
-    : isShort ? 'short' : products.some(({ standing }) => standing !== 'noPlan') ? 'asPlanned' : 'unclear';
+    : isShort ? isAsRead ? 'asRead' : 'short' : products.some(({ standing }) => standing !== 'noPlan') ? 'asPlanned' : 'unclear';
   return {
     verdict, flows: !complete ? 'cut' : settled ? 'settled' : 'waves', products,
-    ...(shortfall && (verdict === 'short' || verdict === 'nothing') && { shortfall }),
+    ...(shortfall && (verdict === 'short' || verdict === 'asRead' || verdict === 'nothing') && { shortfall }),
     machines: measuredSeconds ? machineWaits(report.machines) : []
   };
 }

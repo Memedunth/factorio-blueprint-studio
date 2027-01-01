@@ -30,8 +30,10 @@ import type { CheckedFix } from '../generation/useCheckedFixes';
 import type { ShowOnDrawing } from './drawingTypes';
 import { PlaceOnMap } from '../map/PlaceOnMap';
 import { Fold } from './Fold';
+import { shortRate } from './reportFormat';
 import { ReadyStatusContext } from './ImprovementStatus';
 import type { ReadyStatus } from './ImprovementStatus';
+import { useSwapFocus } from './useSwapFocus';
 import { CopyLink, CopyMain, CopyPiece, FlowStrip, LongStringNote, PieceStrip, Sheet, StatusLine } from './ResultParts';
 
 type Flow = PipelineTrace['graph']['rawInputs'][number];
@@ -79,9 +81,6 @@ function countIssues(trace: PipelineTrace, freshness?: FreshnessState) {
   const errors = issues.filter(({ severity }) => severity === 'error').length;
   return { issues, errors, warnings: issues.length - errors };
 }
-
-/** Three decimals, and three significant digits for values up to one: 0.0006/s becomes neither 0.001 nor zero. */
-const shortRate = (value: number) => value < 1 ? Number(value.toPrecision(3)) : Math.round(value * 1000) / 1000;
 
 /** "Bring / You get": the factory's raw materials and its targets. */
 function Flows({ trace }: { trace: PipelineTrace }) {
@@ -299,11 +298,13 @@ export function ResultPanel({
   // Progress while computing; a finished blueprint speaks for itself, and generation time is in "Details".
   const place = busy ? 'bar' : statusPlace === 'bar' && artifact ? 'details' : statusPlace;
   const outdated = changed && active !== undefined;
+  // The chosen style promises one factory on a bus, so composing it comes before copying.
+  const isAssembleNext = several && onAssemble !== undefined && !busy && !outdated;
   const ready: ReadyStatus = {
     ...(errors ? { tone: 'error', title: t('result.issueCounts', { errors, warnings }) }
       : warnings ? { tone: 'warning', title: t('result.readyWarnings', { count: number(warnings) }) }
         : { tone: 'ok', title: several ? t('result.readyWorkshops', { count: number(layouts.length) }) : t(standRun ? 'result.readyMeasured' : 'result.ready') }),
-    hint: <><p className="small muted">{t(example ? 'result.example' : 'copy.where')}</p><LongStringNote text={copyable?.text} /></>
+    hint: <><p className="small muted">{t(example ? 'result.example' : isAssembleNext ? 'result.assembleHint' : 'copy.where')}</p><LongStringNote text={copyable?.text} /></>
   };
   const bar = place === 'bar' ? status
     : !artifact ? <StatusLine tone="error" title={t('result.notBuilt')}><p className="small muted">{t('result.notBuiltHint')}</p></StatusLine>
@@ -313,8 +314,12 @@ export function ResultPanel({
             : improvement ? <ReadyStatusContext.Provider value={ready}>{improvement}</ReadyStatusContext.Provider>
               : <StatusLine tone={ready.tone} title={ready.title}>{ready.hint}</StatusLine>;
 
+  const swap = useSwapFocus();
   const splitButton = (canUseModularBook || stops || (singleDrawing && !busy)) && (
-    <button type="button" className="secondary" onClick={onModularBook}>{t('action.modularBook')}</button>
+    <button ref={swap.button} type="button" className="secondary" onClick={() => {
+      swap.leave();
+      onModularBook();
+    }}>{t('action.modularBook')}</button>
   );
   const splitInStrip = several || singleDrawing;
   const noticed = notices.length > 0 || place === 'notices' || constraints.length > 0 || surface.length > 0 || listed.length > 0 || Boolean(splitButton && !splitInStrip);
@@ -341,7 +346,10 @@ export function ResultPanel({
         <PieceStrip headingId="blocks-heading" heading={t('result.blocks')} count={layouts.length} action={<>
           {onAssemble && !busy && (
             <>
-              <button type="button" className="secondary" title={t('assemble.bus')} aria-describedby={assembleNote} onClick={onAssemble}>{t('action.assemble')}</button>
+              <button ref={swap.button} type="button" className={isAssembleNext ? 'primary is-next' : 'secondary'} title={t('assemble.bus')} aria-describedby={assembleNote} onClick={() => {
+                swap.leave();
+                onAssemble();
+              }}>{t('action.assemble')}</button>
               <span className="visually-hidden" id={assembleNote}>{t('assemble.bus')}</span>
             </>
           )}
@@ -392,7 +400,7 @@ export function ResultPanel({
         )}
         {link && !busy && <CopyLink link={link} />}
         <CopyMain text={copyable?.text} file={book ? 'book' : copyable?.active.blockId} label={t(book ? 'copy.book' : 'copy.drawing')} done={book ? 'copy.bookDone' : 'copy.drawingDone'}
-          next={!busy && !outdated} onFailed={() => showString()} />
+          next={!busy && !outdated && !isAssembleNext} onFailed={() => showString()} />
       </div>
     </section>
   );

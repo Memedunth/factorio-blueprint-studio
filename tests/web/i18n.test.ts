@@ -68,6 +68,19 @@ describe('languages of the site', () => {
   });
 });
 
+describe('words of the Ukrainian texts', () => {
+  /** One thing has one name; on the right is the word to use. Item names of the game (`names.json`) are not ours. */
+  const rejected: ReadonlyArray<readonly [RegExp, string]> = [
+    [/бойлер/i, 'котел'], [/(?<![а-яіїєґ])вишк|верстат\S*-качалк/i, 'качалка'], [/(?<![а-яіїєґ])мап(?![ео])/i, 'карта'], [/(?<![а-яіїєґ])поїзд/i, 'потяг'],
+    [/мейн.?бас/i, 'головна шина'], [/сіті.?блок/i, 'квартали']
+  ];
+
+  it.each(files)('%s.ts has no second word for the same thing', async (file) => {
+    const { default: texts } = await import(`../../apps/web/src/i18n/locales/uk/${file}.ts`) as { default: Record<string, string> };
+    expect(Object.entries(texts).flatMap(([key, text]) => rejected.filter(([word]) => word.test(text)).map(([, use]) => `${key}: ${use}`))).toEqual([]);
+  });
+});
+
 describe('item names', () => {
   it('builds a name from the ID when the game has none', () => {
     expect(humanizeId('iron-gear-wheel')).toBe('Iron gear wheel');

@@ -181,7 +181,7 @@ describe('mall form', () => {
     render(<Form request={{ ...initial, sciencePacks: ['automation-science-pack'] }} />);
     expect(screen.queryByRole('button', { name: 'Railway' })).toBeNull();
     expect(box('Fast transport belt').disabled).toBe(true);
-    expect(screen.getByRole('option', { name: 'Assembling machine 1 (automatic)' })).toBeTruthy();
+    expect(screen.getByRole('option', { name: 'Assembling machine 1 (auto)' })).toBeTruthy();
     expect(within(screen.getByRole('combobox', { name: 'Belts' })).getAllByRole('option')).toHaveLength(1);
   });
 
@@ -201,6 +201,9 @@ describe('mall form', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Clear the list' }));
     expect(current.items).toEqual([]);
     const result = await runKind('mall', current, catalog);
-    expect(result).toMatchObject({ kind: 'failure', issues: [{ code: 'MALL_EMPTY' }] });
+    // Nothing was chosen, so there is no item with a reason.
+    expect(result).toMatchObject({ kind: 'failure', issues: [{ code: 'MALL_LIST_EMPTY' }] });
+    for (const locale of locales) expect(mallUi.messages[locale]).toHaveProperty(['issue.MALL_LIST_EMPTY']);
+    expect(screen.getByText(/^Nothing is chosen: tick at least one item/)).toBeTruthy();
   });
 });

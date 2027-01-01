@@ -54,3 +54,22 @@ it('keeps the lane answer and the area floor apart in one worker', async () => {
   await expect(floor).resolves.toBe(bound);
   await expect(lanes).resolves.toBe(loads);
 });
+
+it('does not stop the next request for a late error of the Worker before it', async () => {
+  const workers = [0, 1].map(() => ({
+    onmessage: (_event: { data: AnalysisResponse }) => {}, onerror: (_event: { preventDefault: () => void }) => {},
+    postMessage: vi.fn<(request: AnalysisRequest) => void>(), terminate: vi.fn()
+  }));
+  let made = 0;
+  const analyzer = new WorkerAnalyzer(() => workers[made++] as unknown as Worker);
+  const first = new AbortController();
+  const cancelled = analyzer.laneLoads(blueprint, { signal: first.signal });
+  first.abort();
+  await expect(cancelled).rejects.toMatchObject({ name: 'AbortError' });
+  const next = analyzer.laneLoads(blueprint);
+  workers[0]!.onerror({ preventDefault: () => undefined });
+  expect(workers[1]!.terminate).not.toHaveBeenCalled();
+  const result = { loads: new Map(), elapsedMs: 1 };
+  workers[1]!.onmessage({ data: { id: workers[1]!.postMessage.mock.lastCall![0].id, ok: true, result } });
+  await expect(next).resolves.toEqual(result);
+});

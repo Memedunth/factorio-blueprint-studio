@@ -12,6 +12,7 @@ import { WorkerGenerator } from './generation/workerGenerator';
 import { GameAssetsProvider } from './graphics/GameAssets';
 import { improverWorkers } from './improve/workerCount';
 import { WorkerImprover } from './improve/workerImprover';
+import { CrashSafeKindGenerator } from './kinds/crashSafeKindGenerator';
 import { WorkerKindGenerator } from './kinds/workerKindGenerator';
 import { IndexedDbResultStore } from './storage/indexedDbResultStore';
 import { I18nProvider, startLocale } from './i18n/I18nProvider';
@@ -63,9 +64,9 @@ const improver = new CrashSafeImprover(new FreshImprover(new WorkerImprover(
 ), analyzer), createCrashGuard('improve', tabStorage(), window));
 
 // Factory kinds (mining, power plants…) have their own Worker: the belt `engine.worker.ts` and its warm-up do not know them.
-const kindGenerator = new WorkerKindGenerator(
+const kindGenerator = new CrashSafeKindGenerator(new WorkerKindGenerator(
   () => new Worker(new URL('./kinds/kinds.worker.ts', import.meta.url), { type: 'module' })
-);
+), createCrashGuard('kind', tabStorage(), window));
 
 // Storage of improved results for `?r=<ID>` links: the browser's IndexedDB.
 const store = typeof indexedDB === 'undefined' ? undefined : new IndexedDbResultStore(indexedDB);

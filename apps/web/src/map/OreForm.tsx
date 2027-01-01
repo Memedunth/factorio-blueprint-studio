@@ -11,8 +11,9 @@ import { drillChoices, moduleChoices, poleChoices } from '../kinds/mining/choice
 import { miningLimits } from '../kinds/mining/engine';
 import { useKindText } from '../kinds/useKindText';
 import type { OreOptions } from './fieldBuilder';
+import english from '../i18n/locales/en/mining';
 
-const messages = kindMessages('mining');
+const messages = kindMessages('mining', english);
 const beltLimits = [1, 2, 3, 4, 5, 6];
 const sideKeys = { N: 'map.oreSide.N', E: 'map.oreSide.E', S: 'map.oreSide.S', W: 'map.oreSide.W' } as const satisfies Record<CardinalDir, MessageKey>;
 

@@ -14,7 +14,8 @@ import { linkVersions } from '../../apps/web/src/share/linkVersions';
 /** What the map page offers instead of what is missing. */
 const spaceAge = await loadSpaceAgeCatalog();
 const space = await loadGameData('space-age');
-const place = { pathname: '/', search: '?map=77&game=2.0' };
+/** The player came to the map from an improved result: its `?r=` must not win over the request of a link. */
+const place = { pathname: '/', search: '?r=AAAAAAAAAAAAAAAAAAAAAA&map=77&game=2.0' };
 const hash = (href: string) => {
   expect(href.startsWith('/#')).toBe(true);
   return href.slice(1);

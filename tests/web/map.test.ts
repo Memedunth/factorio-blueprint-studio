@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { SITE_TERRAIN, siteLayout } from '@fbs/engine';
+import { checkSitePlacement, SITE_TERRAIN, siteLayout } from '@fbs/engine';
 import type { SiteBlueprintDTO } from '@fbs/engine';
 import { buildingFootprints, loadSpaceAgeCatalog } from '@fbs/data';
 import { MapSurface } from '@fbs/mapgen';
@@ -169,6 +169,11 @@ describe('blocks on the map', async () => {
     const chunk = layout({ 'snap-to-grid': { x: 32, y: 32 }, 'absolute-snapping': true });
     const snapped = freeCorner(chunk, { x: 40, y: 3 }, [], lake);
     expect([Math.abs(snapped.x % 32), Math.abs(snapped.y % 32)]).toEqual([0, 0]);
+    // A pump fits nowhere but at a shore: inland the block still must not land on another one.
+    const pump = siteLayout({ version, entities: [{ entity_number: 1, name: 'offshore-pump', position: { x: 0.5, y: 1 } }, { entity_number: 2, name: 'boiler', position: { x: 4.5, y: 1 } }] } as SiteBlueprintDTO,
+      { catalog, footprints: buildingFootprints });
+    const inland = freeCorner(pump, { x: 100, y: 0 }, [{ layout: plain, x: 100, y: 0 }], lake);
+    expect(checkSitePlacement({ layout: pump, ...inland }, [{ layout: plain, x: 100, y: 0 }], lake, new Set()).blocked.map(({ problem }) => problem)).toEqual(['needs-water']);
     expect(snapGrid('auto', plain)).toBeUndefined();
     expect(snapGrid('chunk', plain)).toEqual({ width: 32, height: 32, at: { x: 0, y: 0 } });
   });
@@ -202,6 +207,14 @@ describe('saved maps', () => {
     expect(await store.load({ ...defaultMapSettings, game: '2.0' })).toBeUndefined();
     expect(await store.list()).toEqual([{ seed: 123456, planet: 'nauvis', game: '2.1' }]);
     await store.sendBlueprint({ label: 'a', text: '0abc' });
-    expect(await Promise.all([store.takeBlueprint(), store.takeBlueprint()])).toEqual([{ label: 'a', text: '0abc' }, undefined]);
+    // It waits for the map to keep it, and the save of an older one does not take it away.
+    const older = await store.passedBlueprint();
+    expect(older).toMatchObject({ label: 'a', text: '0abc' });
+    await store.sendBlueprint({ label: 'a', text: '0abc' });
+    await store.save(first, older);
+    const passed = await store.passedBlueprint();
+    expect(passed).toMatchObject({ label: 'a', text: '0abc' });
+    await store.save(first, passed);
+    expect(await store.passedBlueprint()).toBeUndefined();
   });
 });

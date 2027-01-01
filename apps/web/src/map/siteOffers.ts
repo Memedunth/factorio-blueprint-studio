@@ -15,6 +15,7 @@ import { placingItems, tileItem } from '../reports/billOfMaterials';
 import type { CountedItem } from '../reports/billOfMaterials';
 import { encodeFactoryHash, encodeKindHash, normalizeIntent } from '../share/factoryLink';
 import { linkVersions } from '../share/linkVersions';
+import { resultParam } from '../storage/resultStore';
 import { resourceIdOf } from './mapProtocol';
 import type { MapPatch, MapResource } from './mapProtocol';
 import { mainPageHref } from './mapRoute';
@@ -23,6 +24,13 @@ import type { SavedPiece } from './siteStore';
 /** A base or block with its layout. */
 export type PlacedPart = SavedPiece & { readonly layout: SiteLayout };
 type Place = Pick<Location, 'pathname' | 'search'>;
+
+/** Main page with a request of its own: the `?r=<ID>` of the factory the player came from would win over it. */
+function requestHref({ pathname, search }: Place, hash: string): string {
+  const params = new URLSearchParams(search);
+  params.delete(resultParam);
+  return mainPageHref({ pathname, search: params.toString(), hash: `#${hash}` });
+}
 
 const idsOf = (catalog: IGameDataCatalog) => new Set((catalog.listEntities?.() ?? []).map(({ id }) => id));
 
@@ -74,7 +82,7 @@ export function workshopHref(location: Place, game: GameData, planet: string, { 
   const intent = buildIntent([newRow(itemId, String(enough(ratePerSecond)))],
     { ...defaultOptions, machines: defaultMachinesOf(game), layoutMode: 'compact-factory', ...(beltTier && { beltTier }) }, 'advanced',
     { game, suppliedItems: supplied, ...(game.id === 'space-age' && { surfaceId: planet }) });
-  return mainPageHref({ ...location, hash: `#${encodeFactoryHash(normalizeIntent(intent), linkVersions, game.id === 'space-age' ? 'highs' : 'linear')}` });
+  return requestHref(location, encodeFactoryHash(normalizeIntent(intent), linkVersions, game.id === 'space-age' ? 'highs' : 'linear'));
 }
 
 /** Where a planet's raw material comes from and how many drills, wells (at 100 %) or pumps it needs. */
@@ -98,7 +106,7 @@ export function mineHref(location: Place, game: Pick<GameData, 'id' | 'catalog'>
   if (!request) return undefined;
   const { surfaceId, ...rest } = request;
   const record = miningEngine.encode(game.id === 'space-age' ? { ...rest, surfaceId } : rest);
-  return mainPageHref({ ...location, hash: `#${encodeKindHash({ kind: 'mining', schema: miningEngine.schema, record }, linkVersions)}` });
+  return requestHref(location, encodeKindHash({ kind: 'mining', schema: miningEngine.schema, record }, linkVersions));
 }
 
 /** The plant usually built on this planet: the local one, steam with local fuel, towers, and without water fusion. */
@@ -116,7 +124,7 @@ export function powerHref(location: Place, game: GameData, planet: string, power
     plant: plantFor(game.catalog, game.id, planet), powerMW: Math.min(maxPowerMW, Math.max(1, Math.ceil(powerMW))), beltTier: beltTier ?? game.beltTiers[0]!,
     ...(game.id === 'space-age' && { gameData: 'space-age' as const, surfaceId: planet })
   };
-  return mainPageHref({ ...location, hash: `#${encodeKindHash({ kind: 'power', schema: powerEngine.schema, record: powerEngine.encode(request) }, linkVersions)}` });
+  return requestHref(location, encodeKindHash({ kind: 'power', schema: powerEngine.schema, record: powerEngine.encode(request) }, linkVersions));
 }
 
 export interface NearPatch extends MapPatch { readonly distance: number; readonly isMined: boolean }

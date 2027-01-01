@@ -42,7 +42,7 @@ const openSite = () => render(<I18nProvider initialLocale="en">
 </I18nProvider>);
 const button = (name: string | RegExp) => screen.getByRole('button', { name }) as HTMLButtonElement;
 const blueprint = async () => (await screen.findByRole('textbox', { name: 'Blueprint string' }, { timeout }) as HTMLTextAreaElement).value;
-const generated = () => waitFor(() => expect(button('Generate').disabled).toBe(false), { timeout });
+const generated = () => waitFor(() => expect(button('Generate').matches(':disabled, [aria-disabled]')).toBe(false), { timeout });
 const style = (name: RegExp) => within(screen.getByRole('group', { name: 'Factory style' })).getByRole('radio', { name }) as HTMLInputElement;
 const target = () => {
   const group = screen.getByRole('group', { name: 'Targets' });
@@ -75,15 +75,23 @@ describe('factory style', () => {
     const rates = within(group).getAllByRole('spinbutton', { name: 'Rate' });
     fireEvent.change(rates[0]!, { target: { value: '5' } });
     fireEvent.change(rates[1]!, { target: { value: '1' } });
+    button('Generate').focus();
     fireEvent.click(button('Generate'));
+    expect(button('Generate').getAttribute('aria-disabled')).toBe('true');
     await generated();
     const workshops = await blueprint();
+    // The button that was pressed keeps the focus through the generation.
+    expect(document.activeElement).toBe(button('Generate'));
     expect(screen.getByRole('list', { name: /Workshops/ })).toBeTruthy();
+    expect(screen.getByText(/^These workshops are separate/)).toBeTruthy();
     expect(layoutInLink()).toBe('modular');
 
+    button('Assemble into one factory').focus();
     fireEvent.click(button('Assemble into one factory'));
     await waitFor(() => expect(layoutInLink()).toBe('main-bus'), { timeout });
     await waitFor(() => expect(button('Show separate workshops')).toBeTruthy(), { timeout });
+    expect(document.activeElement).toBe(button('Show separate workshops'));
+    expect(screen.queryByText(/^These workshops are separate/)).toBeNull();
     const factory = await blueprint();
     expect(factory).not.toBe(workshops);
     expect(codec.decode(factory).blueprint.entities!.length).toBeGreaterThan(0);

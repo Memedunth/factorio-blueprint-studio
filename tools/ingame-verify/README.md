@@ -186,7 +186,7 @@ The belt between ports is replaced by the game's `linked-belt`: it carries both 
 
 - **Proves:** the modules work together when the flow between them is split by real splitters, the lanes arrive as the producer laid them, and back pressure from one module reaches its neighbour.
 - **Does not prove:** that such belts can be laid on the map, how much room they take or how long they take to fill (the connection length is zero). Pipe limits are not visible either: a long pipeline needs pumps in the game. Each raw material port of a book gets its own source.
-- The library has no balancers larger than 9 → 9; a scenario that needs a larger one reports `NOT RUN` with the reason.
+- The repository has no balancers larger than 8 → 8; a scenario that needs a larger one reports `NOT RUN` with the reason.
 
 ### `perPort` — a verdict for every output port
 

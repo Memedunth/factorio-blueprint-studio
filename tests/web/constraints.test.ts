@@ -2,9 +2,10 @@ import { ENGINE_VERSION } from '@fbs/engine';
 import type { ProductionIntent } from '@fbs/ir';
 import { describe, expect, it } from 'vitest';
 import {
-  automaticMachines, catalogMachineGroups, catalogRecipeChoices, catalogSciencePacks, researchedBeltTiers
+  automaticMachines, catalogMachineGroups, catalogRecipeChoices, catalogSciencePacks
 } from '../../apps/web/src/catalog/constraintChoices';
 import { catalog } from '../../apps/web/src/catalog/gameCatalog';
+import { baseGameData, researchedBeltTiersOf } from '../../apps/web/src/catalog/gameData';
 import {
   buildIntent, defaultOptions, formFromIntent, initialIntent, loadSiteMode, newRow, saveSiteMode
 } from '../../apps/web/src/form/factoryForm';
@@ -38,8 +39,8 @@ describe('choices from the catalog', () => {
   it('picks machines and belts the research level allows', () => {
     expect(automaticMachines(undefined)).toEqual({ assembler: 'assembling-machine-2', furnace: 'steel-furnace' });
     expect(automaticMachines(red)).toEqual({ assembler: 'assembling-machine-1', furnace: 'stone-furnace' });
-    expect(researchedBeltTiers(red)).toEqual(['yellow']);
-    expect(researchedBeltTiers(undefined)).toEqual(['yellow', 'red', 'blue']);
+    expect(researchedBeltTiersOf(baseGameData, red)).toEqual(['yellow']);
+    expect(researchedBeltTiersOf(baseGameData, undefined)).toEqual(['yellow', 'red', 'blue']);
   });
 });
 

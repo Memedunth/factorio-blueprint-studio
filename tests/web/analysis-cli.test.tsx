@@ -120,7 +120,10 @@ describe('the same words as on the page', () => {
     };
     HTMLCanvasElement.prototype.getContext = (() => null) as typeof HTMLCanvasElement.prototype.getContext;
   });
-  afterEach(cleanup);
+  afterEach(() => {
+    cleanup();
+    sessionStorage.clear();
+  });
 
   // A sure product, two rough ones (nothing takes the ore out; flows that never level out), and an unknown field.
   it.each([['gears', encodeBlueprintJson(gears)], ['mining', fixture('mining')], ['chests', encodeBlueprintJson(chests)], ['wells', encodeBlueprintJson(blueprintOf('Wells', [entity('pumpjack', 1.5, 1.5)]))]])(
@@ -145,6 +148,8 @@ describe('the same words as on the page', () => {
       expect(error).toBeInstanceOf(BlueprintError);
       expect((error as Error).message).toBe(t(key));
     }
+    const whole = encodeBlueprintJson(smelter);
+    await expect(analyseBlueprint(whole.slice(0, whole.length - 20))).rejects.toThrow(t('map.paste.damaged'));
     await expect(analyseBlueprint('nonsense')).rejects.toThrow('This is not a readable blueprint string.');
   });
 });

@@ -29,6 +29,7 @@ import { SiteHeader } from './components/SiteHeader';
 import { ResultPanel, useResultView } from './components/ResultPanel';
 import type { LinkNotice, ResultView } from './components/ResultPanel';
 import { SciencePreset } from './components/SciencePreset';
+import { showResultOnPhone } from './components/showResult';
 import { rateInputId, TargetsForm } from './components/TargetsForm';
 import { Workbench } from './components/Workbench';
 import type { WorkspaceTab } from './components/Workbench';
@@ -54,6 +55,7 @@ import type { BlueprintImprover } from './improve/types';
 import { randomSeed, useImprovement } from './improve/useImprovement';
 import { resultIdFromSearch, resultParam } from './storage/resultStore';
 import type { ResultStore, StoredResult } from './storage/resultStore';
+import { loadDraft } from './storage/formDraft';
 import { useFormDraft } from './storage/useFormDraft';
 import { useI18n } from './i18n/I18nProvider';
 import { linkVersions as versions } from './share/linkVersions';
@@ -91,11 +93,6 @@ function searchWithoutResult(): string {
   return search ? `?${search}` : '';
 }
 
-/** On a phone the form is above the result: after "Generate" the page scrolls to the status and the blueprint. */
-function showResultOnPhone(): void {
-  if (window.matchMedia?.('(max-width: 860px)').matches) document.querySelector('.result')?.scrollIntoView?.({ block: 'start' });
-}
-
 /** How many targets to name in the "The blueprint is still the previous one" line. */
 const maxNamedTargets = 2;
 
@@ -114,12 +111,33 @@ function shareUrl(intent: ProductionIntent, planner: PlannerId): string {
   return `${origin}${pathname}${searchWithoutResult()}#${encodeFactoryHash(intent, versions, planner)}`;
 }
 
-/** Address of a saved improved result: `?r=<ID>`, the request hash stays for the form. */
-function resultUrl(id: string): string {
-  const { origin, pathname, hash } = window.location;
+/** Address of a saved improved result: `?r=<ID>` and its own request for the form (the address may already hold another factory); the example has none. */
+function resultUrl(id: string, request?: { intent: ProductionIntent; planner: PlannerId }): string {
+  const { origin, pathname } = window.location;
   const params = new URLSearchParams(searchWithoutResult());
   params.set(resultParam, id);
-  return `${origin}${pathname}?${params.toString()}${hash}`;
+  return `${origin}${pathname}?${params.toString()}${request ? `#${encodeFactoryHash(request.intent, versions, request.planner)}` : ''}`;
+}
+
+/** A request from the hash is shown: the `?r=<ID>` of an earlier saved result must not win over it after a reload. */
+function forgetResultInAddress(): void {
+  if (resultIdFromSearch(window.location.search)) {
+    window.history.replaceState(null, '', `${window.location.pathname}${searchWithoutResult()}${window.location.hash}`);
+  }
+}
+
+/** Whose form a request hash fills; `undefined` without a request in it. */
+function kindOfHash(hash: string): SiteKind | undefined {
+  const kindLink = decodeKindHash(hash, versions);
+  if (kindLink.kind === 'ok') return isRegisteredKind(kindLink.link.kind) ? kindLink.link.kind : undefined;
+  return decodeFactoryHash(hash, versions).kind === 'ok' ? 'belts' : undefined;
+}
+
+/** The form the address opens, known before its request is read. */
+function addressKind(): SiteKind {
+  if (resultIdFromSearch(window.location.search)) return 'belts';
+  const { kind } = readPageEntry();
+  return kindOfHash(window.location.hash) ?? (kind && isRegisteredKind(kind) ? kind : 'belts');
 }
 
 /** Hash of a factory kind link; the query string without `?r=<ID>`, as for the belt one. */
@@ -173,7 +191,15 @@ export function App({ generator, checker = generator, analyzer, improver, store,
   const i18n = useI18n();
   const { t } = i18n;
   const kindIds = useMemo(() => (kindGenerator ? registeredKindIds() : []), [kindGenerator]);
-  const [siteKind, setSiteKind] = useState<SiteKind>('belts');
+  /** The form left before this visit: the page opens with its kind at once, and the address is opened behind it. */
+  const [draft, setDraft] = useState(loadDraft);
+  const startDraft = useRef(draft);
+  const waitingDraft = useRef(draft);
+  const dropDraft = useCallback(() => {
+    waitingDraft.current = undefined;
+    setDraft(undefined);
+  }, []);
+  const [siteKind, setSiteKind] = useState<SiteKind>(() => kindGenerator ? (draft !== undefined && kindOfHash(draft)) || addressKind() : 'belts');
   const activeKind = siteKind === 'belts' ? undefined : siteKind;
   /** The production style the player saw last: belts or city blocks. */
   const production = useRef<'belts' | 'rail'>('belts');
@@ -189,6 +215,8 @@ export function App({ generator, checker = generator, analyzer, improver, store,
   const [gameId, setGameId] = useState<GameDataId>('base');
   const gameIdRef = useRef<GameDataId>('base');
   gameIdRef.current = gameId;
+  /** Raised by everything that replaces a request still being opened: its data may arrive after the player has moved on. */
+  const openings = useRef({ belts: 0, kind: 0 });
   const [spaceAgeData, setSpaceAgeData] = useState<GameData>();
   const [gameLoad, setGameLoad] = useState<GameDataLoad>();
   const [surfaceId, setSurfaceId] = useState<string>(defaultSurfaceId);
@@ -284,14 +312,17 @@ export function App({ generator, checker = generator, analyzer, improver, store,
 
   /** Data set: vanilla at once, Space Age as a lazy chunk; a load error stays visible next to the switch. */
   const ensureGame = useCallback((id: GameDataId): Promise<GameData> => {
-    if (id === 'base') return Promise.resolve(baseGameData);
+    if (id === 'base') {
+      setGameLoad(undefined);
+      return Promise.resolve(baseGameData);
+    }
     setGameLoad({ status: 'loading' });
     return loadGameData(id).then((game) => {
       setSpaceAgeData(game);
       setGameLoad(undefined);
       return game;
     }, (error: unknown) => {
-      setGameLoad({ status: 'error', message: error instanceof Error ? error.message : String(error) });
+      if (gameIdRef.current === id) setGameLoad({ status: 'error', message: error instanceof Error ? error.message : String(error) });
       throw error;
     });
   }, []);
@@ -313,10 +344,15 @@ export function App({ generator, checker = generator, analyzer, improver, store,
     startImprovement({ intent: drawn, planner: state.planner, base: state.result, budgetMs: budgetRef.current, seed: seedRef.current() });
   }, [state, improver, startImprovement]);
 
-  // A better blueprint was saved: the address becomes a `?r=<ID>` link to it.
+  // A better blueprint was saved: the address becomes a `?r=<ID>` link to it. While the player is at another factory kind, the address is that kind's.
+  const addressedId = useRef<string>();
   useEffect(() => {
-    if (savedId) window.history.replaceState(null, '', resultUrl(savedId));
-  }, [savedId]);
+    // The same request built again finds the same blueprint, and its address has lost the ID meanwhile.
+    if (!savedId) addressedId.current = undefined;
+    if (!savedId || !intent || activeKind || addressedId.current === savedId) return;
+    addressedId.current = savedId;
+    window.history.replaceState(null, '', resultUrl(savedId, example ? undefined : { intent, planner: linkPlanner }));
+  }, [savedId, intent, linkPlanner, example, activeKind]);
 
   const changeMode = useCallback((next: SiteMode) => {
     setMode(next);
@@ -339,6 +375,7 @@ export function App({ generator, checker = generator, analyzer, improver, store,
   const run = useCallback((next: ProductionIntent, updateHash: boolean, requestedPlanner: PlannerId = plannerRef.current) => {
     // Space Age factories are planned only by HiGHS: both in the link and in the improver.
     const runPlanner: PlannerId = gameDataOfIntent(next) === 'space-age' ? 'highs' : requestedPlanner;
+    openings.current.belts++;
     setActiveId(undefined);
     setFocus(undefined);
     setStored(undefined);
@@ -347,8 +384,8 @@ export function App({ generator, checker = generator, analyzer, improver, store,
     // New request: the `?r=<ID>` link to a saved result is removed from the address.
     if (updateHash) {
       window.history.replaceState(null, '', `${window.location.pathname}${searchWithoutResult()}#${encodeFactoryHash(next, versions, runPlanner)}`);
-    } else if (resultIdFromSearch(window.location.search)) {
-      window.history.replaceState(null, '', `${window.location.pathname}${searchWithoutResult()}${window.location.hash}`);
+    } else {
+      forgetResultInAddress();
     }
     start(next, runPlanner);
   }, [start, resetImprovement]);
@@ -380,15 +417,18 @@ export function App({ generator, checker = generator, analyzer, improver, store,
     if (form.mode === 'advanced' || (game.id === 'base' && linkedPlanner !== 'linear')) setMode('advanced');
   }, []);
 
-  /** A request from a link or storage: for Space Age its data is loaded first. */
+  /** A request from a link or storage: for Space Age its data is loaded first, and by then the player may want something else. */
   const withGameOf = useCallback((linked: ProductionIntent, then: (game: GameData) => void) => {
     const id = gameDataOfIntent(linked);
     if (id === 'base') {
       then(baseGameData);
       return;
     }
+    const opening = openings.current.belts;
     setGameId(id);
-    ensureGame(id).then(then, () => undefined);
+    ensureGame(id).then((game) => {
+      if (openings.current.belts === opening) then(game);
+    }, () => undefined);
   }, [ensureGame]);
 
   const startKind = kindGeneration.start;
@@ -402,9 +442,10 @@ export function App({ generator, checker = generator, analyzer, improver, store,
   /** A factory kind from a link: its part is loaded, parses the record and starts generation. */
   const openKind = useCallback((decoded: Extract<DecodedKindLink, { kind: 'ok' }>) => {
     const { kind } = decoded.link;
-    setSiteKind(kind);
+    const opening = openings.current.kind;
     setKindNotices(kindLinkNotices(decoded));
     readKind(decoded.link).then((request) => {
+      if (openings.current.kind !== opening) return;
       setOpened(true);
       if (request === undefined) {
         setKindNotices([{ key: 'link.invalidIntent', error: true }]);
@@ -415,10 +456,15 @@ export function App({ generator, checker = generator, analyzer, improver, store,
     }, (error: unknown) => setKindNotices([{ key: 'kinds.loadFailed', params: { message: String(error) }, error: true }]));
   }, [readKind, startKind]);
 
-  const openFromHash = useCallback((extra: readonly LinkNotice[] = []): boolean => {
+  /** `keepsKind` — the form on screen stays (a draft), the request of the address is opened behind it. */
+  const openFromHash = useCallback((extra: readonly LinkNotice[] = [], keepsKind = false): boolean => {
+    openings.current.belts++;
+    openings.current.kind++;
     const kindLink = decodeKindHash(window.location.hash, versions);
     if (kindLink.kind === 'ok' && kindGenerator && isRegisteredKind(kindLink.link.kind)) {
       setNotices([...extra]);
+      forgetResultInAddress();
+      if (!keepsKind) setSiteKind(kindLink.link.kind);
       openKind(kindLink);
       return true;
     }
@@ -431,7 +477,7 @@ export function App({ generator, checker = generator, analyzer, improver, store,
     const decoded = decodeFactoryHash(window.location.hash, versions);
     setNotices([...extra, ...linkNotices(decoded)]);
     if (decoded.kind !== 'ok') return false;
-    setSiteKind('belts');
+    if (!keepsKind) setSiteKind('belts');
     withGameOf(decoded.intent, (game) => {
       fillForm(decoded.intent, decoded.planner, game);
       run(decoded.intent, false, decoded.planner);
@@ -459,6 +505,8 @@ export function App({ generator, checker = generator, analyzer, improver, store,
 
   /** Another data set: machines are its defaults, targets it does not know are removed. */
   const changeGame = useCallback((next: GameDataId): Promise<void> => {
+    openings.current.belts++;
+    gameIdRef.current = next;
     setGameId(next);
     return ensureGame(next).then((game) => {
       if (gameIdRef.current !== next) return;
@@ -478,11 +526,12 @@ export function App({ generator, checker = generator, analyzer, improver, store,
 
   useEffect(() => {
     let active = true;
+    const keepsKind = startDraft.current !== undefined;
     const openDefault = () => {
       const entry = readPageEntry();
       if (entry.kind && kindGenerator && isRegisteredKind(entry.kind)) {
         if (entry.kind === 'rail') production.current = 'rail';
-        setSiteKind(entry.kind);
+        if (!keepsKind) setSiteKind(entry.kind);
         setOpened(true);
       } else if (entry.game === 'space-age') {
         void changeGame('space-age').then(() => {
@@ -498,9 +547,9 @@ export function App({ generator, checker = generator, analyzer, improver, store,
       void store.load(id).catch(() => undefined).then((record) => {
         if (!active) return;
         if (record) openStored(id, record);
-        else if (!openFromHash([{ key: 'stored.missing', params: { id }, error: true }])) openDefault();
+        else if (!openFromHash([{ key: 'stored.missing', params: { id }, error: true }], keepsKind)) openDefault();
       });
-    } else if (!openFromHash()) {
+    } else if (!openFromHash([], keepsKind)) {
       openDefault();
     }
     const onHashChange = () => void openFromHash();
@@ -513,7 +562,8 @@ export function App({ generator, checker = generator, analyzer, improver, store,
 
   function generate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!rows.length) return;
+    if (running || !rows.length) return;
+    dropDraft();
     const invalid = rows.find((row) => Number.isNaN(rowRatePerSecond(row)));
     if (invalid) {
       const input = document.getElementById(rateInputId(invalid)) as HTMLInputElement | null;
@@ -555,6 +605,7 @@ export function App({ generator, checker = generator, analyzer, improver, store,
     Promise.all([import('./kinds/mining/engine'), loadKindModule('mining')]).then(([{ miningEngine, miningRequestFor }]) => {
       const request = miningRequestFor(resultGame.catalog, mineSurface, itemId, target.ratePerSecond ?? 0, intent.options.beltTier);
       if (!request) return;
+      openings.current.kind++;
       window.history.replaceState(null, '', kindHash({ kind: 'mining', schema: miningEngine.schema, record: miningEngine.encode(request) }));
       setKindNotices([]);
       setSiteKind('mining');
@@ -650,35 +701,45 @@ export function App({ generator, checker = generator, analyzer, improver, store,
   /** Fills the form from a draft; the blueprint stays the one of the address. */
   function applyDraft(hash: string) {
     const restored: LinkNotice = { key: 'draft.restored', error: false };
+    /** `false` — the player has changed something while the draft was loading: their choice stays. */
+    const take = () => {
+      const isWanted = waitingDraft.current === hash;
+      dropDraft();
+      return isWanted;
+    };
     const kindLink = decodeKindHash(hash, versions);
-    if (kindLink.kind === 'ok') {
+    const decoded = decodeFactoryHash(hash, versions);
+    if (kindLink.kind === 'ok' && kindGenerator && isRegisteredKind(kindLink.link.kind)) {
       const { kind } = kindLink.link;
-      if (!kindGenerator || !isRegisteredKind(kind)) return;
       readKind(kindLink.link).then((request) => {
-        if (request === undefined) return;
-        setSiteKind(kind);
+        if (!take() || request === undefined) return;
         setKindRequests((previous) => ({ ...previous, [kind]: request }));
         setKindNotices((previous) => [...previous, restored]);
-      }, () => undefined);
-      return;
+      }, dropDraft);
+    } else if (decoded.kind === 'ok') {
+      withGameOf(decoded.intent, (game) => {
+        if (!take()) return;
+        fillForm(decoded.intent, decoded.planner, game);
+        setNotices((previous) => [...previous, restored]);
+      });
+    } else {
+      dropDraft();
     }
-    const decoded = decodeFactoryHash(hash, versions);
-    if (decoded.kind !== 'ok') return;
-    withGameOf(decoded.intent, (game) => {
-      setSiteKind('belts');
-      fillForm(decoded.intent, decoded.planner, game);
-      setNotices((previous) => [...previous, restored]);
-    });
   }
 
-  useFormDraft({ opened, read: changedForm, apply: applyDraft });
+  // The request of the address fills the form of its own kind, so a draft of the same kind waits for it.
+  useFormDraft({ draft, isReady: opened || (draft !== undefined && kindOfHash(draft) !== addressKind()), read: changedForm, apply: applyDraft });
+
+  const isInitialForm = () => beltStyleOf(options.layoutMode) === beltStyleOf(initialIntent.layoutMode)
+    && formKey === JSON.stringify(['base', 'linear', buildIntent(initialForm.rows, { ...initialForm.options, layoutMode: 'modular' }, mode)]);
 
   function changeKind(next: SiteKind) {
     // "Production" returns the style the player left from.
     const target = next === 'belts' ? production.current : next;
     setSiteKind(target);
-    // A link to a kind opens the site without a belt factory: the first switch to belts builds the default one.
-    if (target === 'belts' && state.status === 'idle') runExample();
+    // A link to a kind opens the site without a belt factory: the first switch to belts builds the default one. A saved
+    // result stays, and a form that asks for something else waits for "Generate".
+    if (target === 'belts' && state.status === 'idle' && !stored && isInitialForm()) runExample();
   }
 
   /** Belt style in the form; a blueprint of another style (or none) is at once replaced by one of this style. */
@@ -720,7 +781,9 @@ export function App({ generator, checker = generator, analyzer, improver, store,
   }
 
   function generateKind() {
-    if (!activeKind || !kindEngine || kindRequest === undefined) return;
+    if (!activeKind || !kindEngine || kindRequest === undefined || kindState.status === 'running') return;
+    dropDraft();
+    openings.current.kind++;
     window.history.replaceState(null, '', kindHash({ kind: activeKind, schema: kindEngine.schema, record: kindEngine.encode(kindRequest) }));
     setKindNotices([]);
     kindGeneration.start(activeKind, kindRequest);
@@ -746,7 +809,7 @@ export function App({ generator, checker = generator, analyzer, improver, store,
         <SiteHeader page="generator" />
         <div className="workspace">
           <SiteModeContext.Provider value={siteMode}>
-            <section className="parameters" aria-labelledby="parameters-heading">
+            <section className="parameters" aria-labelledby="parameters-heading" onChangeCapture={dropDraft}>
               <h2 className="visually-hidden" id="parameters-heading">{t('params.heading')}</h2>
               {kindSwitch}
               <KindParameters module={kindModule} request={kindRequest} advanced={mode === 'advanced'} running={kindState.status === 'running'}
@@ -779,7 +842,7 @@ export function App({ generator, checker = generator, analyzer, improver, store,
 
       <div className="workspace">
         <SiteModeContext.Provider value={siteMode}>
-          <section className="parameters" aria-labelledby="parameters-heading">
+          <section className="parameters" aria-labelledby="parameters-heading" onChangeCapture={dropDraft}>
             <h2 className="visually-hidden" id="parameters-heading">{t('params.heading')}</h2>
             {kindSwitch}
             <GameDataProvider value={formContext}>
@@ -806,7 +869,7 @@ export function App({ generator, checker = generator, analyzer, improver, store,
                   </>}
                 </OptionsForm>
                 <div className="form-end">
-                  <GenerateButton next={changed || !hasBlueprint} disabled={running || !rows.length || !formReady} />
+                  <GenerateButton next={changed || !hasBlueprint} busy={running} disabled={!rows.length || !formReady} />
                 </div>
               </form>
             </GameDataProvider>
@@ -819,7 +882,8 @@ export function App({ generator, checker = generator, analyzer, improver, store,
             status={stored ? <StoredStatus id={stored.id} record={stored.record} />
               : <GenerationStatus state={state} elapsedMs={elapsedMs} onCancel={cancel} onModularBook={showWorkshops} rawTarget={rawNotes.length > 0} />}
             improvement={!stored && <ImprovementStatus state={improvement.state} onStop={improvement.stop} />}
-            improvementDetails={stored ? <ImprovedLink link={resultUrl(stored.id)} /> : <ImprovementDetails state={improvement.state} linkOf={resultUrl} />}
+            improvementDetails={stored ? <ImprovedLink link={resultUrl(stored.id, stored.record)} />
+              : <ImprovementDetails state={improvement.state} linkOf={(id) => resultUrl(id, intent && { intent, planner: linkPlanner })} />}
             canUseModularBook={isSplitFactory || (result?.kind === 'failure' && result.code !== 'request' && result.code !== 'surface' && result.code !== 'constraints'
               && !result.triedLayouts?.includes('modular') && (intent?.layoutMode === 'compact-factory' || intent?.layoutMode === 'main-bus'))}
             onSelect={select} onModularBook={showWorkshops} {...(canAssemble && { onAssemble: () => buildAs('main-bus') })} onShow={showOnDrawing} constraints={constraints}

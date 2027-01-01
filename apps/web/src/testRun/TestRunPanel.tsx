@@ -1,3 +1,4 @@
+import { sumAmounts } from '@fbs/engine';
 import type { SpatialBlueprintIR } from '@fbs/ir';
 import { useId, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -28,6 +29,8 @@ export interface TestRunPanelProps {
   /** The blueprint on the page; a run and its result belong to this very object. */
   blueprint: SpatialBlueprintIR | undefined;
   pasted?: PastedSubject;
+  /** Name of the workshop on the page, when it is only one of several: the run says nothing of the others. */
+  part?: string;
   /** The site still looks for a better blueprint, which would end the run. */
   improving?: boolean;
   onShow: (place: TestRunPlace) => void;
@@ -39,7 +42,7 @@ export default function TestRunPanel(props: TestRunPanelProps) {
   return text ? <div className="reports test-run"><Panel {...props} text={text} /></div> : null;
 }
 
-function Panel({ blueprint, pasted, improving = false, onShow, text }: TestRunPanelProps & { text: TestRunText }) {
+function Panel({ blueprint, pasted, part, improving = false, onShow, text }: TestRunPanelProps & { text: TestRunText }) {
   const { number } = useI18n();
   const { catalog, id: gameData } = useGameData();
   const { state, start, stop } = useTestRun(blueprint);
@@ -47,11 +50,12 @@ function Panel({ blueprint, pasted, improving = false, onShow, text }: TestRunPa
   // The plan is the default of the engine. A pasted blueprint has none, and its belts are full unless something limits them.
   const supply = pasted && !pasted.rates ? 'unlimited' : chosen ?? 'planned';
   const supplyName = (one: TestSupply) => (one === 'planned' ? pasted?.rates ?? one : one);
-  const refusal = useMemo(() => blueprint && testRunRefusal(blueprint, catalog,
-    pasted?.reading.places.flatMap((place) => (place.kind === 'machine' && place.recipeId ? [place.recipeId] : []))), [blueprint, catalog, pasted]);
+  const refusal = useMemo(() => blueprint && (pasted?.unfit ?? testRunRefusal(blueprint, catalog,
+    pasted?.reading.places.flatMap((place) => (place.kind === 'machine' && place.recipeId ? [place.recipeId] : [])))), [blueprint, catalog, pasted]);
   const name = useId();
   const time = timeText(text, number);
-  const summary = useMemo(() => (state.status === 'done' ? summarise(state.result) : undefined), [state]);
+  const read = useMemo(() => pasted && new Map(sumAmounts(pasted.reading.outputs).map(({ itemId, ratePerSecond }) => [itemId, ratePerSecond])), [pasted]);
+  const summary = useMemo(() => (state.status === 'done' ? summarise(state.result, read) : undefined), [state, read]);
 
   if (!blueprint) return <p className="muted">{text('refusal.none')}</p>;
   if (refusal) {
@@ -65,6 +69,7 @@ function Panel({ blueprint, pasted, improving = false, onShow, text }: TestRunPa
   return <>
     <section className="test-start">
       <p className="muted">{text(pasted ? 'introPasted' : 'intro')}</p>
+      {part !== undefined && <p>{text('introPart', { name: part })}</p>}
       {(!pasted || pasted.rates) && <div className="test-supply">
         <div className="mode-switch" role="radiogroup" aria-label={text('supply.label')}>
           {supplies.map((one) => <label key={one}>
@@ -86,7 +91,7 @@ function Panel({ blueprint, pasted, improving = false, onShow, text }: TestRunPa
       {/* Always on the page: a screen reader hears only what changes in a region it knows. The progress stays outside of it. */}
       <div role="status">
         {isRunning && <b>{text('running')}</b>}
-        {summary && state.status === 'done' && <Verdict summary={summary} isPasted={state.result.isPasted} text={text} />}
+        {summary && state.status === 'done' && <Verdict summary={summary} isPasted={state.result.isPasted} part={part} text={text} />}
         {state.status === 'idle' && state.reason && <p className="small">{text(state.reason)}</p>}
       </div>
       {isRunning && <>
@@ -112,12 +117,13 @@ function timeText(text: TestRunText, number: (value: number) => string) {
 }
 
 /** The result in one line. A factory that has not settled keeps its plan only so far. */
-function Verdict({ summary: { verdict, flows }, isPasted, text }: { summary: TestRunSummary; isPasted: boolean; text: TestRunText }) {
+function Verdict({ summary: { verdict, flows }, isPasted, part, text }: { summary: TestRunSummary; isPasted: boolean; part: string | undefined; text: TestRunText }) {
   const title = verdict === 'asPlanned' && flows !== 'settled' ? 'soFar' : verdict;
-  const isGood = verdict === 'asPlanned' || verdict === 'unclear';
+  const isGood = verdict === 'asPlanned' || verdict === 'asRead' || verdict === 'unclear';
   return <b>
     {(!isGood || flows === 'settled') && <span className={isGood ? 'success-text' : 'warning-text'}><Icon name={isGood ? 'ok' : 'problem'} /></span>}
-    {text(isPasted && (title === 'asPlanned' || title === 'soFar' || title === 'short') ? `verdict.pasted.${title}` : `verdict.${title}`)}
+    {title !== 'asPlanned' && title !== 'soFar' && title !== 'short' ? text(`verdict.${title}`)
+      : isPasted ? text(`verdict.pasted.${title}`) : part === undefined ? text(`verdict.${title}`) : text(`verdict.part.${title}`, { name: part })}
   </b>;
 }
 
@@ -166,7 +172,7 @@ function Result({ summary, result, blueprint, text, onShow }: {
       </ol>}
       <p><b>{text(shortfall.cause === 'transport' && isFluidItem(shortfall.causeItemId) ? 'cause.transportFluid' : `cause.${shortfall.cause}`, { item: item(shortfall.causeItemId) })}</b></p>
     </section>}
-    {products.length > 0 && verdict !== 'cutEarly' && <Products products={products} flows={flows} isPasted={isPasted} text={text} time={time} rate={rate} percent={wholePercent} />}
+    {products.length > 0 && verdict !== 'cutEarly' && <Products products={products} flows={flows} isPasted={isPasted} isAsRead={verdict === 'asRead'} text={text} time={time} rate={rate} percent={wholePercent} />}
     {machines.length > 0 && <Waits machines={machines} text={text} percent={wholePercent} onShow={(entityId) => onShow({ entityIds: [entityId] })} />}
   </>;
 }
@@ -177,8 +183,8 @@ function around(template: string, button: ReactNode): ReactNode {
   return <>{before}{button}{after}</>;
 }
 
-function Products({ products, flows, isPasted, text, time, rate, percent }: {
-  products: readonly ProductSummary[]; flows: TestRunSummary['flows']; isPasted: boolean; text: TestRunText;
+function Products({ products, flows, isPasted, isAsRead, text, time, rate, percent }: {
+  products: readonly ProductSummary[]; flows: TestRunSummary['flows']; isPasted: boolean; isAsRead: boolean; text: TestRunText;
   time: (minutes: number) => string; rate: (itemId: string) => (value: number) => string; percent: (share: number) => string;
 }) {
   const { item, number } = useI18n();
@@ -200,7 +206,7 @@ function Products({ products, flows, isPasted, text, time, rate, percent }: {
               <h4><GameIcon graphics={graphics} id={itemId} size={20} />{item(itemId)}</h4>
               <dl className="stats">
                 {planned > 0 && <div><dt>{text(isPasted ? 'product.full' : 'product.plan')}</dt><dd>{show(planned)}</dd></div>}
-                <div><dt>{text('product.run')}</dt><dd className={standing === 'short' || standing === 'none' ? 'warning-text' : undefined}>{run}</dd></div>
+                <div><dt>{text('product.run')}</dt><dd className={(standing === 'short' && !isAsRead) || standing === 'none' ? 'warning-text' : undefined}>{run}</dd></div>
                 <div><dt>{text('product.first')}</dt><dd>{within(firstMinute, text('product.never'))}</dd></div>
                 {standing !== 'none' && <div><dt>{text('product.steady')}</dt><dd>{within(steadyMinute, text(flows === 'settled' ? 'product.never' : 'product.notSteady'))}</dd></div>}
               </dl>

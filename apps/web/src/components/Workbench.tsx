@@ -9,6 +9,7 @@ import { ReportsPanel } from './ReportsPanel';
 import type { ResultView } from './ResultPanel';
 import { tabKeys } from './tabKeys';
 import { TestRunTab } from './TestRunTab';
+import { useBlockName } from './useBlockName';
 
 const workspaceTabs = ['canvas', 'graph', 'reports', 'test'] as const;
 export type WorkspaceTab = typeof workspaceTabs[number];
@@ -39,6 +40,7 @@ export function Workbench({ view, issues, tab, onTab, activeId, onSelect, hasRes
   improving?: boolean;
 }) {
   const { t } = useI18n();
+  const blockName = useBlockName();
   const tabs = useRef<HTMLDivElement>(null);
   const { active, singleDrawing, factory } = view;
 
@@ -77,6 +79,7 @@ export function Workbench({ view, issues, tab, onTab, activeId, onSelect, hasRes
       <div id="view-test" role="tabpanel" aria-labelledby="tab-test" hidden={tab !== 'test'}>
         {/* A failed or preliminary blueprint is not worth a run. */}
         <TestRunTab isOpen={tab === 'test'} blueprint={view.artifact && view.trace ? active : undefined} improving={improving}
+          {...(active && !singleDrawing && (view.layouts?.length ?? 0) > 1 && { part: blockName(active.id) === active.id ? active.label : blockName(active.id) })}
           onShow={(target) => active && onShow({ layoutId: active.id, target })} />
       </div>
     </section>

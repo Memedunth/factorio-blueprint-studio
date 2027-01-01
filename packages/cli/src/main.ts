@@ -8,7 +8,7 @@ import {
 import type {
   AnalysisOptions, BeaconDensity, Belt, BeltStackSize, BlueprintRequest, Layout, ModulePreset, OptimizationProfile, UpgradeOptions
 } from './index.js';
-import { analysisLines, analysisNote, checkLine, issueLine, recipeLine, resultLines, summaryLines, upgradeLines, upgradeNote } from './report.js';
+import { analysisLines, analysisNote, checkLine, issueLine, plain, recipeLine, resultLines, summaryLines, upgradeLines, upgradeNote } from './report.js';
 
 export const usage = `Turn a production goal into a Factorio blueprint string.
 
@@ -66,6 +66,8 @@ Output:
   -h, --help                        show this text
   --version                         show the version
 
+Exit code: 0 - done; 1 - cannot be done, or "check" found errors; 2 - wrong usage.
+
 Options that name things may be repeated or take a list: --supply iron-plate,copper-plate
 The blueprint string goes to stdout, everything else to stderr. "-" reads the string from stdin.
 
@@ -87,7 +89,7 @@ export async function main(argv: readonly string[], io: Io): Promise<number> {
     return await run(argv, io);
   } catch (error) {
     if (error instanceof BlueprintError) {
-      io.err(`Error: ${error.message}`);
+      io.err(plain(`Error: ${error.message}`));
       for (const issue of error.issues) if (issue.message !== error.message) io.err(issueLine(issue));
       return 1;
     }
@@ -182,6 +184,22 @@ function requestOf(goals: readonly string[], values: Values, spaceAge: boolean):
 const commands = ['analyse', 'upgrade', 'check', 'describe', 'decode', 'items', 'recipes', 'mcp'];
 
 const upgradeOnly = ['rate', 'raise', 'product', 'raise-feeds', 'output'] as const;
+/** Only a factory request has these; `upgrade` and `check` also take a few of them. */
+const factoryOnly = [
+  'layout', 'belt', 'machine', 'modules', 'beacons', 'profile', 'supply', 'snap-to-grid', 'science', 'enable-recipe', 'disable-recipe', 'technology', 'stack', 'ascii'
+] as const;
+const alsoTakes: Readonly<Record<string, readonly string[]>> = { upgrade: ['science'], check: ['ascii'] };
+
+/** An option that does nothing would look as if it had worked. */
+function refuseForeign(command: string, values: Values): void {
+  const belongsToUpgrade = command === 'upgrade' ? undefined : upgradeOnly.find((name) => values[name] !== undefined);
+  if (belongsToUpgrade) throw new TypeError(`--${belongsToUpgrade} belongs to "upgrade".`);
+  if (!commands.includes(command)) return;
+  const foreign = factoryOnly.find((name) => values[name] !== undefined && !alsoTakes[command]?.includes(name));
+  if (!foreign) return;
+  const hint = command === 'upgrade' && (foreign === 'belt' || foreign === 'machine') ? ' An upgrade names its buildings with --raise, for example --raise belts=fast-transport-belt.' : '';
+  throw new TypeError(`--${foreign} belongs to a factory request, and "${command}" does not use it.${hint}`);
+}
 
 async function run(argv: readonly string[], io: Io): Promise<number> {
   const { values, positionals } = parseArgs({ args: [...argv], allowPositionals: true, options });
@@ -198,12 +216,11 @@ async function run(argv: readonly string[], io: Io): Promise<number> {
   const command = given === 'analyze' ? 'analyse' : given;
   if (command === undefined) throw new TypeError('No goal given.');
   if (command !== 'analyse' && command !== 'upgrade' && (values.page !== undefined || values.input)) throw new TypeError('--page and --input belong to "analyse" and "upgrade".');
-  const foreign = command === 'upgrade' ? undefined : upgradeOnly.find((name) => values[name] !== undefined);
-  if (foreign) throw new TypeError(`--${foreign} belongs to "upgrade".`);
   if (command === 'mcp') {
     if (argv.length > 1) throw new TypeError('"mcp" takes no options: every request brings its own.');
     return io.serveMcp();
   }
+  refuseForeign(command, values);
   if (command === 'items' || command === 'recipes') {
     if (positionals.length > 2) throw new TypeError(`"${command}" takes one part of a name, for example: ${command} iron-plate`);
     return command === 'items' ? items(argument ?? '', spaceAge, values, io) : recipes(argument ?? '', spaceAge, values, io);
@@ -212,12 +229,18 @@ async function run(argv: readonly string[], io: Io): Promise<number> {
   if (command === 'analyse' || command === 'upgrade' || command === 'check' || command === 'describe' || command === 'decode') {
     if (argument === undefined) throw new TypeError(`"${command}" needs a blueprint string, or - for stdin.`);
     const text = argument === '-' ? await io.stdin() : argument;
-    if (command === 'analyse') return analyse(text, values, io);
-    if (command === 'upgrade') return upgrade(text, values, io);
-    if (command === 'check') return check(text, spaceAge, values, io);
-    if (command === 'describe') return describe(text, values, io);
-    io.out(JSON.stringify(decodeBlueprint(text), null, 2));
-    return 0;
+    try {
+      if (command === 'analyse') return await analyse(text, values, io);
+      if (command === 'upgrade') return await upgrade(text, values, io);
+      if (command === 'check') return await check(text, spaceAge, values, io);
+      if (command === 'describe') return describe(text, values, io);
+      io.out(JSON.stringify(decodeBlueprint(text), null, 2));
+      return 0;
+    } catch (error) {
+      // Thousands of lists inside one another overflow the stack; the game writes no such string.
+      if (error instanceof RangeError) throw new BlueprintError('The blueprint in the string is damaged.');
+      throw error;
+    }
   }
   if (/^[a-z]+$/.test(command)) {
     const near = similar(command, commands, 1);
@@ -281,7 +304,7 @@ async function check(text: string, spaceAge: boolean, { ascii, json }: Values, i
   if (json) io.out(JSON.stringify(checks, null, 2));
   else for (const part of checks) {
     io.out(checkLine(part));
-    if (ascii) io.out(part.ascii);
+    if (ascii) io.out(part.ascii || `  ${part.width} x ${part.height} tiles are too many to draw.`);
     for (const issue of part.issues) io.out(`  ${issueLine(issue)}`);
   }
   return checks.some(({ issues }) => issues.some(({ severity }) => severity === 'error')) ? 1 : 0;

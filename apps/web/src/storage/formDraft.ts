@@ -1,7 +1,11 @@
+import { isAnalysisPath, isAnalysisSearch } from '../blueprint/analysisRoute';
+import { isMapPath, isMapSearch } from '../map/mapRoute';
+import { resultParam } from './resultStore';
+
 /**
  * Draft of a form that was changed but not generated. The address holds the last generated request, so without the draft
- * an accidental reload loses the changes. The draft lives in tab storage and belongs to one address: a link opened on
- * purpose, the same one included, always wins over it.
+ * an accidental reload or a look at the map loses the changes. The draft lives in tab storage and belongs to one address: a
+ * link opened on purpose, the same one included, always wins over it.
  */
 interface FormDraft {
   address: string;
@@ -11,12 +15,26 @@ interface FormDraft {
 
 const draftKey = 'fbs.draft';
 
-const pageAddress = () => `${window.location.pathname}${window.location.search}${window.location.hash}`;
+/** Without `?r=`: an improvement that ends after the draft was saved adds it to the address of the same request. */
+function pageAddress(): string {
+  const { pathname, search, hash } = window.location;
+  const params = new URLSearchParams(search);
+  params.delete(resultParam);
+  return `${pathname}?${params.toString()}${hash}`;
+}
 
-/** The page came back by a reload or by "Back" and "Forward", not by a link. */
+/** The player was on the map or the analysis and returned by a link of the site. */
+function isFromOtherPage(): boolean {
+  if (!document.referrer) return false;
+  const { origin, pathname, search } = new URL(document.referrer);
+  return origin === window.location.origin
+    && (isMapSearch(search) || isMapPath(pathname) || isAnalysisSearch(search) || isAnalysisPath(pathname));
+}
+
+/** The page came back by a reload, by "Back" and "Forward" or from another page of the site, not by a link from outside. */
 function isRevisit(): boolean {
   const entry = globalThis.performance?.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined;
-  return entry?.type === 'reload' || entry?.type === 'back_forward';
+  return entry?.type === 'reload' || entry?.type === 'back_forward' || isFromOtherPage();
 }
 
 export function saveDraft(hash: string): void {

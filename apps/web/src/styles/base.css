@@ -149,7 +149,7 @@ main { display: grid; grid-template: 44px minmax(0, 1fr) / minmax(0, 1fr); min-w
 }
 .icon-button:hover { background: var(--hover); color: var(--text); }
 /* After the hover states: a disabled button does not respond to them. */
-.primary:disabled, .secondary:disabled, .primary.is-next:disabled { background: var(--pressed); color: var(--off); cursor: default; }
+.primary:is(:disabled, [aria-disabled="true"]), .secondary:disabled, .primary.is-next:is(:disabled, [aria-disabled="true"]) { background: var(--pressed); color: var(--off); cursor: default; }
 .quiet:disabled, .icon-button:disabled, .link-button:disabled { background: none; color: var(--off); cursor: default; }
 
 /* Fields */
@@ -164,6 +164,8 @@ select, input[type="number"], input[type="text"], input[type="url"], textarea {
   transition: border-color var(--ease);
 }
 textarea { height: auto; padding: 8px 10px; resize: vertical; }
+/* A long option says that it is cut. */
+select { text-overflow: ellipsis; }
 select:hover, input:hover, textarea:hover { border-color: var(--muted); }
 select:disabled, input:disabled { border-color: var(--line); color: var(--off); }
 option { background: var(--raised); }
@@ -309,6 +311,9 @@ progress::-moz-progress-bar { background: var(--text); }
   .primary { padding: 0 8px; line-height: 18px; white-space: normal; }
   select, input[type="number"], input[type="text"], input[type="url"], textarea { font-size: 16px; }
   .mode-switch label, .check-option, .link-button { min-height: 44px; }
+  .icon-button { width: 44px; }
+  /* A link inside a text: a finger gets its height, and the lines stay where they are. */
+  .site-footer a, .parameters p > a { display: inline-block; padding-block: 14px; margin-block: -14px; }
 }
 /* Three pages, graphics and language on the narrowest phones. */
 @media (max-width: 389px) {

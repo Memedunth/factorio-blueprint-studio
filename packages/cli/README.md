@@ -7,6 +7,10 @@ for Factorio 2.1 and *Space Age*.
 
 **Beta.** The interface can change before 1.0.
 
+This page describes the next release. Version 0.1.0 on npm has only the goal itself, `check`, `decode` and `items`, with `--layout`,
+`--belt`, `--machine`, `--space-age` and `--surface`; `analyse`, `upgrade`, `describe`, `recipes`, `mcp` and the other options come with
+the next version.
+
 ## Command
 
 Run it with `npx factorio-blueprint-studio`, or install it with `npm install --global factorio-blueprint-studio`:
@@ -27,9 +31,9 @@ factorio-blueprint-studio describe - < my-blueprint.txt
 
 The string goes to stdout and the summary to stderr, so `> blueprint.txt` saves only the string. `--json` prints the whole result,
 also of `analyse`, `upgrade`, `check`, `describe`, `items` and `recipes`; `decode` always prints JSON.
-The exit code is 0 when it worked, 1 when the request cannot be built, `check` found errors or `upgrade` cannot reach
-the rate, and 2 for wrong usage. `--help` lists
-the options.
+The exit code is 0 when it worked; 1 when the request cannot be built, the string or a name in it cannot be used, the output file
+exists already, `check` found errors or `upgrade` cannot reach the rate; and 2 for wrong usage. An option that the command does not
+use is wrong usage. `--help` lists the options.
 
 ### Analyse a blueprint
 
@@ -62,7 +66,9 @@ factorio-blueprint-studio upgrade - --page 2 --output better-book.txt < my-book.
 ```
 
 - Without `--rate` and `--raise` it looks for the largest useful upgrade and raises only what holds the product back. `--rate` looks for
-  the smallest upgrade that brings the product to that many items per second; `--raise` raises whole groups.
+  the smallest upgrade that brings the product to that many items per second; `--raise` raises whole groups. It counts one product, the
+  main one or the one in `--product`. If the blueprint makes several, another one can lose: compare the lines under "What leaves the
+  blueprint".
 - The report on stderr says what gave the gain, what limits next, which parts to put in, and what has to stay because a better part
   would break the blueprint. `--output` writes the string to a new file; an existing file is never overwritten.
 - Of a book `--page` is needed, and the whole book comes back with that page changed.

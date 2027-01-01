@@ -1,17 +1,17 @@
 import english from './locales/en/site';
 import type englishBalancer from './locales/en/balancer';
-import englishMall from './locales/en/mall';
-import englishMining from './locales/en/mining';
-import englishPower from './locales/en/power';
-import englishRail from './locales/en/rail';
-import englishRobots from './locales/en/robots';
-import englishShip from './locales/en/ship';
+import type englishMall from './locales/en/mall';
+import type englishMining from './locales/en/mining';
+import type englishPower from './locales/en/power';
+import type englishRail from './locales/en/rail';
+import type englishRobots from './locales/en/robots';
+import type englishShip from './locales/en/ship';
 import englishNames from './locales/en/names.json';
 
 /**
  * Languages of the site. Each is a folder of `locales`, and nothing else has to know about it: `language.json` puts it in the
- * switcher, the other files hold texts. English is in the start bundle; another language is loaded when it is chosen, and any
- * text or file it lacks is shown in English.
+ * switcher, the other files hold texts. English is in the start bundle, except for the kinds; another language is loaded when
+ * it is chosen, and any text or file it lacks is shown in English.
  */
 export type Locale = string;
 export const defaultLocale: Locale = 'en';
@@ -26,16 +26,20 @@ export interface GameNames {
   readonly technology: Dictionary;
 }
 
-const englishTexts = {
-  site: english, mall: englishMall, mining: englishMining, power: englishPower, rail: englishRail, robots: englishRobots, ship: englishShip
-};
+const englishTexts = { site: english };
 /** English texts that come with the form of their kind (`english` of `kindMessages`), so the start bundle does not carry them. */
 interface FormTexts {
+  readonly mall: typeof englishMall;
   readonly balancer: typeof englishBalancer;
+  readonly mining: typeof englishMining;
+  readonly power: typeof englishPower;
+  readonly rail: typeof englishRail;
+  readonly robots: typeof englishRobots;
+  readonly ship: typeof englishShip;
 }
 type EnglishTexts = typeof englishTexts & FormTexts;
 export type Section = keyof EnglishTexts;
-export const sections = [...Object.keys(englishTexts), 'balancer'] as Section[];
+export const sections: readonly Section[] = ['site', 'mall', 'balancer', 'mining', 'power', 'rail', 'robots', 'ship'];
 /** Texts of one file of another language: known keys only, some may be missing. */
 export type LocaleSection<S extends Section> = Readonly<Partial<Record<keyof EnglishTexts[S], string>>>;
 
@@ -92,12 +96,9 @@ export const localeTexts = (locale: Locale): LocaleTexts => loaded.get(locale) ?
 
 export type KindMessages = Readonly<Record<Locale, Dictionary>>;
 
-/**
- * Dictionaries of a factory kind by language. `wrap` may add behaviour to a dictionary, see `kinds/rail/messages.ts`; `english` is
- * for a section whose English texts are not in the start bundle.
- */
-export function kindMessages(
-  section: Exclude<Section, 'site'>, wrap: (texts: Dictionary, locale: Locale) => Dictionary = (texts) => texts, english: Dictionary = {}
+/** Dictionaries of a factory kind by language. `wrap` may add behaviour to a dictionary, see `kinds/rail/messages.ts`. */
+export function kindMessages<S extends Exclude<Section, 'site'>>(
+  section: S, english: EnglishTexts[S], wrap: (texts: Dictionary, locale: Locale) => Dictionary = (texts) => texts
 ): KindMessages {
   const wrapped = new Map<Dictionary | undefined, Dictionary>();
   const messages: Record<Locale, Dictionary> = {};

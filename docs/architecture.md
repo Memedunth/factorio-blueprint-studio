@@ -198,7 +198,7 @@ named in the code.
 - The large requests were generated again with today's engine. Nobody recorded whether the measured blueprints were the same bytes.
 - One rule was chosen by these records and not by a source: which lane of a side belt wins when both press onto one lane. The red
   `car` and the yellow `fluid-wagon` depend on it.
-- Even more than 5 points can be wrong: red `production-science-pack` 1/s as a compact factory passes on the stand and reads 94 % here.
+- Even more than 5 points can be wrong: the dense red `utility-science-pack` 1/s gives 100.5 % on the stand and 109.7 % here.
 - Not calibrated: loops of spoilable items on Gleba, where a small error decides whether a loop dies. Use `freshnessIssues` there.
 - A Kovarex loop first fills its own stock: 0.1 `uranium-235`/s gives almost nothing for three hours and then its full rate, and the
   run does not settle before. No such loop was compared with the game.

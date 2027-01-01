@@ -1,4 +1,5 @@
 import type { IGameDataCatalog, RecipePrototype, SpatialBlueprintIR } from '@fbs/ir';
+import { knownEntities } from './baseModel.js';
 import { guessAnswers, readBase } from './baseReading.js';
 import type { BaseAmount, BaseAnswer, BasePlace, BaseReading } from './baseReading.js';
 import type { SiteBlueprintDTO, SiteEntityDTO } from './siteBlueprint.js';
@@ -56,9 +57,11 @@ export interface AnalysisDoubt {
    * still swung when the calculation stopped. `uncertain`: machines behind an input nobody has named. `unknown`: entities
    * the game data do not know. `loops`: recipes that need their own product (Kovarex) may read too low. `full`: machines
    * whose product nothing takes out are counted as if somebody did. `ground`: drills and pumpjacks on unknown ground.
-   * `quality`: modules and recipes of quality; better items are counted as ordinary ones.
+   * `quality`: modules and recipes of quality; better items are counted as ordinary ones. `robots`: logistic chests, between
+   * which robots carry any amount at once. `platform`: what a space platform catches is not known. `mall`: chests with many
+   * products, all taken for being emptied at the same time.
    */
-  readonly kind: 'circuits' | 'mixed' | 'recyclers' | 'spoilage' | 'unsettled' | 'uncertain' | 'unknown' | 'loops' | 'full' | 'ground' | 'quality';
+  readonly kind: 'circuits' | 'mixed' | 'recyclers' | 'spoilage' | 'unsettled' | 'uncertain' | 'unknown' | 'loops' | 'full' | 'ground' | 'quality' | 'robots' | 'platform' | 'mall';
   /** Buildings, or kinds of items for `spoilage`. */
   readonly count: number;
 }
@@ -81,6 +84,11 @@ export const FULL_LOAD = 0.95;
 /** With more products than this the blueprint is a mall: a sentence per product says less than the table. */
 const MOST_PRODUCTS = 3;
 
+/** Doubts that touch the rates themselves. */
+const ROUGH: ReadonlySet<AnalysisDoubt['kind']> = new Set(['mixed', 'recyclers', 'unsettled', 'uncertain', 'loops', 'full', 'robots', 'mall']);
+/** Machines in these states could work, and something is missing for them. */
+export const LACKING: ReadonlySet<MachinePlace['state']> = new Set(['no-recipe', 'unknown-recipe', 'nothing-arrives', 'short']);
+
 /** Two lanes hold two items; more of them on one lane is a mixed belt, and a recycler with more at once has a mixed stream. */
 const MIXED = 3;
 
@@ -99,11 +107,35 @@ export function describeReading(reading: BaseReading, { blueprint, layout, catal
   readonly blueprint: SiteBlueprintDTO; readonly layout: SiteLayout; readonly catalog: IGameDataCatalog; readonly guessed: readonly string[];
 }): BlueprintAnalysis {
   const machines = groupMachines(reading);
+  const doubts = doubtsOf(reading, blueprint, layout, catalog);
   return {
     spatial: layout.spatial, unknown: layout.unknown, reading, guessed, machines,
-    bottlenecks: findBottlenecks(reading, machines), power: sitePower(layout, catalog),
-    doubts: doubtsOf(reading, blueprint, layout, catalog)
+    bottlenecks: isBeyondModel({ reading, doubts }) ? [] : findBottlenecks(reading, machines), power: sitePower(layout, catalog), doubts
   };
+}
+
+const hasDoubt = ({ doubts }: Pick<BlueprintAnalysis, 'doubts'>, kind: AnalysisDoubt['kind']) => doubts.some((doubt) => doubt.kind === kind);
+
+/** Whether the rates are to be called rough. */
+export const isRoughAnalysis = ({ doubts }: Pick<BlueprintAnalysis, 'doubts'>): boolean => doubts.some(({ kind }) => ROUGH.has(kind));
+
+/** Robots or a platform move the goods, and the model finds no way out for them: its zeros say nothing about the blueprint. */
+export const isBeyondModel = (analysis: Pick<BlueprintAnalysis, 'doubts'> & { readonly reading: Pick<BaseReading, 'outputs'> }): boolean =>
+  !sumAmounts(analysis.reading.outputs).length && (hasDoubt(analysis, 'robots') || hasDoubt(analysis, 'platform'));
+
+/**
+ * Machines to look at: something is missing for them, and by more than the reading can be wrong. Machines of a mall share
+ * their materials in turn, and beyond the model nobody can say.
+ */
+export function lackingMachines(analysis: Pick<BlueprintAnalysis, 'doubts' | 'reading'>): number[] {
+  if (isBeyondModel(analysis)) return [];
+  const isMall = hasDoubt(analysis, 'mall');
+  return analysis.reading.places.flatMap((place) => {
+    if (place.kind !== 'machine' || !LACKING.has(place.state)) return [];
+    const { state, lacks, takes, entityId } = place;
+    const isSlight = lacks.length > 0 && lacks.every(({ itemId, ratePerSecond }) => ratePerSecond <= (1 - FULL_LOAD) * fullRateOf(takes, itemId));
+    return state === 'short' && (isMall || isSlight) ? [] : [entityId];
+  });
 }
 
 /** Sums of an item over all places where it enters or leaves, the fastest first. */
@@ -121,8 +153,10 @@ const isRecord = (value: unknown): value is Record<string, unknown> => typeof va
 const signalSettings = ['circuit_enabled', 'connect_to_logistic_network', 'set_recipe', 'circuit_set_filters'];
 const isSwitched = ({ control_behavior: control }: SiteEntityDTO) => isRecord(control) && signalSettings.some((setting) => control[setting] === true);
 
-function doubtsOf({ places, totals, outputs, isSettled }: BaseReading, { entities: placed }: SiteBlueprintDTO, { spatial, unknown }: SiteLayout, catalog: IGameDataCatalog): AnalysisDoubt[] {
+function doubtsOf({ places, totals, inputs, outputs, isSettled }: BaseReading, { entities: placed }: SiteBlueprintDTO, layout: SiteLayout, catalog: IGameDataCatalog): AnalysisDoubt[] {
+  const { spatial, unknown, isPlatform } = layout;
   const entities = placed ?? [];
+  const isMall = outputs.every(({ kind }) => kind === 'chest') && sumAmounts(outputs).length > MOST_PRODUCTS;
   const machines = places.filter((place): place is MachinePlace => place.kind === 'machine');
   const counts: Record<AnalysisDoubt['kind'], number> = {
     unknown: [...unknown.values()].reduce((sum, count) => sum + count, 0),
@@ -136,7 +170,11 @@ function doubtsOf({ places, totals, outputs, isSettled }: BaseReading, { entitie
     full: outputs.filter(({ kind }) => kind === 'machine').length,
     ground: machines.filter(({ state }) => state === 'unknown-ground').length,
     quality: entities.filter(({ recipe_quality: quality }) => typeof quality === 'string' && quality !== 'normal').length
-      + spatial.entities.filter(({ items }) => items?.some(({ id: { name } }) => (catalog.getModuleEffects?.(name)?.quality ?? 0) > 0)).length
+      + spatial.entities.filter(({ items }) => items?.some(({ id: { name } }) => (catalog.getModuleEffects?.(name)?.quality ?? 0) > 0)).length,
+    // Without requests robots only take products away, and then the chest is the way out.
+    robots: inputs.some(({ kind }) => kind === 'robots') ? knownEntities(layout, catalog).filter(({ prototypeId }) => catalog.getEntity(prototypeId).container?.logisticMode).length : 0,
+    platform: Number(isPlatform),
+    mall: isMall ? outputs.length : 0
   };
   return (Object.keys(counts) as Array<AnalysisDoubt['kind']>).filter((kind) => counts[kind]).map((kind) => ({ kind, count: counts[kind] }));
 }

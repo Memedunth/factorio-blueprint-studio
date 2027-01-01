@@ -100,7 +100,7 @@ export const PAGE_META: Readonly<Record<SeoTopicId, Readonly<Record<'en' | 'uk',
     },
     uk: {
       title: 'Генератор креслень кораблів Factorio Space Age — Аквіло, прометій і планети | Factorio Blueprint Studio',
-      description: 'Генеруйте перевірені у польоті космічні платформи та кораблі Factorio Space Age для Наувісу, Вулкану, Гліби, Фульгори, Аквіло та прометію з турелями, паливом і розкладом.'
+      description: 'Генеруйте перевірені у польоті космічні платформи та кораблі Factorio Space Age для Наувісу, Вулкануса, Глеби, Фульгори, Аквіло та прометію з турелями, паливом і розкладом.'
     }
   },
   'space-age': {
@@ -109,8 +109,8 @@ export const PAGE_META: Readonly<Record<SeoTopicId, Readonly<Record<'en' | 'uk',
       description: 'Plan and generate Factorio Space Age factory blueprints for Nauvis, Vulcanus, Gleba spoilage chains, Fulgora scrap recycling, Aquilo and space platforms with the HiGHS LP solver.'
     },
     uk: {
-      title: 'Генератор креслень фабрик Factorio Space Age — Вулкан, Гліба, Фульгора, Аквіло | Factorio Blueprint Studio',
-      description: 'Плануйте й генеруйте креслення фабрик Factorio Space Age для Наувісу, Вулкану, Гліби (з псуванням), Фульгори, Аквіло та космічних платформ із LP-оптимізатором HiGHS.'
+      title: 'Генератор креслень фабрик Factorio Space Age — Вулканус, Глеба, Фульгора, Аквіло | Factorio Blueprint Studio',
+      description: 'Плануйте й генеруйте креслення фабрик Factorio Space Age для Наувісу, Вулкануса, Глеби (з псуванням), Фульгори, Аквіло та космічних платформ із LP-оптимізатором HiGHS.'
     }
   },
   map: {
@@ -119,8 +119,8 @@ export const PAGE_META: Readonly<Record<SeoTopicId, Readonly<Record<'en' | 'uk',
       description: 'Preview Factorio 2.0 & Space Age map seeds online for Nauvis, Vulcanus, Gleba, Fulgora and Aquilo, paste your base blueprint and plan new factory blocks beside it.'
     },
     uk: {
-      title: 'Перегляд карти Factorio по сіду онлайн — планувальник бази | Factorio Blueprint Studio',
-      description: 'Переглядайте карти Factorio 2.0 та Space Age по сіду онлайн для Наувісу, Вулкану, Гліби, Фульгори й Аквіло, вставляйте свою базу та розміщуйте нові блоки поруч.'
+      title: 'Перегляд карти Factorio за сідом онлайн — планувальник бази | Factorio Blueprint Studio',
+      description: 'Переглядайте карти Factorio 2.0 та Space Age за сідом онлайн для Наувісу, Вулкануса, Глеби, Фульгори й Аквіло, вставляйте свою базу та розміщуйте нові блоки поруч.'
     }
   },
   analysis: {

@@ -15,7 +15,7 @@ import { ResearchLevel } from '../../components/ResearchLevel';
 import { TargetsForm } from '../../components/TargetsForm';
 import { newRow, rowRatePerSecond } from '../../form/factoryForm';
 import type { TargetRow } from '../../form/factoryForm';
-import type robotsEn from '../../i18n/locales/en/robots';
+import robotsEn from '../../i18n/locales/en/robots';
 import type { MessageKey } from '../../i18n/messages';
 import { useI18n } from '../../i18n/I18nProvider';
 import { humanizeId } from '../../i18n/translate';
@@ -30,7 +30,7 @@ import type { RobotPrototypeField, RobotsRequest, RobotsTarget } from './engine'
 
 type RobotsMessageKey = keyof typeof robotsEn;
 
-const robotsMessages = kindMessages('robots');
+const robotsMessages = kindMessages('robots', robotsEn);
 
 /** Machine group labels are shared with the belt kind's form. */
 const roleLabels: Readonly<Record<string, MessageKey>> = { furnace: 'options.furnace', assembler: 'options.assembler' };

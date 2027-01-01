@@ -4,7 +4,7 @@ import { recordedCases } from './recorded.js';
 
 /**
  * Simulated against measured, as a Markdown table: `npm run simulate:calibrate -- [--large] [part of an ID]`. Without
- * `--large` the three requests that take minutes are left out.
+ * `--large` the four requests that take minutes are left out.
  */
 const args = process.argv.slice(process.argv.indexOf('--') + 1 || 2);
 const large = args.includes('--large');
