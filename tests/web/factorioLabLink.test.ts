@@ -1,3 +1,4 @@
+import { deflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { formFromIntent } from '../../apps/web/src/form/factoryForm';
 import { decodeFactoryHash, encodeFactoryHash } from '../../apps/web/src/share/factoryLink';
@@ -103,6 +104,11 @@ describe('FactorioLab link import', () => {
     expect(await importFactorioLabLink(legacyV10)).toEqual({ kind: 'error', reason: 'unsupported-version', detail: '10', dropped: [] });
     expect(await importFactorioLabLink('  ')).toMatchObject({ kind: 'error', reason: 'empty' });
     expect(await importFactorioLabLink('/2x1/list?z=%%%&v=12')).toMatchObject({ kind: 'error', reason: 'malformed' });
+    // Names that every object has are ordinary names of parameters and data sets.
+    expect(await importFactorioLabLink('/__proto__/list?v=11')).toMatchObject({ kind: 'error', reason: 'unsupported-dataset' });
+    expect(await importFactorioLabLink('/2.0/list?v=11&__proto__=1&constructor=2')).not.toMatchObject({ kind: 'error', reason: 'malformed' });
+    const bomb = deflateSync(Buffer.alloc(8 * 1024 * 1024, 32)).toString('base64').replace(/\+/g, '-').replace(/\//g, '.').replace(/=/g, '_');
+    expect(await importFactorioLabLink(`/2.0/list?z=${bomb}&v=12`)).toMatchObject({ kind: 'error', reason: 'malformed' });
   });
 
   it('reads the same objective in a Factorio 2 data set', async () => {

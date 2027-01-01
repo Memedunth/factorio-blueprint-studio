@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { isLocaleLoaded, loadLocaleTexts } from './locale';
 import type { Locale } from './locale';
@@ -30,13 +30,16 @@ export const startLocale = () => readPageEntry().locale ?? savedLocale(browserSt
 
 export function I18nProvider({ children, initialLocale }: { children: ReactNode; initialLocale?: Locale }) {
   const [locale, setLocaleState] = useState<Locale>(() => initialLocale ?? startLocale());
+  /** The language chosen last: the texts of another one may still be on their way. */
+  const wanted = useRef(locale);
   const value = useMemo<I18nContextValue>(() => ({
     ...createTranslator(locale),
     setLocale(next) {
       saveLocale(browserStorage(), next);
+      wanted.current = next;
       if (isLocaleLoaded(next)) setLocaleState(next);
       // Without a connection the page stays in its language; the choice is saved for the next visit.
-      else loadLocaleTexts(next).then(() => setLocaleState(next), () => undefined);
+      else loadLocaleTexts(next).then(() => wanted.current === next && setLocaleState(next), () => undefined);
     }
   }), [locale]);
 

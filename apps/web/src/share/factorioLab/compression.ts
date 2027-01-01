@@ -41,9 +41,23 @@ function base64ToBytes(text: string): Uint8Array<ArrayBuffer> | undefined {
   return bytes.slice(0, bytes.length - missing);
 }
 
+/** The settings of a link take a few kilobytes, while a short string can unpack to gigabytes. */
+const mostInflated = 4 * 1024 * 1024;
+
 async function inflateBytes(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
-  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'));
-  return new TextDecoder('utf-8', { fatal: true }).decode(await new Response(stream).arrayBuffer());
+  const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate')).getReader();
+  const decoder = new TextDecoder('utf-8', { fatal: true });
+  let text = '';
+  let size = 0;
+  for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) {
+    size += chunk.value.length;
+    if (size > mostInflated) {
+      void reader.cancel();
+      throw new RangeError('The link unpacks to too much');
+    }
+    text += decoder.decode(chunk.value, { stream: true });
+  }
+  return text + decoder.decode();
 }
 
 async function tryInflate(text: string): Promise<string | undefined> {

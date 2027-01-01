@@ -33,11 +33,6 @@ export function isMapPath(pathname: string): boolean {
   return mapPathPattern.test(pathname);
 }
 
-/** Whether this address opens the "Map" page: either `?map=…` or a static `/map/` entry path. */
-export function isMapRoute(pathname: string, search: string): boolean {
-  return isMapSearch(search) || isMapPath(pathname);
-}
-
 /** The seed as the game shows it: an integer from 0 to 4294967295. */
 export function parseSeed(text: string): number | undefined {
   const digits = text.trim();

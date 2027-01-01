@@ -39,7 +39,8 @@ export function FactorioLabImport({ onImport, loadGame }: {
     if (!link.trim()) return;
     const id = ++request.current;
     setBusy(true);
-    const next = await importFactorioLabLink(link, loadGame);
+    // A link that breaks the reading is a wrong link, and the button must not stay disabled.
+    const next = await importFactorioLabLink(link, loadGame).catch((): ImportResult => ({ kind: 'error', reason: 'malformed', dropped: [] }));
     if (id !== request.current) return;
     setBusy(false);
     setResult(next);

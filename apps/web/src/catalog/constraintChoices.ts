@@ -1,7 +1,7 @@
 import type { DatasetCatalog } from '@fbs/data';
-import type { BeltTier, IGameDataCatalog } from '@fbs/ir';
+import type { IGameDataCatalog } from '@fbs/ir';
 import { ResearchState } from '@fbs/engine';
-import { availableBeltTiers, catalog } from './gameCatalog';
+import { catalog } from './gameCatalog';
 
 type ChoiceCatalog = Pick<DatasetCatalog, 'dataset' | 'profile' | 'getRecipesProducing' | 'getEntity' | 'defaults'>
   & Pick<IGameDataCatalog, 'listTechnologies'>;
@@ -94,12 +94,6 @@ export function isProfileAllowedRecipe(id: string): boolean {
 /** Research state for the player's level; `undefined` means everything is researched. */
 export function researchStateFor(sciencePacks: readonly string[] | undefined): ResearchState {
   return new ResearchState(catalog, sciencePacks);
-}
-
-/** Belt tiers researched at the player's level, in order of speed. */
-export function researchedBeltTiers(sciencePacks: readonly string[] | undefined): BeltTier[] {
-  const state = researchStateFor(sciencePacks);
-  return availableBeltTiers(catalog).filter((tier) => state.entityGap(catalog.getBeltEntityId(tier)) === undefined);
 }
 
 /**

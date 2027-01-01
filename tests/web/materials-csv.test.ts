@@ -28,7 +28,10 @@ describe('materials as CSV', () => {
       .split('\r\n').slice(1).join('\r\n');
     expect(named('Belt, "fast"')).toBe('a,"Belt, ""fast""",1,buildings\r\n');
     expect(named('two\nlines')).toBe('a,"two\nlines",1,buildings\r\n');
-    for (const start of ['=', '+', '-', '@', '\t']) expect(named(`${start}1`)).toBe(`a,'${start}1,1,buildings\r\n`);
+    for (const start of ['=', '+', '-', '@']) expect(named(`${start}1`)).toBe(`a,'${start}1,1,buildings\r\n`);
+    expect(named('\t1')).toBe('a,"\'\t1",1,buildings\r\n');
+    // Where a semicolon separates the columns, the second part would be a cell of its own.
+    expect(named('x;=1+1;y')).toBe('a,"x;=1+1;y",1,buildings\r\n');
     expect(named('=HYPERLINK("x")')).toBe(`a,"'=HYPERLINK(""x"")",1,buildings\r\n`);
   });
 });
