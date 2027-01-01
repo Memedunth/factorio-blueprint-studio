@@ -343,4 +343,19 @@ describe('generated factories', () => {
     // With the same inputs and machines nothing comes faster or slower.
     for (const { before, after } of result.rates) expect(Math.abs(after - before)).toBeLessThan(0.01 * before);
   });
+
+  it('do not slow down when their assemblers outrun the furnaces', { timeout: 120_000 }, async () => {
+    // The plates are already used up: faster machines behind them only wait longer, and the refinery keeps its pace.
+    const intent: ProductionIntent = { layoutMode: 'compact-factory', targets: [{ itemId: 'advanced-circuit', ratePerSecond: 0.7 }], options: {
+      gameVersion: 'vanilla-2.0', beltTier: 'yellow', outputMode: 'blueprint-book', preferredMachines: ['assembling-machine-1', 'stone-furnace', 'chemical-plant', 'oil-refinery']
+    } };
+    const { artifact } = await new EngineOrchestrator({ solver: new HighsProductionSolver({ selectLoadouts: true }), compact: { fastFirst: true } }).run(intent, vanilla);
+    const [{ blueprint }] = readSiteBlueprints(new BlueprintCodec().encode(artifact.blocks[0]!.spatial, vanilla)) as [{ blueprint: SiteBlueprintDTO }];
+    for (const levels of [{ assemblers: 1 }, { assemblers: 2 }, { assemblers: 2, inserters: 2 }]) {
+      const { after, rates: [product] } = raise(blueprint, levels);
+      expect(after.reading.isSettled).toBe(true);
+      expect(product).toMatchObject({ itemId: 'advanced-circuit' });
+      expect(Math.abs(product!.after - product!.before)).toBeLessThan(0.002);
+    }
+  });
 });
