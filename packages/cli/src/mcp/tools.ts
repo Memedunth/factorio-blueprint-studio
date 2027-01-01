@@ -1,5 +1,5 @@
 import { readFileSync, statSync, writeFileSync } from 'node:fs';
-import { isAbsolute } from 'node:path';
+import { dirname, isAbsolute } from 'node:path';
 import { similar } from '../catalog.js';
 import { BlueprintError, checkBlueprint, generateBlueprint, listItems, listRecipes, summarizeBlueprint } from '../index.js';
 import type { BlueprintRequest } from '../index.js';
@@ -73,15 +73,9 @@ function inputOf({ blueprint, path }: { blueprint?: string; path?: string }): st
   if ((blueprint === undefined) === (path === undefined)) throw new BlueprintError('Give either blueprint or path.');
   if (path === undefined) return checkedLength(blueprint!);
   absolute(path);
-  let size: number;
-  try {
-    const file = statSync(path);
-    if (!file.isFile()) throw new Error('not a file');
-    size = file.size;
-  } catch {
-    throw new BlueprintError(`Cannot read the file ${path}.`);
-  }
-  if (size > largestInput) throw new BlueprintError(`The file ${path} is too large for a blueprint string.`);
+  const file = statOf(path);
+  if (!file?.isFile()) throw new BlueprintError(`Cannot read the file ${path}.`);
+  if (file.size > largestInput) throw new BlueprintError(`The file ${path} is too large for a blueprint string.`);
   return checkedLength(readFileSync(path, 'utf8'));
 }
 
@@ -94,21 +88,36 @@ function absolute(path: string): void {
   if (!isAbsolute(path)) throw new BlueprintError(`"${path}" is not an absolute path: the server does not know your current directory.`);
 }
 
-function save(path: string, blueprint: string): void {
+function statOf(path: string): ReturnType<typeof statSync> | undefined {
+  try {
+    return statSync(path);
+  } catch {
+    return undefined;
+  }
+}
+
+/** Before the work, because a large factory takes minutes. */
+function checkOutput(path: string): void {
   absolute(path);
+  if (statOf(path)) throw new BlueprintError(alreadyThere(path));
+  if (!statOf(dirname(path))?.isDirectory()) throw new BlueprintError(`There is no folder ${dirname(path)}.`);
+}
+
+const alreadyThere = (path: string) => `The file ${path} already exists and was not changed.`;
+
+function save(path: string, blueprint: string): void {
   try {
     writeFileSync(path, `${blueprint}\n`, { flag: 'wx' });
   } catch (error) {
     const { code } = error as { code?: string };
-    throw new BlueprintError(code === 'EEXIST' ? `The file ${path} already exists and was not changed.` : `Cannot write the file ${path} (${code}).`);
+    throw new BlueprintError(code === 'EEXIST' ? alreadyThere(path) : `Cannot write the file ${path} (${code}).`);
   }
 }
 
 interface GenerateArgs extends BlueprintRequest { drawing?: boolean; outputPath?: string; maxStringLength?: number }
 
 async function generate({ drawing: draw, outputPath, maxStringLength = defaultStringLimit, ...request }: GenerateArgs): Promise<ToolResult> {
-  // Before the work: a large factory takes minutes.
-  if (outputPath !== undefined) absolute(outputPath);
+  if (outputPath !== undefined) checkOutput(outputPath);
   const result = await generateBlueprint(request);
   const { blueprint, parts, warnings } = result;
   const summary = [...capped(resultLines(result)), ...capped(warnings.map(issueLine), 10)];
@@ -148,16 +157,20 @@ async function find({ query, spaceAge: expansion = false, limit = 20 }: { query:
   const [items, recipes] = await Promise.all([listItems({ spaceAge: expansion }), listRecipes({ spaceAge: expansion })]);
   const words = query.toLowerCase().split(/[\s_-]+/).filter(Boolean);
   const matches = (id: string) => words.every((word) => id.includes(word));
-  const exact = items.filter(matches);
-  const found = exact.length ? exact : similar(query, items, limit);
-  if (!found.length) return text(`No item or recipe is like "${query}"${expansion ? '' : ' in the base game; try spaceAge'}.`);
-  const shown = found.slice(0, limit);
-  const made = recipes.filter(({ recipe, results }) => matches(recipe) || results.some(({ item }) => shown.includes(item))).slice(0, limit);
+  const named = { items: items.filter(matches), recipes: recipes.map(({ recipe }) => recipe).filter(matches) };
+  const exact = named.items.length + named.recipes.length > 0;
+  const found = exact ? named : { items: similar(query, items, limit), recipes: similar(query, recipes.map(({ recipe }) => recipe), limit) };
+  const shown = found.items.slice(0, limit);
+  // Recipes with the name itself go first: the limit must not cut them off.
+  const made = [
+    ...recipes.filter(({ recipe }) => found.recipes.includes(recipe)),
+    ...recipes.filter(({ recipe, results }) => !found.recipes.includes(recipe) && results.some(({ item }) => shown.includes(item)))
+  ];
+  if (!shown.length && !made.length) return text(`No item or recipe is like "${query}"${expansion ? '' : ' in the base game; try spaceAge'}.`);
   return text([
-    exact.length ? `Items that can be requested (${shown.length} of ${found.length}):` : `Nothing is named "${query}". Similar items:`,
-    ...shown.map((id) => `  ${id}`),
-    'Recipes:',
-    ...made.map((recipe) => `  ${recipeLine(recipe)}`)
+    ...(exact ? [] : [`Nothing is named "${query}". The nearest names:`]),
+    ...(shown.length ? [`Items that can be requested (${shown.length} of ${found.items.length}):`, ...shown.map((id) => `  ${id}`)] : []),
+    ...(made.length ? [`Recipes (${Math.min(made.length, limit)} of ${made.length}):`, ...made.slice(0, limit).map((recipe) => `  ${recipeLine(recipe)}`)] : [])
   ].join('\n'));
 }
 

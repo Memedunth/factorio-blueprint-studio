@@ -16,6 +16,7 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 // Beside the sources: the bundle looks for `highs` and `pako` from there, and for the version in `../package.json`.
 mkdirSync(path.join(root, 'packages/cli/.work'), { recursive: true });
 const bundle = path.join(root, 'packages/cli/.work');
+const { version } = JSON.parse(readFileSync(path.join(root, 'packages/cli/package.json'), 'utf8')) as { version: string };
 const files = mkdtempSync(path.join(tmpdir(), 'fbs-mcp-'));
 
 interface Answer { id: unknown; result?: Record<string, unknown>; error?: { code: number; message: string; data?: unknown } }
@@ -84,7 +85,7 @@ describe('mcp server process', () => {
   it('agrees on a version, lists tools and builds the blueprint of the library', async () => {
     const mcp = client();
     const { result } = await mcp.request('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '1' } });
-    expect(result).toMatchObject({ protocolVersion: '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'factorio-blueprint-studio', version: '0.1.0' } });
+    expect(result).toMatchObject({ protocolVersion: '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'factorio-blueprint-studio', version } });
     mcp.write('{"jsonrpc":"2.0","method":"notifications/initialized"}\n');
     const listed = (await mcp.request('tools/list')).result!.tools;
     expect(listed).toEqual(JSON.parse(JSON.stringify(tools)));
@@ -159,6 +160,7 @@ describe('mcp server process', () => {
       ['generate_blueprint', { targets: [{ ...target, item: 'iron-plat' }] }, 'Similar: iron-plate'],
       ['generate_blueprint', { targets: [target], sciencePacks: ['red'] }, 'Known: automation-science-pack'],
       ['generate_blueprint', { targets: [target], outputPath: 'here.txt' }, 'not an absolute path'],
+      ['generate_blueprint', { targets: [target], outputPath: path.join(files, 'missing', 'here.txt') }, 'There is no folder'],
       ['check_blueprint', {}, 'Give either blueprint or path'],
       ['check_blueprint', { blueprint: 'nonsense' }, 'not a readable blueprint string'],
       ['check_blueprint', { path: path.join(files, 'missing.txt') }, 'Cannot read the file'],
@@ -172,6 +174,9 @@ describe('mcp server process', () => {
       expect(isError).toBe(true);
     }
     expect((await mcp.call('find_items', { query: 'iron plate' })).content[0]!.text).toContain('iron-plate: 1 iron-ore -> 1 iron-plate, 3.2 s, in');
+    // A recipe that has no item of its name.
+    expect((await mcp.call('find_items', { query: 'kovarex' })).content[0]!.text).toMatch(/^Recipes \(1 of 1\):\n {2}kovarex-enrichment-process: /);
+    expect((await mcp.call('find_items', { query: 'zzzzqqq' })).content[0]!.text).toContain('No item or recipe');
   }, 60_000);
 
   it('keeps long strings out of the answer and saves them only to a new file', async () => {

@@ -20,11 +20,12 @@ declare module 'node:stream/consumers' {
 declare module 'node:fs' {
   export function readFileSync(path: string | URL, encoding: 'utf8'): string;
   export function writeFileSync(path: string, text: string, options: { flag: 'wx' }): void;
-  export function statSync(path: string): { isFile(): boolean; size: number };
+  export function statSync(path: string): { isFile(): boolean; isDirectory(): boolean; size: number };
 }
 
 declare module 'node:path' {
   export function isAbsolute(path: string): boolean;
+  export function dirname(path: string): string;
 }
 
 declare module 'node:worker_threads' {
