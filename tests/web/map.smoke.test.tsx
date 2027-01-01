@@ -14,6 +14,7 @@ import { answerFieldBlock } from '../../apps/web/src/map/fieldBlock';
 import type { FieldAnswer, FieldRequest } from '../../apps/web/src/map/fieldBuilder';
 import { SiteReader } from '../../apps/web/src/map/siteReader';
 import { IndexedDbSiteStore } from '../../apps/web/src/map/siteStore';
+import type { SavedPiece } from '../../apps/web/src/map/siteStore';
 import { decodeFactoryHash, decodeKindHash } from '../../apps/web/src/share/factoryLink';
 import { loadSpaceAgeCatalog } from '@fbs/data';
 import { linkVersions } from '../../apps/web/src/share/linkVersions';
@@ -453,6 +454,27 @@ describe('map page', () => {
     fireEvent.change(screen.getByLabelText('Seed'), { target: { value: '5' } });
     fireEvent.click(screen.getByRole('button', { name: 'Show the map' }));
     await waitFor(() => expect(screen.queryByRole('button', { name: /^My smelter/ })).toBeNull());
+  });
+
+  it('keeps a block that the player removed from the sample map away, and leaves its fields on their wells', { timeout: 20_000 }, async () => {
+    const settings = { seed: 123456, planet: 'nauvis', game: '2.1', preset: 'default', controls: {} } as const;
+    const { blueprint: furnaces } = decodeBlueprintJson(smelter) as { blueprint: SavedPiece['blueprint'] };
+    const piece = { id: '1', label: 'My smelter', blueprint: furnaces, turns: 0, x: 0, y: 0 };
+    const field = { ...piece, id: '2', label: 'My wells', x: 50, wells: { settings, field: { x: 50, y: 0 }, home: { x: 50, y: 0 }, used: 0, ratePerSecond: 0, mining: { wellYield: 1 }, left: [] } } as unknown as SavedPiece;
+    await store.save({ schema: 1, settings, isSample: true, pieces: [piece] });
+    open('/?map=');
+    fireEvent.click(await screen.findByRole('button', { name: /^My smelter/ }, { timeout: 5000 }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    await waitFor(async () => expect((await store.load(settings))?.pieces).toEqual([]), { timeout: 3000 });
+    cleanup();
+
+    await store.save({ schema: 1, settings, isSample: true, pieces: [piece, field] });
+    open('/?map=');
+    await screen.findByRole('button', { name: /^My wells/ }, { timeout: 5000 });
+    fireEvent.change(screen.getByLabelText('Seed'), { target: { value: '777' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Show the map' }));
+    await waitFor(async () => expect((await store.load({ ...settings, seed: 777 }))?.pieces).toMatchObject([{ label: 'My smelter' }]), { timeout: 3000 });
+    expect((await store.load(settings))?.pieces).toMatchObject([{ label: 'My wells' }]);
   });
 
   it('loses neither a passed block nor the last move when the page is left at once', { timeout: 20_000 }, async () => {

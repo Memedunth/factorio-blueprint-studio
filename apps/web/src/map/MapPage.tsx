@@ -229,6 +229,8 @@ function MapWorkspace({ catalog, history, isFirst, onChosen, onHistory, store, c
   latestSite.current = site;
   const isSample = useRef(isFirst);
   isSample.current = isFirst;
+  /** The storage has blocks on this map. */
+  const wasKept = useRef(Boolean(site.base) || site.pieces.length > 0);
   const camera = useRef(site.camera);
   /** The blueprint another page passed, from its arrival until it is saved on this map. */
   const passed = useRef<PassedBlueprint>();
@@ -236,9 +238,11 @@ function MapWorkspace({ catalog, history, isFirst, onChosen, onHistory, store, c
     window.clearTimeout(saveTimer.current);
     saveTimer.current = undefined;
     const { isSample: _, ...current } = latestSite.current;
-    // The map of a seed nobody named is worth keeping only with blocks on it.
-    if (!store || (isSample.current && !current.base && !current.pieces.length)) return;
     const placed = passed.current?.isPlaced ? passed.current.blueprint : undefined;
+    const hasBlocks = Boolean(current.base) || current.pieces.length > 0;
+    // The map of a seed nobody named is worth keeping only with blocks on it, and without them once they are removed.
+    if (!store || (isSample.current && !hasBlocks && !wasKept.current && !placed)) return;
+    wasKept.current = hasBlocks;
     if (placed) passed.current = undefined;
     store.save({ ...current, ...(camera.current && { camera: camera.current }), ...(isSample.current && { isSample: true }) }, placed)
       .then(() => store.list()).then(setSaved, onStorageFailed);
@@ -279,12 +283,13 @@ function MapWorkspace({ catalog, history, isFirst, onChosen, onHistory, store, c
       return;
     }
     // Another map has its own base and blocks. Those on the map the site showed first were meant for the player's own; only
-    // fields stand on the ore and wells of that very map.
+    // fields stand on the ore and wells of that very map and stay there.
     const { base: ownBase, pieces: own } = latestSite.current;
-    const moved = isFirst ? { ...(ownBase && { base: { ...ownBase, locked: false } }), pieces: own.filter(({ wells, ore }) => !wells && !ore) } : undefined;
+    const isField = ({ wells, ore }: SavedPiece) => Boolean(wells ?? ore);
+    const moved = isFirst ? { ...(ownBase && { base: { ...ownBase, locked: false } }), pieces: own.filter((piece) => !isField(piece)) } : undefined;
     void Promise.resolve(store?.load(next)).catch(() => undefined).then((known) => {
       onHistory(() => openSite(known ? { ...known, ...(!isSaved && { settings: next }) } : { ...newSite(next), ...moved }));
-      if (moved && !known) void store?.save(newSite(settings)).catch(() => undefined);
+      if (moved && !known) void store?.save({ ...newSite(settings), pieces: own.filter(isField) }).catch(() => undefined);
     });
   };
 

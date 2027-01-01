@@ -111,6 +111,8 @@ export class IndexedDbSiteStore implements SiteStore {
     await this.run('readwrite', ({ maps, meta }) => {
       meta.put(id, 'last');
       if (placed?.id) meta.put(placed.id, 'placed');
+      // One from an older version of the site has no ID.
+      else if (placed) meta.delete('incoming');
       return maps.put(site, id);
     });
   }
