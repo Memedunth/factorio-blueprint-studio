@@ -208,10 +208,13 @@ describe('saved maps', () => {
     expect(await store.list()).toEqual([{ seed: 123456, planet: 'nauvis', game: '2.1' }]);
     await store.sendBlueprint({ label: 'a', text: '0abc' });
     // It waits for the map to keep it, and the save of an older one does not take it away.
-    expect(await store.passedBlueprint()).toEqual({ label: 'a', text: '0abc' });
-    await store.save(first, { label: 'b', text: '0abc' });
-    expect(await store.passedBlueprint()).toEqual({ label: 'a', text: '0abc' });
-    await store.save(first, { label: 'a', text: '0abc' });
+    const older = await store.passedBlueprint();
+    expect(older).toMatchObject({ label: 'a', text: '0abc' });
+    await store.sendBlueprint({ label: 'a', text: '0abc' });
+    await store.save(first, older);
+    const passed = await store.passedBlueprint();
+    expect(passed).toMatchObject({ label: 'a', text: '0abc' });
+    await store.save(first, passed);
     expect(await store.passedBlueprint()).toBeUndefined();
   });
 });

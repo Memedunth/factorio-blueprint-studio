@@ -64,6 +64,8 @@ export interface SavedSite {
 
 /** A blueprint another page of the site passes to the map. */
 export interface IncomingBlueprint {
+  /** Given by the storage: a map that has the blueprint remembers it by this. */
+  readonly id?: string;
   readonly label: string;
   readonly text: string;
   /** Inputs of each blueprint page, as the generator's plan has them. */
@@ -108,9 +110,7 @@ export class IndexedDbSiteStore implements SiteStore {
     // One transaction: a page that is being left must not keep the block twice or lose it.
     await this.run('readwrite', ({ maps, meta }) => {
       meta.put(id, 'last');
-      const passed = placed && (meta.get('incoming') as IDBRequest<IncomingBlueprint | undefined>);
-      // Another page may have passed the next one meanwhile.
-      if (passed) passed.onsuccess = () => passed.result?.text === placed.text && passed.result.label === placed.label && meta.delete('incoming');
+      if (placed?.id) meta.put(placed.id, 'placed');
       return maps.put(site, id);
     });
   }
@@ -121,11 +121,14 @@ export class IndexedDbSiteStore implements SiteStore {
   }
 
   async sendBlueprint(incoming: IncomingBlueprint): Promise<void> {
-    await this.run('readwrite', ({ meta }) => meta.put(incoming, 'incoming'));
+    await this.run('readwrite', ({ meta }) => meta.put({ ...incoming, id: `${Date.now()}:${Math.random()}` }, 'incoming'));
   }
 
   async passedBlueprint(): Promise<IncomingBlueprint | undefined> {
-    return this.run<IncomingBlueprint | undefined>('readonly', ({ meta }) => meta.get('incoming'));
+    const incoming = await this.run<IncomingBlueprint | undefined>('readonly', ({ meta }) => meta.get('incoming'));
+    if (!incoming?.id || incoming.id !== await this.run<string | undefined>('readonly', ({ meta }) => meta.get('placed'))) return incoming;
+    await this.run('readwrite', ({ meta }) => meta.delete('incoming'));
+    return undefined;
   }
 
   private async run<T>(mode: IDBTransactionMode, act: (stores: { maps: IDBObjectStore; meta: IDBObjectStore }) => IDBRequest): Promise<T> {
@@ -133,6 +136,8 @@ export class IndexedDbSiteStore implements SiteStore {
     return new Promise<T>((resolve, reject) => {
       const tx = db.transaction([mapsStore, metaStore], mode);
       const request = act({ maps: tx.objectStore(mapsStore), meta: tx.objectStore(metaStore) });
+      // By itself it commits only after an answer to the page, which a page that is being left does not hear.
+      tx.commit?.();
       tx.oncomplete = () => resolve(request.result as T);
       tx.onerror = () => reject(tx.error ?? new Error('IndexedDB transaction failed'));
       tx.onabort = () => reject(tx.error ?? new Error('IndexedDB transaction aborted'));
