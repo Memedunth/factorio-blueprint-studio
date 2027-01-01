@@ -1,7 +1,8 @@
 # factorio-blueprint-studio
 
 Turns a production goal, such as "30 iron plates per second", into a Factorio blueprint string: a command, a library and
-an [MCP server](#mcp-server) for Node.js 22 or newer. It also tells what any blueprint makes and what holds it back. It is the engine of the [Factorio Blueprint Studio site](https://memedunth.github.io/factorio-blueprint-studio/),
+an [MCP server](#mcp-server) for Node.js 22 or newer. It also tells what any blueprint makes and what holds it back, and puts better
+parts in the same places. It is the engine of the [Factorio Blueprint Studio site](https://memedunth.github.io/factorio-blueprint-studio/),
 for Factorio 2.1 and *Space Age*.
 
 **Beta.** The interface can change before 1.0.
@@ -19,13 +20,15 @@ factorio-blueprint-studio "0.5 logistic-science-pack/s" --science automation-sci
 factorio-blueprint-studio items circuit
 factorio-blueprint-studio recipes uranium
 factorio-blueprint-studio analyse - < my-blueprint.txt
+factorio-blueprint-studio upgrade - < my-blueprint.txt > better.txt
 factorio-blueprint-studio check - < my-blueprint.txt
 factorio-blueprint-studio describe - < my-blueprint.txt
 ```
 
 The string goes to stdout and the summary to stderr, so `> blueprint.txt` saves only the string. `--json` prints the whole result,
-also of `analyse`, `check`, `describe`, `items` and `recipes`; `decode` always prints JSON.
-The exit code is 0 when it worked, 1 when the request cannot be built or `check` found errors, and 2 for wrong usage. `--help` lists
+also of `analyse`, `upgrade`, `check`, `describe`, `items` and `recipes`; `decode` always prints JSON.
+The exit code is 0 when it worked, 1 when the request cannot be built, `check` found errors or `upgrade` cannot reach
+the rate, and 2 for wrong usage. `--help` lists
 the options.
 
 ### Analyse a blueprint
@@ -46,6 +49,28 @@ factorio-blueprint-studio analyse - --input belt:12=iron-plate@15 --input belt:4
   In a book they are left out, like planners and empty pages, and not counted in the page numbers.
 - It always reads with the *Space Age* data, which hold the base game too, so it needs no `--space-age`.
 
+### Upgrade a blueprint in place
+
+`upgrade` replaces belts, inserters, assemblers and furnaces by better ones on the same tiles, as the *Analysis* page of the site does,
+and compares the rates before and after. Only names of buildings change: wires, modules, settings and the rest of a book stay.
+
+```bash
+factorio-blueprint-studio upgrade - < my-blueprint.txt > better.txt
+factorio-blueprint-studio upgrade - --rate 7.5 --science automation-science-pack,logistic-science-pack < my-blueprint.txt
+factorio-blueprint-studio upgrade - --raise belts=fast-transport-belt --raise inserters=bulk-inserter < my-blueprint.txt
+factorio-blueprint-studio upgrade - --page 2 --output better-book.txt < my-book.txt
+```
+
+- Without `--rate` and `--raise` it looks for the largest useful upgrade and raises only what holds the product back. `--rate` looks for
+  the smallest upgrade that brings the product to that many items per second; `--raise` raises whole groups.
+- The report on stderr says what gave the gain, what limits next, which parts to put in, and what has to stay because a better part
+  would break the blueprint. `--output` writes the string to a new file; an existing file is never overwritten.
+- Of a book `--page` is needed, and the whole book comes back with that page changed.
+- It uses only what `--science` unlocks. Parts of *Space Age* are used when the blueprint has some already, or with `--space-age`.
+- No belt from outside brings more than it can now; `--raise-feeds` counts them as raised too. `--input` works as in `analyse`.
+- When the rate is out of reach, the string is the best there is, the report says so, and the exit code is 1.
+- It is the same calculation as `analyse`, not a run of the game.
+
 ## Library
 
 ```bash
@@ -65,6 +90,7 @@ const { blueprint, parts, machines, inputs, warnings } = await generateBlueprint
 |---|---|
 | `generateBlueprint(request)` | Builds and checks a factory. Throws `BlueprintError` with `issues` when there is no valid layout |
 | `analyseBlueprint(string, { page, inputs })` | What any blueprint or book makes, needs and lacks, its bottleneck and the doubts |
+| `upgradeBlueprint(string, options)` | The blueprint with better parts in the same places, and what it gives |
 | `checkBlueprint(string, { spaceAge })` | Checks the geometry of any blueprint or book: overlaps, power, belts, pipes, wires |
 | `summarizeBlueprint(string)` | Counts entities, recipes, modules and floor tiles of any blueprint or book, mods included |
 | `decodeBlueprint(string)` | The JSON inside a string |
@@ -80,6 +106,24 @@ import { analyseBlueprint } from 'factorio-blueprint-studio';
 const [analysis] = await analyseBlueprint(text, { inputs: { 'belt:12': { items: ['iron-plate'], ratePerSecond: 15 } } });
 console.log(analysis.products, analysis.bottlenecks.map(({ message }) => message));
 ```
+
+`upgradeBlueprint` answers with the new string in `blueprint`, one sentence in `message`, `limitMessage` and `warnings` for people, and the
+rates, steps, parts and refusals as data:
+
+```js
+import { upgradeBlueprint } from 'factorio-blueprint-studio';
+
+const { blueprint, message, warnings, refusals } = await upgradeBlueprint(text, { ratePerSecond: 7.5 });
+```
+
+| Option of `upgradeBlueprint` | Values |
+|---|---|
+| `ratePerSecond` | The smallest upgrade that reaches this rate. Without it and `levels`: the largest useful upgrade |
+| `levels` | Whole groups up to a building: `{ belts: 'fast-transport-belt', inserters: 'bulk-inserter' }`; also `assemblers` and `furnaces` |
+| `product` | The product to count by; the main one without the field |
+| `raiseFeeds` | `true`: the belts that lead to the blueprint are raised too |
+| `sciencePacks`, `spaceAge` | What may be used; without `spaceAge` its parts only where the blueprint has some |
+| `page`, `inputs` | As for `analyseBlueprint`; a book needs `page` |
 
 | Field of the request | Values |
 |---|---|
@@ -127,6 +171,7 @@ Then ask, for example: *"Make a blueprint for 90 red science per minute with red
 |---|---|
 | `generate_blueprint` | Builds a factory from the fields of the request above. Answers with a summary, then the string |
 | `analyse_blueprint` | Tells what a blueprint or book makes, what it needs and what holds it back |
+| `upgrade_blueprint` | Replaces parts of a blueprint by better ones in the same places. Answers with a summary, then the string |
 | `check_blueprint` | Checks the geometry of a blueprint or book |
 | `describe_blueprint` | Counts what is in a blueprint or book |
 | `find_items` | Finds internal names and recipes |
@@ -143,7 +188,7 @@ Then ask, for example: *"Make a blueprint for 90 red science per minute with red
 - The site tries more: it also searches for a smaller layout, so its blueprint can be smaller for the same request.
 - Mining, power, trains, ships and robots are only on the site for now.
 - `checkBlueprint` cannot tell whether a factory reaches its rate: a string does not hold the planned rates.
-  `analyseBlueprint` calculates rates from the drawing with steady flows; it does not run the game.
+  `analyseBlueprint` and `upgradeBlueprint` calculate rates from the drawing with steady flows; they do not run the game.
 - What was measured in the real game, failures included, is in
   [the results](https://github.com/Memedunth/factorio-blueprint-studio/blob/main/docs/in-game-results.md).
 

@@ -16,7 +16,8 @@ What works, what comes next and what is known to be broken. Measurements are in 
 - **Upgrade in place.** Raises belts, inserters, assemblers and furnaces of a pasted blueprint and compares the rates.
   Calculated, not measured in the game.
 - **Speed.** Search, validators and row layout run in Rust compiled to WebAssembly.
-- **Command line.** The engine as an npm package, [`factorio-blueprint-studio`](../packages/cli/README.md).
+- **Command line.** The engine as an npm package, [`factorio-blueprint-studio`](../packages/cli/README.md): generation, analysis and the
+  upgrade in place, also as a library and for AI assistants.
 
 ## Next
 
