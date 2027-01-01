@@ -140,6 +140,7 @@ export * from './grid/portLanes.js';
 export * from './mining/index.js';
 export * from './power/index.js';
 export * from './robots/index.js';
+export * from './mall/index.js';
 export * from './ships/index.js';
 export * from './railway/geometry.js';
 export * from './railway/elevatedShapes.js';
