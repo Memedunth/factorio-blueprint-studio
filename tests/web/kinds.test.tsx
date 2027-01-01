@@ -263,6 +263,10 @@ describe('factory kinds on the site', () => {
     fireEvent.click(within(kinds).getByRole('radio', { name: 'Mining' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Generate' }));
     await waitFor(async () => expect(await blueprintString()).toBe(directMining(miningEngine.defaultRequest(catalog))), { timeout: generateTimeout });
+    // The bar under the drawing says what comes out, and a note that holds for every mine is no warning.
+    expect(screen.getByRole('heading', { name: 'You get' }).closest('.flow')!.textContent).toContain('Iron ore15/s');
+    expect(screen.getByText('Ready, no errors')).toBeTruthy();
+    expect(screen.getByText(/^Depletion is not modelled/).closest('.sheet')).toBeTruthy();
     const mining = decodeKindHash(window.location.hash, versions);
     expect(mining).toMatchObject({ kind: 'ok', link: { kind: 'mining', schema: 1 } });
 
@@ -272,6 +276,7 @@ describe('factory kinds on the site', () => {
     expect(screen.getByRole('button', { name: 'Copy link' })).toBeTruthy();
     // Diagnostic texts come from the kind's dictionary.
     expect(screen.getByText(/Every shore pump must stand on the shore/)).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Bring' }).closest('.flow')!.textContent).toMatch(/Coal\d/);
 
     fireEvent.click(screen.getByRole('tab', { name: 'Reports' }));
     expect(await screen.findByRole('heading', { name: 'Bill of materials' })).toBeTruthy();

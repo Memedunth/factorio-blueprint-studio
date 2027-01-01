@@ -201,6 +201,9 @@ describe('mall form', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Clear the list' }));
     expect(current.items).toEqual([]);
     const result = await runKind('mall', current, catalog);
-    expect(result).toMatchObject({ kind: 'failure', issues: [{ code: 'MALL_EMPTY' }] });
+    // Nothing was chosen, so there is no item with a reason.
+    expect(result).toMatchObject({ kind: 'failure', issues: [{ code: 'MALL_LIST_EMPTY' }] });
+    for (const locale of locales) expect(mallUi.messages[locale]).toHaveProperty(['issue.MALL_LIST_EMPTY']);
+    expect(screen.getByText(/^Nothing is chosen: tick at least one item/)).toBeTruthy();
   });
 });

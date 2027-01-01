@@ -223,10 +223,10 @@ function build(request: MiningRequest, catalog: IGameDataCatalog, spaceAge: Spac
     return {
       blueprint: field.blueprint, issues: field.issues, yields: field.yields,
       facts: [
-        { key: 'fact.rate', value: field.ratePerSecond, params: { item: resource.results[0]!.itemId } },
+        { key: 'fact.rate', value: field.ratePerSecond, params: { item: resource.results[0]!.itemId }, flow: 'get' },
         count(field.drillId, field.drillCount),
         { key: 'fact.pole', value: field.poleId },
-        ...(field.heatingFuel ? [{ key: 'fact.heatingFuel', value: field.heatingFuel.ratePerSecond, params: { item: field.heatingFuel.itemId } }] : [])
+        ...(field.heatingFuel ? [{ key: 'fact.heatingFuel', value: field.heatingFuel.ratePerSecond, params: { item: field.heatingFuel.itemId }, flow: 'bring' as const }] : [])
       ]
     };
   }
@@ -238,12 +238,12 @@ function build(request: MiningRequest, catalog: IGameDataCatalog, spaceAge: Spac
   return {
     blueprint: field.blueprint, issues: field.issues,
     facts: [
-      { key: 'fact.rate', value: field.plannedRatePerSecond, params: { item: product } },
+      { key: 'fact.rate', value: field.plannedRatePerSecond, params: { item: product }, flow: 'get' },
       { key: 'fact.deliverable', value: field.deliverableRatePerSecond, params: { item: product } },
       count(field.drillId, field.drillCount),
       { key: 'fact.belts', value: field.beltCount },
       { key: 'fact.pole', value: field.poleId },
-      ...(field.requiredFluid ? [{ key: 'fact.fluid', value: field.requiredFluid.ratePerSecond, params: { item: field.requiredFluid.fluidId } }] : []),
+      ...(field.requiredFluid ? [{ key: 'fact.fluid', value: field.requiredFluid.ratePerSecond, params: { item: field.requiredFluid.fluidId }, flow: 'bring' as const }] : []),
       { key: 'fact.oreArea', value: `${field.oreArea.width} × ${field.oreArea.height}` },
       ...(field.moduleId !== undefined ? [{ key: 'fact.modules', value: field.moduleSlots, params: { item: field.moduleId } }] : []),
       ...(field.drainPerSecond !== undefined

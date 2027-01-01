@@ -16,6 +16,7 @@ const robots: LocaleSection<'robots'> = {
   'form.providerId': 'Скриня-постачальник',
   'form.inserterId': 'Маніпулятор',
   'form.poleId': 'Опора ЛЕП',
+  'fact.goal': '{item}, за секунду',
   'fact.size': 'Розмір, тайлів',
   'fact.entities': 'Сутностей: {value}',
   'fact.copies': 'Таких заводів на весь запит: {value}',

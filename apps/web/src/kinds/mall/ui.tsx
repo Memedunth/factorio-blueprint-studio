@@ -14,7 +14,7 @@ import type { FactoryKindUi, KindFormProps } from '../contract';
 import { IdSelect, KindMoreSettings, NumberField } from '../fields';
 import { useKindText } from '../useKindText';
 import { defaultStacks, inListOrder, mallGroups, mallItemIds, mallPrototypeFields, mallPrototypes, openPresets, presetItems } from './choices';
-import { automaticChoice, engineRequest, mallKind, mallLimits, mallMachines } from './engine';
+import { automaticChoice, engineRequest, mallKind, mallLimits, mallListEmpty, mallMachines } from './engine';
 import type { MallRequest } from './engine';
 import english from '../../i18n/locales/en/mall';
 
@@ -108,6 +108,7 @@ function MallForm({ value, onChange, advanced }: KindFormProps<MallRequest>) {
         })}
       </div>
       <p className="small muted">{kt('form.stacksHint')}</p>
+      {!value.items.length && <p className="small warning-text" role="status">{kt(`issue.${mallListEmpty}`)}</p>}
       {plan && plan.trunks.length > 0 && (
         <div className="small" role="status">
           {plan.trunks.map(({ materials }, index) => (

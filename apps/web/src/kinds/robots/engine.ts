@@ -190,16 +190,17 @@ async function runRobots(request: RobotsRequest, gameCatalog: IGameDataCatalog, 
   const intake = new Map<string, number>();
   for (const { itemId, ratePerSecond } of factory.intake) intake.set(itemId, (intake.get(itemId) ?? 0) + ratePerSecond);
   const pipeFacts = factory.pipes.map(({ itemId, ratePerSecond, ty, direction }): KindFact =>
-    ({ key: direction === 'in' ? 'fact.pipeIn' : 'fact.pipeOut', value: round(ratePerSecond), params: { item: itemId, rate: round(ratePerSecond), row: ty + 1 } }));
+    ({ key: direction === 'in' ? 'fact.pipeIn' : 'fact.pipeOut', value: round(ratePerSecond), params: { item: itemId, rate: round(ratePerSecond), row: ty + 1 }, flow: direction === 'in' ? 'bring' : 'get' }));
   const { machines, inserters, roboports } = factory.powerKW;
   const facts: KindFact[] = [
+    ...request.targets.map(({ itemId, ratePerSecond }): KindFact => ({ key: 'fact.goal', value: round(ratePerSecond), params: { item: itemId }, flow: 'get' })),
     { key: 'fact.size', value: `${blueprint.width}×${blueprint.height}`, params: { width: blueprint.width, height: blueprint.height } },
     { key: 'fact.entities', value: blueprint.entities.length },
     { key: 'fact.roboports', value: factory.roboportCount, params: { roboport: factory.roboportId } },
     { key: 'fact.robots', value: factory.robotCount, params: { robot: factory.robotId } },
     { key: 'fact.powerMW', value: round((machines + inserters + roboports) / 1000) },
     { key: 'fact.intakeChests', value: factory.intake.length, params: { chest: factory.providerId } },
-    ...[...intake].map(([itemId, rate]): KindFact => ({ key: 'fact.intake', value: round(rate), params: { item: itemId, rate: round(rate) } })),
+    ...[...intake].map(([itemId, rate]): KindFact => ({ key: 'fact.intake', value: round(rate), params: { item: itemId, rate: round(rate) }, flow: 'bring' })),
     ...pipeFacts
   ];
   return {

@@ -323,9 +323,9 @@ function planFacts(network: CityBlockNetwork, { plan: { external }, targets, fue
   const fuel = balance.stations.filter(({ fuelPerSecond }) => fuelPerSecond !== undefined);
   return [
     // A by-product the player ordered is a target too: the count is kept by item, not by workshop.
-    ...perItem(taken.filter(({ itemId }) => wanted.has(itemId))).map(({ item, rate, stops }): KindFact => ({ key: 'fact.goal', value: rate, params: { item, rate, stops } })),
+    ...perItem(taken.filter(({ itemId }) => wanted.has(itemId))).map(({ item, rate, stops }): KindFact => ({ key: 'fact.goal', value: rate, params: { item, rate, stops }, flow: 'get' })),
     ...perItem(external.filter(({ mode }) => mode === 'bring')).map(({ item, rate, stops }): KindFact =>
-      ({ key: 'fact.bring', value: rate, params: { item, rate, stops } })),
+      ({ key: 'fact.bring', value: rate, params: { item, rate, stops }, flow: 'bring' })),
     ...(fuelled && atStops !== undefined ? [{
       key: 'fact.fuelAtStops', value: fuelItemId, params: { item: fuelItemId, rate: perHour(atStops), stops: fuelled }
     }] : []),

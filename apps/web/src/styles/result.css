@@ -213,6 +213,8 @@
   /* "Cancel" and "Stop" are under the state, above the blueprint. */
   .result-bar > .secondary { order: -2; align-self: flex-start; margin: 4px 16px; }
   .result.is-failed:has(> .workbench > :is(#view-canvas, #kind-view-canvas):not([hidden])) > .notices { flex: none; padding: 8px 16px 16px; }
+  /* The page scrolls here, so nothing has to be cut in the middle of a line. */
+  .notices { max-height: none; }
   .pieces { flex-direction: column; gap: 4px; }
   .blocks { flex: none; width: 100%; max-height: 140px; }
   .issue-link { min-height: 44px; }

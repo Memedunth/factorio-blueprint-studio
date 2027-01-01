@@ -23,6 +23,8 @@ export interface KindFact {
   readonly value: string | number;
   /** Substitutions of the text template, if `value` alone is not enough. */
   readonly params?: Readonly<Record<string, string | number>>;
+  /** A rate per second of `params.item` that the player brings or gets: it also stands in the bar under the blueprint. */
+  readonly flow?: 'bring' | 'get';
 }
 
 /** Pages to show: the first is the main blueprint, the rest are book pages (e.g. trains). */

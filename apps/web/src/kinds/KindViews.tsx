@@ -19,6 +19,7 @@ import { ReportJumps } from '../components/ReportJumps';
 import type { LinkNotice } from '../components/ResultPanel';
 import { StartSeedNotes } from '../components/StartSeedNotes';
 import { openInvalid } from '../components/openInvalid';
+import { shortRate } from '../components/reportFormat';
 import { CopyLink, CopyMain, CopyPiece, FlowStrip, LongStringNote, PieceStrip, Sheet, StatusLine } from '../components/ResultParts';
 import type { FlowRate } from '../components/ResultParts';
 import { tabKeys } from '../components/tabKeys';
@@ -112,7 +113,7 @@ export function KindParameters({ module, request, advanced, running, next = true
     <form onSubmit={submit} onInvalidCapture={openInvalid}>
       <Form value={request} onChange={onChange} advanced={advanced} />
       <div className="form-end">
-        <GenerateButton next={next} disabled={running} />
+        <GenerateButton next={next} busy={running} />
       </div>
     </form>
   );
@@ -174,6 +175,13 @@ const startFacts: ReadonlySet<string> = new Set([
   'fact.import.nauvis', 'fact.import.vulcanus', 'fact.import.gleba', 'fact.import.fulgora', 'fact.startMagazines', 'fact.magazines', 'fact.heatingFuel', 'fact.coolantFill'
 ]);
 
+/**
+ * What holds for every result of a kind and asks the player for nothing: plain text in "Details". A yellow mark at each
+ * mall and balancer would hide the warnings that matter.
+ */
+const noteCodes: ReadonlySet<string> = new Set(['MALL_CALCULATED', 'BALANCER_CALCULATED', 'MINING_ORE_COVERAGE', 'MINING_DEPLETION']);
+const isNote = ({ code, severity }: KindIssue) => severity === 'warning' && noteCodes.has(code);
+
 interface FactLine {
   readonly label: string;
   readonly value: string;
@@ -226,7 +234,7 @@ function KindStatus({ state, result, text, blocks, hasStart, changed, goal, elap
   if (!result) return <StatusLine title={t('kinds.loading')} />;
   if (result.kind === 'failure') return <StatusLine tone="error" title={t('result.notBuilt')}>{hint(t('result.notBuiltHint'))}</StatusLine>;
   if (changed) return <StatusLine title={t('result.changed')}>{goal && hint(t('result.changedHint', { goal }))}</StatusLine>;
-  const warnings = result.issues.filter(({ severity }) => severity === 'warning').length;
+  const warnings = result.issues.filter((issue) => issue.severity === 'warning' && !isNote(issue)).length;
   return (
     <StatusLine tone={warnings ? 'warning' : 'ok'} title={warnings ? t('result.readyWarnings', { count: number(warnings) }) : blocks ? t('result.readyBlocks', { count: number(blocks) }) : t('result.ready')}>
       {hint(t(hasStart ? 'result.startHint' : 'copy.where'))}
@@ -283,8 +291,9 @@ function KindParts({ view, parts, partString, onFailed }: {
 }
 
 /** Summary, map and blueprint string: everything not needed every time. */
-function KindDetails({ facts, view, partString, text, copied, link, seconds, open, onToggle, stringOpen, onString, field }: {
+function KindDetails({ facts, notes, view, partString, text, copied, link, seconds, open, onToggle, stringOpen, onString, field }: {
   facts: readonly FactLine[];
+  notes: readonly string[];
   view: KindView;
   partString: string | undefined;
   /** String for manual copying: the whole book or a city block that could not be copied. */
@@ -312,6 +321,7 @@ function KindDetails({ facts, view, partString, text, copied, link, seconds, ope
         </dl>
       )}
       {lines.length > 0 && <ul className="kind-lines">{lines.map(({ label }, index) => <li key={index}>{label}</li>)}</ul>}
+      {notes.map((note) => <p key={note} className="small muted">{note}</p>)}
       <p className="small muted">{t('gen.done', { seconds })}</p>
       {/* A ship is not placed on a planet map. */}
       {!isPlatform(pages) && (part && partString !== undefined ? <PlaceOnMap pages={[part]} text={partString} /> : <PlaceOnMap pages={pages} text={view.blueprintString ?? text} />)}
@@ -372,10 +382,11 @@ export function KindResultPanel({ state, view, elapsedMs, onCancel, ui, notices,
   const partString = usePartString(view);
   const facts = useMemo(() => built && ui ? splitFacts(built.facts, ui, i18n, game.isKnownId) : { start: [], details: [] }, [built, ui, i18n, game]);
   const start = parts ? [{ label: t('cityBlock.hint'), value: '' }, ...facts.start] : facts.start;
-  const flow = (key: string): FlowRate[] => (built?.facts ?? []).filter((fact) => fact.key === key)
-    .map(({ value, params }) => ({ itemId: String(params?.item), rate: `${typeof value === 'number' ? number(value) : value}${t('unit.perSecond')}` }));
+  const flows = (side: NonNullable<KindFact['flow']>): FlowRate[] => (built?.facts ?? []).filter(({ flow }) => flow === side)
+    .map(({ value, params }) => ({ itemId: String(params?.item), rate: `${typeof value === 'number' ? number(shortRate(value)) : value}${t('unit.perSecond')}` }));
   const book = built !== undefined && view.pages.length > 1;
-  const issues = failure?.issues ?? built?.issues ?? [];
+  const all: readonly KindIssue[] = failure?.issues ?? built?.issues ?? [];
+  const issues = all.filter((issue) => !isNote(issue));
   const noticed = notices.length > 0 || failure !== undefined || issues.length > 0;
   // Without a blueprint the reason takes its place.
   const failed = noticed && state.status !== 'running' && !built;
@@ -400,7 +411,7 @@ export function KindResultPanel({ state, view, elapsedMs, onCancel, ui, notices,
         </div>
       )}
       {children}
-      <FlowStrip bring={flow('fact.bring')} get={flow('fact.goal')} />
+      <FlowStrip bring={flows('bring')} get={flows('get')} />
       <div className="result-bar">
         <KindStatus state={state} result={failure ?? built} text={text} blocks={parts?.length} hasStart={start.length > 0} changed={changed} goal={goal} elapsedMs={elapsedMs} onCancel={onCancel} />
         {start.length > 0 && (
@@ -411,7 +422,7 @@ export function KindResultPanel({ state, view, elapsedMs, onCancel, ui, notices,
           </Sheet>
         )}
         {text !== undefined && (
-          <KindDetails facts={facts.details} view={view} partString={partString} text={partString !== undefined && failedPart === partString ? partString : text} copied={text} link={link}
+          <KindDetails facts={facts.details} notes={all.filter(isNote).map((issue) => issueText(issue, ui, i18n))} view={view} partString={partString} text={partString !== undefined && failedPart === partString ? partString : text} copied={text} link={link}
             seconds={fixed(elapsedMs / 1000, 1)} open={detailsOpen} onToggle={setDetailsOpen} stringOpen={stringOpen} onString={setStringOpen} field={stringField} />
         )}
         {link && state.status === 'done' && <CopyLink link={link} />}
@@ -442,7 +453,7 @@ export function KindWorkbench({ result, view, title, analyzer, previous = false,
   // A city block is named by number, as in the list above the blueprint; a book page by its own label.
   const name = view.parts ? t('cityBlock.name', { index: pageIndex + 1 }) : pages.length > 1 && page ? page.label : title;
   const layouts = useMemo(() => pages.map(({ spatial }) => spatial), [pages]);
-  const issues = useMemo(() => result?.kind === 'success' ? result.issues.filter(({ blockId }) => !blockId || blockId === page?.spatial.id) : [],
+  const issues = useMemo(() => result?.kind === 'success' ? result.issues.filter((issue) => !isNote(issue) && (!issue.blockId || issue.blockId === page?.spatial.id)) : [],
     [result, page]);
   const caption = useMemo(() => [title, t('png.engine', { version: ENGINE_VERSION })], [title, t]);
   return (
@@ -487,12 +498,14 @@ function KindReports({ layouts, active }: { layouts: readonly SpatialBlueprintIR
   const platform = isPlatform(layouts);
   const power = useMemo(() => layouts.length ? powerReport(undefined, layouts, catalog, undefined) : undefined, [layouts, catalog]);
   if (!layouts.length || !power) return <div className="factory-empty" role="status">{t('reports.empty')}</div>;
+  // Nothing in a balancer or a field of solar panels runs on electricity.
+  const isPowered = power.totalMW > 0;
   return (
     <div className="reports" aria-label={t('reports.label')}>
-      <ReportJumps ids={['materials', 'power', ...(platform ? [] : ['plants', 'pollution'] as const), 'research']} />
+      <ReportJumps ids={['materials', ...(isPowered ? ['power'] as const : []), ...(platform ? [] : isPowered ? ['plants', 'pollution'] as const : ['pollution'] as const), 'research']} />
       <MaterialsReport layouts={layouts} active={active} singleDrawing={single} />
-      <PowerReport report={power} />
-      {!platform && <PowerPlantReport demandMW={power.totalMW} />}
+      {isPowered && <PowerReport report={power} />}
+      {!platform && isPowered && <PowerPlantReport demandMW={power.totalMW} />}
       {!platform && <PollutionReport layouts={layouts} active={active} singleDrawing={single} />}
       <ResearchReport layouts={layouts} />
     </div>

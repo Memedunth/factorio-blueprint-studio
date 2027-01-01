@@ -31,6 +31,9 @@ export const mallLimits = { stacks: 48, trunks: 6 } as const;
 const assemblerRole = 'assembler';
 export const mallMachines: readonly string[] = catalogMachineGroups.find(({ role }) => role === assemblerRole)?.machines ?? [];
 
+/** Nothing is chosen at all: another reason than `MALL_EMPTY`, where nothing of the chosen can be made. */
+export const mallListEmpty = 'MALL_LIST_EMPTY';
+
 /** What players put into a mall, the smaller one first. */
 const automaticChests = ['iron-chest', 'steel-chest'] as const;
 
@@ -87,7 +90,7 @@ function factsOf(mall: Mall): KindFact[] {
     ...(helperCount ? [{ key: 'fact.helpers', value: helperCount }] : []),
     { key: 'fact.powerMW', value: round(powerKW / 1000) },
     { key: 'fact.full', value: minutes(fullAfterSeconds) },
-    ...[...needs].map(([item, { rate }]): KindFact => ({ key: 'fact.bring', value: round(rate), params: { item } })),
+    ...[...needs].map(([item, { rate }]): KindFact => ({ key: 'fact.bring', value: round(rate), params: { item }, flow: 'bring' })),
     ...[...needs].map(([item, { total }]): KindFact => ({ key: 'fact.total', value: total, params: { item } })),
     { key: 'fact.order', value: '' },
     ...stock.map(({ itemId, count, fullAfterSeconds: seconds }, index): KindFact =>
@@ -98,6 +101,7 @@ function factsOf(mall: Mall): KindFact[] {
 async function run(request: MallRequest, catalog: IGameDataCatalog, { signal, onProgress }: KindRunOptions = {}): Promise<KindResult> {
   try {
     signal?.throwIfAborted();
+    if (!request.items.length) return { kind: 'failure', issues: [{ code: mallListEmpty, severity: 'error', message: 'No item is chosen' }] };
     const mall = buildMall(engineRequest(request, catalog), catalog);
     const { blueprint } = mall;
     onProgress?.(0.5);
