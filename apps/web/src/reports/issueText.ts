@@ -166,6 +166,15 @@ export const issueTemplates: ReadonlyMap<string, IssueTemplates> = new Map<strin
     key: 'issue.FACTORY_SPLIT', parse: matcher('.*: the book holds ([0-9]+) equal factories .*', ([count]) => ({ count: num(count) }))
   }],
   ['FACTORY_SPLIT_BLOCKS', { key: 'issue.FACTORY_SPLIT_BLOCKS', parse: () => ({}) }],
+  ['COPRODUCT_OUTLET', {
+    key: 'issue.COPRODUCT_OUTLET',
+    parse: matcher(`Surplus ${ID} has to be taken away: (.+) makes it together with .*`,
+      ([item, recipes]) => ({ item: id('item', item), recipe: list('recipe', recipes) }))
+  }],
+  ['COPRODUCT_NO_OUTLET', {
+    key: 'issue.COPRODUCT_NO_OUTLET',
+    parse: matcher(`${ID} from (.+) has no way out: .*`, ([item, recipes]) => ({ item: id('item', item), recipe: list('recipe', recipes) }))
+  }],
   ['STEADY_STATE_DISPUTED', { key: 'issue.STEADY_STATE_DISPUTED', parse: () => ({}) }],
   supplied('SUPPLIED_ITEM_UNKNOWN', `Supplied item ${ID} is unknown to the catalog`),
   supplied('SUPPLIED_ITEM_IS_TARGET', `${ID} is both a production target and a supplied item`),

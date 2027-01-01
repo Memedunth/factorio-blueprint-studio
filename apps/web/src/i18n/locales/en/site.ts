@@ -395,6 +395,8 @@ const site = {
   'issue.SUPPLIED_ITEM_DUPLICATE': '{item} is listed among brought items more than once.',
   'issue.FACTORY_SPLIT': 'This request does not fit one factory: the book holds {count} equal factories that give the requested rate together. Place all of them.',
   'issue.FACTORY_SPLIT_BLOCKS': 'This request does not fit one factory: the book holds its blocks. Place all of them and connect their ports by hand.',
+  'issue.COPRODUCT_OUTLET': 'There is surplus {item}: “{recipe}” makes it together with something the factory needs. Take all that comes out: if its output belts fill up, the whole factory can stop for good. On Vulcanus an inserter can throw it into lava.',
+  'issue.COPRODUCT_NO_OUTLET': '{item} from “{recipe}” has no way out of this drawing: when its belt is full, the whole factory stops for good.',
   'issue.STEADY_STATE_DISPUTED': 'The quick flow check doubts the full rate of this factory, the exact one confirms it.',
   'issue.SUPPLIED_ITEM_UNUSED': 'Brought {item} is not used by this factory.',
   'result.string': 'Blueprint string',

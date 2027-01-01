@@ -3,6 +3,7 @@ import { computeBlueprintMetrics } from '../blueprintMetrics.js';
 import type { BlueprintMetrics } from '../blueprintMetrics.js';
 import { BeltRoutingRule } from '../validators/beltRoutingRule.js';
 import { CircuitRule } from '../validators/circuitRule.js';
+import { CoproductOutletRule } from '../validators/coproductOutletRule.js';
 import { FluidBalanceRule } from '../validators/fluidBalanceRule.js';
 import { FluidRoutingRule } from '../validators/fluidRoutingRule.js';
 import { PowerCoverageRule } from '../validators/powerCoverageRule.js';
@@ -30,7 +31,7 @@ export function createStampValidation(kernelFactory?: ValidatorKernelFactory, ex
     new NoOverlapRule(), new BoundsConsistencyRule(), new PowerCoverageRule(), new BeltRoutingRule(kernel),
     new FluidRoutingRule(), new FluidBalanceRule(), new CircuitRule(), new ThroughputValidationRule(kernel), new LaneFlowValidationRule(kernel),
     new SteadyStateOverdrawRule(kernel), new WarmupTimeRule(defaultWarmupLimitSec, kernel), new ResearchLockedEntityRule(),
-    new SurfaceConditionRule(), new HeatingCoverageRule(), ...extra
+    new SurfaceConditionRule(), new HeatingCoverageRule(), new CoproductOutletRule(), ...extra
   ]);
 }
 
