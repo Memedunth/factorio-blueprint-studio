@@ -68,6 +68,28 @@ class SmallMapWorker {
 }
 const createWorker = () => new SmallMapWorker() as unknown as Worker;
 
+/** The same map, but its ground is ready only when the test says so, and then at once. */
+function heldMap() {
+  let held: Array<() => void> | undefined = [];
+  class HeldMapWorker extends SmallMapWorker {
+    override postMessage(request: MapWorkerRequest): void {
+      if (request.type === 'open' || request.job.type !== 'tile') return super.postMessage(request);
+      const { generation, id, job: { level } } = request;
+      const give = () => this.onmessage?.({ data: { type: 'done', generation, id, result: {
+        type: 'tile', image: { close() {} } as ImageBitmap, ...(level === 0 && { bits: new Uint8Array(mapTileSize ** 2), wells: [] })
+      } } });
+      if (held) held.push(give);
+      else queueMicrotask(give);
+    }
+  }
+  const release = () => {
+    const waiting = held ?? [];
+    held = undefined;
+    for (const give of waiting) give();
+  };
+  return { create: () => new HeldMapWorker() as unknown as Worker, release };
+}
+
 /** Base analysis without a separate thread: the computation itself is real. */
 class SameThreadReader {
   onmessage: ((event: { data: BaseWorkerResponse }) => void) | null = null;
@@ -494,22 +516,44 @@ describe('map page', () => {
     expect((await store.load(settings))?.pieces).toMatchObject([{ label: 'My wells' }]);
   });
 
-  it('loses neither a passed block nor the last move when the page is left at once', { timeout: 20_000 }, async () => {
-    await store.sendBlueprint({ label: 'My smelter', text: smelter });
+  describe('when the page is left at once', () => {
     const leave = () => {
       fireEvent(window, new Event('pagehide'));
       cleanup();
     };
-    open('/?map=77');
-    await screen.findByText('Looking for a free place for “My smelter”…', {}, { timeout: 5000 });
-    leave();
-    expect(await store.passedBlueprint()).toBeDefined();
-    open('/?map=77');
-    await screen.findByRole('button', { name: /^My smelter/ }, { timeout: 5000 });
-    fireEvent.change(section('Blocks and workshops').getByLabelText('X of the left edge'), { target: { value: '30' } });
-    leave();
-    await waitFor(async () => expect((await store.load({ seed: 77, planet: 'nauvis', game: '2.1' }))?.pieces).toMatchObject([{ label: 'My smelter', x: 30 }]));
-    expect(await store.passedBlueprint()).toBeUndefined();
+    const kept = async () => (await store.load({ seed: 77, planet: 'nauvis', game: '2.1' }))?.pieces ?? [];
+    const onMap = () => screen.findByRole('button', { name: /^My smelter/ }, { timeout: 5000 });
+    beforeEach(() => store.sendBlueprint({ label: 'My smelter', text: smelter }));
+
+    it('loses neither a passed block nor the last move', { timeout: 20_000 }, async () => {
+      open('/?map=77', heldMap().create);
+      await screen.findByText('Looking for a free place for “My smelter”…', {}, { timeout: 5000 });
+      leave();
+      expect(await store.passedBlueprint()).toBeDefined();
+      open('/?map=77');
+      await onMap();
+      fireEvent.change(section('Blocks and workshops').getByLabelText('X of the left edge'), { target: { value: '30' } });
+      leave();
+      await waitFor(async () => expect(await kept()).toMatchObject([{ label: 'My smelter', x: 30 }]));
+      expect(await store.passedBlueprint()).toBeUndefined();
+    });
+
+    it('does not lose a block whose place was found in this very moment', { timeout: 20_000 }, async () => {
+      const map = heldMap();
+      open('/?map=77', map.create);
+      await screen.findByText('Looking for a free place for “My smelter”…', {}, { timeout: 5000 });
+      map.release();
+      // The place is found before the page has drawn the block.
+      for (let i = 0; i < 200; i++) await Promise.resolve();
+      leave();
+      // Longer than the page waits before it saves a change: nothing of the page that was left may come later.
+      await new Promise((resolve) => setTimeout(resolve, 800));
+      expect([...await kept(), await store.passedBlueprint()].filter(Boolean)).toHaveLength(1);
+      open('/?map=77');
+      await onMap();
+      await waitFor(async () => expect(await kept()).toHaveLength(1), { timeout: 3000 });
+      expect(await store.passedBlueprint()).toBeUndefined();
+    });
   });
 
   it('does not search for the place of a base without drills and pumps', { timeout: 20_000 }, async () => {

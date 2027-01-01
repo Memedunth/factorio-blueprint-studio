@@ -56,7 +56,7 @@ const createMapWorker = () => new Worker(new URL('./map.worker.ts', import.meta.
 
 /** The blueprint being placed: from the generator, together with its inputs. */
 type PickedBlueprint = SiteBlueprint & Pick<SavedPiece, 'inputs' | 'answers'>;
-interface PassedBlueprint { readonly blueprint: IncomingBlueprint; isPlaced: boolean }
+interface PassedBlueprint { readonly blueprint: IncomingBlueprint; readonly isPlaced: boolean }
 type Search = { status: 'searching' } | { status: 'none' } | { status: 'found'; anchor: BaseAnchor };
 const problemKeys: Readonly<Record<SiteProblem, MessageKey>> = {
   'on-water': 'map.problem.water', 'on-cliff': 'map.problem.cliff', occupied: 'map.problem.occupied', 'needs-water': 'map.problem.pump'
@@ -234,18 +234,23 @@ function MapWorkspace({ catalog, history, isFirst, onChosen, onHistory, store, c
   /** The storage has blocks on this map. */
   const wasKept = useRef(Boolean(site.base) || site.pieces.length > 0);
   const camera = useRef(site.camera);
-  /** The blueprint another page passed, from its arrival until it is saved on this map. */
-  const passed = useRef<PassedBlueprint>();
+  /** The blueprint another page passed. State, like the map: it becomes placed in the same render in which the block is on the map. */
+  const [passed, setPassed] = useState<PassedBlueprint>();
+  const latestPassed = useRef(passed);
+  latestPassed.current = passed;
+  /** The passed blueprint that this page has already saved on the map. */
+  const settled = useRef<IncomingBlueprint>();
   const saveNow = useCallback(() => {
     window.clearTimeout(saveTimer.current);
     saveTimer.current = undefined;
     const { isSample: _, ...current } = latestSite.current;
-    const placed = passed.current?.isPlaced ? passed.current.blueprint : undefined;
+    const arrived = latestPassed.current;
+    const placed = arrived?.isPlaced && arrived.blueprint !== settled.current ? arrived.blueprint : undefined;
     const hasBlocks = Boolean(current.base) || current.pieces.length > 0;
     // The map of a seed nobody named is worth keeping only with blocks on it, and without them once they are removed.
     if (!store || (isSample.current && !hasBlocks && !wasKept.current && !placed)) return;
     wasKept.current = hasBlocks;
-    if (placed) passed.current = undefined;
+    if (placed) settled.current = placed;
     store.save({ ...current, ...(camera.current && { camera: camera.current }), ...(isSample.current && { isSample: true }) }, placed)
       .then(() => store.list()).then(setSaved, onStorageFailed);
   }, [store, onStorageFailed]);
@@ -253,7 +258,7 @@ function MapWorkspace({ catalog, history, isFirst, onChosen, onHistory, store, c
     window.clearTimeout(saveTimer.current);
     saveTimer.current = window.setTimeout(saveNow, 600);
   }, [saveNow]);
-  useEffect(save, [save, site]);
+  useEffect(save, [save, site, passed]);
   // The last move must not be lost with a quick "Back"; a phone may close a hidden page without `pagehide`.
   useEffect(() => {
     const flush = () => {
@@ -394,15 +399,12 @@ function MapWorkspace({ catalog, history, isFirst, onChosen, onHistory, store, c
 
   // A blueprint passed from the generator by the "Put on map" button.
   const isPassedRead = useRef(false);
-  /** Its name, while the land for it is being calculated. */
-  const [arriving, setArriving] = useState<string>();
   useEffect(() => {
     if (!client || !store || isPassedRead.current) return;
     isPassedRead.current = true;
     void store.passedBlueprint().then(async (incoming) => {
       if (!incoming) return;
-      const waiting: PassedBlueprint = passed.current = { blueprint: incoming, isPlaced: false };
-      setArriving(incoming.label);
+      setPassed({ blueprint: incoming, isPlaced: false });
       try {
         const pages = readSiteBlueprints(incoming.text);
         const inputs: ReadonlyArray<readonly PieceInput[]> = incoming.inputs?.length === pages.length ? incoming.inputs : [];
@@ -414,12 +416,10 @@ function MapWorkspace({ catalog, history, isFirst, onChosen, onHistory, store, c
         await addPiece({ ...found[0]!, label: incoming.label || found[0]!.label });
       } finally {
         // Also one that could not be placed: it would fail again on every visit.
-        waiting.isPlaced = true;
-        setArriving(undefined);
-        save();
+        setPassed({ blueprint: incoming, isPlaced: true });
       }
     }).catch(() => undefined);
-  }, [store, client, addPiece, save, t]);
+  }, [store, client, addPiece, t]);
 
   const fieldBlocks = useFieldBlocks({ client, info, layouts, latestSite, catalog, createWorker: createBuilder, onBuilt: (piece, replaced) => {
     const { pieces: placedNow } = latestSite.current;
@@ -690,7 +690,7 @@ function MapWorkspace({ catalog, history, isFirst, onChosen, onHistory, store, c
               })}
             </ul>
           )}
-          {arriving !== undefined && <p className="small muted" role="status">{t('map.placing', { label: labelOf(arriving) })}</p>}
+          {passed && !passed.isPlaced && <p className="small muted" role="status">{t('map.placing', { label: labelOf(passed.blueprint.label) })}</p>}
           {active && <ActivePiece piece={active} layout={active.layout} report={reports.get(active.id)} onMove={(x, y) => movePiece(active.id, x, y, { isFree: true, group: runOf(`fields:${active.id}`, performance.now()) })}
             state={readings.get(active.id)} catalog={catalog} onAnswer={(ids, answer) => answerInputs(active.id, ids, answer)}
             onShow={({ tx, ty }) => view.current?.setCamera({ x: active.x + tx, y: active.y + ty, scale: 16 })}>
