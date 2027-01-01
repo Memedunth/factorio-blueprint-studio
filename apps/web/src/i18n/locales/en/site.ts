@@ -521,6 +521,7 @@ const site = {
   'materials.failed': 'Could not calculate raw materials: {message}',
   'materials.costNote': 'Calculated by the engine solver from game recipes, without productivity bonuses.',
   'materials.copy': 'Copy list',
+  'materials.csv': 'Download CSV',
   'materials.copied': 'List copied',
   'materials.item': 'Item',
   'materials.amount': 'Amount',

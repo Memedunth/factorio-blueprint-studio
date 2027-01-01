@@ -517,6 +517,7 @@ const site: LocaleSection<'site'> = {
   'materials.failed': 'Не вдалося порахувати сировину: {message}',
   'materials.costNote': 'Пораховано солвером рушія за рецептами гри, без бонусів продуктивності.',
   'materials.copy': 'Копіювати список',
+  'materials.csv': 'Завантажити CSV',
   'materials.copied': 'Список скопійовано',
   'materials.item': 'Предмет',
   'materials.amount': 'Кількість',
