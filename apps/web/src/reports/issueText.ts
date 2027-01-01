@@ -166,11 +166,15 @@ export const issueTemplates: ReadonlyMap<string, IssueTemplates> = new Map<strin
     key: 'issue.FACTORY_SPLIT', parse: matcher('.*: the book holds ([0-9]+) equal factories .*', ([count]) => ({ count: num(count) }))
   }],
   ['FACTORY_SPLIT_BLOCKS', { key: 'issue.FACTORY_SPLIT_BLOCKS', parse: () => ({}) }],
-  ['COPRODUCT_OUTLET', {
-    key: 'issue.COPRODUCT_OUTLET',
+  ['COPRODUCT_OUTLET', [{
+    key: 'issue.COPRODUCT_OUTLET.solid',
     parse: matcher(`Surplus ${ID} has to be taken away: (.+) makes it together with .*`,
       ([item, recipes]) => ({ item: id('item', item), recipe: list('recipe', recipes) }))
-  }],
+  }, {
+    key: 'issue.COPRODUCT_OUTLET.leftover',
+    parse: matcher(`Surplus ${ID} has to be taken away: it uses up what comes with (.+), which the factory needs .*`,
+      ([item, needed]) => ({ item: id('item', item), needed: list('item', needed) }))
+  }]],
   ['COPRODUCT_NO_OUTLET', {
     key: 'issue.COPRODUCT_NO_OUTLET',
     parse: matcher(`${ID} from (.+) has no way out: .*`, ([item, recipes]) => ({ item: id('item', item), recipe: list('recipe', recipes) }))

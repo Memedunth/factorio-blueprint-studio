@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { loadSpaceAgeCatalog } from '@fbs/data';
-import { BlueprintCodec, createStampValidation, EngineOrchestrator, simulateFactory } from '@fbs/engine';
+import { BlueprintCodec, createStampValidation, EngineOrchestrator, LinearProductionSolver, simulateFactory } from '@fbs/engine';
 import type { LayoutMode, ProductionGraphIR, ProductionIntent, ProductionNode, SpatialBlueprintIR } from '@fbs/ir';
 import { HighsProductionSolver } from '@fbs/solver-highs';
-import { lockedCoproducts, solidsWithoutOutlet } from '../../packages/engine/src/solvers/coproductOutlet';
+import { coproductOutletWarnings, lockedCoproducts, solidsWithoutOutlet } from '../../packages/engine/src/solvers/coproductOutlet';
 import { CoproductOutletRule } from '../../packages/engine/src/validators/coproductOutletRule';
 import { spaceAgeSurfaceOptions } from '../../tools/engine-bench/src/spaceAgeStamps.js';
 
@@ -76,6 +76,41 @@ describe('plans on Vulcanus', () => {
   });
 });
 
+describe('the solver of the engine', () => {
+  it('plans the same way out, so the default engine builds a factory that its own check accepts', { timeout: 120_000 }, async () => {
+    const linear = new LinearProductionSolver();
+    for (const item of ['steel-furnace', 'military-science-pack', 'rail-support', 'concrete']) expect([...solidsWithoutOutlet(await linear.solve(intentOf(item, 0.3), catalog))], item).toEqual([]);
+    const { trace } = await new EngineOrchestrator({ compact: { fastFirst: true } }).run(intentOf('steel-furnace', 0.3), catalog);
+    expect(trace.issues.filter(({ severity }) => severity === 'error')).toEqual([]);
+    const exact = await new LinearProductionSolver({ outlets: false }).solve(intentOf('steel-furnace', 0.3), catalog);
+    expect([...solidsWithoutOutlet(exact)]).toEqual(['stone']);
+  });
+});
+
+describe('what the player is told to take away', () => {
+  const surplusNamed = async (item: string, surfaceId = 'vulcanus') =>
+    coproductOutletWarnings(await solver.solve(intentOf(item, 0.3, 'compact-factory', surfaceId), catalog)).map(({ message }) => /^Surplus (\S+) has to be taken away/.exec(message)![1]);
+
+  it('the stone, and what uses up the metal that comes with it', async () => {
+    expect(await surplusNamed('rail')).toEqual(['stone', 'iron-stick']);
+    expect(await surplusNamed('military-science-pack')).toEqual(['stone', 'copper-plate']);
+    expect(await surplusNamed('steel-furnace')).toEqual(['stone', 'molten-copper']);
+  });
+
+  it('nothing where the stone is a surplus only, or where there is none', async () => {
+    expect(await surplusNamed('iron-plate')).toEqual([]);
+    expect(await surplusNamed('rail', 'nauvis')).toEqual([]);
+  });
+
+  it('because rails stop for good when the iron sticks stay', { timeout: 120_000 }, async () => {
+    const { artifact } = await new EngineOrchestrator({ solver, compact: { fastFirst: true } }).run(intentOf('rail', 0.3), catalog);
+    const { outputs } = simulateFactory(artifact.blocks[0]!.spatial, catalog, {
+      supply: 'unlimited', minSeconds: 7_200, maxSeconds: 7_200, maxEvents: 40_000_000, taken: new Map([['iron-stick', 0.0001]])
+    });
+    expect(outputs.find(({ itemId }) => itemId === 'rail')!.series.slice(-30).every((rate) => rate === 0)).toBe(true);
+  });
+});
+
 describe('factories on Vulcanus keep going', () => {
   it('gives each belt of stone of one workshop its own way out', { timeout: 120_000 }, async () => {
     const { artifact } = await new EngineOrchestrator({ solver, compact: { fastFirst: true } }).run(intentOf('rail-ramp', 0.1), catalog);
@@ -96,7 +131,7 @@ describe('factories on Vulcanus keep going', () => {
   ] as const)('%s %d/s, %s: no errors, an exact round trip, the full rate with %s input after %d h', { timeout: 240_000 }, async (item, rate, layoutMode, supply, hours) => {
     const { artifact, trace } = await new EngineOrchestrator({ solver, compact: { fastFirst: true } }).run(intentOf(item, rate, layoutMode), catalog);
     expect(trace.issues.filter(({ severity }) => severity === 'error')).toEqual([]);
-    expect(trace.issues.filter(({ code }) => code === 'COPRODUCT_OUTLET')).toHaveLength(1);
+    expect(trace.issues.filter(({ code }) => code === 'COPRODUCT_OUTLET')).toHaveLength(2);
     expect(artifact.blocks).toHaveLength(1);
     const { spatial } = artifact.blocks[0]!;
     expect(errorsOf(spatial)).toEqual([]);

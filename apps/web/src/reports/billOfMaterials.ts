@@ -100,7 +100,7 @@ export async function buildCost(items: readonly CountedItem[], catalog: DatasetC
     options: { gameVersion: 'vanilla-2.0', beltTier: 'yellow', outputMode: 'blueprint-book', preferredMachines, modulePreset: 'none' }
   };
   if (surfaceId !== undefined) intent.options = { ...intent.options, gameVersion: 'space-age', surfaceId };
-  const graph = await new LinearProductionSolver().solve(intent, analyzeSurface(intent, catalog)?.catalog ?? catalog);
+  const graph = await new LinearProductionSolver({ outlets: false }).solve(intent, analyzeSurface(intent, catalog)?.catalog ?? catalog);
   const intermediates = new Map<string, MaterialAmount>();
   for (const { fromNodeId, toNodeId, itemId, ratePerSec, isFluid } of graph.edges) {
     if (fromNodeId === 'RAW_INPUT' || toNodeId === 'FINAL_OUTPUT' || toNodeId === 'SURPLUS_OUTPUT') continue;

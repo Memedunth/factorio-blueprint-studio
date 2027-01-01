@@ -92,8 +92,9 @@ player's preference decides. On *Space Age* surfaces the catalog also applies su
   recipes, modules and beacons together with the plan. *Space Age* requests use it.
 - **Solids that come with a fluid.** A recipe stops when one of its products is full. Where the factory uses such a solid and also
   needs the fluid (stone and molten iron on Vulcanus), the plan makes 2 % more of the solid than the consumers take and gives
-  every maker that the product cannot do without its own way out (`solvers/coproductOutlet.ts`). The composers keep an outlet on
-  each belt of such a maker, and the player gets a warning to keep it clear.
+  every maker that the product cannot do without its own way out (`solvers/coproductOutlet.ts`, used by both solvers). The composers keep
+  an outlet on each belt of such a maker. The player gets a warning to keep it clear, and one for each surplus that uses the fluid
+  up: when that backs up, the solid runs short.
 - An item in `options.suppliedItems` is treated as raw material: the player brings it.
 
 A request too large for one factory becomes a book of identical ones (`splitFactories`).

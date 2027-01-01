@@ -335,13 +335,16 @@ describe('issue texts', () => {
     for (const code of issueTemplates.keys()) expect(keys.some((key) => key === `issue.${code}` || key.startsWith(`issue.${code}.`)), code).toBe(true);
   });
 
-  it('tells the player to take the stone away on Vulcanus', { timeout }, async () => {
+  it('tells the player to take the stone and the copper away on Vulcanus', { timeout }, async () => {
     const result = await runEngine(simpleIntent('vulcanus', 'military-science-pack', '0.3'));
     if (result.kind !== 'success') throw new Error(result.code);
-    expect(result.trace.issues).toMatchObject([{ code: 'COPRODUCT_OUTLET', severity: 'warning' }]);
+    expect(result.trace.issues).toMatchObject([{ code: 'COPRODUCT_OUTLET', severity: 'warning' }, { code: 'COPRODUCT_OUTLET', severity: 'warning' }]);
     const [english, ukrainian] = both(result.trace.issues[0]!);
     expect(english).toMatch(/^There is surplus Stone: “Molten iron from lava, Molten copper from lava” makes it/);
     expect(ukrainian).toMatch(/^Надлишок — Камінь: «Розплавлене залізо з лави, /);
+    const [leftover, leftoverUk] = both(result.trace.issues[1]!);
+    expect(leftover).toMatch(/^There is surplus Copper plate: it is left over from making enough Stone\. /);
+    expect(leftoverUk).toMatch(/^Надлишок — .+ \(Камінь\)\. Забирайте все/);
   });
 
   it('gives a text to every Space Age code the engine raises', async () => {

@@ -1,8 +1,8 @@
 import loadHighs, { type InitOptions } from 'highs';
 import type { IGameDataCatalog, IProductionSolver, ProductionGraphIR, ProductionIntent } from '@fbs/ir';
 import {
-  buildProductionModel, flowTolerance, getEntityFootprint, modulePresetRequirements, productionGraphFromRates,
-  solidsWithoutOutlet, solveWithSpoilableFuel, spoilageMachineId, surfaceCatalogFor, withCoproductOutlets, type ProductionModel
+  buildProductionModel, flowTolerance, getEntityFootprint, modulePresetRequirements, planWithOutlets, productionGraphFromRates,
+  solveWithSpoilableFuel, spoilageMachineId, surfaceCatalogFor, type ProductionModel
 } from '@fbs/engine';
 
 type Highs = Awaited<ReturnType<typeof loadHighs>>;
@@ -94,7 +94,7 @@ interface Stage {
  *
  * A plan may use up a solid that comes together with a fluid the product needs (stone and molten iron). In the game the two never
  * match exactly, and the factory stops for good on the one that is full. Such a plan is solved once more with a little more of the
- * solid, `spareShare`, and with the surplus of the metal: both then have a way out (`withCoproductOutlets`).
+ * solid and with the surplus of the metal: both then have a way out (`planWithOutlets`).
  *
  * The lexicography is exact, with no tolerance on the objective value: after each objective, columns with a positive
  * reduced cost are fixed at zero. By complementary slackness, the remaining feasible points are exactly the optimal
@@ -137,15 +137,12 @@ export class HighsProductionSolver implements IProductionSolver {
     const highs = await runtime(this.options.loader);
     const model = buildProductionModel(intent, catalog, { loadoutVariants: this.options.selectLoadouts ?? false });
     if (!model) return { nodes: [], edges: [], rawInputs: [] };
-    const graph = this.graphOf(highs, model, catalog);
-    const shut = this.options.outlets === false ? new Set<string>() : solidsWithoutOutlet(graph);
-    if (!shut.size) return graph;
-    const added = new Set([...shut].filter((id) => !graph.edges.some(({ toNodeId, itemId }) => toNodeId === 'SURPLUS_OUTPUT' && itemId === id)));
-    return withCoproductOutlets(added.size ? this.graphOf(highs, withSpareSolids(model, graph, added), catalog, true) : graph, added);
+    const graphOf = (own: ProductionModel, keepsSurplus: boolean) => this.graphOf(highs, own, catalog, keepsSurplus);
+    return this.options.outlets === false ? graphOf(model, false) : planWithOutlets(model, graphOf);
   }
 
   /** `keepsSurplus` takes the plan with a solid surplus even where a plan without any is cheap. */
-  private graphOf(highs: Highs, model: ProductionModel, catalog: IGameDataCatalog, keepsSurplus = false): ProductionGraphIR {
+  private graphOf(highs: Highs, model: ProductionModel, catalog: IGameDataCatalog, keepsSurplus: boolean): ProductionGraphIR {
     const width = model.matrix[0]!.length;
     const { result, extraByColumn } = solveWithSpoilableFuel(model, catalog, (current) => {
       let currentResult = this.plan(highs, current, catalog);
@@ -262,15 +259,6 @@ export class HighsProductionSolver implements IProductionSolver {
       instance.dispose();
     }
   }
-}
-
-/** How much more than the consumers take is planned of a solid that needs a way out. */
-const spareShare = 0.02;
-
-/** The model that makes some more of each of `solids` than `graph` does. */
-function withSpareSolids(model: ProductionModel, { nodes }: ProductionGraphIR, solids: ReadonlySet<string>): ProductionModel {
-  const made = (id: string) => nodes.reduce((sum, { outputs }) => sum + (outputs.find(({ itemId }) => itemId === id)?.ratePerSec ?? 0), 0);
-  return { ...model, required: model.required.map((rate, index) => solids.has(model.items[index]!) ? rate + spareShare * made(model.items[index]!) : rate) };
 }
 
 /** Whole machines in the plan; spoilage steps have no machines. */
