@@ -87,7 +87,7 @@ const testRun = {
   'machine.show': 'Show on the drawing',
   'cause.supply': 'Too little “{item}” comes in from outside.',
   'cause.transport': 'There is enough “{item}”, but too little of it arrives where it is needed. Look at the lanes, splitters and inserters on its way.',
-  'cause.transportFluid': 'There is “{item}”, but too little of it arrives where it is needed: a tank may still be filling, or a pump waits for its level.',
+  'cause.transportFluid': 'Too little “{item}” arrives where it is needed. Look at the other products of the machines that make it: one that has no way out stops them. A tank may also still be filling.',
   'cause.capacity': 'The machines that make “{item}” work all the time, and there are too few of them.',
   'cause.circuit': 'A circuit condition holds back the machines that make “{item}”.',
   'cause.loop': 'The chain closes on “{item}”: its machines wait for each other.',

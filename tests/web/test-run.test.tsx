@@ -233,7 +233,7 @@ describe('texts', () => {
     expect(onShow).toHaveBeenCalledWith({ entityIds: [1] });
     cleanup();
     await show('en', reportOf(0.8, { shortfall: { ...shortfall, causeItemId: 'heavy-oil' } }));
-    expect(text()).toContain('a tank may still be filling');
+    expect(text()).toContain('one that has no way out stops them');
     expect(text()).not.toContain('splitters');
   });
 
