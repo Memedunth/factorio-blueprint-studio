@@ -43,7 +43,8 @@ export interface MiningRequest {
 
 export const MINING_SCHEMA = 1;
 /** Limits of form and link fields: the site does not build more in reasonable time. */
-export const miningLimits = { wells: 100, productivityLevel: 100, areaSide: 500 } as const;
+/** `ratePerSecond`: a link starts its work by itself, and a field for more would keep the browser busy for minutes. */
+export const miningLimits = { wells: 100, productivityLevel: 100, areaSide: 500, ratePerSecond: 5_000 } as const;
 
 /** Free tiles between neighbouring wells of the grid: enough for pipes and poles between pumpjacks. */
 const wellGap = 4;
@@ -86,7 +87,7 @@ export function miningRequestFor(catalog: IGameDataCatalog, surfaceId: string, i
   const resource = depositOf(catalog, surfaceId, itemId);
   if (!resource) return undefined;
   const request: MiningRequest = {
-    ...defaultRequest(catalog), resourceId: resource.id, surfaceId, ...(beltTier && { beltTier }), ...(ratePerSecond > 0 && { ratePerSecond })
+    ...defaultRequest(catalog), resourceId: resource.id, surfaceId, ...(beltTier && { beltTier }), ...(ratePerSecond > 0 && { ratePerSecond: Math.min(miningLimits.ratePerSecond, ratePerSecond) })
   };
   if (!isFluidResource(resource)) return request;
   const drill = drillChoices(catalog, resource, surfaceId)[0]!;
@@ -148,7 +149,7 @@ function decode(value: unknown, schema: number, catalog: IGameDataCatalog): Mini
   if (m !== undefined && (surfaceId === undefined || !isId(m) || !moduleChoices(catalog).includes(m))) return undefined;
   const base = defaultRequest(catalog);
   if (b !== undefined && !isTier(catalog, b)) return undefined;
-  if (q !== undefined && !isPositive(q)) return undefined;
+  if (q !== undefined && !(isPositive(q) && q <= miningLimits.ratePerSecond)) return undefined;
   if (a !== undefined && !(Array.isArray(a) && a.length === 2 && a.every((side) => isCount(side, miningLimits.areaSide) && side > 0))) return undefined;
   if (q !== undefined && a !== undefined) return undefined;
   if (n !== undefined && !(isCount(n, miningLimits.wells) && n > 0)) return undefined;

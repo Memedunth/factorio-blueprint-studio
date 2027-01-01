@@ -21,6 +21,9 @@ import type { MiningRequest } from '../../apps/web/src/kinds/mining/engine';
 import { powerEngine } from '../../apps/web/src/kinds/power/engine';
 import type { PowerRequest } from '../../apps/web/src/kinds/power/engine';
 import { kindEngines, loadKindEngine, loadKindUi, registeredKindIds } from '../../apps/web/src/kinds/registry';
+import { createCrashGuard } from '../../apps/web/src/generation/crashGuard';
+import { CrashSafeKindGenerator } from '../../apps/web/src/kinds/crashSafeKindGenerator';
+import type { KindGenerator } from '../../apps/web/src/kinds/generation';
 import { WorkerKindGenerator } from '../../apps/web/src/kinds/workerKindGenerator';
 import { decodeFactoryHash, decodeKindHash, encodeKindHash } from '../../apps/web/src/share/factoryLink';
 
@@ -163,6 +166,9 @@ describe('kind links', () => {
     expect(decodeKindHash(wrapped({ s: 1, e: 'x', c: versions.catalog, k: 'power', v: 1, r: {} }), versions))
       .toMatchObject({ kind: 'ok', engineMismatch: { linked: 'x', current: ENGINE_VERSION } });
     expect(miningEngine.decode({ r: 'iron-ore', q: -1 }, 1, catalog)).toBeUndefined();
+    // A link starts its work by itself, so it cannot ask for hours of it.
+    expect(miningEngine.decode({ r: 'iron-ore', q: 5_000 }, 1, catalog)).toMatchObject({ ratePerSecond: 5_000 });
+    expect(miningEngine.decode({ r: 'iron-ore', q: 30_000 }, 1, catalog)).toBeUndefined();
     expect(miningEngine.decode({ r: 'iron-ore', d: 'pumpjack' }, 1, catalog)).toBeUndefined();
     expect(miningEngine.decode({ r: 'iron-ore' }, 2, catalog)).toBeUndefined();
     expect(powerEngine.decode({ t: 'solar', w: 1, c: { fuelItemId: 'coal' } }, 1, catalog)).toBeUndefined();
@@ -230,6 +236,20 @@ describe('kind generation in a worker', () => {
     receive!({ data: { id: 7, kind: 'power', request: powerEngine.defaultRequest(catalog) } });
     await waitFor(() => expect(sent.at(-1)).toMatchObject({ id: 7, result: { kind: 'failure', issues: [{ code: KIND_WORKER_CRASH }] } }), { timeout: generateTimeout });
     vi.unstubAllGlobals();
+  });
+
+  it('does not repeat by itself the request that crashed the tab', async () => {
+    const stored = new Map<string, string>();
+    const storage = { getItem: (key: string) => stored.get(key) ?? null, setItem: (key: string, value: string) => void stored.set(key, value), removeItem: (key: string) => void stored.delete(key) };
+    const request = powerEngine.defaultRequest(catalog);
+    const pageOf = (inner: KindGenerator) => new CrashSafeKindGenerator(inner, createCrashGuard('kind', storage, new EventTarget()));
+    // The tab dies with the work unfinished.
+    void pageOf({ generate: () => new Promise(() => undefined) }).generate('power', request);
+    const reloaded = pageOf(new InProcessKindGenerator());
+    expect(await reloaded.generate('power', request)).toMatchObject({ kind: 'failure', issues: [{ code: KIND_WORKER_CRASH }] });
+    // The player may still insist.
+    expect((await reloaded.generate('power', request)).kind).toBe('success');
+    expect(stored.size).toBe(0);
   });
 
   it('in-process generation honours an aborted signal', async () => {

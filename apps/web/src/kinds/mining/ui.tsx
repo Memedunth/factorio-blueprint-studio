@@ -118,7 +118,7 @@ function MiningForm({ value, onChange, advanced }: KindFormProps<MiningRequest>)
             </div>
           </div>
           {value.target === 'rate'
-            ? <NumberField label={kt('form.rate')} value={value.ratePerSecond} invalidText={invalid} onChange={(ratePerSecond) => set({ ratePerSecond })} />
+            ? <NumberField label={kt('form.rate')} value={value.ratePerSecond} max={miningLimits.ratePerSecond} invalidText={invalid} onChange={(ratePerSecond) => set({ ratePerSecond })} />
             : <>
               <NumberField label={kt('form.width')} value={value.areaWidth} integer min={1} max={miningLimits.areaSide} invalidText={invalid}
                 onChange={(areaWidth) => set({ areaWidth })} />
