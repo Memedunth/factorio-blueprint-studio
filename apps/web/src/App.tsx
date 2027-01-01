@@ -815,7 +815,7 @@ export function App({ generator, checker = generator, analyzer, improver, store,
 
         <GameDataProvider value={resultContext}>
           <ResultPanel view={view} busy={running} notices={notices} link={link}
-            changed={changed} example={example} statusPlace={statusPlace} {...(goal && { goal })}
+            changed={changed} example={example} improved={Boolean(stored ?? improved)} statusPlace={statusPlace} {...(goal && { goal })}
             status={stored ? <StoredStatus id={stored.id} record={stored.record} />
               : <GenerationStatus state={state} elapsedMs={elapsedMs} onCancel={cancel} onModularBook={showWorkshops} rawTarget={rawNotes.length > 0} />}
             improvement={!stored && <ImprovementStatus state={improvement.state} onStop={improvement.stop} />}

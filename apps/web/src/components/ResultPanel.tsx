@@ -19,6 +19,7 @@ import type { SurfaceNote } from '../reports/surface';
 import type { MineOffer, SurfaceFix, SurfaceFixes } from '../reports/surfaceAdvice';
 import { issueLocation } from '../reports/issueLocation';
 import { issueText } from '../reports/issueText';
+import { BrokenBlueprint } from './BrokenBlueprint';
 import { useBlockName } from './useBlockName';
 import { ConstraintNotes } from './ConstraintNotes';
 import { GameIcon } from './GameIcon';
@@ -210,7 +211,7 @@ export interface LinkNotice {
 
 export function ResultPanel({
   view, busy, status, notices, link, canUseModularBook, onAssemble, onSelect, onModularBook, onShow, constraints = [], surface = [], surfaceFixes, checkedFixes, onSurfaceFix,
-  mines, onMine, postponed, freshness, quality, children, changed = false, goal, statusPlace = 'bar', improvement, improvementDetails, example = false
+  mines, onMine, postponed, freshness, quality, children, changed = false, goal, statusPlace = 'bar', improvement, improvementDetails, example = false, improved = false
 }: {
   view: ResultView;
   busy: boolean;
@@ -257,6 +258,8 @@ export function ResultPanel({
   improvementDetails?: ReactNode;
   /** First build without a link: the screen shows an example, not the player's request. */
   example?: boolean;
+  /** The improver made the blueprint: the link alone builds another one. */
+  improved?: boolean;
 }) {
   const { t, number } = useI18n();
   const blockName = useBlockName();
@@ -383,6 +386,7 @@ export function ResultPanel({
             {copyable && <>
               <PlaceOnMap pages={[copyable.active.spatial]} text={copyable.active.blueprintString} />
               <BlueprintString value={failedPiece === copyable.active.blueprintString ? failedPiece : copyable.text} open={stringOpen} onToggle={setStringOpen} field={stringField} />
+              {link && !busy && <BrokenBlueprint link={link} text={copyable.text} blueprints={artifact?.blocks.length ?? 1} improved={improved} />}
             </>}
           </Sheet>
         )}
