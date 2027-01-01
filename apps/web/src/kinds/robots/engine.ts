@@ -83,6 +83,11 @@ export function robotsIntent(request: RobotsRequest, catalog: IGameDataCatalog):
 
 const error = (code: string, message: string): ValidationIssue => ({ code, severity: 'error', message });
 const round = (value: number) => Number(value.toFixed(3));
+/** Three digits, never more than the value: the page promises that this rate works. */
+function roundDown(value: number): number {
+  const step = 10 ** (Math.floor(Math.log10(value)) - 2);
+  return Number((Math.floor(value / step) * step).toPrecision(3));
+}
 const errorsOf = (issues: readonly ValidationIssue[]) => issues.filter(({ severity }) => severity === 'error');
 const warningsOf = (issues: readonly ValidationIssue[]) => issues.filter(({ severity }) => severity !== 'error');
 
@@ -121,7 +126,7 @@ async function runWholeOrPart(request: RobotsRequest, catalog: IGameDataCatalog,
     if (result.kind === 'success') {
       const [{ itemId: item, ratePerSecond: each }] = targets as [RobotsTarget];
       if (count > MOST_COPIES) {
-        const rate = round(each * MOST_COPIES);
+        const rate = roundDown(each * MOST_COPIES);
         return { kind: 'failure', issues: [{ ...error(robotsKindIssueCodes.copies, `${MOST_COPIES} factories are not enough; they make ${rate} ${item}/s`), params: { count: MOST_COPIES, item, rate } }] };
       }
       return {
