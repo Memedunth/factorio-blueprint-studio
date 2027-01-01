@@ -1,9 +1,10 @@
 """Search for splitter graphs, in two ways.
 
-**Annealing** over the ways to join a fixed number of splitters, for small graphs. A state joins every belt start (an input, or an output side of a splitter) to one belt end (an output, or an input side of a
-splitter); a move swaps the ends of two belts. The energy is how far the shares are from equal, plus what the narrowest cuts of the
-graph lack, plus the flow above one belt where the inputs fit on the outputs. Many chains run side by side in numpy. Everything found is then checked by
-`splitter_graph.guarantees` over all sets of ports.
+**Annealing** over the ways to join a fixed number of splitters, for small graphs. A state joins every belt start (an input, or an
+output side of a splitter) to one belt end (an output, or an input side of a splitter); a move swaps the ends of two belts. The energy
+is how far the shares are from equal, plus what the narrowest cuts of the graph lack, plus the flow above one belt where the inputs
+fit on the outputs. Many chains run side by side in numpy. Everything found is then checked by `splitter_graph.guarantees` over all
+sets of ports.
 
 Cuts: split the splitters into a set X and the rest, with `p` inputs leading into X and `q` outputs leaving the rest. Any
 min(p, q) of these inputs and outputs need as many belts from X to the rest; if that holds for every X, the belts allow full flow
@@ -18,7 +19,7 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass, replace
-from itertools import combinations, product
+from itertools import combinations
 from typing import Callable, Iterator
 
 import numpy as np
@@ -336,7 +337,8 @@ def network_graphs(
                 continue
             for _ in range(per_output):
                 ends[next(line for line in places if ends[line] < 0)] = port
-        graph = joined(inputs, outputs, lines, stages, [int(line) for line in random.permutation(lines)], ends, bool(random.random() < 0.5))
+        order = [int(line) for line in random.permutation(lines)]
+        graph = joined(inputs, outputs, lines, stages, order, ends, bool(random.random() < 0.5))
         if graph is None or graph.splitters > smallest + 8 or graph.splitters > 24:
             continue
         if keeps(graph, any_throughput, 200) is None:

@@ -6,7 +6,8 @@ For every pair of sizes: graphs of splitters that divide equally (`splitter_sear
 - `plain`: equal outputs for every set of full inputs, and full flow with all inputs full and all outputs open;
 - `tu`: full flow for every set of full inputs and open outputs.
 
-The best layouts and the graphs stay in `.work/balancers.json`, so a run can go on where the last one ended. `--publish` checks every
+The best layouts and the graphs stay in `.work/balancers.json`, so a run can go on where the last one ended; without that file it
+starts from the published designs. `--publish` checks every
 design again from its tiles and writes `packages/data/src/generated/balancerDesigns.json` with the provenance of each.
 """
 
@@ -21,23 +22,25 @@ import argparse
 import json
 import sys
 import time
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from functools import lru_cache
 from multiprocessing import Pool
 from typing import Any
 
 from ortools import __version__ as ortools_version
 
-from .balancer_layout import Layout, drawing, graph_of, turned, with_first_sides
-from .balancer_search import Bound, Clock, first_layout, parts_cost, shrink, smallest_box, staged_layout, tidied
+from .balancer_layout import SPLITTER, Layout, drawing, graph_of, turned, with_first_sides
+from .balancer_search import Bound, Clock, first_layout, opened, parts_cost, shrink, smallest_box, start_layout, tidied
 from .oracle import FOUNDRY_DIR
 from .splitter_graph import SplitterGraph, guarantees
-from .splitter_search import FoundGraph, find_graphs, fingerprint, has_loop, keeps, network_graphs
+from .splitter_search import FoundGraph, find_graphs, fingerprint, keeps, network_graphs
 
 MODEL_VERSION = "balancers-1"
 LARGEST = 8
 # Splitters up to which every box is tried in order of area.
 EXACT_SPLITTERS = 7
+# What a task may still need after the end of a run: the last solver call, tidying and the full check of a graph.
+GRACE_SECONDS = 60
 STATE = FOUNDRY_DIR / ".work" / "balancers.json"
 ROOT = FOUNDRY_DIR.parent.parent
 CATALOG = ROOT / "packages" / "data" / "src" / "generated" / "vanilla-base.json"
@@ -69,8 +72,13 @@ class Task:
     seconds: float
     seed: int
     reach: int
+    # End of the whole run (`time.monotonic`): a task that starts late gets less time.
+    latest: float = float("inf")
     graphs: dict[str, list[SplitterGraph]] = field(default_factory=dict)
     designs: dict[str, Design] = field(default_factory=dict)
+
+    def clock(self, parts: int = 1) -> Clock:
+        return Clock(min(self.latest, time.monotonic() + self.seconds / parts))
 
     @property
     def name(self) -> str:
@@ -119,7 +127,9 @@ def better(new: Design | None, old: Design | None) -> bool:
 
 def work(task: Task) -> Task:
     """One budget of a task: graphs first if there are none, then layouts."""
-    clock = Clock(time.monotonic() + task.seconds)
+    clock = task.clock()
+    if clock.left() <= 0:
+        return task
     sizes = [(task.small, task.large)] + ([(task.large, task.small)] if task.small != task.large else [])
     log = lambda text: print(f"  [{task.name}] {text}", flush=True)
     for inputs, outputs in sizes:
@@ -138,13 +148,18 @@ def work(task: Task) -> Task:
         del own[8:]
         log(f"{inputs} → {outputs}: graphs of {[graph.splitters for graph in own]} splitters")
 
-    tries = [(key_of(*size, task.any_throughput), graph) for size in sizes for graph in task.graphs[key_of(*size, task.any_throughput)]]
-    # The smallest graphs of both directions first; a later round begins with others.
-    tries.sort(key=lambda item: item[1].splitters)
-    turn = task.seed % max(1, min(4, len(tries)))
-    tries = tries[turn:] + tries[:turn]
+    # Large designs that are known go on from where they are. Then the smallest graphs, both directions in turn, and a direction
+    # without a design before the other. A later round begins with other graphs.
+    tries: list[tuple[int, str, SplitterGraph]] = [
+        (-1, key, design.graph) for key, design in task.designs.items() if design.graph.splitters > EXACT_SPLITTERS
+    ]
+    for key in sorted(task.graphs, key=lambda key: key in task.designs):
+        own = sorted(task.graphs[key], key=lambda graph: (graph.splitters, opened(graph, 1).width + len(opened(graph, 1).returns)))
+        turn = task.seed % max(1, min(4, len(own)))
+        tries += [(rank, key, graph) for rank, graph in enumerate(own[turn:] + own[:turn])]
+    tries.sort(key=lambda item: (item[0], item[1] in task.designs))
     done: set[tuple] = set()
-    for index, (key, graph) in enumerate(tries):
+    for index, (_, key, graph) in enumerate(tries):
         if clock.left() <= 1:
             break
         if fingerprint(graph) in done:
@@ -161,12 +176,15 @@ def work(task: Task) -> Task:
         found = {key: design}
         back = turned(design.layout) if backwards and backwards != key else None
         if back:
-            found[backwards] = Design(graph.reversed(), back, design.bound)
+            # A closed output side is a rule only forwards, so the proof holds backwards too only if this graph has none.
+            is_whole = all(len(graph.out_of(s)) == 2 for s in range(graph.splitters))
+            found[backwards] = Design(graph.reversed(), back, design.bound if is_whole else Bound(2 * graph.splitters))
             done.add(fingerprint(graph.reversed()))
         for name, candidate in found.items():
             if better(candidate, task.designs.get(name)):
                 task.designs[name] = candidate
-                log(f"{name}: {candidate.layout.width}x{candidate.layout.height} = {candidate.layout.area} with {graph.splitters} splitters, nothing below {candidate.bound.area}")
+                layout = candidate.layout
+                log(f"{name}: {layout.width}x{layout.height} = {layout.area} with {graph.splitters} splitters, nothing below {candidate.bound.area}")
     return task
 
 
@@ -183,11 +201,8 @@ def lay_out(graph: SplitterGraph, task: Task, clock: Clock, known: Design | None
             return None
     layout = known.layout if same and known else None
     if not layout:
-        for together in () if has_loop(graph) else (3, 2, 1):
-            layout = staged_layout(graph, task.reach, Clock(min(clock.end, time.monotonic() + task.seconds / 4)), task.seed, together)
-            if layout:
-                break
-        layout = layout or first_layout(graph, task.reach, clock, 10.0, task.seed)
+        half = Clock(time.monotonic() + clock.left() / 2)
+        layout = start_layout(graph, task.reach, half, task.seed) or first_layout(graph, task.reach, clock, 10.0, task.seed)
     if not layout:
         return None
     clock.end -= 10
@@ -196,10 +211,23 @@ def lay_out(graph: SplitterGraph, task: Task, clock: Clock, known: Design | None
     return Design(graph, tidied(layout, graph, task.reach, clock, task.seed), Bound(2 * graph.splitters))
 
 
+def improve(task: Task) -> Task:
+    """More time for the windows of the large designs that are known, and nothing else."""
+    large = {key: design for key, design in task.designs.items() if design.graph.splitters > EXACT_SPLITTERS}
+    for key, design in large.items():
+        clock = task.clock(len(large))
+        layout = shrink(design.layout, design.graph, task.reach, clock, task.seed, lambda text: None, most=1)
+        layout = tidied(layout, design.graph, task.reach, Clock(time.monotonic() + 10), task.seed)
+        candidate = Design(design.graph, layout, design.bound)
+        if better(candidate, design):
+            task.designs[key] = candidate
+    return task
+
+
 def prove(task: Task) -> Task:
     """Raise the area bound of a finished design: boxes in order of area, each closed by an infeasible model."""
     for key, design in task.designs.items():
-        clock = Clock(time.monotonic() + task.seconds / len(task.designs))
+        clock = task.clock(len(task.designs))
         layout, bound = smallest_box(design.graph, task.reach, clock, task.seconds, design.layout.area, task.seed)
         if layout:
             task.designs[key] = Design(design.graph, tidied(layout, design.graph, task.reach, clock, task.seed), bound)
@@ -228,11 +256,33 @@ def graph_from(value: dict[str, Any]) -> SplitterGraph:
 
 def layout_from(value: dict[str, Any]) -> Layout:
     pairs = lambda items: tuple(tuple(item) for item in items)
-    return Layout(value["width"], value["height"], pairs(value["inputs"]), pairs(value["outputs"]), pairs(value["entities"]), tuple(value["names"]))
+    return Layout(
+        value["width"], value["height"], pairs(value["inputs"]), pairs(value["outputs"]), pairs(value["entities"]), tuple(value["names"]),
+    )
+
+
+def design_from(record: dict[str, Any]) -> Design:
+    """A published design as the search knows it: the graph is read from the tiles."""
+    names = iter(range(len(record["entities"])))
+    layout = Layout(
+        record["width"], record["height"], tuple((x, y) for x, y, _ in record["in"]), tuple((x, y) for x, y, _ in record["out"]),
+        tuple(tuple(entity) for entity in record["entities"]), tuple(next(names) if entity[0] == SPLITTER else None for entity in record["entities"]),
+    )
+    # The side that goes first belongs to the graph; `with_first_sides` puts it back.
+    plain = tuple(entity[:4] if entity[0] == SPLITTER else entity for entity in layout.entities)
+    return Design(graph_of(layout), replace(layout, entities=plain), Bound(record["found"]["areaBound"]))
 
 
 def load_state() -> dict[str, Any]:
-    return json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {"seconds": 0, "tasks": {}}
+    """The state of the last run; on a machine without one, the published designs."""
+    if STATE.exists():
+        return json.loads(STATE.read_text(encoding="utf-8"))
+    tasks: dict[str, Task] = {}
+    for record in json.loads(DESIGNS.read_text(encoding="utf-8")) if DESIGNS.exists() else []:
+        sizes = sorted((record["inputs"], record["outputs"]))
+        task = Task(*sizes, record["throughputUnlimited"], 0, 1, 0)
+        tasks.setdefault(task.name, task).designs[record["id"]] = design_from(record)
+    return {"seconds": 0, "tasks": {name: to_json(task) for name, task in tasks.items()}}
 
 
 def save_state(state: dict[str, Any]) -> None:
@@ -242,12 +292,15 @@ def save_state(state: dict[str, Any]) -> None:
     part.replace(STATE)
 
 
-def task_from(state: dict[str, Any], small: int, large: int, any_throughput: bool, seconds: float, seed: int, reach: int) -> Task:
-    task = Task(small, large, any_throughput, seconds, seed, reach)
+def task_from(
+    state: dict[str, Any], small: int, large: int, any_throughput: bool, seconds: float, seed: int, reach: int, latest: float = float("inf"),
+) -> Task:
+    task = Task(small, large, any_throughput, seconds, seed, reach, latest)
     known = state["tasks"].get(task.name, {"graphs": {}, "designs": {}})
     task.graphs = {key: [graph_from(graph) for graph in graphs] for key, graphs in known["graphs"].items()}
     task.designs = {
-        key: Design(graph_from(value["graph"]), layout_from(value["layout"]), Bound(**value["bound"])) for key, value in known["designs"].items()
+        key: Design(graph_from(value["graph"]), layout_from(value["layout"]), Bound(**value["bound"]))
+        for key, value in known["designs"].items()
     }
     return task
 
@@ -269,7 +322,8 @@ def published(task: Task, key: str, design: Design) -> dict[str, Any]:
     promise = guarantees(graph)
     assert fingerprint(graph) == fingerprint(design.graph), key
     assert promise.balanced and promise.full_throughput and (promise.any_throughput or not task.any_throughput), key
-    share = lambda value: 1 if value > 1 - 1e-6 else int(value * 1000) / 1000
+    # Rounded down to a tenth of a percent; the flows themselves are exact to about 1e-6.
+    share = lambda value: int((value + 1e-6) * 1000) / 1000
     return {
         "id": key, "inputs": graph.inputs, "outputs": graph.outputs, "throughputUnlimited": promise.any_throughput, "laneBalancer": False,
         "minTier": "yellow", "width": layout.width, "height": layout.height,
@@ -297,6 +351,12 @@ def publish(state: dict[str, Any], reach: int) -> list[dict[str, Any]]:
                 record = published(plain, key, simple)
                 records.append({**record, "id": f"{key}-tu"} if record["throughputUnlimited"] else record)
     records.sort(key=lambda record: (record["inputs"], record["outputs"], not record["throughputUnlimited"]))
+    # A design that did not change keeps the model and the solver that found it.
+    known = {record["id"]: record for record in json.loads(DESIGNS.read_text(encoding="utf-8"))} if DESIGNS.exists() else {}
+    for record in records:
+        old = known.get(record["id"])
+        if old and old["entities"] == record["entities"]:
+            record["found"] |= {"model": old["found"]["model"], "solver": old["found"]["solver"]}
     return records
 
 
@@ -305,8 +365,9 @@ def main() -> int:
     parser.add_argument("--size", action="append", help="a pair such as 4-8, both directions; all pairs by default")
     parser.add_argument("--kind", choices=("plain", "tu"), help="one kind of design; both by default")
     parser.add_argument("--minutes", type=float, default=0.0, help="wall time of the search")
-    parser.add_argument("--task-seconds", type=float, default=90.0, help="budget of a pair in the first round; it grows by half in every next one")
+    parser.add_argument("--task-seconds", type=float, default=90.0, help="budget of a pair in the first round; half more in every next one")
     parser.add_argument("--workers", type=int, default=2, help="processes, one solver thread each")
+    parser.add_argument("--improve", action="store_true", help="only shrink the large designs that are known")
     parser.add_argument("--prove", action="store_true", help="raise the area bounds of the known designs instead of searching")
     parser.add_argument("--publish", action="store_true", help="check every design from its tiles and write the data of the packages")
     parser.add_argument("--ascii", action="store_true", help="draw the known designs")
@@ -324,15 +385,16 @@ def main() -> int:
         seed = state.setdefault("rounds", 0) + 1
         state["rounds"] = seed
         tasks = [
-            task_from(state, *pair, kind, budget * (1 if pair[1] <= 4 else 2 if pair[1] < 8 else 3), seed, reach)
+            task_from(state, *pair, kind, budget * (1 if pair[1] <= 4 else 2 if pair[1] < 8 else 3), seed, reach, end)
             for pair in pairs for kind in kinds
         ]
-        if options.prove:
+        if options.prove or options.improve:
             tasks = [task for task in tasks if any(design.bound.area < design.layout.area for design in task.designs.values())]
         if not tasks:
             break
         with Pool(options.workers, maxtasksperchild=4) as pool:
-            waiting = [(task, pool.apply_async(prove if options.prove else work, (task,))) for task in tasks]
+            job = prove if options.prove else improve if options.improve else work
+            waiting = [(task, pool.apply_async(job, (task,))) for task in tasks]
             while waiting:
                 for item in [item for item in waiting if item[1].ready()]:
                     waiting.remove(item)
@@ -341,7 +403,7 @@ def main() -> int:
                     save_state(state)
                     best = ", ".join(f"{key} {d.layout.width}x{d.layout.height}" for key, d in done.designs.items())
                     print(f"{(time.monotonic() - start) / 60:6.1f} min  {done.name}: {best or 'nothing'}", flush=True)
-                if time.monotonic() > end:
+                if time.monotonic() > end + GRACE_SECONDS:
                     pool.terminate()
                     break
                 time.sleep(0.2)

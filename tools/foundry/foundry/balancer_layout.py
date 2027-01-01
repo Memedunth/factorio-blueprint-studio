@@ -48,6 +48,8 @@ class Layout:
     outputs: tuple[Tile, ...]
     entities: tuple[Entity, ...]
     names: tuple[int | None, ...]
+    # Where the belts of the player go: north, or west in a transposed layout (`transposed`).
+    heading: int = NORTH
 
     @property
     def area(self) -> int:
@@ -83,7 +85,7 @@ class Trace:
         d = entity[3]
         to = step(tile, d)
         if to not in self.at:
-            return d == NORTH and tile in self.layout.outputs
+            return d == self.layout.heading and tile in self.layout.outputs
         kind, _, _, side, *rest = self.at[to][0]
         return side != (d + 2) % 4 if kind == BELT else side == d and (kind == SPLITTER or rest[0] == 0)
 
@@ -97,6 +99,11 @@ class Trace:
             if entity[0] == SPLITTER:
                 assert name is not None
                 return name
+
+    def label(self, tile: Tile) -> int:
+        """The splitter that the flow coming into this tile goes to, or `EXIT`."""
+        name = self.at[tile][1]
+        return self.target(tile) if name is None else name
 
     def reached(self) -> dict[Tile, int]:
         """Tiles that the inputs feed, each with the splitter its flow comes from (-1 for an input)."""
@@ -119,12 +126,41 @@ class Trace:
 
 @dataclass(frozen=True)
 class Found:
-    """A solution: entities with their splitters, the columns of the inputs and the outputs, and what goes on over an open top edge."""
+    """A solution: entities with their splitters, the tiles of the inputs and the outputs, and what goes on over an open top edge."""
 
     entities: list[tuple[Entity, int | None]]
-    inputs: list[int]
-    outputs: list[int]
+    inputs: list[Tile]
+    outputs: list[Tile]
     onward: dict[int, int]
+
+
+@dataclass(frozen=True)
+class Ports:
+    """Belts of the player at one edge: their labels, and the sets of tiles that they may take, one set of them."""
+
+    direction: int
+    labels: tuple[int, ...]
+    choices: tuple[tuple[Tile, ...], ...]
+
+
+def neighbours(line: list[Tile], count: int) -> tuple[tuple[Tile, ...], ...]:
+    return tuple(tuple(line[start : start + count]) for start in range(len(line) - count + 1))
+
+
+def input_labels(graph: SplitterGraph) -> tuple[int, ...]:
+    return tuple(max(target, EXIT) for source, target in graph.edges if source < 0)
+
+
+def row_of(width: int, y: int) -> list[Tile]:
+    return [(x, y) for x in range(width)]
+
+
+def bottom_ports(graph: SplitterGraph, width: int, height: int) -> Ports:
+    return Ports(NORTH, input_labels(graph), neighbours(row_of(width, height - 1), graph.inputs))
+
+
+def top_ports(graph: SplitterGraph, width: int) -> Ports:
+    return Ports(NORTH, (EXIT,) * graph.outputs, neighbours(row_of(width, 0), graph.outputs))
 
 
 @dataclass(frozen=True)
@@ -136,8 +172,8 @@ class Window:
     """
 
     splitters: tuple[int, ...]
-    is_bottom: bool
-    is_top: bool
+    entries: Ports | None = None
+    exits: Ports | None = None
     arrivals: dict[tuple[Tile, int], int] = field(default_factory=dict)
     departures: dict[tuple[Tile, int], int] = field(default_factory=dict)
     tunnels_in: tuple[tuple[int, int, int, int], ...] = ()
@@ -189,9 +225,24 @@ def window_of(layout: Layout, top: int, rows: int, new_rows: int) -> Window | No
             elif within(to):
                 arrivals[at_edge(to, "bottom" if d == NORTH else "top"), d] = trace.target(tile)
     assert all(name is not None for name in splitters)
+    ports = []
+    for tiles, along_edge in ((layout.inputs, layout.height - 1), (layout.outputs, 0)):
+        inner = sorted(tile for tile in tiles if within(tile))
+        labels = tuple(trace.label(tile) for tile in inner) if tiles is layout.inputs else (EXIT,) * len(inner)
+        if not inner:
+            ports.append(None)
+        elif layout.heading == NORTH:
+            ports.append(Ports(NORTH, labels, neighbours(row_of(layout.width, new_rows - 1 if along_edge else 0), len(inner))))
+        else:
+            # The player's belts stand at the side; they have to stay neighbours of those outside the window.
+            line = [(inner[0][0], y) for y in range(new_rows)]
+            before, after = (any(tile[1] == y for tile in tiles) for y in (top - 1, top + rows))
+            if len(inner) > new_rows or before and after:
+                return None
+            sets = neighbours(line, len(inner))
+            ports.append(Ports(layout.heading, labels, sets[:1] if before else sets[-1:] if after else sets))
     return Window(
-        tuple(splitters), top + rows == layout.height, top == 0, arrivals, departures, tuple(tunnels_in), tuple(tunnels_out),
-        frozenset(passed), tuple(closed),
+        tuple(splitters), ports[0], ports[1], arrivals, departures, tuple(tunnels_in), tuple(tunnels_out), frozenset(passed), tuple(closed),
     )
 
 
@@ -203,14 +254,15 @@ class LayoutModel:
     ) -> None:
         """`onward` leaves the top edge open: so many flows of each label go north from any columns."""
         self.graph, self.width, self.height, self.reach = graph, width, height, reach
-        self.window = window or Window(tuple(range(graph.splitters)), True, True)
+        self.window = window or Window(tuple(range(graph.splitters)), bottom_ports(graph, width, height), top_ports(graph, width))
         self.sends = {s: [max(graph.edges[edge][1], EXIT) for edge in graph.out_of(s)] for s in self.window.splitters}
         self.degree_in = {s: len(graph.into(s)) for s in self.window.splitters}
-        self.entry_labels = [max(target, EXIT) for source, target in graph.edges if source < 0] if self.window.is_bottom else []
+        self.entry_labels = self.window.entries.labels if self.window.entries else ()
         crossing = [*self.window.arrivals.values(), *self.window.departures.values()]
         crossing += [tunnel[3] for tunnel in self.window.tunnels_in + self.window.tunnels_out]
         self.onward = onward or {}
-        self.labels = sorted({*self.onward, *crossing, *self.entry_labels, *self.window.splitters, *(e for sends in self.sends.values() for e in sends)})
+        sent = [label for sends in self.sends.values() for label in sends]
+        self.labels = sorted({*self.onward, *crossing, *self.entry_labels, *self.window.splitters, *sent})
         self.model = model = cp_model.CpModel()
         boolean = model.new_bool_var
         self.tiles = tiles = [(x, y) for y in range(height) for x in range(width)]
@@ -225,11 +277,12 @@ class LayoutModel:
             (s, t, d): boolean("")
             for s in self.window.splitters for t in tiles for d in range(4) if all(self.inside(half) for half in halves(t, d))
         }
-        # The belts of the player below the bottom row and above the top row.
-        self.entry = {x: boolean("") for x in range(width)} if self.window.is_bottom else {}
-        self.exit = {x: boolean("") for x in range(width)} if self.window.is_top else {}
+        # Tiles where a belt of the player comes in or leaves.
+        self.entry, self.exit = (
+            {tile: boolean("") for choice in ports.choices for tile in choice} if ports else {} for ports in (self.window.entries, self.window.exits)
+        )
         self.going = {(x, e): boolean("") for x in range(width) for e in self.onward}
-        self.entry_label = {(x, e): boolean("") for x in self.entry for e in sorted(set(self.entry_labels))}
+        self.entry_label = {(t, e): boolean("") for t in self.entry for e in sorted(set(self.entry_labels))}
         # The inner end of an underground belt that comes from outside or goes there, by row.
         self.inner: list[tuple[tuple[int, int, int, int], bool, dict[int, cp_model.IntVar]]] = []
         for tunnels, comes in ((self.window.tunnels_in, True), (self.window.tunnels_out, False)):
@@ -262,14 +315,18 @@ class LayoutModel:
         for s in window.splitters:
             model.add_exactly_one(v for (splitter, _, _), v in self.place.items() if splitter == s)
 
-        if self.entry:
-            for x in self.entry:
-                model.add(sum(self.entry_label[x, e] for e in set(self.entry_labels)) == self.entry[x])
-            for e in set(self.entry_labels):
-                model.add(sum(self.entry_label[x, e] for x in self.entry) == self.entry_labels.count(e))
-            self._neighbours(self.entry, self.graph.inputs)
-        if self.exit:
-            self._neighbours(self.exit, self.graph.outputs)
+        for t in self.entry:
+            model.add(sum(self.entry_label[t, e] for e in set(self.entry_labels)) == self.entry[t])
+        for e in set(self.entry_labels):
+            model.add(sum(self.entry_label[t, e] for t in self.entry) == self.entry_labels.count(e))
+        for variables, ports in ((self.entry, window.entries), (self.exit, window.exits)):
+            if ports:
+                chosen = [model.new_bool_var("") for _ in ports.choices]
+                model.add_exactly_one(chosen)
+                for t, variable in variables.items():
+                    model.add(variable == sum(v for v, tiles in zip(chosen, ports.choices) if t in tiles))
+        entry_side = window.entries.direction if window.entries else None
+        exit_side = window.exits.direction if window.exits else None
         for e, count in self.onward.items():
             model.add(sum(self.going[x, e] for x in range(self.width)) == count)
 
@@ -297,8 +354,8 @@ class LayoutModel:
                 elif (t, d) in window.departures:
                     model.add(leaves == 1)
                     model.add(self.label[t, window.departures[t, d]] == 1)
-                elif d == NORTH and self.exit:
-                    model.add(leaves == self.exit[t[0]])
+                elif d == exit_side and t in self.exit:
+                    model.add(leaves == self.exit[t])
                     model.add_implication(leaves, self.label[t, EXIT])
                 elif d == NORTH and self.onward:
                     model.add(leaves == sum(self.going[t[0], e] for e in self.onward))
@@ -311,8 +368,8 @@ class LayoutModel:
                     coming[d] = self.leaves[feeder, d], {e: self.label[feeder, e] for e in self.labels}
                 elif (t, d) in window.arrivals:
                     coming[d] = model.new_constant(1), {window.arrivals[t, d]: model.new_constant(1)}
-                elif d == NORTH and self.entry:
-                    coming[d] = self.entry[t[0]], {e: self.entry_label[t[0], e] for e in set(self.entry_labels)}
+                elif d == entry_side and t in self.entry:
+                    coming[d] = self.entry[t], {e: self.entry_label[t, e] for e in set(self.entry_labels)}
                 if d in coming and not self.inside(feeder):
                     accepts = [self.belt[t, side] for side in range(4) if side != (d + 2) % 4]
                     model.add_bool_or([coming[d][0].negated(), *accepts, *enters[t, d], *(v for _, v in parts[t, d])])
@@ -389,8 +446,8 @@ class LayoutModel:
                         arrivals.append(self.leaves[feeder, d])
                     elif (half, d) in window.arrivals:
                         arrivals.append(1)
-                    elif d == NORTH and self.entry:
-                        arrivals.append(self.entry[half[0]])
+                    elif d == entry_side and half in self.entry:
+                        arrivals.append(self.entry[half])
                 model.add(sum(arrivals) == 1).only_enforce_if(variable)
 
     def _takers(self, tile: Tile, direction: int, enters, exits, parts) -> list:
@@ -404,12 +461,6 @@ class LayoutModel:
             for side in (direction, (direction + 2) % 4):
                 for other in enters[tile, side] + exits[tile, side]:
                     self.model.add_implication(variable, other.negated())
-
-    def _neighbours(self, columns: dict[int, cp_model.IntVar], count: int) -> None:
-        starts = [self.model.new_bool_var("") for _ in range(self.width - count + 1)]
-        self.model.add_exactly_one(starts)
-        for x, column in columns.items():
-            self.model.add(column == sum(v for start, v in enumerate(starts) if start <= x < start + count))
 
     def anchor(self) -> None:
         """A start for large graphs: splitters that only take what comes from below stand in the bottom row, and those that only send
@@ -441,7 +492,7 @@ class LayoutModel:
             if value(variable):
                 found.append(((SPLITTER, *t, d), s))
         return Found(
-            found, [x for x, v in self.entry.items() if value(v)], [x for x, v in self.exit.items() if value(v)],
+            found, [t for t, v in self.entry.items() if value(v)], [t for t, v in self.exit.items() if value(v)],
             {x: e for (x, e), v in self.going.items() if value(v)},
         )
 
@@ -465,7 +516,7 @@ def solve(model: LayoutModel, *, seconds: float, seed: int = 1) -> tuple[str, Fo
 def whole(found: Found, width: int, height: int) -> Layout:
     """The layout of a whole box; rings of belts that nothing feeds are left out."""
     return cleaned(Layout(
-        width, height, tuple((x, height - 1) for x in found.inputs), tuple((x, 0) for x in found.outputs),
+        width, height, tuple(sorted(found.inputs)), tuple(sorted(found.outputs)),
         tuple(entity for entity, _ in found.entities), tuple(name for _, name in found.entities),
     ))
 
@@ -480,17 +531,26 @@ def cleaned(layout: Layout) -> Layout:
 def with_window(layout: Layout, top: int, rows: int, found: Found, new_rows: int) -> Layout:
     """The layout with the rows of a window replaced by `new_rows` rows."""
     shift = new_rows - rows
+    within = lambda y: top <= y < top + rows
     moved = lambda y: y + shift if y >= top + rows else y
-    entities = [
-        ((kind, x, moved(y), *rest), name) for (kind, x, y, *rest), name in zip(layout.entities, layout.names) if not top <= y < top + rows
-    ]
+    entities = [((kind, x, moved(y), *rest), name) for (kind, x, y, *rest), name in zip(layout.entities, layout.names) if not within(y)]
     entities += [((kind, x, y + top, *rest), name) for (kind, x, y, *rest), name in found.entities]
-    height = layout.height + shift
-    return cleaned(Layout(
-        layout.width, height, tuple((x, height - 1) for x in found.inputs or [x for x, _ in layout.inputs]),
-        tuple((x, 0) for x in found.outputs or [x for x, _ in layout.outputs]),
-        tuple(entity for entity, _ in entities), tuple(name for _, name in entities),
+    ports = lambda outside, inside: tuple(sorted([(x, moved(y)) for x, y in outside if not within(y)] + [(x, y + top) for x, y in inside]))
+    return cleaned(replace(
+        layout, height=layout.height + shift, inputs=ports(layout.inputs, found.inputs), outputs=ports(layout.outputs, found.outputs),
+        entities=tuple(entity for entity, _ in entities), names=tuple(name for _, name in entities),
     ))
+
+
+def transposed(layout: Layout) -> Layout:
+    """Rows and columns swapped, so what works on rows can work on columns; twice gives the layout back."""
+    swap = lambda tile: (tile[1], tile[0])
+    entities = [((kind, y, x, 3 - d, *rest), name) for (kind, x, y, d, *rest), name in zip(layout.entities, layout.names)]
+    entities.sort(key=lambda item: (item[0][2], item[0][1]))
+    return Layout(
+        layout.height, layout.width, tuple(sorted(map(swap, layout.inputs))), tuple(sorted(map(swap, layout.outputs))),
+        tuple(entity for entity, _ in entities), tuple(name for _, name in entities), 3 - layout.heading,
+    )
 
 
 def with_first_sides(layout: Layout, graph: SplitterGraph) -> Layout:
@@ -502,7 +562,8 @@ def with_first_sides(layout: Layout, graph: SplitterGraph) -> Layout:
         if name in first:
             _, x, y, d, *_ = entity
             smaller, larger = (origin[half] for half in halves((x, y), d))
-            assert smaller != larger and first[name] in (smaller, larger)
+            # Two belts from one splitter, or two inputs, are alike: either may be the one that goes first.
+            assert first[name] in (smaller, larger)
             # Left is the smaller coordinate for north and east, the larger one for south and west.
             entity = (SPLITTER, x, y, d, 1 if (first[name] == smaller) == (d in (NORTH, EAST)) else 2)
         entities.append(entity)
@@ -602,7 +663,8 @@ def graph_of(layout: Layout) -> SplitterGraph:
             smaller = (side == 1) == (d in (NORTH, EAST))
             first.append((name, sides[halves((x, y), d)[0 if smaller else 1]]))
     assert origin
-    return SplitterGraph(len(layout.inputs), len(layout.outputs), sum(name is not None for name in layout.names), tuple(edges), tuple(first))
+    splitters = sum(name is not None for name in layout.names)
+    return SplitterGraph(len(layout.inputs), len(layout.outputs), splitters, tuple(edges), tuple(first))
 
 
 def drawing(layout: Layout) -> str:

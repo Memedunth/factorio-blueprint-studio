@@ -3,9 +3,11 @@ import json
 import numpy as np
 import pytest
 
-from foundry.balancer_layout import Layout, LayoutModel, closed_sides_hold, graph_of, solve, turned, whole, window_of, with_first_sides, with_window
-from foundry.balancer_search import Clock, smallest_box
-from foundry.balancers import DESIGNS, slowest_reach
+from foundry.balancer_layout import (
+    WEST, LayoutModel, closed_sides_hold, graph_of, solve, transposed, turned, whole, window_of, with_first_sides, with_window,
+)
+from foundry.balancer_search import Clock, opened, shrink, smallest_box, staged_layout, tidied
+from foundry.balancers import DESIGNS, design_from, slowest_reach
 from foundry.splitter_graph import SplitterGraph, guarantees, shares
 from foundry.splitter_search import find_graphs, fingerprint, has_wide_cuts, joined, keeps, without
 
@@ -63,22 +65,32 @@ def test_a_layout_runs_backwards_and_in_windows():
         assert fingerprint(graph_of(with_window(layout, 2, 5, inner, 5))) == fingerprint(FOUR_ANY)
 
 
-def layout_of(record) -> Layout:
-    entities = tuple(tuple(entity) for entity in record["entities"])
-    splitters = iter(range(len(entities)))
-    return Layout(
-        record["width"], record["height"], tuple((x, y) for x, y, _ in record["in"]), tuple((x, y) for x, y, _ in record["out"]), entities,
-        tuple(next(splitters) if entity[0] == 2 else None for entity in entities),
-    )
+def test_a_graph_with_loops_is_laid_in_stages_and_shrinks():
+    graph = joined(3, 3, 4, [1, 2], [0, 1, 2, 3], [0, 1, 2, -1], False)
+    way = opened(graph, 1)
+    assert len(way.returns) == 1 and way.graph.inputs == 4
+    layout = staged_layout(graph, REACH, Clock(float("inf")), 1)
+    assert fingerprint(graph_of(layout)) == fingerprint(graph)
+    side = transposed(layout)
+    assert side.heading == WEST and transposed(side) == layout
+    smaller = shrink(layout, graph, REACH, Clock(float("inf")), 1, lambda text: None, least=2)
+    assert smaller.area < layout.area
+    smaller = tidied(smaller, graph, REACH, Clock(float("inf")), 1)
+    assert fingerprint(graph_of(smaller)) == fingerprint(graph)
+    back = turned(smaller)
+    assert back is None or fingerprint(graph_of(back)) == fingerprint(graph.reversed())
 
 
 def test_published_designs_keep_their_promises():
     """A sample of the port sets of every design; `tests/invariants/balancer-proofs.test.ts` goes through all of them."""
     for record in json.loads(DESIGNS.read_text(encoding="utf-8")):
-        graph = graph_of(layout_of(record))
-        promise = guarantees(graph, 256)
+        design = design_from(record)
+        promise = guarantees(design.graph, 256)
         assert promise.balanced and promise.full_throughput, record["id"]
         assert not record["throughputUnlimited"] or promise.any_throughput, record["id"]
         assert not record["evenInputs"] or promise.even_draw, record["id"]
-        assert graph.splitters == record["found"]["splitters"]
-        assert record["found"]["areaBound"] <= record["width"] * record["height"]
+        assert design.graph.splitters == record["found"]["splitters"]
+        assert design.bound.area <= design.layout.area
+        # Another run can go on from the published file alone.
+        entities = [list(entity) for entity in with_first_sides(design.layout, design.graph).entities]
+        assert entities == record["entities"], record["id"]
