@@ -1,6 +1,5 @@
 import type { SuperblockPortIndex } from './laneAllocation.js';
-import { epsilon } from './types.js';
-import { mergeSlotX } from './types.js';
+import { epsilon, mergeSlots, mergeSlotX, tapOrder } from './types.js';
 import type { BoundaryRates, BusBand, BusEvent, BusLane, ConsumerPortRef, MergeUnit } from './types.js';
 
 /** Default west/east separation of two lanes sharing one bus track (tiles). */
@@ -8,8 +7,7 @@ export const defaultTrackGap = 16;
 
 /**
  * Creates the ordered `feed` and `tap` events of every bus lane (west -> east along each lane). The inputs of a
- * corridor merger take its columns `mergeX ..` with every lane that ends there (`isLast`) first and the (at most one)
- * shared donor lane in the last slot, the lowest-priority input of the staircase.
+ * corridor merger take its columns `mergeX ..` in the order of `mergeSlots`.
  */
 export function createBusEvents(busLanes: readonly BusLane[], mergeUnitByConsumer: ReadonlyMap<ConsumerPortRef, MergeUnit>): BusEvent[] {
   const busEvents: BusEvent[] = [];
@@ -45,7 +43,7 @@ export function createBusEvents(busLanes: readonly BusLane[], mergeUnitByConsume
         deps: []
       });
     }
-    lane.taps.sort((a, b) => a.consumer.worldPortX - b.consumer.worldPortX || a.consumer.port.id.localeCompare(b.consumer.port.id));
+    lane.taps.sort((a, b) => tapOrder(a.consumer, b.consumer));
     const hasExternalTail = lane.finalOutRate + lane.surplusOutRate > epsilon;
     for (let i = 0; i < lane.taps.length; i++) {
       const tap = lane.taps[i]!;
@@ -71,11 +69,7 @@ export function createBusEvents(busLanes: readonly BusLane[], mergeUnitByConsume
   }
   for (const [consumer, events] of mergeTaps) {
     const unit = mergeUnitByConsumer.get(consumer)!;
-    const drainedEvents = events.filter((event) => event.isLast);
-    const orderedDrained = drainedEvents.length >= 3 && (unit.entry === 'wide-straight' || unit.entry === 'balancer')
-      ? [...drainedEvents].sort((a, b) => b.rate - a.rate)
-      : drainedEvents;
-    const slots = [...orderedDrained, ...events.filter((event) => !event.isLast)];
+    const { slots } = mergeSlots(events, consumer, unit.entry);
     for (const [slot, event] of slots.entries()) event.midX = event.idealX = mergeSlotX(unit, slot);
   }
   return busEvents;

@@ -1,7 +1,7 @@
 import loadHighs, { type InitOptions } from 'highs';
 import type { IGameDataCatalog, IProductionSolver, ProductionGraphIR, ProductionIntent } from '@fbs/ir';
 import {
-  buildProductionModel, flowTolerance, getEntityFootprint, modulePresetRequirements, productionGraphFromRates,
+  buildProductionModel, flowTolerance, getEntityFootprint, modulePresetRequirements, planWithOutlets, productionGraphFromRates,
   solveWithSpoilableFuel, spoilageMachineId, surfaceCatalogFor, type ProductionModel
 } from '@fbs/engine';
 
@@ -39,6 +39,11 @@ export interface HighsProductionSolverOptions {
    * underestimates the gain from fewer machines and picks sparser beacons.
    */
   machineOverhead?: number;
+  /**
+   * Plan a way out for a solid that is used in the factory and made together with a fluid the product needs
+   * (`lockedCoproducts` of the engine). On by default. The robot factory turns it off: it takes no item out that its machines use.
+   */
+  outlets?: boolean;
   /** WASM loader parameters (for example `locateFile` in the browser). */
   loader?: InitOptions;
   /**
@@ -87,6 +92,10 @@ interface Stage {
  * than `maxBalancedMachineRatio` times the machines, the surplus stays, but solid: the model turns an excess fluid into
  * an item that the player can take away or throw out (into lava, off a platform).
  *
+ * A plan may use up a solid that comes together with a fluid the product needs (stone and molten iron). In the game the two never
+ * match exactly, and the factory stops for good on the one that is full. Such a plan is solved once more with a little more of the
+ * solid and with the surplus of the metal: both then have a way out (`planWithOutlets`).
+ *
  * The lexicography is exact, with no tolerance on the objective value: after each objective, columns with a positive
  * reduced cost are fixed at zero. By complementary slackness, the remaining feasible points are exactly the optimal
  * face of that objective.
@@ -128,6 +137,12 @@ export class HighsProductionSolver implements IProductionSolver {
     const highs = await runtime(this.options.loader);
     const model = buildProductionModel(intent, catalog, { loadoutVariants: this.options.selectLoadouts ?? false });
     if (!model) return { nodes: [], edges: [], rawInputs: [] };
+    const graphOf = (own: ProductionModel, keepsSurplus: boolean) => this.graphOf(highs, own, catalog, keepsSurplus);
+    return this.options.outlets === false ? graphOf(model, false) : planWithOutlets(model, graphOf);
+  }
+
+  /** `keepsSurplus` takes the plan with a solid surplus even where a plan without any is cheap. */
+  private graphOf(highs: Highs, model: ProductionModel, catalog: IGameDataCatalog, keepsSurplus: boolean): ProductionGraphIR {
     const width = model.matrix[0]!.length;
     const { result, extraByColumn } = solveWithSpoilableFuel(model, catalog, (current) => {
       let currentResult = this.plan(highs, current, catalog);
@@ -137,7 +152,7 @@ export class HighsProductionSolver implements IProductionSolver {
         // Otherwise the economic optimum with a surplus stays.
         const balanced = this.plan(highs, current, catalog, 'all');
         if (!hasSurplus(balanced.rates)) {
-          currentResult = machineCount(current, balanced.rates) <= maxBalancedMachineRatio * machineCount(current, currentResult.rates)
+          currentResult = !keepsSurplus && machineCount(current, balanced.rates) <= maxBalancedMachineRatio * machineCount(current, currentResult.rates)
             ? balanced : this.plan(highs, current, catalog, 'fluid');
         }
       }

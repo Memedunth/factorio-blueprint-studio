@@ -5,7 +5,7 @@ import { portNearLane } from '../../grid/portLanes.js';
 import { CompactRoutingError } from '../compactSearch.js';
 import type { PlacedSuperblock } from '../superblocks.js';
 import type { SuperblockPortIndex } from './laneAllocation.js';
-import { mergeSpan } from './types.js';
+import { mergeSlots, mergeSpan } from './types.js';
 import type { BusLane, BusSide, ConsumerPortRef, MergeUnit } from './types.js';
 
 export interface MergeUnitPlan {
@@ -94,28 +94,19 @@ export function allocateMergeUnits(
   for (const [cons, inputs] of allMergedConsumers) {
     const k = inputs.length;
     const side = cons.side;
-    // Slots as in `createBusEvents`: the lanes that end at this consumer first, the lane that runs on last.
-    const ends = ({ lane }: { lane: BusLane }) => lane.finalOutRate + lane.surplusOutRate <= 1e-9
-      && [...lane.taps].sort((a, b) => a.consumer.worldPortX - b.consumer.worldPortX || a.consumer.port.id.localeCompare(b.consumer.port.id))
-        .at(-1)?.consumer === cons;
-    const drainedInputs = inputs.filter(ends);
-    const donorInputs = inputs.filter((input) => !ends(input));
+    // Slots as in `createBusEvents`.
+    const planned = mergeSlots(inputs, cons, undefined);
     const entry = mergeEntry(
-      [...drainedInputs, ...donorInputs].map(({ rate }) => rate),
-      donorInputs.length,
+      planned.slots.map(({ rate }) => rate),
+      planned.donors,
       cons.port.ratePerSecond,
       beltCap,
       levelOf(cons, level, only),
       nearOf(cons)
     );
-    // For >=3 drained lanes feeding a balanced entry, put the heaviest drained lane in slot 0 (straight into the final
-    // 2-output balancer splitter) so intermediate 1-output staircase splitters never exceed single-lane capacity.
-    const orderedDrained = drainedInputs.length >= 3 && (entry === 'wide-straight' || entry === 'balancer')
-      ? [...drainedInputs].sort((a, b) => b.rate - a.rate)
-      : drainedInputs;
-    const slots = [...orderedDrained, ...donorInputs];
+    const { slots, donors } = mergeSlots(inputs, cons, entry);
     slotRates.set(cons, slots.map(({ rate }) => rate));
-    slotDonors.set(cons, donorInputs.length);
+    slotDonors.set(cons, donors);
     // The donor side-loads onto the lane that the consumer's arms empty last: from the west when that is the lane a
     // belt arriving from the west lands on.
     const near = entry === 'straight' || entry === 'wide-straight' ? nearOf(cons)() : undefined;

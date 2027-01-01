@@ -19,6 +19,7 @@ import { collectBoundaryRates } from './mainBus/laneAllocation.js';
 import { PowerStitchMemo } from './mainBus/powerStitching.js';
 import { maxMegabaseBlocks, maxMegabaseMachineTiles } from './mainBus/types.js';
 import type { ProgressSpan } from '../orchestrator/progress.js';
+import { reserveSharedFluid } from './sharedFluidReserve.js';
 import { applySnapToGrid } from './snapToGrid.js';
 import { heatComposedBlueprint, withHeatingFuelLinks } from './aquiloHeating.js';
 import { surfaceScopeOf } from '../surfaces/surfaceCatalog.js';
@@ -146,13 +147,23 @@ export class MainBusComposer implements IInterBlockAssembler {
   ): ExportArtifact {
     const { spatial: rawSpatial, issues } = this.compose(built, plan, ctx, mode);
     if (issues.some(({ severity }) => severity === 'error')) throw new MainBusValidationError(rawSpatial, issues);
-    const spatial = applySnapToGrid(rawSpatial, ctx.intent.options.snapToGrid);
+    const spatial = applySnapToGrid(this.withReserves(rawSpatial, ctx), ctx.intent.options.snapToGrid);
     const blueprintString = this.codec.encode(spatial, ctx.catalog);
     return {
       mode,
       blueprintString,
       blocks: [{ blockId: spatial.id, label: spatial.label, spatial, blueprintString }]
     };
+  }
+
+  /**
+   * A *Space Age* factory that keeps light oil for the rocket fuel (`reserveSharedFluid`), if it still passes every rule. The buses of
+   * the base game were measured without it and stay as they are; on Aquilo `rocket-fuel` 0.1/s and 0.3/s stood still for good in the
+   * simulation as soon as less of it was taken than planned.
+   */
+  private withReserves(spatial: CompactBlueprint, { intent, catalog }: BuildContext): CompactBlueprint {
+    const held = intent.options.gameVersion === 'vanilla-2.0' ? undefined : reserveSharedFluid(spatial, catalog);
+    return held && !this.validation.run(held, catalog).some(({ severity }) => severity === 'error') ? held : spatial;
   }
 
   compose(

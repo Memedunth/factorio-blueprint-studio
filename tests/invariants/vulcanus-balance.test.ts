@@ -28,7 +28,13 @@ describe('a plan without surplus must not cost many times more machines', () => 
     });
 
   it('keeps the plan without surplus where it is cheap', async () => {
-    expect(surplus(await plan('vulcanus', 'production-science-pack', 1))).toEqual([]);
     expect(surplus(await plan('nauvis', 'plastic-bar', 1))).toEqual([]);
+  });
+
+  // Without surplus this plan used up the stone that comes with the molten iron it needs, and the factory stopped for good (`coproduct-outlet.test.ts`).
+  it('leaves a little stone and the spare copper of production science, and no fluid', async () => {
+    const left = surplus(await plan('vulcanus', 'production-science-pack', 1));
+    expect([...new Set(left.map(({ itemId }) => itemId))].sort()).toEqual(['copper-plate', 'stone']);
+    expect(left.filter(({ itemId }) => itemId === 'stone').reduce((sum, { ratePerSec }) => sum + ratePerSec, 0)).toBeLessThan(0.25);
   });
 });

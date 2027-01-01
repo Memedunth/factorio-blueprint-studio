@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Fold } from '../components/Fold';
 import type { MessageKey } from '../i18n/messages';
@@ -51,10 +51,13 @@ export function MapSettingsForm({ settings, info, onApply }: { settings: MapSett
   const { t } = useI18n();
   const [draft, setDraft] = useState(settings);
   const [seed, setSeed] = useState(String(settings.seed));
-  useEffect(() => {
+  const [shown, setShown] = useState(settings);
+  // Not in an effect: one also runs after the first picture, and would take back what was typed before it.
+  if (shown !== settings) {
+    setShown(settings);
     setDraft(settings);
     setSeed(String(settings.seed));
-  }, [settings]);
+  }
   const parsed = parseSeed(seed);
   const submit = (event: FormEvent) => {
     event.preventDefault();

@@ -426,6 +426,23 @@ describe('map page', () => {
     expect(copied.entities.map(({ position }) => [mod(position.x + x), mod(position.y + y)])).toEqual([[31, mod(-19)], [31, mod(-17)], [31, mod(-15)]]);
   });
 
+  it('keeps a seed typed the moment the form appears', { timeout: 20_000 }, async () => {
+    const appeared = new Promise<HTMLElement>((resolve) => {
+      const observer = new MutationObserver(() => {
+        const field = screen.queryByLabelText('Seed');
+        if (!field) return;
+        observer.disconnect();
+        resolve(field);
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+    });
+    open('/?map=77');
+    // Before React has run the effects of the first picture, which `findBy` would wait for.
+    fireEvent.change(await appeared, { target: { value: '5' } });
+    await screen.findByRole('option', { name: 'Rail world' });
+    expect((screen.getByLabelText('Seed') as HTMLInputElement).value).toBe('5');
+  });
+
   it('opens a saved seed with the preset chosen in the form', { timeout: 20_000 }, async () => {
     await store.save({ schema: 1, settings: { seed: 5, planet: 'nauvis', game: '2.1', preset: 'default', controls: {} }, pieces: [] });
     open('/?map=77');

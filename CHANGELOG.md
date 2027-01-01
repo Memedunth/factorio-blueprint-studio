@@ -8,8 +8,9 @@ entry says so when it changes.
 
 ## Unreleased
 
-Engine version 0.1.0: the site gives the same blueprints as before. In the npm package a request with `machines` can give another
-one, see "Changed".
+Engine version 0.2.0. The blueprints that the two entries about Vulcanus and rocket fuel under "Fixed" name are new; the others are
+the same as before. A link made with 0.1.0 opens as before and says that the version differs. In the npm package a request with
+`machines` can give another blueprint too, see "Changed".
 
 ### Added
 
@@ -58,6 +59,17 @@ one, see "Changed".
 - **Map**: a balancer from the generator is called a balancer, not “Iron plate”, the item its belts were checked with.
 - **Analysis**: a field of uranium drills no longer “makes” a million units of acid a second: the pipe just stands full.
 - **Analysis**: saved pictures and lists of materials are named after the blueprint.
+- **Vulcanus**: factories that use both the stone and the metal from lava could stop for good, because stone that nobody needed yet had no way
+  out. Now it leaves on a belt of its own, and the site says so: take it away, for example into lava. Surplus that comes from the same
+  lava, such as copper plates or iron sticks, has to be taken away too, or the factory still stops for good; the site now says this as
+  well, also on Aquilo about surplus ammonia. Rails and production science have such a surplus that they did not have before. Every blueprint
+  there that needs both stone and molten metal can change: rails, rail supports and ramps, steel and electric furnaces, concrete, military
+  and production science, boilers, gates, burner mining drills, oil refineries, artillery turrets, foundries, heating towers, cargo landing
+  pads, rocket silos, nuclear reactors and research. Found with the test run, not yet checked in the game.
+- **Rocket fuel and nuclear fuel** with *Space Age*: a compact factory, and a main bus on Aquilo, stood still for good when less was taken
+  than planned, because the refinery filled up with petroleum gas. Solid fuel from light oil now leaves enough light oil for the
+  rocket fuel, as it already did in the base game. Rocket parts that make their own rocket fuel get the same condition. Found and
+  checked with the test run only.
 - **Map**: the acid a field of uranium drills needs is counted for every drill, not only for those at a pipe.
 - **Map**: a pasted blueprint with an entity named like a word of JavaScript (`constructor`) is read and drawn like any other with
   parts of mods, and a direction that is not a number is called damaged instead of ending in an internal message.
