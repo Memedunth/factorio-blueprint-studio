@@ -1,10 +1,11 @@
 import json
+from dataclasses import replace
 
 import numpy as np
 import pytest
 
 from foundry.balancer_layout import (
-    WEST, LayoutModel, closed_sides_hold, graph_of, solve, transposed, turned, whole, window_of, with_first_sides, with_window,
+    WEST, LayoutModel, closed_sides_hold, graph_of, solve, transposed, trimmed, turned, whole, window_of, with_first_sides, with_window,
 )
 from foundry.balancer_search import Clock, opened, shrink, smallest_box, staged_layout, tidied
 from foundry.balancers import DESIGNS, design_from, slowest_reach
@@ -52,6 +53,16 @@ def test_smallest_box_is_proved_box_by_box():
     assert fingerprint(graph_of(layout)) == fingerprint(THREE)
 
 
+def test_empty_columns_at_the_sides_go():
+    layout, _ = smallest_box(THREE, REACH, Clock(float("inf")), 60, 100, 1)
+    moved = lambda tiles: tuple((x + 1, y) for x, y in tiles)
+    wide = replace(
+        layout, width=layout.width + 2, inputs=moved(layout.inputs), outputs=moved(layout.outputs),
+        entities=tuple((kind, x + 1, *rest) for kind, x, *rest in layout.entities),
+    )
+    assert trimmed(wide) == layout
+
+
 def test_a_layout_runs_backwards_and_in_windows():
     _, found = solve(LayoutModel(FOUR_ANY, 4, 9, REACH), seconds=60)
     layout = whole(found, 4, 9)
@@ -89,6 +100,7 @@ def test_published_designs_keep_their_promises():
         assert promise.balanced and promise.full_throughput, record["id"]
         assert not record["throughputUnlimited"] or promise.any_throughput, record["id"]
         assert not record["evenInputs"] or promise.even_draw, record["id"]
+        assert promise.stops_input == record.get("stopsInput", False), record["id"]
         assert design.graph.splitters == record["found"]["splitters"]
         assert design.bound.area <= design.layout.area
         # Another run can go on from the published file alone.

@@ -12,9 +12,9 @@ export interface BalancerProvenance {
   solver: string;
   /** Splitters of the graph that was laid on tiles. */
   splitters: number;
-  /** `optimal`: this graph has no smaller box up to two columns wider than the belts; otherwise `areaBound` is as far as the proof goes. */
+  /** `optimal`: this graph has no smaller box (see `areaBound`); otherwise the bound is as far as the proof goes. */
   status: 'optimal' | 'feasible';
-  /** No box with a smaller area holds this graph. */
+  /** No box with a smaller area, at most two columns wider than the belts, holds this graph under the rules of the search. */
   areaBound: number;
 }
 
@@ -32,8 +32,10 @@ export interface BalancerDesign {
    * outputs are open, while a lone input may be slowed by the layout (in `7-2` by half); it always divides evenly.
    */
   throughputUnlimited: boolean;
-  /** All inputs are drawn equally while they are full, for every set of open outputs. */
+  /** While all inputs are full they are drawn equally, for every set of open outputs. */
   evenInputs?: boolean;
+  /** With all inputs full one of them stands still for some set of open outputs: a loop takes its place. */
+  stopsInput?: boolean;
   /** The smallest part of the possible flow that passes, over all sets of full inputs with every output open, rounded down. */
   worstOpen?: number;
   /** The same over all sets of full inputs and open outputs. */

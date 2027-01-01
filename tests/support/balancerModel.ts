@@ -188,6 +188,71 @@ export class BalancerSimulation {
   }
 }
 
+/**
+ * Single items instead of a flow, on one lane: a belt is a queue with a time of travel, a splitter moves whole items in turn. How the
+ * game takes turns when one side is blocked is not known here, so there are two rules: the turn passes with every item (`always`),
+ * or only when both sides could have had it (`contested`). Equal shares hold under both. Full throughput for every set of belts
+ * does not: where a splitter has one free and one half-free side, single items may miss their place, and that is for the stand.
+ */
+export class BalancerItems {
+  /** Steps that are counted: a full belt brings one item in each. */
+  readonly counted = 1000;
+
+  constructor(private readonly network: BalancerNetwork, private readonly turns: 'always' | 'contested') {}
+
+  /** Items at each output while the chosen inputs are full and the chosen outputs are open. */
+  run(fromInputs: readonly number[], toOutputs: readonly number[]): number[] {
+    const { network: { belts, inputs, outputs, splitters }, turns } = this;
+    // Lengths in items; they differ so that the belts do not move in step. One more belt stands for a closed side.
+    const lengths = Array.from({ length: belts + 1 }, (_, belt) => 4 + belt * 7 % 13);
+    /** Times at which items came onto each belt, as rings of 32. */
+    const times = new Int32Array((belts + 1) * 32);
+    const taken = new Int32Array(belts + 1);
+    const given = new Int32Array(belts + 1);
+    const ready = new Uint8Array(belts + 1);
+    const free = new Uint8Array(belts + 1);
+    const sides = splitters.map(({ from, to, firstFrom, firstTo }) => ({
+      a: from[0] < 0 ? belts : from[0], b: from[1] < 0 ? belts : from[1], c: to[0] < 0 ? belts : to[0], d: to[1] < 0 ? belts : to[1],
+      firstFrom, firstTo, nextFrom: 0, nextTo: 0
+    }));
+    const delivered = outputs.map(() => 0);
+    const start = 2000;
+    for (let step = 0; step < start + this.counted; step++) {
+      for (let belt = 0; belt < belts; belt++) {
+        const held = given[belt]! - taken[belt]!;
+        ready[belt] = Number(held > 0 && step - times[belt * 32 + taken[belt]! % 32]! >= lengths[belt]!);
+        free[belt] = Number(held <= lengths[belt]!);
+      }
+      const put = (belt: number) => { times[belt * 32 + given[belt]!++ % 32] = step; };
+      for (const splitter of sides) {
+        const { a, b, c, d, firstFrom, firstTo } = splitter;
+        const waiting = ready[a]! + ready[b]!;
+        const open = free[c]! + free[d]!;
+        if (!waiting || !open) continue;
+        if (waiting === 2 && open === 2) {
+          taken[a]!++;
+          taken[b]!++;
+          put(c);
+          put(d);
+          continue;
+        }
+        const source = waiting === 1 ? 1 - ready[a]! : firstFrom >= 0 ? firstFrom : splitter.nextFrom;
+        const target = open === 1 ? 1 - free[c]! : firstTo >= 0 ? firstTo : splitter.nextTo;
+        taken[source ? b : a]!++;
+        put(target ? d : c);
+        if (turns === 'always' || waiting === 2) splitter.nextFrom = 1 - source;
+        if (turns === 'always' || open === 2) splitter.nextTo = 1 - target;
+      }
+      for (const port of fromInputs) if (free[inputs[port]!]) put(inputs[port]!);
+      for (const port of toOutputs) if (ready[outputs[port]!]) {
+        taken[outputs[port]!]!++;
+        if (step >= start) delivered[port]!++;
+      }
+    }
+    return delivered;
+  }
+}
+
 /** The most that belts could carry from the chosen inputs to the chosen outputs, whatever splitters do (augmenting paths). */
 export function maximumFlow({ belts, inputs, outputs, splitters }: BalancerNetwork, fromInputs: readonly number[], toOutputs: readonly number[]): number {
   const used = new Uint8Array(belts);

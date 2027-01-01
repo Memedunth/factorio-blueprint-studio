@@ -97,6 +97,16 @@ describe('belt balancers', () => {
     }
   });
 
+  it('fill their box from side to side and from end to end', () => {
+    for (const { id, width, height, entities } of ownBalancers) {
+      const tiles = entities.flatMap(([kind, x, y, dir]) => kind === 2 ? [[x!, y!], dir! % 2 ? [x!, y! + 1] : [x! + 1, y!]] : [[x!, y!]]);
+      for (const [axis, size] of [[0, width], [1, height]] as const) {
+        const line = tiles.map((tile) => tile[axis]!);
+        expect([Math.min(...line), Math.max(...line)], id).toEqual([0, size - 1]);
+      }
+    }
+  });
+
   it('cover every size up to eight belts, and a plain design is there only if it is smaller', () => {
     for (let inputs = 1; inputs <= 8; inputs++) for (let outputs = 1; outputs <= 8; outputs++) {
       const designs = ownBalancers.filter((design) => design.inputs === inputs && design.outputs === outputs);

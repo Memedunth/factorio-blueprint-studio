@@ -156,6 +156,7 @@ class Guarantees:
     balanced: bool  # Every output gets an equal share for every set of full inputs, all outputs open.
     full_throughput: bool  # The smaller number of belts passes with all inputs full and all outputs open.
     even_draw: bool  # All inputs are drawn equally for every set of open outputs, all inputs full.
+    stops_input: bool  # With all inputs full one of them stands still for some set of open outputs.
     # The smallest part of the possible flow: over all sets of inputs with all outputs open, and over all sets of both.
     worst_open: float
     worst_any: float
@@ -181,6 +182,7 @@ def guarantees(graph: SplitterGraph, sample: int | None = None) -> Guarantees:
     possible = np.minimum(supply.sum(axis=1), room.sum(axis=1))
     all_open, all_full = room.all(axis=1), supply.all(axis=1)
     balanced = even = full = True
+    slowest = 1.0
     worst_open = worst_any = 1.0
     for jammed in (False, True):
         flows = steady_flows(graph, supply, room, jammed)
@@ -190,4 +192,5 @@ def guarantees(graph: SplitterGraph, sample: int | None = None) -> Guarantees:
         full = full and bool(passed[all_open & all_full].min() > 1 - TOLERANCE)
         balanced = balanced and bool((np.ptp(flows.delivered[all_open], axis=1) < TOLERANCE).all())
         even = even and bool((np.ptp(flows.drawn[all_full], axis=1) < TOLERANCE).all())
-    return Guarantees(balanced, full, even, worst_open, worst_any)
+        slowest = min(slowest, float(flows.drawn[all_full].min()))
+    return Guarantees(balanced, full, even, slowest < TOLERANCE, worst_open, worst_any)

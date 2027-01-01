@@ -521,6 +521,17 @@ def whole(found: Found, width: int, height: int) -> Layout:
     ))
 
 
+def trimmed(layout: Layout) -> Layout:
+    """Without empty columns at the sides. Rows at the ends cannot be empty: the ports stand there."""
+    columns = [x for kind, tx, ty, d, *_ in layout.entities for x, _ in (halves((tx, ty), d) if kind == SPLITTER else [(tx, ty)])]
+    left = min(columns)
+    moved = lambda tiles: tuple((x - left, y) for x, y in tiles)
+    return replace(
+        layout, width=max(columns) - left + 1, inputs=moved(layout.inputs), outputs=moved(layout.outputs),
+        entities=tuple((kind, x - left, *rest) for kind, x, *rest in layout.entities),
+    )
+
+
 def cleaned(layout: Layout) -> Layout:
     reached = Trace(layout).reached()
     kept = [(entity, name) for entity, name in zip(layout.entities, layout.names) if (entity[1], entity[2]) in reached or name is not None]

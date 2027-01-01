@@ -1,7 +1,7 @@
 import { balancers } from '@fbs/data';
 import type { BalancerDesign } from '@fbs/data';
 import { describe, expect, it } from 'vitest';
-import { BalancerSimulation, maximumFlow, portSets, readNetwork } from '../support/balancerModel.js';
+import { BalancerItems, BalancerSimulation, maximumFlow, portSets, readNetwork } from '../support/balancerModel.js';
 
 const precision = 1e-6;
 const states = [['empty', false], ['jammed', true]] as const;
@@ -37,14 +37,27 @@ describe.each(balancers)('balancer $id', (design) => {
     }
   });
 
+  it.each(['always', 'contested'] as const)('divides single items equally too, if a splitter changes sides %s', (turns) => {
+    const items = new BalancerItems(network, turns);
+    for (const set of everyInput) {
+      const delivered = items.run(set, all);
+      // A few items of a thousand are on their way when the count ends.
+      expect(Math.max(...delivered) - Math.min(...delivered), `inputs ${set}`).toBeLessThanOrEqual(4);
+      if (set.length === design.inputs) expect(delivered.reduce((total, count) => total + count, 0)).toBeGreaterThan(items.counted * Math.min(design.inputs, design.outputs) * 0.995);
+    }
+  });
+
   it('draws its inputs as evenly as it says', () => {
     const full = belts(design.inputs, everyInput.at(-1)!);
     let widest = 0;
+    let slowest = 1;
     for (const [, jammed] of states) for (const set of everyOutput) {
       simulation.run(full, belts(design.outputs, set), jammed);
       widest = Math.max(widest, spread(simulation.drawn));
+      slowest = Math.min(slowest, ...simulation.drawn);
     }
     expect(widest < precision).toBe(design.evenInputs);
+    expect(slowest < precision).toBe(design.stopsInput === true);
   });
 
   it('passes as much as it says for every set of full inputs and open outputs', () => {

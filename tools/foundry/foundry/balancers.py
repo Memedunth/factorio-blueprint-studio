@@ -29,7 +29,7 @@ from typing import Any
 
 from ortools import __version__ as ortools_version
 
-from .balancer_layout import SPLITTER, Layout, drawing, graph_of, turned, with_first_sides
+from .balancer_layout import SPLITTER, Layout, drawing, graph_of, trimmed, turned, with_first_sides
 from .balancer_search import Bound, Clock, first_layout, opened, parts_cost, shrink, smallest_box, start_layout, tidied
 from .oracle import FOUNDRY_DIR
 from .splitter_graph import SplitterGraph, guarantees
@@ -114,13 +114,16 @@ promise_of = lru_cache(maxsize=None)(guarantees)
 
 
 def better(new: Design | None, old: Design | None) -> bool:
-    """Less area first, then a narrower box, a better promise and fewer parts."""
+    """No input that stands still, then less area, a narrower box, a better promise and fewer parts."""
     if not new or not old:
         return bool(new)
 
     def rank(design: Design) -> tuple:
         promise = promise_of(design.graph)
-        return design.layout.area, design.layout.width, -round(promise.worst_open, 3), not promise.even_draw, parts_cost(design.layout)
+        return (
+            promise.stops_input, design.layout.area, design.layout.width, -round(promise.worst_open, 3), not promise.even_draw,
+            parts_cost(design.layout),
+        )
 
     return rank(new) < rank(old)
 
@@ -168,6 +171,9 @@ def work(task: Task) -> Task:
         backwards = backwards if backwards in task.graphs and keeps(graph.reversed(), task.any_throughput, 64) else None
         done.add(fingerprint(graph))
         known = task.designs.get(key)
+        if known and promise_of(known.graph).stops_input:
+            # A larger layout of a better graph is welcome.
+            known = None
         part = Clock(time.monotonic() + max(clock.left() / max(1, min(3, len(tries) - index)), 10))
         part.end = min(part.end, clock.end)
         design = lay_out(graph, task, part, known)
@@ -317,7 +323,7 @@ def in_order() -> list[tuple[int, int]]:
 
 def published(task: Task, key: str, design: Design) -> dict[str, Any]:
     """The record for the site and the engine, checked from the tiles alone."""
-    layout = with_first_sides(design.layout, design.graph)
+    layout = trimmed(with_first_sides(design.layout, design.graph))
     graph = graph_of(layout)
     promise = guarantees(graph)
     assert fingerprint(graph) == fingerprint(design.graph), key
@@ -328,7 +334,8 @@ def published(task: Task, key: str, design: Design) -> dict[str, Any]:
         "id": key, "inputs": graph.inputs, "outputs": graph.outputs, "throughputUnlimited": promise.any_throughput, "laneBalancer": False,
         "minTier": "yellow", "width": layout.width, "height": layout.height,
         "in": [[*tile, 2] for tile in layout.inputs], "out": [[*tile, 0] for tile in layout.outputs],
-        "evenInputs": promise.even_draw, "worstOpen": share(promise.worst_open), "worstAny": share(promise.worst_any),
+        "evenInputs": promise.even_draw, **({"stopsInput": True} if promise.stops_input else {}),
+        "worstOpen": share(promise.worst_open), "worstAny": share(promise.worst_any),
         "found": {
             "model": MODEL_VERSION, "solver": f"OR-Tools CP-SAT {ortools_version}", "splitters": graph.splitters,
             "status": "optimal" if design.bound.area >= layout.area else "feasible", "areaBound": min(design.bound.area, layout.area),
