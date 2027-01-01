@@ -1,7 +1,7 @@
 # factorio-blueprint-studio
 
-Turns a production goal, such as "30 iron plates per second", into a Factorio blueprint string: a command and a library for
-Node.js 22 or newer. It is the engine of the [Factorio Blueprint Studio site](https://memedunth.github.io/factorio-blueprint-studio/),
+Turns a production goal, such as "30 iron plates per second", into a Factorio blueprint string: a command, a library and
+an [MCP server](#mcp-server) for Node.js 22 or newer. It is the engine of the [Factorio Blueprint Studio site](https://memedunth.github.io/factorio-blueprint-studio/),
 for Factorio 2.1 and *Space Age*.
 
 **Beta.** The interface can change before 1.0.
@@ -14,11 +14,16 @@ Run it with `npx factorio-blueprint-studio`, or install it with `npm install --g
 factorio-blueprint-studio "30 iron-plate/s" --ascii
 factorio-blueprint-studio "45 automation-science-pack/min" "45 logistic-science-pack/min" --belt red
 factorio-blueprint-studio "0.1 metallurgic-science-pack/s" --surface vulcanus
+factorio-blueprint-studio "5 electronic-circuit/s" --belt red --modules beaconed-t3
+factorio-blueprint-studio "0.5 logistic-science-pack/s" --science automation-science-pack,logistic-science-pack --supply inserter
 factorio-blueprint-studio items circuit
+factorio-blueprint-studio recipes uranium
 factorio-blueprint-studio check - < my-blueprint.txt
+factorio-blueprint-studio describe - < my-blueprint.txt
 ```
 
-The string goes to stdout and the summary to stderr, so `> blueprint.txt` saves only the string. `--json` prints the whole result.
+The string goes to stdout and the summary to stderr, so `> blueprint.txt` saves only the string. `--json` prints the whole result,
+also of `check`, `describe`, `items` and `recipes`; `decode` always prints JSON.
 The exit code is 0 when it worked, 1 when the request cannot be built or `check` found errors, and 2 for wrong usage. `--help` lists
 the options.
 
@@ -41,8 +46,10 @@ const { blueprint, parts, machines, inputs, warnings } = await generateBlueprint
 |---|---|
 | `generateBlueprint(request)` | Builds and checks a factory. Throws `BlueprintError` with `issues` when there is no valid layout |
 | `checkBlueprint(string, { spaceAge })` | Checks the geometry of any blueprint or book: overlaps, power, belts, pipes, wires |
+| `summarizeBlueprint(string)` | Counts entities, recipes, modules and floor tiles of any blueprint or book, mods included |
 | `decodeBlueprint(string)` | The JSON inside a string |
 | `listItems({ spaceAge })` | Names that can be requested |
+| `listRecipes({ spaceAge })` | Recipes with amounts, time and machines |
 | `parseTarget(text)` | `"30 iron-plate/s"` as a target |
 
 | Field of the request | Values |
@@ -51,16 +58,60 @@ const { blueprint, parts, machines, inputs, warnings } = await generateBlueprint
 | `layout` | `single` (one compact factory, default), `bus`, `workshops` (a book of blocks you connect) |
 | `belt` | `yellow` (default), `red`, `blue`; `turbo` with *Space Age* |
 | `machines` | Machines to prefer, for example `['electric-furnace']` |
+| `modulePreset` | `none` (default), `prod-only` (productivity modules), `beaconed-t3` (tier 3 modules and beacons) |
+| `beaconDensity` | Beacons around each machine with `beaconed-t3`: `auto` (default), `1`, `4`, `8` |
+| `optimizationProfile` | `compact` (default), `cheap`, `ups` |
+| `sciencePacks` | Science packs you already make: only what they unlock is used. Without the field everything is researched |
+| `suppliedItems` | Solid items that arrive ready-made |
+| `enabledRecipes`, `disabledRecipes` | Recipes to consider besides the usual ones, and recipes never to use |
+| `snapToGrid` | `true` gives the blueprint a grid, so that copies fit together |
 | `spaceAge`, `surface` | *Space Age* data and the planet, `nauvis` by default |
+| `technologyLevels` | *Space Age*: levels of technologies that raise recipe productivity, `{ 'steel-plate-productivity': 3 }` |
+| `beltStackSize` | *Space Age*: height of item stacks on belts, `1` to `4`; without the field the engine decides |
+
+The fields have the names and defaults of the site's form, and a test compares both. An unknown name is a `BlueprintError` that lists
+the known or similar ones.
 
 [`examples/`](https://github.com/Memedunth/factorio-blueprint-studio/tree/main/packages/cli/examples) has three short programs.
+
+## MCP server
+
+`factorio-blueprint-studio mcp` gives the generator to an AI assistant over the
+[Model Context Protocol](https://modelcontextprotocol.io) on stdin and stdout.
+
+Any client of the protocol can start it. Most of them take this in their configuration file; restart the client afterwards:
+
+```json
+{
+  "mcpServers": {
+    "factorio": {
+      "command": "npx",
+      "args": ["-y", "factorio-blueprint-studio", "mcp"]
+    }
+  }
+}
+```
+
+Then ask, for example: *"Make a blueprint for 90 red science per minute with red belts and save it to /home/me/red.txt."*
+
+| Tool | What it does |
+|---|---|
+| `generate_blueprint` | Builds a factory from the fields of the request above. Answers with a summary, then the string |
+| `check_blueprint` | Checks the geometry of a blueprint or book |
+| `describe_blueprint` | Counts what is in a blueprint or book |
+| `find_items` | Finds internal names and recipes |
+
+- A blueprint string longer than 20,000 characters is left out of the answer unless the assistant raises `maxStringLength`. With
+  `outputPath` the string goes to a new file instead; an existing file is never overwritten.
+- The server reads and writes only the files named in a call, and opens no network connection.
+- Tools run one after another, each for at most 5 minutes. A cancelled request stops at once.
 
 ## What to expect
 
 - The same request gives the same string on the same version.
 - Read `warnings`: a request too large for one factory becomes a book of several, and a warning says so.
 - The site tries more: it also searches for a smaller layout, so its blueprint can be smaller for the same request.
-- Modules, beacons, research levels, trains, ships and robots are only on the site for now.
+- Mining, power, trains, ships and robots are only on the site for now.
 - `checkBlueprint` cannot tell whether a factory reaches its rate: a string does not hold the planned rates.
 - What was measured in the real game, failures included, is in
   [the results](https://github.com/Memedunth/factorio-blueprint-studio/blob/main/docs/in-game-results.md).
