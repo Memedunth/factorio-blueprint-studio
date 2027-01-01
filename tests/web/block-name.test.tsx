@@ -10,4 +10,7 @@ it('names a workshop by its recipe when no item has that name', () => {
   });
   expect(name('heavy-oil-cracking')).toBe('Розщеплення мазуту в дизельне паливо');
   expect(name('iron-plate')).toBe('Залізна пластина');
+  // Parts of a compact factory have names of the engine.
+  expect(name('g1-whole#0')).toBe('Копія 2');
+  expect(name('g0-copper-cable#1')).toBe('Мідний дріт · Копія 2');
 });

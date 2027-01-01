@@ -17,7 +17,7 @@ const mall = {
   'form.inserterId': 'Inserter',
   'form.chestId': 'Chest',
   'form.poleId': 'Electric pole',
-  'form.automatic': '{entity} (automatic)',
+  'form.automatic': '{entity} (auto)',
   'form.automaticPole': 'Automatic',
   'form.invalid': 'Enter a whole number in the allowed range.',
   'group.belts': 'Belts',

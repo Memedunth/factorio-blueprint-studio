@@ -319,9 +319,6 @@ function MapWorkspace({ catalog, history, isFirst, onChosen, onHistory, store, c
 
   /** `group` — the step of pasting the base: finding its place belongs to it. */
   const findBase = (piece: SavedPiece, group?: string) => {
-    if (!client) return;
-    const searching: Search = { status: 'searching' };
-    setSearch(searching);
     const { bodies, parity, grid, spatial: { width, height } } = layouts.of(piece).layout;
     // Nothing of it stands on ore, wells or water: without this the whole map would be calculated to find no place.
     if (!bodies.some(({ mining, intake }) => mining || intake)) {
@@ -329,6 +326,9 @@ function MapWorkspace({ catalog, history, isFirst, onChosen, onHistory, store, c
       setPositionOpen(true);
       return;
     }
+    if (!client) return;
+    const searching: Search = { status: 'searching' };
+    setSearch(searching);
     const part = { bodies, spatial: { width, height }, ...(parity && { parity }), ...(grid && { grid }) };
     void (async () => {
       let anchor = await client.anchor(part, 2);

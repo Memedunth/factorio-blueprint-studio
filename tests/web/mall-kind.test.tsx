@@ -181,7 +181,7 @@ describe('mall form', () => {
     render(<Form request={{ ...initial, sciencePacks: ['automation-science-pack'] }} />);
     expect(screen.queryByRole('button', { name: 'Railway' })).toBeNull();
     expect(box('Fast transport belt').disabled).toBe(true);
-    expect(screen.getByRole('option', { name: 'Assembling machine 1 (automatic)' })).toBeTruthy();
+    expect(screen.getByRole('option', { name: 'Assembling machine 1 (auto)' })).toBeTruthy();
     expect(within(screen.getByRole('combobox', { name: 'Belts' })).getAllByRole('option')).toHaveLength(1);
   });
 

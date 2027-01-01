@@ -3,7 +3,7 @@ import type { LocaleSection } from '../../locale';
 const robots: LocaleSection<'robots'> = {
   title: 'Завод на роботах',
   'form.supplied.legend': 'Предмети ззовні',
-  'form.supplied.hint': 'Вони приходять у скрині західного краю. Без них ззовні йде лише сировина мапи.',
+  'form.supplied.hint': 'Вони приходять у скрині західного краю. Без них ззовні йде лише сировина карти.',
   'form.supplied.item': 'Предмет',
   'form.supplied.add': 'Додати предмет',
   'form.supplied.remove': 'Прибрати {item}',

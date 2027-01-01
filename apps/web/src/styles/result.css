@@ -221,6 +221,7 @@
   .pieces > .secondary { width: 100%; }
   .workbench { flex: none; display: block; }
   .workspace-tabs { height: 44px; }
+  .workspace-tabs button { min-width: 44px; }
   /* Four tabs fill the row of a phone: the menu of the drawing lies on the drawing, and the row scrolls. */
   .workspace-tabs { overflow-x: auto; scrollbar-width: none; }
   .drawing { position: relative; }

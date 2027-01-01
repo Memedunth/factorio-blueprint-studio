@@ -453,6 +453,8 @@ export function KindWorkbench({ result, view, title, analyzer, previous = false,
   // A city block is named by number, as in the list above the blueprint; a book page by its own label.
   const name = view.parts ? t('cityBlock.name', { index: pageIndex + 1 }) : pages.length > 1 && page ? page.label : title;
   const layouts = useMemo(() => pages.map(({ spatial }) => spatial), [pages]);
+  /** In the reports city blocks have the names of the list above, not those of the engine. */
+  const named = useMemo(() => view.parts ? layouts.map((layout, index) => ({ ...layout, label: t('cityBlock.name', { index: index + 1 }) })) : layouts, [view.parts, layouts, t]);
   const issues = useMemo(() => result?.kind === 'success' ? result.issues.filter((issue) => !isNote(issue) && (!issue.blockId || issue.blockId === page?.spatial.id)) : [],
     [result, page]);
   const caption = useMemo(() => [title, t('png.engine', { version: ENGINE_VERSION })], [title, t]);
@@ -480,7 +482,7 @@ export function KindWorkbench({ result, view, title, analyzer, previous = false,
           {...(!previous && { caption })} layouts={layouts} analyzer={analyzer} previous={previous} changed={changed} />}
       </div>
       <div id="kind-view-reports" role="tabpanel" aria-labelledby="kind-tab-reports" hidden={tab !== 'reports'}>
-        {tab === 'reports' && <KindReports layouts={previous ? noLayouts : layouts} active={previous ? undefined : page?.spatial} />}
+        {tab === 'reports' && <KindReports layouts={previous ? noLayouts : named} active={previous ? undefined : named[pageIndex]} />}
       </div>
     </section>
   );

@@ -353,7 +353,7 @@ describe('map page', () => {
       options: { gameVersion: 'vanilla-2.0', beltTier: 'yellow', suppliedItems: [{ itemId: 'iron-plate' }] }
     } });
     expect(needs.getByText(/The base blueprint has no generators/)).toBeTruthy();
-    expect(decodeKindHash(hashOf(needs.getByRole('link', { name: 'Generate a power station for 1 MW' })), linkVersions))
+    expect(decodeKindHash(hashOf(needs.getByRole('link', { name: 'Generate a power plant for 1 MW' })), linkVersions))
       .toMatchObject({ kind: 'ok', link: { kind: 'power', record: { t: 'steam', w: 1 } } });
 
     const details = needs.getByText('Materials for the new blocks').closest('details')!;
@@ -477,7 +477,7 @@ describe('map page', () => {
     open('/?map=77');
     await screen.findByLabelText('Base blueprint');
     paste('Base blueprint', smelter);
-    expect(screen.getByText(/^This blueprint does not tell its place/)).toBeTruthy();
+    expect(await screen.findByText(/^This blueprint does not tell its place/)).toBeTruthy();
     expect(screen.queryByText(/^Looking for the place of the base/)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
     paste('Block or workshop blueprint', smelter);

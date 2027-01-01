@@ -309,6 +309,9 @@ progress::-moz-progress-bar { background: var(--text); }
   .primary { padding: 0 8px; line-height: 18px; white-space: normal; }
   select, input[type="number"], input[type="text"], input[type="url"], textarea { font-size: 16px; }
   .mode-switch label, .check-option, .link-button { min-height: 44px; }
+  .icon-button { width: 44px; }
+  /* A link inside a text: a finger gets its height, and the lines stay where they are. */
+  .site-footer a, .parameters p > a { display: inline-block; padding-block: 14px; margin-block: -14px; }
 }
 /* Three pages, graphics and language on the narrowest phones. */
 @media (max-width: 389px) {
