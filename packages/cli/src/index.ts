@@ -4,7 +4,7 @@ import {
   freshnessIssues, NoOverlapRule, PowerCoverageRule, renderGridToAscii, ValidationPipeline
 } from '@fbs/engine';
 import type { FactorioBlueprintDTO } from '@fbs/engine';
-import type { ExportArtifact, PipelineTrace, ProductionIntent, ProductionNode, SpatialBlueprintIR } from '@fbs/ir';
+import type { BlueprintInsertPlan, ExportArtifact, PipelineTrace, ProductionIntent, ProductionNode, SpatialBlueprintIR } from '@fbs/ir';
 import { catalogOf, requestableItems, selectableRecipes } from './catalog.js';
 import { intentOf } from './intent.js';
 import { BlueprintError } from './request.js';
@@ -159,7 +159,6 @@ export function decodeBlueprint(blueprint: string): object {
   return json;
 }
 
-interface AnyDto { blueprint?: FactorioBlueprintDTO['blueprint']; blueprint_book?: { blueprints?: AnyDto[] } }
 
 export interface BlueprintSummary {
   label: string;
@@ -185,31 +184,50 @@ function counted(entries: Iterable<readonly [string, number]>): Record<string, n
  */
 export function summarizeBlueprint(blueprint: string): BlueprintSummary[] {
   return blueprintsOf(blueprint).map(({ blueprint: { label = '', entities = [], tiles = [] } }) => {
-    const machines = counted(entities.flatMap(({ name, recipe }) => recipe ? [[`${recipe} ${name}`, 1] as const] : []));
+    // Names of mods can hold spaces.
+    const machines = counted(entities.flatMap(({ name, recipe }) => recipe ? [[`${recipe}\n${name}`, 1] as const] : []));
     return {
       label,
       entities: counted(entities.map(({ name }) => [name, 1])),
       recipes: Object.entries(machines).map(([key, count]) => {
-        const [recipe, machine] = key.split(' ') as [string, string];
+        const [recipe, machine] = key.split('\n') as [string, string];
         return { recipe, machine, count };
       }),
-      items: counted(entities.flatMap(({ items }) => Array.isArray(items) ? items.map(({ id, items: { in_inventory: slots = [], grid_count: grid = 0 } }) =>
-        [id.name, slots.reduce((sum, { count = 1 }) => sum + count, grid)] as const) : [])),
+      items: counted(entities.flatMap(({ items }) => itemsIn(items))),
       tiles: counted(tiles.map(({ name }) => [name, 1]))
     };
   });
 }
 
+/** Since version 2.0 a list of stacks with their slots, before it the counts by name. */
+function itemsIn(items: unknown): Array<readonly [string, number]> {
+  if (!Array.isArray(items)) return Object.entries(items ?? {}).filter((entry): entry is [string, number] => typeof entry[1] === 'number');
+  return (items as BlueprintInsertPlan[]).flatMap(({ id, items: { in_inventory: slots = [], grid_count: grid = 0 } = {} }) =>
+    id?.name ? [[id.name, slots.reduce((sum, { count = 1 }) => sum + count, grid)] as const] : []);
+}
+
 function blueprintsOf(text: string): FactorioBlueprintDTO[] {
-  const found = blueprintsIn(decodeBlueprint(text) as AnyDto);
+  const found = blueprintsIn(decodeBlueprint(text));
   if (!found.length) throw new BlueprintError('The string holds no blueprint.');
   return found;
 }
 
-const blueprintsIn = (dto: AnyDto): FactorioBlueprintDTO[] => [
-  ...(dto.blueprint ? [{ blueprint: dto.blueprint }] : []),
-  ...(dto.blueprint_book?.blueprints ?? []).flatMap(blueprintsIn)
-];
+type Fields = Record<string, unknown>;
+const isObject = (value: unknown): value is Fields => typeof value === 'object' && value !== null;
+
+function blueprintsIn(dto: unknown): FactorioBlueprintDTO[] {
+  if (!isObject(dto)) return [];
+  const { blueprint, blueprint_book: book } = dto;
+  const inside = isObject(book) && Array.isArray(book.blueprints) ? book.blueprints.flatMap(blueprintsIn) : [];
+  if (!isObject(blueprint)) return inside;
+  // The game leaves out empty lists: a blueprint of floor tiles has no entities.
+  const { entities = [], tiles = [] } = blueprint;
+  if (![entities, tiles].every((things) => Array.isArray(things) && things.every(isPlaced))) throw new BlueprintError('The blueprint in the string is damaged.');
+  return [{ blueprint: { ...blueprint, entities } } as FactorioBlueprintDTO, ...inside];
+}
+
+const isPlaced = (thing: unknown) => isObject(thing) && typeof thing.name === 'string' && isObject(thing.position)
+  && typeof thing.position.x === 'number' && typeof thing.position.y === 'number';
 
 const isPlatform = ({ entities, tiles }: SpatialBlueprintIR) =>
   entities.some(({ prototypeId }) => prototypeId === 'space-platform-hub') || !!tiles?.some(({ prototypeId }) => prototypeId === 'space-platform-foundation');

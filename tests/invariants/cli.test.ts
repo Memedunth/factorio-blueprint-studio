@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { VanillaCatalog } from '@fbs/data';
-import { EngineOrchestrator } from '@fbs/engine';
+import { encodeBlueprintJson, EngineOrchestrator } from '@fbs/engine';
 import {
   BlueprintError, checkBlueprint, decodeBlueprint, generateBlueprint, listItems, listRecipes, parseTarget, summarizeBlueprint
 } from 'factorio-blueprint-studio';
@@ -119,6 +119,11 @@ const sameRequests: SameRequest[] = [
     name: 'chosen recipes', item: 'plastic-bar', rate: 1, form: { enabledRecipes: ['basic-oil-processing'], disabledRecipes: ['advanced-oil-processing'] },
     request: { enabledRecipes: ['basic-oil-processing'], disabledRecipes: ['advanced-oil-processing'] }
   },
+  { name: 'a main bus', item: 'chemical-science-pack', rate: 0.5, form: { layoutMode: 'main-bus', beltTier: 'blue' }, request: { layout: 'bus', belt: 'blue' } },
+  {
+    name: 'workshops', item: 'logistic-science-pack', rate: 1, form: { layoutMode: 'modular', modulePreset: 'prod-only' },
+    request: { layout: 'workshops', modulePreset: 'prod-only' }
+  },
   { name: 'a grid', item: 'iron-plate', rate: 5, form: { snapToGrid: true }, request: { snapToGrid: true } }
 ];
 
@@ -180,6 +185,7 @@ describe('options', () => {
     ['level', { spaceAge: true, technologyLevels: { 'steel-plate-productivity': 1.5 } }, /whole numbers/],
     ['stacks in the base game', { beltStackSize: 2 }, /need Space Age/],
     ['stack size', { spaceAge: true, beltStackSize: 5 as never }, /Known: 1, 2, 3, 4/],
+    ['supplied fluid', { suppliedItems: ['water'] }, /"water" is a fluid/],
     ['a target that is supplied', { suppliedItems: ['steel-plate'] }, /both a production target and a supplied item/],
     ['unresearched modules', { sciencePacks: ['automation-science-pack'], modulePreset: 'prod-only' }, /Modules and beacons .* need research/]
   ])('explains a wrong %s', async (_, options, message) => {
@@ -210,6 +216,32 @@ describe('options', () => {
     expect(summary!.recipes.map(({ recipe }) => recipe)).toContain('iron-gear-wheel');
     expect(summary!.items).toHaveProperty('productivity-module');
     expect(() => summarizeBlueprint('0nonsense')).toThrow(BlueprintError);
+  });
+});
+
+describe('strings from elsewhere', () => {
+  const at = { x: 1.5, y: 1.5 };
+
+  it('counts items of old blueprints and keeps names with spaces whole', () => {
+    const entities = [
+      { name: 'assembling-machine-2', recipe: 'iron-gear-wheel', position: at, items: { 'speed-module': 2 } },
+      { name: 'my big machine', recipe: 'odd recipe', position: at }
+    ];
+    expect(summarizeBlueprint(encodeBlueprintJson({ blueprint: { entities } }))).toMatchObject([{
+      items: { 'speed-module': 2 }, recipes: [{ recipe: 'iron-gear-wheel', machine: 'assembling-machine-2' }, { recipe: 'odd recipe', machine: 'my big machine' }]
+    }]);
+  });
+
+  it('reads a blueprint that has only floor tiles', async () => {
+    const text = encodeBlueprintJson({ blueprint: { tiles: [{ name: 'concrete', position: { x: 3, y: -2 } }] } });
+    expect(summarizeBlueprint(text)).toMatchObject([{ entities: {}, tiles: { concrete: 1 } }]);
+    expect(await checkBlueprint(text)).toMatchObject([{ entities: 0, width: 1, height: 1, issues: [] }]);
+  });
+
+  it.each([{ blueprint: { entities: 5 } }, { blueprint: { entities: [null] } }, { blueprint: { entities: [{ name: 'lab' }] } }, { blueprint_book: { blueprints: 7 } },
+    { blueprint_book: { blueprints: [null] } }, { blueprint: null }, { upgrade_planner: {} }])('refuses %j as a wrong string', async (json) => {
+    const text = encodeBlueprintJson(json);
+    for (const name of ['check', 'describe']) expect(await command([name, text])).toMatchObject({ code: 1, err: expect.stringMatching(/damaged|holds no blueprint/) });
   });
 });
 
@@ -269,6 +301,7 @@ describe('command line', () => {
     expect(await command(['chek', '-'])).toMatchObject({ code: 2, err: expect.stringContaining('Did you mean "check"?') });
     expect((await command(['mcp', '--json'])).code).toBe(2);
     expect((await command(['1 steel-plate/s', '--technology', 'steel'])).code).toBe(2);
+    expect((await command(['1 steel-plate/s', '--science', ''])).code).toBe(2);
     expect((await command(['--version'])).out).toBe('1.2.3');
     expect(await command(['--help'])).toMatchObject({ code: 0, out: expect.stringContaining('Usage:') });
     expect((await command(['items', 'circuit'])).out.split('\n')).toContain('electronic-circuit');

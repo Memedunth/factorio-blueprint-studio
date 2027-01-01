@@ -102,6 +102,8 @@ function technologyLevels(values: readonly string[]): Record<string, number> {
 
 function sciencePacks(values: readonly string[]): string[] {
   const packs = names(values);
+  // An empty shell variable must not mean a game without research.
+  if (!packs.length) throw new TypeError('--science needs science packs, or "none".');
   return packs.length === 1 && packs[0] === 'none' ? [] : packs;
 }
 

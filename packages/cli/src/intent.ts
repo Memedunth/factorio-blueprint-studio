@@ -127,8 +127,11 @@ export function intentOf(request: BlueprintRequest, catalog: DatasetCatalog): Pr
   }
   const crafting = catalog.dataset.entities.map(({ id }) => id).filter((id) => catalog.getEntity(id).craftingCategories?.length);
   for (const machine of machines) oneOf('machine', machine, crafting);
-  const materials = [...catalog.dataset.items.filter(({ hidden }) => !hidden), ...catalog.dataset.fluids].map(({ id }) => id);
-  for (const id of suppliedItems) oneOf('supplied item', id, materials);
+  const solids = catalog.dataset.items.filter(({ hidden }) => !hidden).map(({ id }) => id);
+  for (const id of suppliedItems) {
+    if (catalog.dataset.fluids.some((fluid) => fluid.id === id)) throw new BlueprintError(`"${id}" is a fluid: only solid items can be supplied.`);
+    oneOf('supplied item', id, solids);
+  }
   const constraints = constraintsOf(request, catalog);
   const chosen = unique(machines);
   return {
