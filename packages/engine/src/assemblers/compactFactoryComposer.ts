@@ -318,11 +318,15 @@ export class CompactFactoryComposer {
     return this.finish(this.compose(built, plan, ctx), ctx);
   }
 
-  /** A base-game factory whose shared fluids are held back where it needs that (`guardSurplusPumps`, `reserveSharedFluid`), if it still passes every rule. */
+  /**
+   * A factory whose shared fluids are held back where it needs that, if it still passes every rule. `guardSurplusPumps` only in the
+   * base game, where it was measured. Without `reserveSharedFluid`, *Space Age* `rocket-fuel` and `nuclear-fuel` stood still for good in
+   * the simulation as soon as less of them was taken than planned.
+   */
   private withHeldFluids(spatial: CompactBlueprint, { intent, catalog }: BuildContext): CompactBlueprint {
-    if (intent.options.gameVersion !== 'vanilla-2.0') return spatial;
+    const guards = intent.options.gameVersion === 'vanilla-2.0' ? [guardSurplusPumps, reserveSharedFluid] : [reserveSharedFluid];
     let held = spatial;
-    for (const guard of [guardSurplusPumps, reserveSharedFluid]) held = guard(held, catalog) ?? held;
+    for (const guard of guards) held = guard(held, catalog) ?? held;
     return held === spatial || this.validation.run(held, catalog).some(({ severity }) => severity === 'error') ? spatial : held;
   }
 
