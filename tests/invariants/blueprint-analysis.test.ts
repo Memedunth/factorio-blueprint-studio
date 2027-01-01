@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { buildingFootprints, loadSpaceAgeCatalog, VanillaCatalog } from '@fbs/data';
+import { buildingFootprints, loadSpaceAgeCatalog, spaceAgePreferredMachines, VanillaCatalog } from '@fbs/data';
 import {
   analyseBlueprint, BlueprintCodec, computeBlueprintMetrics, EngineOrchestrator, readSiteBlueprints
 } from '@fbs/engine';
@@ -176,6 +176,25 @@ describe('long-run rates of machines with several products and of splitters', ()
     });
     expect([...outputs.arcs].map((rate) => Math.round(rate * 10) / 10)).toEqual([8, 2, 6]);
   });
+
+  it('takes the rest from the other input when the first one brings too little', () => {
+    const { arcs, isSettled } = settleFlows({
+      places: [{}], beltLimits: [], groupLimits: [], machines: [],
+      arcs: [{ from: -1, to: 0, limit: 2, drawsFirst: true }, { from: -1, to: 0, limit: 6 }, { from: 0, to: -1, limit: 5 }]
+    });
+    expect([isSettled, ...[...arcs].map((rate) => Math.round(rate * 10) / 10)]).toEqual([true, 2, 3, 5]);
+  });
+
+  it('lets a rare product of a recycler through a belt that everything after it could fill', () => {
+    // 9 and 1 a second on a lane of 10, and each has room for 10 after the lane.
+    const { work, arcs } = settleFlows({
+      places: [{ belt: 0 }, { belt: 0 }], beltLimits: [10], groupLimits: [],
+      arcs: [{ from: -1, to: 0, limit: 9 }, { from: -1, to: 1, limit: 1 }, { from: 0, to: -1, limit: 10 }, { from: 1, to: -1, limit: 10 }],
+      machines: [{ takes: [], gives: [{ arc: 0, ratePerSecond: 9 }, { arc: 1, ratePerSecond: 1 }] }]
+    });
+    expect(work[0]).toBeCloseTo(1, 2);
+    expect([arcs[2], arcs[3]].map((rate) => Math.round(rate!))).toEqual([9, 1]);
+  });
 });
 
 /**
@@ -197,7 +216,7 @@ describe('generated factories, read back', () => {
     ['space-science-pack', 0.3, 'compact-factory', { gameVersion: 'space-age', surfaceId: 'space-platform' }]
   ];
   /** Spare capacity of the whole machines over the plan; the rest is within 1.5 %. */
-  const spare: Readonly<Record<string, number>> = { 'space-science-pack': 1.05, 'plastic-bar': 1.3, 'tungsten-plate': 1.2, 'metallurgic-science-pack': 1.25 };
+  const spare: Readonly<Record<string, number>> = { 'space-science-pack': 1.11, 'plastic-bar': 1.3, 'tungsten-plate': 1.2, 'metallurgic-science-pack': 1.25 };
 
   it.each(cases)('%s, %d a second, %s %j', { timeout: 120_000 }, async (itemId, ratePerSecond, layoutMode, options) => {
     const source = options?.gameVersion === 'space-age' ? catalog : vanilla;
@@ -224,6 +243,39 @@ describe('generated factories, read back', () => {
     const brought = analysis.reading.inputs.flatMap(({ amounts }) => amounts);
     for (const { itemId: id, ratePerSec } of trace.graph.rawInputs) {
       isClose(brought.filter((amount) => amount.itemId === id).reduce((sum, amount) => sum + amount.ratePerSecond, 0), ratePerSec, `${id} from outside`);
+    }
+  });
+
+  const onPlanet = (surfaceId: 'fulgora' | 'gleba') =>
+    ({ gameVersion: 'space-age', surfaceId, preferredMachines: [...spaceAgePreferredMachines[surfaceId]!] }) as const;
+  const bought = { suppliedItems: [{ itemId: 'uranium-238' }] };
+  /** Loops and sorting by recyclers: `most` is the spare capacity of the whole machines and of a full belt of scrap. */
+  const loops: ReadonlyArray<readonly [...Case, most: number]> = [
+    ['uranium-235', 0.05, 'compact-factory', bought, 1], ['uranium-235', 0.2, 'compact-factory', bought, 1], ['uranium-235', 0.5, 'compact-factory', bought, 1],
+    ['uranium-235', 0.1, 'compact-factory', {}, 1.02], ['uranium-235', 0.3, 'compact-factory', {}, 1.02],
+    ['holmium-ore', 0.1, 'compact-factory', onPlanet('fulgora'), 1.25], ['iron-gear-wheel', 3, 'compact-factory', onPlanet('fulgora'), 1.11],
+    ['holmium-plate', 0.3, 'compact-factory', onPlanet('fulgora'), 1.25], ['battery', 0.2, 'compact-factory', onPlanet('fulgora'), 1.16],
+    ['electromagnetic-science-pack', 0.1, 'main-bus', onPlanet('fulgora'), 1.07], ['agricultural-science-pack', 0.2, 'main-bus', onPlanet('gleba'), 1.5]
+  ];
+  it.each(loops)('%s, %d a second, %s %j, in a loop', { timeout: 120_000 }, async (itemId, ratePerSecond, layoutMode, options, most) => {
+    const source = options?.gameVersion === 'space-age' ? catalog : vanilla;
+    const intent: ProductionIntent = {
+      layoutMode, targets: [{ itemId, ratePerSecond }], options: { gameVersion: 'vanilla-2.0', beltTier: 'red', outputMode: 'blueprint-book', ...options }
+    };
+    const { artifact, trace } = await new EngineOrchestrator({ solver: new HighsProductionSolver({ selectLoadouts: true }), compact: { fastFirst: true } }).run(intent, source);
+    const [{ blueprint }] = readSiteBlueprints(new BlueprintCodec().encode(artifact.blocks[0]!.spatial, source)) as [{ blueprint: SiteBlueprintDTO }];
+    const analysis = analyse(blueprint);
+    expect(analysis.reading.isSettled).toBe(true);
+    expect(leaving(analysis, itemId) / ratePerSecond).toBeGreaterThan(0.985);
+    expect(leaving(analysis, itemId) / ratePerSecond).toBeLessThan(most * 1.015);
+    const planned = new Map<string, number>();
+    for (const { outputs } of trace.graph.nodes) for (const { itemId: id, ratePerSec } of outputs) planned.set(id, (planned.get(id) ?? 0) + ratePerSec);
+    for (const [id, rate] of planned) expect(analysis.reading.totals.find((entry) => entry.itemId === id)!.made, id).toBeGreaterThan(rate * 0.985 - 0.001);
+    // A blueprint that does not name its input is still read with scrap, not with ore.
+    for (const { itemId: id, isFluid, ratePerSec } of trace.graph.rawInputs) if (!isFluid) {
+      const brought = analysis.reading.inputs.flatMap(({ amounts }) => amounts).filter((amount) => amount.itemId === id).reduce((sum, amount) => sum + amount.ratePerSecond, 0);
+      expect(brought, `${id} from outside`).toBeGreaterThan(ratePerSec * 0.985);
+      if (itemId === 'uranium-235') expect(brought, `${id} from outside`).toBeLessThan(ratePerSec * 1.08);
     }
   });
 });

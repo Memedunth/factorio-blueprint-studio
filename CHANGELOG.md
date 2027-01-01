@@ -22,6 +22,8 @@ Engine version 0.1.0: the same blueprints as before.
   game.
 - The rates of a pasted blueprint level out in far more cases. Before, refineries beside machines that were too fast for their
   plates could read at a fraction of their real rate.
+- Kovarex enrichment with many centrifuges and sorting with recyclers on Fulgora read right on the Analysis page and the map: they
+  used to read several times too low. Most Gleba factories used to read as standing still.
 - The form keeps its last state over a reload, and one click sets the research level up to red, green or blue science.
 - **Map**: undo and redo, zoom with two fingers, and the whole view from the keyboard. The drawing of a blueprint has the same zoom
   and keys, and a tap shows a building.
