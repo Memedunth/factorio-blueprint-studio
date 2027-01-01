@@ -17,6 +17,12 @@ import type { UpgradeState } from './useBlueprintAnalysis';
 
 const goals = ['largest', 'rate', 'chosen'] as const;
 
+function optionsOf({ spatial: { entities } }: BlueprintAnalysis, { catalog }: GameData, sciencePacks?: readonly string[]) {
+  const research = new ResearchState(catalog, sciencePacks);
+  return upgradeOptions(entities.map(({ prototypeId }) => prototypeId), upgradeRungs(upgradeLadder(catalog.dataset), catalog), catalog,
+    (prototypeId) => research.entityGap(prototypeId) === undefined);
+}
+
 /** What to raise in the analysed blueprint: a search for the best or for a rate, or whole groups by hand. */
 export function UpgradeForm({ analysis, game, mayBeBase, amounts, state, isReading, onCalculate, onStop }: {
   analysis: BlueprintAnalysis;
@@ -34,7 +40,7 @@ export function UpgradeForm({ analysis, game, mayBeBase, amounts, state, isReadi
   const { t, item, number } = useI18n();
   const resultLine = useResultLine(amounts);
   const goalLabel = useId();
-  const [kind, setKind] = useState<UpgradeGoal['kind']>('largest');
+  const [chosenKind, setKind] = useState<UpgradeGoal['kind']>('largest');
   const [rateText, setRateText] = useState('');
   const [levels, setLevels] = useState<Partial<Record<UpgradeGroup, number>>>({});
   const [chosenProduct, setProduct] = useState<string>();
@@ -43,13 +49,14 @@ export function UpgradeForm({ analysis, game, mayBeBase, amounts, state, isReadi
   const [sciencePacks, setSciencePacks] = useState<readonly string[]>();
   const own = chosenGame === 'base' ? baseGameData : game;
   const context = useMemo(() => ({ game: own }), [own]);
-  const options = useMemo(() => {
-    const research = new ResearchState(own.catalog, sciencePacks);
-    return upgradeOptions(analysis.spatial.entities.map(({ prototypeId }) => prototypeId), upgradeRungs(upgradeLadder(own.catalog.dataset), own.catalog), own.catalog,
-      (prototypeId) => research.entityGap(prototypeId) === undefined);
-  }, [own, sciencePacks, analysis]);
+  const options = useMemo(() => optionsOf(analysis, own, sciencePacks), [own, sciencePacks, analysis]);
+  /** Space Age has every ladder of the base game, and longer ones. */
+  const hasOptions = useMemo(() => optionsOf(analysis, game).length > 0, [analysis, game]);
   const products = useMemo(() => sumAmounts(analysis.reading.outputs), [analysis]);
-  const productId = chosenProduct ?? mainProduct(analysis);
+  // Another answer about the inputs may have taken the chosen product away.
+  const productId = products.some(({ itemId }) => itemId === chosenProduct) ? chosenProduct : mainProduct(analysis);
+  // A search needs a rate to compare; a balancer with unknown belts can still be raised by hand.
+  const kind = productId === undefined ? 'chosen' : chosenKind;
   const ratePerSecond = Number(rateText.replace(',', '.'));
   /** What was chosen at another research level or for another game may be gone. */
   const chosen = options.flatMap(({ group, levels: list }) => {
@@ -66,15 +73,17 @@ export function UpgradeForm({ analysis, game, mayBeBase, amounts, state, isReadi
       game: chosenGame, areFeedsRaised, ...(productId !== undefined && { productId }), ...(sciencePacks && { sciencePacks })
     });
   };
-  if (!options.length && !mayBeBase) return <p className="small muted">{t('upgrade.none')}</p>;
+  if (!hasOptions) return <p className="small muted">{t('upgrade.none')}</p>;
   return (
     <form className="upgrade-form" onSubmit={submit}>
       <p className="small muted">{t('upgrade.hint')}</p>
-      <span id={goalLabel} className="visually-hidden">{t('upgrade.goal')}</span>
-      <div className="mode-switch" role="radiogroup" aria-labelledby={goalLabel}>
-        {goals.map((id) => <label key={id}><input type="radio" name="upgrade-goal" checked={kind === id} onChange={() => setKind(id)} />{t(`upgrade.goal.${id}`)}</label>)}
-      </div>
-      <p className="small muted">{t(`upgrade.goalHint.${kind}`)}</p>
+      {productId !== undefined && <>
+        <span id={goalLabel} className="visually-hidden">{t('upgrade.goal')}</span>
+        <div className="mode-switch" role="radiogroup" aria-labelledby={goalLabel}>
+          {goals.map((id) => <label key={id}><input type="radio" name="upgrade-goal" checked={kind === id} onChange={() => setKind(id)} />{t(`upgrade.goal.${id}`)}</label>)}
+        </div>
+      </>}
+      <p className="small muted">{t(productId === undefined ? 'upgrade.goalHint.noProduct' : `upgrade.goalHint.${kind}`)}</p>
       {kind !== 'chosen' && products.length > 1 && <label className="field-row"><span>{t('upgrade.product')}</span>
         <select value={productId} onChange={(event) => setProduct(event.currentTarget.value)}>{products.map(({ itemId }) => <option key={itemId} value={itemId}>{item(itemId)}</option>)}</select>
       </label>}
@@ -95,10 +104,10 @@ export function UpgradeForm({ analysis, game, mayBeBase, amounts, state, isReadi
         </label>
       ))}
       {kind === 'chosen' && !options.length && <p className="small muted">{t('upgrade.none')}</p>}
-      <label className="check-option">
+      {productId !== undefined && <label className="check-option">
         <input type="checkbox" checked={areFeedsRaised} onChange={(event) => setFeedsRaised(event.currentTarget.checked)} />{t('upgrade.feeds')}
         <small>{t('upgrade.feedsHint')}</small>
-      </label>
+      </label>}
       {mayBeBase && <GameDataSwitch value={chosenGame} onChange={(id) => {
         setGame(id);
         setSciencePacks(undefined);

@@ -46,11 +46,12 @@ on the size of a blueprint and a choice of sides for inputs and outputs; quality
 - Of the railway city blocks only part of the junction, style and product combinations was measured in the game.
 - The analysis of a pasted blueprint is a model of steady flows. It was compared with the plans of generated factories, not
   with the game or with designs of players. Mixed belts, sorting with recyclers and large Kovarex loops read several times
-  too low, and circuits and quality are ignored; the page says so. Sometimes the flows never level out: a generated main bus
-  for 0.5/s production science on stone furnaces reads 0.07/s. The page then calls its numbers approximate.
+  too low, and circuits and quality are ignored; the page says so. Where the flows never level out, the page calls
+  its numbers approximate.
 - The upgrade in place uses the same model. It leaves an underground belt as it is when a newly raised end would stand
   between its ends, because nobody has measured what the game does then. Modules are not added to the new slots of a better
-  assembler.
+  assembler. Parts that do the same job are raised together (machines of one recipe, one connected belt line), even where a
+  few of them would do. Where two ingredients are short at once, the model can show a loss or a gain of about 3 % that is not real.
 - Oil wells on the site stand on a regular grid, not at the positions of a real field.
 - Game data is from 2.1.28. Some older measurements were made on 2.1.25, whose recipes and machines are the same.
 

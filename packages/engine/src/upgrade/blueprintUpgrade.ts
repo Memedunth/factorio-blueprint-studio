@@ -13,9 +13,9 @@ import type { UpgradeFind } from './upgradeSearch.js';
 export type UpgradeGoal =
   /** Raise whole groups to the levels the player chose. */
   | { readonly kind: 'chosen'; readonly levels: Partial<Readonly<Record<UpgradeGroup, number>>> }
-  /** The fewest parts with which the product reaches this rate. */
+  /** Raise only what limits, until the product reaches this rate. */
   | { readonly kind: 'rate'; readonly ratePerSecond: number }
-  /** The fewest parts with which the product comes as fast as it can. */
+  /** Raise only what limits, until the product comes as fast as it can. */
   | { readonly kind: 'largest' };
 
 export interface BlueprintUpgradeInput extends BlueprintAnalysisInput {

@@ -28,8 +28,8 @@ export interface UpgradeFind {
 }
 
 /**
- * The fewest raises with which the product reaches `wanted` a second, or comes as fast as it can. First up: what limits is
- * raised, step by step. Then down: every raise without which the rate stays is taken back.
+ * Few raises of whole jobs with which the product reaches `wanted` a second, or comes as fast as it can. First up: what
+ * limits is raised, step by step. Then down: every raise without which the rate stays is taken back.
  */
 export function searchUpgrade(scene: UpgradeScene, wanted = Infinity): UpgradeFind {
   const { start } = scene;

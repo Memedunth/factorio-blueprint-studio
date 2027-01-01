@@ -27,7 +27,7 @@ import '../styles/analysis.css';
 import type { Answers, UpgradeRequest } from './blueprintReader';
 import { lacking, MachinesReport } from './MachinesReport';
 import { UpgradeForm } from './UpgradeForm';
-import { UpgradeReport, useLimitLine } from './UpgradeReport';
+import { UpgradeReport, useLimitLine, useResultLine } from './UpgradeReport';
 import { createAnalysisWorker, useBlueprintAnalysis, useBlueprintUpgrade } from './useBlueprintAnalysis';
 import type { UpgradeState } from './useBlueprintAnalysis';
 
@@ -138,6 +138,7 @@ function AnalysisView({ picked, before, game, paste, isReading, onAnswer, upgrad
   const { t, item, number, fixed, percent } = useI18n();
   const amounts = useAmounts(game.catalog);
   const limitLine = useLimitLine(before);
+  const resultLine = useResultLine(amounts);
   const [chosenTab, setTab] = useState<Tab>('drawing');
   const [version, setVersion] = useState<typeof versions[number]>('before');
   const [focus, setFocus] = useState<DrawingFocus>();
@@ -272,7 +273,7 @@ function AnalysisView({ picked, before, game, paste, isReading, onAnswer, upgrad
           </section>
           <FlowStrip bring={strip(reading.inputs.filter(({ kind }) => kind !== 'drills'))} get={strip(reading.outputs)} />
           <div className="result-bar">
-            <StatusLine {...(isRough && { tone: 'warning' as const })} title={after && products.length ? t(isRough ? 'upgrade.makesRough' : 'upgrade.makesLine', { items: products.slice(0, 3).map(amounts.text).join(' · ') }) : title}>
+            <StatusLine {...(isRough && { tone: 'warning' as const })} title={after && !after.names.size ? resultLine(after) : after && products.length ? t(isRough ? 'upgrade.makesRough' : 'upgrade.makesLine', { items: products.slice(0, 3).map(amounts.text).join(' · ') }) : title}>
               {after && done ? <p className="small muted">{limitLine(after, done.request.areFeedsRaised)}</p>
                 : bottlenecks.slice(0, 2).map((entry) => <p key={entry.productIds.join()} className="small muted">{reason(entry)}</p>)}
             </StatusLine>

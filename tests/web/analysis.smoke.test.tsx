@@ -180,6 +180,28 @@ describe('upgrade in place', () => {
   });
 });
 
+describe('an upgrade that has little to work with', () => {
+  const splitter = { name: 'splitter', position: { x: 1, y: 1.5 }, direction: 0 };
+
+  it('raises a balancer by hand, because its belts do not say what they carry', { timeout: 30_000 }, async () => {
+    open();
+    paste(encodeBlueprintJson(blueprintOf('Balancer', [splitter])));
+    expect(await screen.findByText(/^Nothing known leaves this blueprint/, {}, slow)).toBeTruthy();
+    expect(screen.queryByLabelText('The most')).toBeNull();
+    fireEvent.change(screen.getByLabelText(/^Belts \d/), { target: { value: '1' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Calculate the upgrade' }));
+    expect(await screen.findByRole('row', { name: 'Fast splitter 1' }, slow)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Copy the upgrade' })).toBeTruthy();
+  });
+
+  it('says at once that nothing can be raised', { timeout: 30_000 }, async () => {
+    open();
+    paste(encodeBlueprintJson(blueprintOf('Lamp', [{ name: 'small-lamp', position: { x: 0.5, y: 0.5 } }])));
+    expect(await screen.findByText(/^There is nothing to upgrade here/, {}, slow)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Calculate the upgrade' })).toBeNull();
+  });
+});
+
 describe('address of the analysis page', () => {
   it('opens from the header of any page and leads back to the same factory', async () => {
     expect(isAnalysisPath('/factorio-blueprint-studio/uk/analysis/')).toBe(true);
