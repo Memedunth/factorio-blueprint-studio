@@ -116,6 +116,11 @@ describe('early stop wrapper', () => {
     expect(lua).not.toContain('finish_test');
     // `planet.lua` and `control.lua` take these events: a second handler would silently replace the first.
     expect(lua).not.toContain('defines.events');
-    expect([...lua.matchAll(/on_nth_tick\((\d+)/g)].map(([, ticks]) => ticks)).toEqual(['3607']);
+    const ticksOf = (code: string) => [...code.matchAll(/on_nth_tick\((\w+)/g)].map(([, ticks]) => ticks!);
+    expect(ticksOf(lua)).toEqual(['3607', '1']);
+    for (const file of ['planet.lua', 'control.lua']) {
+      const other = readFileSync(path.resolve(__dirname, '../../tools/ingame-verify/lua', file), 'utf8');
+      expect(ticksOf(other).filter((ticks) => ticksOf(lua).includes(ticks)), file).toEqual([]);
+    }
   });
 });

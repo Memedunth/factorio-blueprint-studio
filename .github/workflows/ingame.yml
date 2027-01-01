@@ -1,0 +1,55 @@
+name: In-game check
+
+# Blueprints built and measured in the real game: once a week on `main`, and manually on any branch. It takes too long for a
+# check of every pull request, so nothing waits for it; a red run means that a layout has to be looked at.
+#
+# The headless server of Factorio is free and comes from factorio.com. It is kept in the cache of this repository only.
+on:
+  schedule:
+    - cron: '23 4 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ingame-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FACTORIO_VERSION: 2.1.28
+
+jobs:
+  stand:
+    name: ${{ matrix.name }}
+    # Forks have no use for the weekly run.
+    if: github.event_name == 'workflow_dispatch' || github.repository == 'Memedunth/factorio-blueprint-studio'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: standard scenarios
+            run: npm run verify:ingame
+          - name: balancers
+            run: npm run verify:ingame -- --scenario balancers-yellow-full --scenario balancers-yellow-single --scenario balancers-yellow-part
+          - name: malls
+            run: npm run verify:malls
+          - name: fields on the map
+            run: npm run verify:map-fields
+          - name: upgrades in place
+            run: npm run verify:upgrades
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/cache@v6
+        with:
+          path: tools/ingame-verify/.server
+          key: factorio-headless-${{ env.FACTORIO_VERSION }}
+      - run: npm ci
+      - run: npm run verify:get-server -- "$FACTORIO_VERSION"
+      - run: ${{ matrix.run }}

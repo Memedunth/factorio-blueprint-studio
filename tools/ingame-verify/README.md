@@ -2,7 +2,8 @@
 
 `ValidationPipeline` checks a blueprint against a model written by the same people who wrote the generator. This stand is a second, independent source of truth: it builds the generated blueprint in real Factorio (headless) and measures what it actually produces.
 
-The stand only measures. It is not part of `npm test` or CI, because it needs an installed copy of the game.
+The stand only measures. It is not part of `npm test`, because it needs the game and takes long. The workflow
+[`ingame.yml`](../../.github/workflows/ingame.yml) runs a part of it once a week and on request.
 
 ## Running
 
@@ -13,6 +14,12 @@ npm run verify:ingame -- --list                         # list the scenarios
 npm run verify:ingame -- --scenario chemical-science-pack-compact --compose off  # without channels from routes and without placement search
 npm run verify:ingame -- --scenario iron-plate-30 --supply planned --block-outputs 36000  # modes (see below)
 npm run verify:ingame -- --help                         # all options
+```
+
+**You do not need to own the game.** On Linux (x86-64) the free headless server from factorio.com is enough, with *Space Age*:
+
+```bash
+npm run verify:get-server       # 60 MB into tools/ingame-verify/.server, checked against the hash on factorio.com
 ```
 
 The stand finds the game by itself: through the Steam registry on Windows and in the usual Steam folders on Linux and macOS. For any other location set `FACTORIO_PATH` to `factorio.exe` or to the installation folder.
@@ -29,7 +36,10 @@ The stand prints its reports in Ukrainian. The labels quoted below are the ones 
 - `npm run verify:resource -- <kind>` — mining sites and power plants of one kind: `iron-ore`, `copper-ore`, `coal`, `uranium-ore`, `crude-oil`, `steam`, `solar`, `nuclear`. These are the `mining-*` and `power-*` scenarios (same as `--resource <kind>`) together with a negative control `*-control`: the blueprint without 10 % of its drills, pumpjacks, generators or panels, which must fall short. A control that passes fails the run.
 - `npm run verify:resource-stations` — "resource + station" modules: iron and copper ore, oil, water and a steam station. 20 imports (four rotations), then a scheduled train makes at least 4 trips on a closed track. Checks full wagons, the site's rate and the removal rate against the plan, and for the station the power from coal delivered by the train alone. Two controls: a site without 10 % of its drills, and a station without a train.
 - `npm run verify:station-modules -- [names] [--hours 1]` — a workshop inside a closed city block. A 3×3 field and the module are pasted as separate blueprints; scheduled trains bring raw materials and take the product away from stations in neighbouring blocks. The script only fills the provider chests and empties the requester chests. Checks import losses, a single electric network, output against the plan by the game's statistics, how much product the trains carried, stops on the main track and that chests stay level.
-- `npx vite-node tools/ingame-verify/src/mallStand.ts` — malls: keeps every lane full at the ports and compares when each chest reaches its limit with the calculated time; looks for foreign items in the chests. **Not run yet**: the scenario was written without an installed game. `-- --dry` builds and checks the blueprints only.
+- `npm run verify:malls` — malls: every list of the site and all 73 items it can make. Keeps every lane full at the ports and compares when each chest reaches its limit with the calculated time; looks for foreign items in the chests. About a minute per hour of game time; `-- --dry` builds and checks the blueprints only.
+- `npm run verify:map-fields [-- --seeds 123456,7919]` — pumpjacks and drills of the Map page: the game makes the real map of the seed, the string of the page goes to its place, and the stand checks the place of every building, the rate and foreign ore.
+- `npm run verify:upgrades` — the upgrade in place: 12 factories of slow parts as they are, with the largest useful upgrade and with the smallest one for half as much again, all against the rate that the Analysis page states.
+- The scenarios `balancers-<yellow|red|blue>-<full|single|part|sets>` — every balancer with all inputs full, with one, with half of the belts, and the designs for any belts with the sets that were hardest for a model of single items (`fixtures/balancer-sets.json`).
 
 ## Space Age
 
@@ -45,6 +55,9 @@ When a blueprint's description has a `Seed per …` line (a Kovarex loop), `veri
 FBS_GAME_SLOTS=6 npm run verify:requests -- tools/ingame-verify/fixtures/requests-proof.json --slots 4
 npm run verify:requests -- requests.json --quick      # a screening run of about 45 min of game time
 npm run verify:requests -- requests.json --no-game    # generation only: size, time, errors
+npm run verify:requests -- requests.json --full-belts         # inputs take what they can, not exactly the plan
+npm run verify:requests -- requests.json --block-outputs 60   # closes all outputs for an hour, then the factory has to come back
+npm run verify:requests -- requests.json --take 50            # the player takes half of what was planned
 ```
 
 The file is an array of `{ id, gameVersion: "vanilla" | "space-age", surface?, intent, planner?, reseedSec? }`. `intent` is either a full `ProductionIntent` or the shorthand `{ item, ratePerSecond, layout?, belt?, machines?, modules?, beaconDensity?, profile?, supplied? }` that the website form builds: an omitted field takes the form's default (`modular`, `yellow`, no modules), and in Space Age the surface's machines. See `fixtures/requests-proof.json`.
@@ -61,6 +74,8 @@ Blueprints are generated by the website's code (`apps/web/src/generation/runEngi
 | `ERROR` | a bad entry, or an engine or game failure |
 
 Products are the targets of the request and whatever one block of a book makes for another. By-product outputs (seeds, sand) do not decide the verdict; their shortfalls are listed in `notes`. For a fluid, what the machines made is counted too: the port only hands out what exceeds half of the pipe segment. For a failed request the table names the first starved machine group: it is behind the plan while the suppliers of its ingredients are not.
+
+The last two modes find factories that stop for good when a by-product has no way out: with everything taken they look healthy. These options work on every surface but Aquilo and the space platform. A slow start can look like a stop too: `FBS_SILENT_MIN=600` waits longer for the first product.
 
 `--quick` only screens: a slow factory may not settle within 45 min, and a Gleba factory may die later. Proof needs a full run. Settling is not checked on Aquilo or on the platform, where the warm-up is fixed.
 

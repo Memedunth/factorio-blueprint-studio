@@ -50,3 +50,37 @@ script.on_nth_tick(3607, function(event)
     job.warmupTicks, job.maxWarmupTicks, measure = 1, 2, math.min(measure, STOPPED_WINDOWS * job.windowTicks)
   end
 end)
+
+-- `watch.taken[N]` = { [item] = items per second and port }: the player takes less than planned. The chest behind such a port
+-- opens only while something is owed to it, so the belts of the factory stand full.
+local sinks
+if next(watch.taken or {}) then
+  script.on_nth_tick(1, function(event)
+    if event.tick < 2 then return end
+    if not sinks then
+      sinks = {}
+      for index, rates in pairs(watch.taken) do
+        local surface = game.get_surface("fbs-" .. index)
+        for _, loader in pairs(surface.find_entities_filtered({ type = "loader" })) do
+          local chest = loader.loader_type == "input" and loader.loader_container
+          if chest then sinks[#sinks + 1] = { inventory = chest.get_inventory(defines.inventory.chest), rates = rates, owed = 0, last = 0 } end
+        end
+      end
+    end
+    for _, sink in ipairs(sinks) do
+      local count = sink.inventory.get_item_count()
+      if not sink.item and count > 0 then sink.item = sink.inventory.get_contents()[1].name end
+      local rate = sink.item and sink.rates[sink.item]
+      if rate then
+        -- The stand empties the chest now and then: what is in it after that is new.
+        sink.owed = math.min(sink.owed + rate / 60, 1) - (count >= sink.last and count - sink.last or count)
+        local closed = sink.owed <= 0
+        if closed ~= sink.closed then
+          sink.closed = closed
+          if closed then sink.inventory.set_bar(1) else sink.inventory.set_bar() end
+        end
+      end
+      sink.last = count
+    end
+  end)
+end

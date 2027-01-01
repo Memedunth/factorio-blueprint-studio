@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { vanillaSciencePacks } from '@fbs/data';
+import { balancerSupportsTier, vanillaSciencePacks } from '@fbs/data';
 import {
   BlueprintCodec, buildBeltRateLimiter, buildMiningField, buildNuclearPlant, buildRobotFactory, buildSolarPlant, buildSteamPlant, buildWellField, cellLibrary, CellRowStamp,
   createDefaultStampRegistry, createStampValidation, DagProductionSolver, defaultBlockFusionRules, defaultStampStrategies,
@@ -13,6 +13,7 @@ import type {
 } from '@fbs/ir';
 import type { MiningFieldRequest, NuclearPlantRequest, RobotFactory, RobotFactoryRequest, SolarPlantRequest, SteamPlantRequest } from '@fbs/engine';
 import { standBalancerLayout, standBalancers } from './balancerDesigns.js';
+import balancerSets from '../fixtures/balancer-sets.json';
 import type { JobMining, JobPower } from './job.js';
 import type { PipedRobots } from './robotPipes.js';
 import { passingArms, passingConsumerBook, passingTable } from './passingConsumer.js';
@@ -300,25 +301,58 @@ function singleBlueprint(spatial: SpatialBlueprintIR, catalog: IGameDataCatalog)
 }
 
 /**
- * Balancers, each design on its slowest tier. `full` — all inputs full: outputs must get equal shares and together the
- * smaller of the two sides. `single` — only the first input full: each output must get 1/M of a belt. A design without
- * full throughput may slow a lone input, so its plan here is the worst case of the design (half, if it does not say);
- * equality of outputs shows in the port table. The designs of the repository are all yellow; other colours need the local
- * set (`balancerDesigns.ts`).
+ * Balancers on every belt colour that their underground belts allow. `full` — all inputs full: outputs must get equal shares
+ * and together the smaller of the two sides. `single` — only the first input full: each output must get 1/M of a belt.
+ * `part` — half of the inputs full and half of the outputs open, in three ways. A design without full throughput may pass
+ * less, so its plan is the worst case it states; whether the outputs are equal shows in the port table. `sets` — of the
+ * designs that promise everything, the three sets of belts each that lost most in the model of single items
+ * (`BalancerItems` in `tests/support/balancerModel.ts`).
  */
-function balancerBook(tier: BeltTier, load: 'full' | 'single', catalog: IGameDataCatalog): ExportArtifact {
+/** What the stand sends through a balancer: everything, the first belt alone, or about half of the belts in and out. */
+const balancerLoads = {
+  full: 'all inputs full', single: 'only the first input full', part: 'half of the inputs full and half of the outputs open',
+  sets: 'the hardest sets of belts for every design with full throughput for any belts'
+} as const;
+type BalancerLoad = keyof typeof balancerLoads;
+
+/** Design, its full inputs and its open outputs, numbered from the left. */
+const hardSets = balancerSets as unknown as ReadonlyArray<readonly [id: string, inputs: string, outputs: string]>;
+
+/** Which halves meet: the same side, opposite sides, and every second belt with the last ones. */
+const balancerHalves: ReadonlyArray<(ports: readonly BlockPort[]) => readonly BlockPort[]> = [
+  (ports) => ports.slice(0, Math.ceil(ports.length / 2)), (ports) => ports.slice(Math.floor(ports.length / 2)), (ports) => ports.filter((_, index) => index % 2 === 0)
+];
+const balancerMeetings = [[0, 0], [0, 1], [2, 1]] as const;
+
+function balancerBook(tier: BeltTier, load: BalancerLoad, catalog: IGameDataCatalog): ExportArtifact {
   const codec = new BlueprintCodec();
-  const layouts = standBalancers.filter(({ minTier }) => minTier === tier).map((design): SpatialBlueprintIR => {
+  const layouts = standBalancers.filter((design) => balancerSupportsTier(design, tier)).flatMap((design): SpatialBlueprintIR[] => {
     const layout = standBalancerLayout(design, tier, catalog, 'iron-plate');
     const ports = layout.ports!;
-    if (load === 'full') return { ...layout, label: design.id };
-    const [source] = ports.filter(({ direction }) => direction === 'in');
+    if (load === 'full') return [{ ...layout, label: design.id }];
+    const inputs = ports.filter(({ direction }) => direction === 'in');
     const outputs = ports.filter(({ direction }) => direction === 'out');
-    const planned = source!.capacity * (design.throughputUnlimited ? 1 : design.worstOpen ?? 0.5);
-    return {
-      ...layout, label: design.id,
-      ports: [{ ...source!, ratePerSecond: planned }, ...outputs.map((port) => ({ ...port, ratePerSecond: planned / outputs.length }))]
+    /** The belts of a port that is left out stay as they are: an input empty, an output full. */
+    const through = (from: readonly BlockPort[], to: readonly BlockPort[], promised: number, label: string): SpatialBlueprintIR => {
+      const planned = from[0]!.capacity * Math.min(from.length, to.length) * promised;
+      return {
+        ...layout, label,
+        ports: [...from.map((port) => ({ ...port, ratePerSecond: planned / from.length })), ...to.map((port) => ({ ...port, ratePerSecond: planned / to.length }))]
+      };
     };
+    if (load === 'single') return [through(inputs.slice(0, 1), outputs, design.throughputUnlimited ? 1 : design.worstOpen ?? 0.5, design.id)];
+    const chosen = (list: readonly BlockPort[], numbers: string) => [...numbers].map((number) => list[Number(number) - 1]!);
+    if (load === 'sets') {
+      return hardSets.filter(([id]) => id === design.id).map(([, from, to]) => {
+        const label = `${design.id} in ${from} out ${to}`;
+        return { ...through(chosen(inputs, from), chosen(outputs, to), 1, label), id: `${layout.id}-${from}-${to}` };
+      });
+    }
+    if (outputs.length === 1) return [];
+    return balancerMeetings.map(([from, to], index) => ({
+      ...through(balancerHalves[from]!(inputs), balancerHalves[to]!(outputs), design.throughputUnlimited ? 1 : design.worstAny ?? 0.5, `${design.id} part ${index + 1}`),
+      id: `${layout.id}-part-${index + 1}`
+    }));
   });
   return {
     mode: 'blueprint-book', blueprintString: codec.encodeBook(`Balancers ${tier}`, layouts, catalog),
@@ -464,8 +498,8 @@ const nuclearScenarios: ReadonlyArray<{ id: string; label: string; request: Nucl
   { id: 'nuclear-2x5', label: '1439 MW nuclear: 2×5 reactors (1440 MW thermal, 144 exchangers, 248 turbines, 2 pumps)', request: { powerMW: 1439, beltTier: 'yellow' } }
 ];
 
-const balancerScenarios = (['yellow', 'red', 'blue'] as const).flatMap((tier) => (['full', 'single'] as const).map((load): VerifyScenario => ({
-  id: `balancers-${tier}-${load}`, label: `Balancers, belts ${tier}: ${load === 'full' ? 'all inputs full' : 'only the first input full'}`,
+const balancerScenarios = (['yellow', 'red', 'blue'] as const).flatMap((tier) => (['full', 'single', 'part', 'sets'] as const).map((load): VerifyScenario => ({
+  id: `balancers-${tier}-${load}`, label: `Balancers, belts ${tier}: ${balancerLoads[load]}`,
   default: false, gameVersion: 'vanilla-2.0', artifact: (catalog) => balancerBook(tier, load, catalog)
 })));
 

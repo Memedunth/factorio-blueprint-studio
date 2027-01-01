@@ -421,6 +421,30 @@ describe('in-game verification stand: modes', () => {
     }
   });
 
+  it.each(['red', 'blue'] as const)('runs every balancer on %s belts, and with a part of its belts', (tier) => {
+    const bookOf = (load: string) => SCENARIOS.find(({ id }) => id === `balancers-${tier}-${load}`)!.artifact!(catalog);
+    expect(bookOf('full').blocks).toHaveLength(standBalancers.length);
+    const designOf = new Map(standBalancers.map((design) => [design.id, design]));
+    for (const load of ['part', 'sets']) {
+      const { blocks } = bookOf(load);
+      expect(new Set(blocks.map(({ blockId }) => blockId)).size, load).toBe(blocks.length);
+      expect(() => buildJob(bookOf(load), [], timing, research, 'out/result.json')).not.toThrow();
+      for (const { spatial } of blocks) {
+        const design = designOf.get(spatial.label.split(' ')[0]!)!;
+        const [from, to] = (['in', 'out'] as const).map((side) => spatial.ports!.filter(({ direction }) => direction === side));
+        expect(from!.length + to!.length, spatial.label).toBeLessThanOrEqual(design.inputs + design.outputs);
+        // The plan is what the design promises for these belts, and no belt gets more than it carries.
+        const carried = Math.min(from!.length, to!.length) * from![0]!.capacity * (load === 'sets' ? 1 : design.throughputUnlimited ? 1 : design.worstAny!);
+        for (const ports of [from!, to!]) {
+          expect(ports.reduce((sum, { ratePerSecond }) => sum + ratePerSecond, 0), spatial.label).toBeCloseTo(carried);
+          expect(ports.every(({ ratePerSecond, capacity }) => ratePerSecond <= capacity + 1e-9), spatial.label).toBe(true);
+        }
+      }
+    }
+    expect(new Set(bookOf('sets').blocks.map(({ spatial }) => spatial.label.split(' ')[0]))).toEqual(
+      new Set(standBalancers.filter(({ throughputUnlimited, inputs, outputs }) => throughputUnlimited && inputs * outputs > 2).map(({ id }) => id)));
+  });
+
   // The 1 → 3 and 2 → 3 splits are balancers of `packages/data`, or of the local set (`tools/ingame-verify/README.md`).
   it('feeds the copies of a module from shared belts and judges their total', async () => {
     const { artifact, trace } = await iron();

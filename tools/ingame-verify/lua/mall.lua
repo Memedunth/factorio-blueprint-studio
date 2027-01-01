@@ -44,6 +44,8 @@ local tick = 0
 stand.run(job.outputFile, function()
   if not state then
     state = {}
+    -- Without its technology a recipe stands still in a machine: only belts, furnaces and chests would fill up.
+    game.forces.player.enable_all_recipes()
     for i, spec in ipairs(job.malls) do state[i] = setup(spec) end
     return
   end

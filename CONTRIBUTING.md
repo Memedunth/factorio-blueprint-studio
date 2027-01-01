@@ -65,7 +65,8 @@ Rules that reviews look at first:
 - **Determinism.** No `Math.random()` or `Date.now()` in the engine: the same request gives the same bytes.
 - **No hard-coded numbers.** Belt speeds, crafting times and sizes come from the game data catalogue.
 - **Proof.** A new layout needs a test that the validators report no errors and that the codec round trip is exact.
-  A run on the in-game stand (`npm run verify:ingame`) is the final judge; say in the pull request if you could not run it.
+  A run on the in-game stand (`npm run verify:ingame`) is the final judge. You do not have to own the game: on Linux
+  `npm run verify:get-server` downloads the free headless server. Say in the pull request if you could not run it.
 - **Licences.** Do not copy code or blueprints from projects under GPL or AGPL, or without a licence. Ideas are fine.
 
 ## Adding a language

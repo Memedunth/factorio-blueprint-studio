@@ -22,6 +22,12 @@
       "path": "../../packages/solver-highs"
     },
     {
+      "path": "../../packages/mapgen"
+    },
+    {
+      "path": "../../packages/cli"
+    },
+    {
       "path": "../../apps/web"
     },
     {
