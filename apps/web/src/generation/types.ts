@@ -18,6 +18,16 @@ export interface LayoutFallback {
   issues?: readonly ValidationIssue[];
 }
 
+/** A run of exactly this blueprint on the in-game test stand, from the row library. */
+export interface StandRun {
+  itemId: string;
+  /** Planned and measured rate, units per second. */
+  planned: number;
+  measured: number;
+  /** Factorio version of the run. */
+  game: string;
+}
+
 export interface GenerationSuccess {
   kind: 'success';
   artifact: ExportArtifact;
@@ -28,6 +38,8 @@ export interface GenerationSuccess {
   maxEntities?: number;
   /** The blueprint was built with a fallback layout (`LayoutFallbackGenerator`). */
   fallback?: LayoutFallback;
+  /** Present only when the SHA-256 of the blueprint string is the one that was measured. */
+  standRun?: StandRun;
 }
 
 /** Failure reason. The interface builds the human text in its own language; `message` is the raw engine text. */
