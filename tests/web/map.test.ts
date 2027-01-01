@@ -11,7 +11,8 @@ import { mapResources, nearestShore, paintTile, patchesIn, sampleTile, terrainBi
 import { mapTileSize } from '../../apps/web/src/map/mapProtocol';
 import type { MapWorkerRequest, MapWorkerResponse } from '../../apps/web/src/map/mapProtocol';
 import { isMapSearch, mainPageHref, mapHref, mapSearch, parseMapRoute, parseSeed } from '../../apps/web/src/map/mapRoute';
-import { defaultMapSettings, mapControls, mapGenOptions, nearestStep } from '../../apps/web/src/map/mapSettings';
+import { defaultMapSettings, isSameLand, mapControls, mapGenOptions, nearestStep } from '../../apps/web/src/map/mapSettings';
+import type { MapSettings } from '../../apps/web/src/map/mapSettings';
 import { freeCorner, SiteChecks, snapGrid } from '../../apps/web/src/map/siteLayouts';
 import { IndexedDbSiteStore } from '../../apps/web/src/map/siteStore';
 
@@ -46,6 +47,16 @@ describe('map settings', () => {
     const names = mapControls(data, settings).map(({ name }) => name);
     expect(names.slice(0, 2)).toEqual(['iron-ore', 'copper-ore']);
     expect(names).toContain('water');
+  });
+
+  it('knows settings that give the same land: a slider put back to its preset changes nothing', () => {
+    const info = { controls: mapControls(data, defaultMapSettings), startingArea: 1 };
+    const isSame = (a: Partial<MapSettings>, b: Partial<MapSettings>) => isSameLand({ ...defaultMapSettings, ...a }, { ...defaultMapSettings, ...b }, info);
+    expect(isSame({}, { controls: { coal: { size: 1, richness: 1 } }, startingArea: 1 })).toBe(true);
+    expect(isSame({ controls: { coal: { size: 2 } } }, { controls: { stone: { size: 1 }, coal: { frequency: 1, size: 2 } } })).toBe(true);
+    expect(isSame({}, { controls: { coal: { richness: 2 } } })).toBe(false);
+    expect(isSame({}, { startingArea: 2 })).toBe(false);
+    expect(isSame({}, { preset: 'rail-world' })).toBe(false);
   });
 });
 

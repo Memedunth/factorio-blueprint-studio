@@ -3,6 +3,9 @@ import type { SkipReason } from '@fbs/engine';
 import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/I18nProvider';
 import { useAmounts } from './BaseSummary';
+import { isSameLand } from './mapSettings';
+import type { MapSettings } from './mapSettings';
+import type { MapInfo } from './mapProtocol';
 import type { PieceOre, PieceWells, SavedPiece } from './siteStore';
 import { useMapNames } from './useMapNames';
 
@@ -21,14 +24,22 @@ export function isHome(piece: Pick<SavedPiece, 'x' | 'y' | 'turns' | 'wells' | '
 }
 
 /** A block on a deposit of the map: what it gives, what it leaves out and why, and how exact the deposit is. */
-export function FieldNotes({ piece, catalog, onReturn }: { piece: SavedPiece; catalog: DatasetCatalog; onReturn: () => void }) {
+export function FieldNotes({ piece, settings, info, catalog, onReturn }: {
+  piece: SavedPiece;
+  settings: MapSettings;
+  info: MapInfo | undefined;
+  catalog: DatasetCatalog;
+  onReturn: () => void;
+}) {
   const { t } = useI18n();
   const { wells, ore } = piece;
-  if (!wells && !ore) return null;
+  const built = wells ?? ore;
+  if (!built) return null;
   return <>
     {wells && <WellFacts wells={wells} catalog={catalog} />}
     {ore && <OreFacts ore={ore} catalog={catalog} />}
-    {isHome(piece) ? <p className="small muted">{t(wells ? 'map.wellsNote' : 'map.oreNote')}</p> : <>
+    {info && !isSameLand(built.settings, settings, info) ? <p className="small error-text">{t('map.fieldOutdated')}</p>
+      : isHome(piece) ? <p className="small muted">{t(wells ? 'map.wellsNote' : 'map.oreNote')}</p> : <>
       <p className="small error-text">{t(wells ? 'map.wellsMoved' : 'map.oreMoved')}</p>
       <div className="map-actions"><button type="button" className="secondary" onClick={onReturn}>{t(wells ? 'map.wellsReturn' : 'map.oreReturn')}</button></div>
     </>}

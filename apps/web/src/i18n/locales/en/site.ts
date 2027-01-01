@@ -867,6 +867,7 @@ const site = {
   'map.wellsNote': 'The wells are calculated from the seed. Near a shore a few can stand elsewhere in the game: compare one or two before you build.',
   'map.wellsMoved': 'The block is not in its place: the pumpjacks do not stand on the wells.',
   'map.wellsReturn': 'Back to the wells',
+  'map.fieldOutdated': 'The map settings have changed since this block was built, so the deposit can be somewhere else. Remove the block and choose the deposit again.',
   'map.oreSize': '{amount}, {width} × {height} tiles',
   'map.oreSide': 'Belts lead',
   'map.oreSideAny': 'Best side',

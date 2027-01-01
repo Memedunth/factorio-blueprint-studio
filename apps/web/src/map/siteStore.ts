@@ -8,6 +8,8 @@ export interface PieceInput { readonly x: number; readonly y: number; readonly i
 
 /** What a block on the wells of the map was built for. */
 export interface PieceWells {
+  /** Other sliders put the wells elsewhere. */
+  readonly settings: MapSettings;
   readonly resourceId: string;
   /** The field, by its middle on the map. */
   readonly field: { readonly x: number; readonly y: number };
@@ -21,6 +23,7 @@ export interface PieceWells {
 
 /** What a block of drills on an ore patch of the map was built for. */
 export interface PieceOre extends Pick<OreBlock, 'used' | 'belts' | 'ratePerSecond' | 'amount' | 'patchAmount' | 'lifetimeSeconds' | 'skipped' | 'isBeltLimited'> {
+  readonly settings: MapSettings;
   readonly resourceId: string;
   /** A tile of the patch. */
   readonly tile: { readonly x: number; readonly y: number };

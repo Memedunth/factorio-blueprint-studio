@@ -27,7 +27,7 @@ import { resourceIdOf } from './mapProtocol';
 import type { MapInfo, MapPatch } from './mapProtocol';
 import { mainPageHref, mapSearch, parseMapRoute } from './mapRoute';
 import type { MapIdentity } from './mapRoute';
-import { defaultMapSettings } from './mapSettings';
+import { defaultMapSettings, isSameLand } from './mapSettings';
 import type { MapSettings } from './mapSettings';
 import { MapSettingsForm } from './MapSettingsForm';
 import { beltsFor, OreForm, oreOptionsFor } from './OreForm';
@@ -360,7 +360,9 @@ function MapWorkspace({ catalog, history, isFirst, onHistory, store, createWorke
 
   const fieldBlocks = useFieldBlocks({ client, info, layouts, latestSite, catalog, createWorker: createBuilder, onBuilt: (piece, replaced) => {
     const { pieces: placedNow } = latestSite.current;
-    const id = placedNow.some((known) => known.id === replaced) ? replaced! : freeId(placedNow);
+    // Removed while it was being built again.
+    if (replaced && !placedNow.some((known) => known.id === replaced)) return;
+    const id = replaced ?? freeId(placedNow);
     update((current) => ({ ...current, pieces: id === replaced ? current.pieces.map((known) => known.id === id ? { ...piece, id } : known) : [...current.pieces, { ...piece, id }] }));
     setSelected(id);
   } });
@@ -381,7 +383,8 @@ function MapWorkspace({ catalog, history, isFirst, onHistory, store, createWorke
   /** `ratePerSecond` — what is missing: then a part of a large patch can be enough. */
   const buildField = (patch: MapPatch, ratePerSecond?: number) => {
     // A field with pumpjacks already in place shows them instead of building others. Ore may have room for a second block.
-    const known = pieces.find((piece) => piece.wells?.field.x === patch.x && piece.wells.field.y === patch.y && isHome(piece));
+    const known = pieces.find((piece) => piece.wells?.field.x === patch.x && piece.wells.field.y === patch.y && isHome(piece)
+      && info && isSameLand(piece.wells.settings, settings, info));
     chooseField(known ? undefined : patch);
     setSelected(known?.id ?? null);
     const options = info && oreOptions(resourceIdOf(info.resources[patch.resource]!));
@@ -626,7 +629,7 @@ function MapWorkspace({ catalog, history, isFirst, onHistory, store, createWorke
           {active && <ActivePiece piece={active} layout={active.layout} report={reports.get(active.id)} onMove={(x, y) => movePiece(active.id, x, y, { isFree: true, group: runOf(`fields:${active.id}`, performance.now()) })}
             state={readings.get(active.id)} catalog={catalog} onAnswer={(ids, answer) => answerInputs(active.id, ids, answer)}
             onShow={({ tx, ty }) => view.current?.setCamera({ x: active.x + tx, y: active.y + ty, scale: 16 })}>
-            <FieldNotes piece={active} catalog={catalog} onReturn={() => returnHome(active.id)} />
+            <FieldNotes piece={active} settings={settings} info={info} catalog={catalog} onReturn={() => returnHome(active.id)} />
             {active.ore && <OreSettings key={active.id} ore={active.ore} catalog={catalog} planet={settings.planet} isBuilding={progress.status === 'building'}
               onBuild={(options) => {
                 setOreChoice(options);

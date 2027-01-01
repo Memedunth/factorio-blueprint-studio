@@ -224,6 +224,38 @@ describe('map page', () => {
     expect(screen.getByText('New blocks: 0')).toBeTruthy();
   });
 
+  it('brings back no block that was removed while it was being built again', { timeout: 20_000 }, async () => {
+    open('/?map=77');
+    fireEvent.click(await screen.findByRole('button', { name: '381K' }, { timeout: 10_000 }));
+    const blocks = section('Blocks and workshops');
+    fireEvent.click(blocks.getByRole('button', { name: 'Put drills on the ore' }));
+    await blocks.findByText(/^Drills: 6, belts: 1/, {}, { timeout: 10_000 });
+    fireEvent.click(screen.getByRole('button', { name: 'Duplicate' }));
+    expect(await screen.findByText('New blocks: 2', {}, { timeout: 5000 })).toBeTruthy();
+    fireEvent.click(blocks.getAllByRole('button', { name: /^Iron ore × 6/ })[0]!);
+    fireEvent.click(blocks.getByRole('button', { name: 'Build again' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    // Long enough for the answer: a build of this patch takes a tenth of it.
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    expect(screen.getByText('New blocks: 1')).toBeTruthy();
+  });
+
+  it('warns when other ore settings have moved the deposit', { timeout: 20_000 }, async () => {
+    open('/?map=77');
+    fireEvent.click(await screen.findByRole('button', { name: '381K' }, { timeout: 10_000 }));
+    const blocks = section('Blocks and workshops');
+    fireEvent.click(blocks.getByRole('button', { name: 'Put drills on the ore' }));
+    await blocks.findByText(/^Drills: 6, belts: 1/, {}, { timeout: 10_000 });
+    expect(blocks.queryByText(/^The map settings have changed/)).toBeNull();
+    for (const [percent, isOutdated] of [['2', true], ['1', false]] as const) {
+      fireEvent.change(screen.getByLabelText('Iron ore: Size'), { target: { value: percent } });
+      fireEvent.click(screen.getByRole('button', { name: 'Show the map' }));
+      fireEvent.click(screen.getByRole('button', { name: /^Iron ore × 6/ }));
+      expect(blocks.queryByText(/^The map settings have changed/) !== null, percent).toBe(isOutdated);
+      await screen.findByLabelText('Iron ore: Size', {}, { timeout: 5000 });
+    }
+  });
+
   it('refuses a patch whose ore the base already digs, and points to a field on ideal ore', { timeout: 20_000 }, async () => {
     open('/?map=77');
     const patch = await screen.findByRole('button', { name: '381K' }, { timeout: 10_000 });

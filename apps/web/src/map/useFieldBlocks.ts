@@ -77,17 +77,18 @@ export function useFieldBlocks({ client, info, layouts, latestSite, catalog, cre
   };
 
   const pieceOf = (patch: Target, resourceId: string, options: OreOptions, { text, ...block }: WellBlock | OreBlock): NewPiece => {
+    const { settings } = latestSite.current;
     const [{ blueprint }] = readSiteBlueprints(text) as [ReturnType<typeof readSiteBlueprints>[number]];
     const label = `${resourceName(info!.resources[patch.resource]!.name)} × ${block.used}`;
     if (block.kind === 'ore') {
       const { kind: _, corner, turns, inputs, ...facts } = block;
-      const ore: PieceOre = { ...facts, resourceId, tile: patch.tile, home: { ...corner, turns }, options };
+      const ore: PieceOre = { ...facts, settings, resourceId, tile: patch.tile, home: { ...corner, turns }, options };
       return { label, blueprint, turns, ...corner, ...(inputs.length && { inputs }), ore };
     }
     const { kind: _, origin, ...facts } = block;
     const { layout } = layouts.of({ id: 'new', label, blueprint, turns: 0 });
     const home = { x: origin.x + layout.origin.x, y: origin.y + layout.origin.y };
-    return { label, blueprint, turns: 0, ...home, wells: { resourceId, field: { x: patch.x, y: patch.y }, home, ...facts } };
+    return { label, blueprint, turns: 0, ...home, wells: { settings, resourceId, field: { x: patch.x, y: patch.y }, home, ...facts } };
   };
 
   const build = async (patch: Target, options: OreOptions, replaced?: string) => {
