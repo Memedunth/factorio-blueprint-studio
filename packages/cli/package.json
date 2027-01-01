@@ -29,6 +29,7 @@
     "dist/index.d.ts",
     "dist/analysis.d.ts",
     "dist/request.d.ts",
+    "dist/upgrade.d.ts",
     "examples",
     "NOTICE.md"
   ],

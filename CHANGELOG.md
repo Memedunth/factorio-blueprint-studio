@@ -45,6 +45,8 @@ Engine version 0.1.0: the same blueprints as before.
   right, and a drill over iron or copper no longer digs at the speed of scrap.
 - A pasted blueprint with an entity named like a word of JavaScript (`constructor`) is read and drawn like any other with parts of mods,
   and a direction that is not a number is called unreadable instead of ending in an internal message.
+- Command line: `check` no longer ends with a stack trace for a recipe or quality of a mod, and `check` and `describe` no longer do
+  for fields of a wrong shape.
 - Library: `decodeBlueprint` throws a `BlueprintError` for a damaged string, and a request with `machines` takes machines in the
   order of the site's form, so it can give another blueprint than 0.1.0.
 - The tests lock 15 complete blueprints to the engine version: if one of them changes, the version has to change too.
