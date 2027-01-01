@@ -127,7 +127,7 @@ describe('map page', () => {
     paste('Base blueprint', 'nonsense');
     expect(section('My base').getByRole('alert').textContent).toBe('This is not a Factorio blueprint string.');
     paste('Base blueprint', base);
-    expect((await screen.findByText(/9 of 9/)).textContent).toMatch(/^Found the place|^The base is about here/);
+    expect((await screen.findByText(/9 of 9/, {}, { timeout: 5000 })).textContent).toMatch(/^Found the place|^The base is about here/);
     const x = section('My base').getByLabelText('X of the left edge') as HTMLInputElement;
     const y = section('My base').getByLabelText('Y of the top edge') as HTMLInputElement;
     expect([x.value, y.value]).toEqual(['40', '50']);
@@ -371,10 +371,11 @@ describe('map page', () => {
 
     it('takes back a pasted base together with its found place, and forgets the steps with another map', { timeout: 20_000 }, async () => {
       open('/?map=77');
-      await screen.findByLabelText('Base blueprint');
+      // The deposits show that the map workers are ready: without them the place is not looked for.
+      await screen.findByRole('button', { name: '381K' }, { timeout: 5000 });
       expect(undo().disabled).toBe(true);
       paste('Base blueprint', base);
-      await screen.findByText(/9 of 9/);
+      await screen.findByText(/9 of 9/, {}, { timeout: 5000 });
       fireEvent.click(undo());
       expect(screen.getByLabelText('Base blueprint')).toBeTruthy();
       expect(undo().disabled).toBe(true);

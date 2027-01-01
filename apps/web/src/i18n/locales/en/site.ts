@@ -830,7 +830,7 @@ const site = {
   'map.patchesNone': 'There is no ore within 500 tiles of the start.',
   'map.wells': 'wells: {count}',
   'map.canvas': 'Map with the base and blocks',
-  'map.canvasHint': 'Drag the map, use the wheel to zoom. A block can be dragged, rotated (R), moved with arrows and removed (Delete).',
+  'map.canvasHint': 'Drag the map or use the arrows, zoom with the wheel or + and −, 0 shows everything. A block can be dragged, rotated (R), moved with arrows and removed (Delete).',
   'map.canvasHintTouch': 'Move the map with one finger, zoom with two. A block can be dragged too; tap it to rotate or remove it.',
   'map.tools': 'Map tools',
   'map.undo': 'Undo (Ctrl+Z)',
