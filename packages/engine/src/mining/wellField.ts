@@ -1,4 +1,4 @@
-import type { CardinalDir, EntityPrototype, IGameDataCatalog, PlacedEntity, PortSpec, ValidationIssue } from '@fbs/ir';
+import type { CardinalDir, EntityPrototype, IGameDataCatalog, PlacedEntity, PortSpec, ResourcePrototype, ValidationIssue } from '@fbs/ir';
 import type { WiredBlueprint } from '../codec/blueprintCodec.js';
 import { directionStep, oppositeDirection } from '../grid/fluidGeometry.js';
 import { getEntityFootprint, TileGrid } from '../grid/tileGrid.js';
@@ -20,6 +20,34 @@ export interface Well {
   yieldPercent?: number;
 }
 
+/** A well as the map generator places it: the tile under its centre and what it holds. */
+export interface MapWell {
+  readonly x: number;
+  readonly y: number;
+  readonly amount: number;
+}
+
+/** The ground around the wells in their coordinates. Nothing stands on a blocked tile or leaves the rectangle. */
+export interface WellGround {
+  tx: number;
+  ty: number;
+  width: number;
+  height: number;
+  /** One byte for a tile, row by row: not 0 for water, a cliff or a building. */
+  blocked: Uint8Array;
+}
+
+/**
+ * Why a well is left out: its drill would stand on a blocked tile, or over the drill of a richer well; no free way for a
+ * pipe; no free tile for a pole.
+ */
+export type SkipReason = 'blocked' | 'overlap' | 'unreachable' | 'unpowered';
+
+export interface SkippedWell {
+  well: Well;
+  reason: SkipReason;
+}
+
 export interface WellFieldRequest {
   resourceId: string;
   wells: readonly Well[];
@@ -31,6 +59,10 @@ export interface WellFieldRequest {
   surfaceId?: string;
   /** Fuel of the heating tower on a surface where buildings freeze; defaults to the usual fuel of the tower. */
   heatingFuelItemId?: string;
+  /** Pipes and poles go round its blocked tiles. Without it the ground is free. */
+  ground?: WellGround;
+  /** Leaves out the wells that cannot be used, and names them in `skipped`, instead of refusing the request. */
+  skipUnusable?: boolean;
 }
 
 export interface WellField {
@@ -41,6 +73,8 @@ export interface WellField {
   ratePerSecond: number;
   /** Request coordinates of the blueprint's top-left tile: where to place it on the map. */
   origin: { tx: number; ty: number };
+  /** Wells without a drill; empty unless the request allows it. */
+  skipped: SkippedWell[];
   /** Yield share of each drill by its blueprint tile `tx,ty`, for `MiningRule`. */
   yields: ReadonlyMap<string, number>;
   /** Fuel of the heating tower, only on a surface where buildings freeze. */
@@ -56,10 +90,22 @@ interface Tile {
 }
 
 interface Pump extends Tile {
+  well: Well;
   /** The tile next to the output for every rotation of the drill. */
   contacts: Array<Tile & { dir: CardinalDir }>;
   dir?: CardinalDir;
   yieldShare: number;
+}
+
+/**
+ * The well of the map for a request. The generator names the tile under the centre, a request the top-left one. The game
+ * shows the amount as a share of the normal one, and it never falls below the minimum.
+ */
+export function wellOfMap({ x, y, amount }: MapWell, { width, height, infinite }: ResourcePrototype): Well {
+  return {
+    tx: x - Math.floor(width / 2), ty: y - Math.floor(height / 2),
+    ...(infinite && { yieldPercent: 100 * Math.max(amount, infinite.minimum) / infinite.normal })
+  };
 }
 
 /**
@@ -83,7 +129,8 @@ export function buildWellField(request: WellFieldRequest, catalog: IGameDataCata
   const bonus = miningProductivityBonus(catalog, request.productivityLevel ?? 0);
 
   const size = pumpWidth;
-  const pumps = request.wells.map(({ tx, ty, yieldPercent = 100 }): Pump => {
+  const wanted = request.wells.map((well): Pump => {
+    const { tx, ty, yieldPercent = 100 } = well;
     if (!Number.isInteger(tx) || !Number.isInteger(ty) || !(Number.isFinite(yieldPercent) && yieldPercent > 0)) {
       throw new MiningRequestError('MINING_INVALID_REQUEST', `Invalid well (${tx}, ${ty}) with yield ${yieldPercent}%`);
     }
@@ -95,25 +142,57 @@ export function buildWellField(request: WellFieldRequest, catalog: IGameDataCata
       return { tx: left + dx + stepX, ty: top + dy + stepY, dir };
     }));
     // A finite deposit gives its full rate until it is empty: its amount is a stock, not a yield.
-    return { tx: left, ty: top, contacts, yieldShare: resource.infinite ? yieldPercent / 100 : 1 };
+    return { well, tx: left, ty: top, contacts, yieldShare: resource.infinite ? yieldPercent / 100 : 1 };
   }).sort((a, b) => a.ty - b.ty || a.tx - b.tx);
 
   // Two spare tiles around the wells are enough to pass any of them on the outside.
   const spare = 2;
-  const minX = Math.min(...pumps.map(({ tx }) => tx)) - spare;
-  const minY = Math.min(...pumps.map(({ ty }) => ty)) - spare;
-  const columns = Math.max(...pumps.map(({ tx }) => tx)) + size + spare - minX;
-  const rows = Math.max(...pumps.map(({ ty }) => ty)) + size + spare - minY;
+  const { ground } = request;
+  const minX = ground?.tx ?? Math.min(...wanted.map(({ tx }) => tx)) - spare;
+  const minY = ground?.ty ?? Math.min(...wanted.map(({ ty }) => ty)) - spare;
+  const columns = ground?.width ?? Math.max(...wanted.map(({ tx }) => tx)) + size + spare - minX;
+  const rows = ground?.height ?? Math.max(...wanted.map(({ ty }) => ty)) + size + spare - minY;
   const at = ({ tx, ty }: Tile) => (ty - minY) * columns + tx - minX;
   const tileOf = (index: number): Tile => ({ tx: index % columns + minX, ty: Math.floor(index / columns) + minY });
-  const blocked = new Uint8Array(columns * rows);
-  for (const { tx, ty } of pumps) {
-    for (let dy = 0; dy < size; dy++) for (let dx = 0; dx < size; dx++) {
-      const index = at({ tx: tx + dx, ty: ty + dy });
-      if (blocked[index]) throw new MiningRequestError('MINING_WELLS_OVERLAP', `Wells near (${tx}, ${ty}) leave no room for two ${drill.id}`);
-      blocked[index] = 1;
+  const onGround = ({ tx, ty }: Tile) => tx >= minX && ty >= minY && tx < minX + columns && ty < minY + rows;
+  const isBlocked = (tile: Tile) => !onGround(tile) || Boolean(ground?.blocked[at(tile)]);
+  const blocked = ground ? ground.blocked.slice() : new Uint8Array(columns * rows);
+  const refusal = {
+    blocked: ({ tx, ty }: Tile) => new MiningRequestError('MINING_WELL_BLOCKED', `Something stands in the way of ${drill.id} at (${tx}, ${ty})`),
+    overlap: ({ tx, ty }: Tile) => new MiningRequestError('MINING_WELLS_OVERLAP', `Wells near (${tx}, ${ty}) leave no room for two ${drill.id}`),
+    unreachable: () => new MiningRequestError('MINING_WELL_UNREACHABLE', `Wells stand too close together for ${resource.id} pipes to reach each output`),
+    unpowered: () => new MiningRequestError('MINING_POLE_UNSUITABLE', `No pole reaches every ${drill.id} from a free tile`)
+  } satisfies Record<SkipReason, (at: Tile) => MiningRequestError>;
+  const skipped: SkippedWell[] = [];
+  const skip = (pump: Pump, reason: SkipReason) => {
+    if (!request.skipUnusable) throw refusal[reason](pump);
+    skipped.push({ well: pump.well, reason });
+  };
+  /** The same field without the wells found unusable on the way; a well that stood too close to one of them gets its turn. */
+  const without = (unusable: readonly Pump[], reason: SkipReason): WellField => {
+    for (const pump of unusable) skip(pump, reason);
+    const hopeless = skipped.filter((entry) => entry.reason !== 'overlap');
+    const left = new Set(hopeless.map(({ well }) => well));
+    const wells = request.wells.filter((well) => !left.has(well));
+    if (!wells.length) throw new MiningRequestError('MINING_NO_USABLE_WELL', `No ${drill.id} can stand on any of the wells`);
+    const field = buildWellField({ ...request, wells }, catalog);
+    return { ...field, skipped: [...hopeless, ...field.skipped] };
+  };
+
+  // Of two wells too close together the richer one gets the drill.
+  const pumps: Pump[] = [];
+  for (const pump of [...wanted].sort((a, b) => b.yieldShare - a.yieldShare)) {
+    const tiles = Array.from({ length: size * size }, (_, i): Tile => ({ tx: pump.tx + i % size, ty: pump.ty + Math.floor(i / size) }));
+    const reason = tiles.some(isBlocked) ? 'blocked' : tiles.some((tile) => blocked[at(tile)]) ? 'overlap' : undefined;
+    if (reason) {
+      skip(pump, reason);
+      continue;
     }
+    for (const tile of tiles) blocked[at(tile)] = 1;
+    pumps.push(pump);
   }
+  if (!pumps.length) return without([], 'blocked');
+  pumps.sort((a, b) => a.ty - b.ty || a.tx - b.tx);
 
   const inBox = ({ tx, ty }: Tile, box: Box) => tx >= box.left && tx <= box.right && ty >= box.top && ty <= box.bottom;
   const everything: Box = { left: minX, top: minY, right: minX + columns - 1, bottom: minY + rows - 1 };
@@ -139,7 +218,18 @@ export function buildWellField(request: WellFieldRequest, catalog: IGameDataCata
     return undefined;
   };
   const turn = (pump: Pump, tile: number) => { pump.dir = pump.contacts.find((contact) => at(contact) === tile)!.dir; };
-  const unreachable = () => new MiningRequestError('MINING_WELL_UNREACHABLE', `Wells stand too close together for ${resource.id} pipes to reach each output`);
+
+  // A pipe must be able to leave the field, so of the free tiles only an area open to the outside counts.
+  const areas = openAreas(blocked, columns, rows);
+  const worth = new Map<number, number>();
+  for (const { contacts, yieldShare } of pumps) {
+    for (const area of new Set(contacts.filter(onGround).map((contact) => areas[at(contact)]!))) if (area) worth.set(area, (worth.get(area) ?? 0) + yieldShare);
+  }
+  const [main] = [...worth].sort(([a, yieldA], [b, yieldB]) => yieldB - yieldA || a - b)[0] ?? [];
+  const cutOff = pumps.filter(({ contacts }) => !contacts.some((contact) => onGround(contact) && areas[at(contact)] === main));
+  if (main === undefined || cutOff.length) return without(cutOff, 'unreachable');
+  for (let index = 0; index < blocked.length; index++) if (areas[index] !== main) blocked[index] = 1;
+  for (const pump of pumps) pump.contacts = pump.contacts.filter((contact) => onGround(contact) && !blocked[at(contact)]);
 
   const pipes = new Set<number>();
   const [first, ...others] = pumps as [Pump, ...Pump[]];
@@ -153,7 +243,7 @@ export function buildWellField(request: WellFieldRequest, catalog: IGameDataCata
     const targets = new Map<number, Pump>();
     for (const pump of open) for (const contact of pump.contacts) if (!targets.has(at(contact))) targets.set(at(contact), pump);
     const path = route(sources, (index) => targets.has(index), everything);
-    if (!path) throw unreachable();
+    if (!path) throw refusal.unreachable();
     if (!first.dir) turn(first, path[0]!);
     const pump = targets.get(path.at(-1)!)!;
     turn(pump, path.at(-1)!);
@@ -168,15 +258,20 @@ export function buildWellField(request: WellFieldRequest, catalog: IGameDataCata
     right: Math.max(...pumps.map(({ tx }) => tx + size - 1), ...pipeTiles().map(({ tx }) => tx)),
     bottom: Math.max(...pumps.map(({ ty }) => ty + size - 1), ...pipeTiles().map(({ ty }) => ty))
   };
-  const onEdge = (index: number) => {
+  /** The edge of the blueprint a tile lies on with free ground behind it, for the player's own pipe. */
+  const sideOf = (index: number): PortSpec['side'] | undefined => {
     const { tx, ty } = tileOf(index);
-    return tx === box.left || tx === box.right || ty === box.top || ty === box.bottom;
+    const edges = [['top', ty === box.top, 'N'], ['bottom', ty === box.bottom, 'S'], ['left', tx === box.left, 'W'], ['right', tx === box.right, 'E']] as const;
+    return edges.find(([, isOn, dir]) => {
+      const behind = { tx: tx + directionStep[dir][0], ty: ty + directionStep[dir][1] };
+      return isOn && (!onGround(behind) || !blocked[at(behind)]);
+    })?.[0];
   };
-  const exit = route([...pipes], onEdge, box);
-  if (!exit) throw unreachable();
+  const exit = route([...pipes], (index) => sideOf(index) !== undefined, box);
+  if (!exit) throw refusal.unreachable();
   for (const index of exit) pipes.add(index);
   const port = tileOf(exit.at(-1)!);
-  const side = port.ty === box.top ? 'top' : port.ty === box.bottom ? 'bottom' : port.tx === box.left ? 'left' : 'right';
+  const side = sideOf(exit.at(-1)!)!;
 
   const grid = new TileGrid(catalog);
   const local = ({ tx, ty }: Tile) => ({ tx: tx - box.left, ty: ty - box.top });
@@ -186,12 +281,11 @@ export function buildWellField(request: WellFieldRequest, catalog: IGameDataCata
 
   const width = box.right - box.left + 1;
   const height = box.bottom - box.top + 1;
-  const layouts = poleCandidates(catalog, request.poleId).flatMap((pole) => {
-    const placed = placePoles(pole, drill, pumpEntities, grid, width, height);
-    return placed ? [{ pole, placed }] : [];
-  }).sort((a, b) => a.placed.length - b.placed.length || (a.pole.id < b.pole.id ? -1 : 1));
-  const [power] = layouts;
-  if (!power) throw new MiningRequestError('MINING_POLE_UNSUITABLE', `No pole reaches every ${drill.id} from a free tile`);
+  const isFree = (tx: number, ty: number) => !isBlocked({ tx: tx + box.left, ty: ty + box.top });
+  const [power] = poleCandidates(catalog, request.poleId).map((pole) => ({ pole, ...placePoles(pole, drill, pumpEntities, grid, width, height, isFree) }))
+    .sort((a, b) => a.unpowered.length - b.unpowered.length || a.placed.length - b.placed.length || (a.pole.id < b.pole.id ? -1 : 1));
+  if (!power) throw refusal.unpowered();
+  if (power.unpowered.length) return without(power.unpowered.map((index) => pumps[index]!), 'unpowered');
   const powerConnections: Array<[number, number]> = [];
   const poleIds: number[] = [];
   for (const { tx, ty, parent } of power.placed) {
@@ -228,7 +322,7 @@ export function buildWellField(request: WellFieldRequest, catalog: IGameDataCata
       ].join('\n')
     }, catalog),
     drillId: drill.id, poleId: power.pole.id, drillCount: pumps.length, ratePerSecond,
-    origin: { tx: box.left - shift.tx, ty: box.top - shift.ty },
+    origin: { tx: box.left - shift.tx, ty: box.top - shift.ty }, skipped,
     yields: new Map(pumps.map((pump) => [`${local(pump).tx + shift.tx},${local(pump).ty + shift.ty}`, pump.yieldShare])),
     ...(heated && { heatingFuel: heated.fuel }), issues
   };
@@ -239,6 +333,30 @@ interface Box {
   top: number;
   right: number;
   bottom: number;
+}
+
+/**
+ * Numbers the connected areas of free tiles by their first tile plus one. An area that does not reach the border of the
+ * ground, and a blocked tile, have 0.
+ */
+function openAreas(blocked: Uint8Array, columns: number, rows: number): Int32Array {
+  const areas = new Int32Array(columns * rows);
+  const isBorder = (index: number) => index < columns || index >= columns * (rows - 1) || index % columns === 0 || index % columns === columns - 1;
+  for (let start = 0; start < areas.length; start++) {
+    if (!isBorder(start) || blocked[start] || areas[start]) continue;
+    const queue = [start];
+    areas[start] = start + 1;
+    for (const index of queue) {
+      const column = index % columns;
+      const around = [index - columns, index + columns, ...(column ? [index - 1] : []), ...(column < columns - 1 ? [index + 1] : [])];
+      for (const next of around) {
+        if (next < 0 || next >= areas.length || blocked[next] || areas[next]) continue;
+        areas[next] = start + 1;
+        queue.push(next);
+      }
+    }
+  }
+  return areas;
 }
 
 /** Places the pipe tiles; straight runs of three and more tiles between junctions go underground. */
@@ -275,16 +393,17 @@ function placePipes(
 
 /**
  * Greedy connected poles: the first stands where it powers the most drills, each next one takes the fewest extra
- * poles to reach an unpowered drill. Undefined when some drill has no free tile within supply.
+ * poles to reach an unpowered drill. Names the drills, by index, that no free tile reaches.
  */
 function placePoles(
-  pole: EntityPrototype, drill: EntityPrototype, pumps: readonly PlacedEntity[], grid: TileGrid, width: number, height: number
-): Array<Tile & { parent?: number }> | undefined {
+  pole: EntityPrototype, drill: EntityPrototype, pumps: readonly PlacedEntity[], grid: TileGrid, width: number, height: number,
+  isFree: (tx: number, ty: number) => boolean
+): { placed: Array<Tile & { parent?: number }>; unpowered: number[] } {
   const reach = pole.wireReach ?? 0;
   const tiles: Array<Tile & { powers: number[] }> = [];
   const tileAt = new Int32Array(width * height).fill(-1);
   for (let ty = 0; ty < height; ty++) for (let tx = 0; tx < width; tx++) {
-    if (!grid.canPlace(pole.id, tx, ty, 'N')) continue;
+    if (!isFree(tx, ty) || !grid.canPlace(pole.id, tx, ty, 'N')) continue;
     tileAt[ty * width + tx] = tiles.length;
     tiles.push({ tx, ty, powers: pumps.flatMap((pump, index) => (polePowers(pole, tx, ty, drill, pump) ? [index] : [])) });
   }
@@ -313,8 +432,7 @@ function placePoles(
     return best;
   };
   const start = bestOf(tiles.keys());
-  if (start === undefined) return undefined;
-  add(start);
+  if (start !== undefined) add(start);
   while (unpowered.size) {
     // Breadth-first over wire hops; tiles keep the node that reached them first.
     const from = new Map<number, { tile?: number; placed?: number }>();
@@ -336,12 +454,12 @@ function placePoles(
       target = bestOf(reached);
       frontier = reached.map((tile) => ({ tx: tiles[tile]!.tx, ty: tiles[tile]!.ty, tile }));
     }
-    if (target === undefined) return undefined;
+    if (target === undefined) break;
     const hops: number[] = [];
     let source = from.get(target)!;
     for (hops.push(target); source.tile !== undefined; source = from.get(source.tile)!) hops.push(source.tile);
     let parent = source.placed!;
     for (const tile of hops.reverse()) parent = add(tile, parent);
   }
-  return placed;
+  return { placed, unpowered: [...unpowered] };
 }
