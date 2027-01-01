@@ -1,15 +1,17 @@
 import type { SyntheticEvent } from 'react';
 import { useI18n } from '../i18n/I18nProvider';
+import { analysisHref } from '../blueprint/analysisRoute';
 import { mainPageHref, mapHref } from '../map/mapRoute';
 
-const pages = [['generator', 'nav.generator', mainPageHref], ['map', 'nav.map', mapHref]] as const;
+const pages = [['generator', 'nav.generator', mainPageHref], ['map', 'nav.map', mapHref], ['analysis', 'nav.analysis', analysisHref]] as const;
+export type SitePage = typeof pages[number][0];
 
 /**
  * Page switcher in the header. The current page is text with `aria-current`, the others are ordinary links. The address
  * changes without a rerender (request hash, `?r=<ID>`), so `href` is updated before navigating: going back
  * opens the same request.
  */
-export function SiteNav({ current }: { current: typeof pages[number][0] }) {
+export function SiteNav({ current }: { current: SitePage }) {
   const { t } = useI18n();
   return (
     <nav className="site-nav" aria-label={t('nav.label')}>

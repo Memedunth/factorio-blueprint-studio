@@ -14,6 +14,8 @@ Engine version 0.1.0: the same blueprints as before.
 
 - **Mall**, a new kind of factory: one machine per building item around a belt of raw materials, each with its own chest and a
   limit in stacks. Calculated, not measured in the game yet.
+- **Analysis**, a new page: paste any blueprint and see what it makes, how fast, and what limits it. Calculated from the drawing, with
+  the doubts named.
 - The form keeps its last state over a reload, and one click sets the research level up to red, green or blue science.
 - **Map**: undo and redo, zoom with two fingers, and the whole view from the keyboard. The drawing of a blueprint has the same zoom
   and keys, and a tap shows a building.
@@ -29,6 +31,8 @@ Engine version 0.1.0: the same blueprints as before.
 
 - The site is published only after all checks of a commit have passed. The checks now compare every Rust core that the site uses
   with its TypeScript reference.
+- **Map**: a pasted base is read more exactly. Refineries, splitters with priorities, recyclers, crushers and Kovarex loops count
+  right, and a drill over iron or copper no longer digs at the speed of scrap.
 - Library: `decodeBlueprint` throws a `BlueprintError` for a damaged string, and a request with `machines` takes machines in the
   order of the site's form, so it can give another blueprint than 0.1.0.
 - The tests lock 15 complete blueprints to the engine version: if one of them changes, the version has to change too.

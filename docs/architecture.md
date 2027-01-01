@@ -193,6 +193,9 @@ Malls, mining, power plants, robot factories and space ships have their own fold
   sprites. A player who owns the game can load the original ones from their folder; they never leave the browser.
 - **Map.** `packages/mapgen` computes the terrain of a seed. `packages/engine/src/siteMap` reads a pasted base, even with
   unknown entities, finds its place, and works out what it makes, uses and lacks.
+- **Analysis.** `analyseBlueprint` in the same folder runs that reader on one blueprint without a map. It guesses what unclear
+  inputs carry, groups the machines, looks for the bottleneck and lists what the flow model does not see. `readBase` is the only
+  source of rates there, so a more exact one can take its place by filling a `BaseReading`.
 
 ## The in-game test stand
 

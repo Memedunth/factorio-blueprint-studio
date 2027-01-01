@@ -13,7 +13,7 @@ export const ROBOTS_FILE = 'robots.txt';
 export const SITEMAP_FILE = 'sitemap.xml';
 
 /** @typedef {'en' | 'uk'} SeoLocale */
-/** @typedef {'belts' | 'mall' | 'mining' | 'power' | 'rail' | 'robots' | 'ship' | 'space-age' | 'map'} SeoTopicId */
+/** @typedef {'belts' | 'mall' | 'mining' | 'power' | 'rail' | 'robots' | 'ship' | 'space-age' | 'map' | 'analysis'} SeoTopicId */
 
 /**
  * @typedef {{
@@ -35,7 +35,7 @@ export const SITEMAP_FILE = 'sitemap.xml';
  * @typedef {{
  *   id: SeoTopicId,
  *   slug: string,
- *   entry: { kind?: 'mall' | 'mining' | 'power' | 'rail' | 'robots' | 'ship', game?: 'space-age', page?: 'map' },
+ *   entry: { kind?: 'mall' | 'mining' | 'power' | 'rail' | 'robots' | 'ship', game?: 'space-age', page?: 'map' | 'analysis' },
  *   en: LocalizedMeta,
  *   uk: LocalizedMeta
  * }} SeoTopic
@@ -71,6 +71,7 @@ export const SEO_TOPICS = [
         'Logistic robot factories with roboport coverage and fleet sizing',
         'Flight-tested Space Age ships for Nauvis, Vulcanus, Gleba, Fulgora, Aquilo and promethium',
         'Factorio 2.0 and Space Age map seed viewer and base planner',
+        'Analysis of any pasted blueprint: rates, machine load and the bottleneck',
         'FactorioLab link import, lane load analysis, bill of materials and PNG export'
       ],
       breadcrumbName: 'Blueprint Generator',
@@ -101,6 +102,7 @@ export const SEO_TOPICS = [
         'Фабрики на логістичних роботах із розрахунком флоту та робопортів',
         'Перевірені космічні кораблі Space Age для Наувісу, Вулкану, Гліби, Фульгори, Аквіло та прометію',
         'Перегляд карти Factorio по сіду та планування бази',
+        'Аналіз будь-якого креслення: швидкості, завантаження машин і вузьке місце',
         'Імпорт із FactorioLab, аналіз завантаження конвеєрів, список матеріалів та експорт PNG'
       ],
       breadcrumbName: 'Генератор креслень',
@@ -524,6 +526,58 @@ export const SEO_TOPICS = [
       noscriptHeading: 'Перегляд карти Factorio по сіду онлайн',
       noscriptSummary: 'Переглядайте карти Factorio 2.0 та Space Age по сіду онлайн для Наувісу, Вулкану, Гліби, Фульгори й Аквіло, вставляйте свою базу та плануйте розміщення нових блоків.',
       noscriptHint: 'Увімкніть JavaScript, щоб переглядати карти Factorio у браузері.'
+    }
+  },
+  {
+    id: 'analysis',
+    slug: 'analysis',
+    entry: { page: 'analysis' },
+    en: {
+      title: 'Factorio Blueprint Analyzer — What Any Blueprint Makes & Its Bottleneck | Factorio Blueprint Studio',
+      description: 'Paste any Factorio 2.0 or Space Age blueprint or book and see what it makes per second, what it needs, its bottleneck, idle machines, materials and power — free in your browser.',
+      ogTitle: 'Factorio Blueprint Analyzer — Rates, Bottleneck & Materials',
+      ogDescription: 'Paste a Factorio blueprint made by anybody: output per second, inputs, machine load, the bottleneck, bill of materials and power.',
+      imageAlt: 'Analysis of a pasted Factorio blueprint in Factorio Blueprint Studio',
+      keywords: [
+        'Factorio blueprint analyzer',
+        'Factorio blueprint viewer',
+        'Factorio blueprint calculator',
+        'Factorio bottleneck finder',
+        'Factorio blueprint string decoder'
+      ],
+      featureList: [
+        'Output and input rates of any pasted Factorio 2.0 or Space Age blueprint or book',
+        'Machine load by recipe, with the machines that lack materials and the bottleneck',
+        'Drawing of the blueprint with a tooltip for every belt and machine',
+        'Bill of materials, raw cost, size and electricity'
+      ],
+      breadcrumbName: 'Blueprint Analysis',
+      noscriptHeading: 'Factorio Blueprint Analyzer',
+      noscriptSummary: 'Paste any Factorio 2.0 or Space Age blueprint string or book to see its drawing, what it makes per second, what it needs, which machines lack materials, the bottleneck, the bill of materials and the electricity it takes. The rates are calculated, not measured in the game.',
+      noscriptHint: 'Enable JavaScript to analyse Factorio blueprints in your browser.'
+    },
+    uk: {
+      title: 'Аналіз креслень Factorio онлайн — що виробляє й де вузьке місце | Factorio Blueprint Studio',
+      description: 'Вставте будь-яке креслення або книгу Factorio 2.0 чи Space Age: побачите, що воно виробляє за секунду, чого потребує, де вузьке місце, матеріали й електрику — у браузері.',
+      ogTitle: 'Аналіз креслень Factorio — швидкості, вузьке місце й матеріали',
+      ogDescription: 'Вставте чиєсь креслення Factorio: вихід за секунду, входи, завантаження машин, вузьке місце, список матеріалів і електрика.',
+      imageAlt: 'Аналіз вставленого креслення Factorio у Factorio Blueprint Studio',
+      keywords: [
+        'аналіз креслення Factorio',
+        'перегляд креслень Factorio онлайн',
+        'калькулятор креслень Factorio',
+        'розшифрувати рядок креслення Factorio'
+      ],
+      featureList: [
+        'Вихід і входи будь-якого креслення чи книги Factorio 2.0 та Space Age',
+        'Завантаження машин за рецептами, машини, яким бракує матеріалів, і вузьке місце',
+        'Малюнок креслення з підказкою для кожної стрічки й машини',
+        'Список матеріалів, сировина на будівництво, розмір і електрика'
+      ],
+      breadcrumbName: 'Аналіз креслення',
+      noscriptHeading: 'Аналіз креслень Factorio онлайн',
+      noscriptSummary: 'Вставте рядок креслення або книги Factorio 2.0 чи Space Age, щоб побачити малюнок, що воно виробляє за секунду, чого потребує, яким машинам бракує матеріалів, вузьке місце, список матеріалів і потрібну електрику. Швидкості пораховано, а не виміряно в грі.',
+      noscriptHint: 'Увімкніть JavaScript, щоб аналізувати креслення Factorio у браузері.'
     }
   }
 ];

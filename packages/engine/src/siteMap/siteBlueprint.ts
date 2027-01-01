@@ -42,7 +42,8 @@ export interface SiteBlueprint {
   readonly blueprint: SiteBlueprintDTO;
 }
 
-export type SiteBlueprintProblem = 'unreadable' | 'nothing-to-place' | 'old-version';
+/** `planner`: an upgrade or deconstruction planner, which holds no buildings. */
+export type SiteBlueprintProblem = 'unreadable' | 'nothing-to-place' | 'old-version' | 'planner';
 
 export class SiteBlueprintError extends Error {
   constructor(readonly problem: SiteBlueprintProblem) {
@@ -75,6 +76,7 @@ export function readSiteBlueprints(text: string): SiteBlueprint[] {
   }
   const found: SiteBlueprint[] = [];
   let old = 0;
+  let planners = 0;
   const visit = (value: unknown, path: readonly string[]): void => {
     if (!isObject(value)) return;
     if (isObject(value.blueprint_book)) {
@@ -83,6 +85,7 @@ export function readSiteBlueprints(text: string): SiteBlueprint[] {
       if (Array.isArray(blueprints)) for (const page of blueprints) visit(page, here);
       return;
     }
+    if (isObject(value.upgrade_planner) || isObject(value.deconstruction_planner)) planners++;
     if (!isObject(value.blueprint)) return;
     const { blueprint } = value;
     if (!isReadable(blueprint)) throw new SiteBlueprintError('unreadable');
@@ -92,7 +95,7 @@ export function readSiteBlueprints(text: string): SiteBlueprint[] {
     else found.push({ label: [...path, ...(read.label ? [read.label] : [])].join(' / '), blueprint: read });
   };
   visit(root, []);
-  if (!found.length) throw new SiteBlueprintError(old ? 'old-version' : 'nothing-to-place');
+  if (!found.length) throw new SiteBlueprintError(old ? 'old-version' : planners ? 'planner' : 'nothing-to-place');
   return found;
 }
 

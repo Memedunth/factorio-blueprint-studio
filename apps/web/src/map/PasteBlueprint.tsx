@@ -5,7 +5,8 @@ import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/I18nProvider';
 
 const problems: Readonly<Record<SiteBlueprintProblem, MessageKey>> = {
-  unreadable: 'map.paste.unreadable', 'nothing-to-place': 'map.paste.nothing', 'old-version': 'map.paste.old'
+  unreadable: 'map.paste.unreadable', 'nothing-to-place': 'map.paste.nothing', 'old-version': 'map.paste.old',
+  planner: 'map.paste.planner'
 };
 
 /**

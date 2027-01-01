@@ -2,9 +2,10 @@ import { useI18n } from '../i18n/I18nProvider';
 import { GraphicsControl } from './GraphicsControl';
 import { LanguageSwitch } from './LanguageSwitch';
 import { SiteNav } from './SiteNav';
+import type { SitePage } from './SiteNav';
 
-/** One header on both pages: title, pages, graphics and language. */
-export function SiteHeader({ page }: { page: 'generator' | 'map' }) {
+/** One header on all pages: title, pages, graphics and language. */
+export function SiteHeader({ page }: { page: SitePage }) {
   const { t } = useI18n();
   return (
     <header className="topbar">

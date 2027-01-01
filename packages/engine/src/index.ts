@@ -28,6 +28,7 @@ export * from './siteMap/anchorBase.js';
 export * from './siteMap/itemCovers.js';
 export * from './siteMap/baseReading.js';
 export * from './siteMap/siteNeeds.js';
+export * from './siteMap/blueprintAnalysis.js';
 export * from './solvers/machineSelection.js';
 export * from './solvers/suppliedItems.js';
 export * from './segmenters/simpleSegmenter.js';

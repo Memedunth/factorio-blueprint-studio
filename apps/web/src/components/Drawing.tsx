@@ -42,7 +42,7 @@ function createSurface(width: number, height: number): OffscreenCanvas | HTMLCan
   return Object.assign(document.createElement('canvas'), { width, height });
 }
 
-export function Drawing({ blueprint, issues, compact, name, lanes, focus, intent, caption, layouts, analyzer, previous = false, changed = false }: {
+export function Drawing({ blueprint, issues, compact, name, lanes, focus, intent, caption, layouts, analyzer, resolveEntity: resolveOther, noteOf, previous = false, changed = false }: {
   blueprint?: SpatialBlueprintIR;
   issues: ValidationIssue[];
   compact: boolean;
@@ -56,6 +56,10 @@ export function Drawing({ blueprint, issues, compact, name, lanes, focus, intent
   caption?: readonly string[];
   layouts?: readonly SpatialBlueprintIR[];
   analyzer: BlueprintAnalyzer;
+  /** Styles of entities when the data set may not know some of them (blueprints made elsewhere). */
+  resolveEntity?: (id: string, dir: CardinalDir) => EntityStyle;
+  /** A line for the tooltip: what the entity carries or makes. */
+  noteOf?: (entityId: number) => string | undefined;
   /** The previous blueprint while a new one is generated. */
   previous?: boolean;
   /** A blueprint from settings other than those in the form. */
@@ -64,7 +68,7 @@ export function Drawing({ blueprint, issues, compact, name, lanes, focus, intent
   const { t, number, item, fixed } = useI18n();
   const game = useGameData();
   const blockName = useBlockName();
-  const resolve = useMemo(() => game.id === 'base' ? resolveEntity : entityResolver(game.catalog), [game]);
+  const resolve = useMemo(() => resolveOther ?? (game.id === 'base' ? resolveEntity : entityResolver(game.catalog)), [game, resolveOther]);
   const { graphics, loading, mode } = useGameAssets();
   const host = useRef<HTMLDivElement>(null);
   const renderer = useRef<Canvas2DRenderer | null>(null);
@@ -178,7 +182,7 @@ export function Drawing({ blueprint, issues, compact, name, lanes, focus, intent
             <button className="icon-button" type="button" aria-label={t('graph.zoomOut')} title={t('graph.zoomOut')} onClick={() => renderer.current?.zoomBy(1 / zoomStep)}><Icon name="minus" /></button>
           </div>
         )}
-        {hover && <EntityTooltip hover={hover} lanes={hoverLanes} role={hoverRole} />}
+        {hover && <EntityTooltip hover={hover} lanes={hoverLanes} role={hoverRole} note={noteOf?.(hover.entity.id)} />}
       </div>
     </section>
   );

@@ -20,6 +20,9 @@ export interface MapIdentity {
 export const maxSeed = 0xffffffff;
 
 const mapPathPattern = /\/map(?:\/(?:index\.html)?)?$/;
+/** The "Analysis" page: `?analysis=` or the static `/analysis/` entry page. */
+export const analysisParam = 'analysis';
+export const analysisPathPattern = /\/analysis(?:\/(?:index\.html)?)?$/;
 
 export function isMapSearch(search: string): boolean {
   return new URLSearchParams(search).has(mapParam);
@@ -65,16 +68,16 @@ export function mapSearch(identity: MapIdentity | undefined, current = ''): stri
   return `?${params.toString()}`;
 }
 
-/** Main page address from the map: without map parameters or `/map/` suffix, `r` and hash as they were. */
+/** Main page address from another page: without its parameters or path suffix, `r` and hash as they were. */
 export function mainPageHref(location: Pick<Location, 'pathname' | 'search' | 'hash'>): string {
   const params = new URLSearchParams(location.search);
-  for (const name of mapRouteParams) params.delete(name);
+  for (const name of [...mapRouteParams, analysisParam]) params.delete(name);
   const search = params.toString();
-  const pathname = location.pathname.replace(mapPathPattern, '/');
+  const pathname = location.pathname.replace(mapPathPattern, '/').replace(analysisPathPattern, '/');
   return `${pathname}${search ? `?${search}` : ''}${location.hash}`;
 }
 
 /** Map address: the one shown, or the browser's last map. */
 export function mapHref(location: Pick<Location, 'pathname' | 'search' | 'hash'>): string {
-  return `${location.pathname}${mapSearch(undefined, mainPageHref({ ...location, pathname: '', hash: '' }))}${location.hash}`;
+  return `${location.pathname.replace(analysisPathPattern, '/')}${mapSearch(undefined, mainPageHref({ ...location, pathname: '', hash: '' }))}${location.hash}`;
 }
