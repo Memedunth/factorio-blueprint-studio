@@ -1,8 +1,8 @@
-import { balancerLayout, balancerSupportsTier } from '@fbs/data';
+import { balancerSupportsTier } from '@fbs/data';
 import type { BalancerDesign } from '@fbs/data';
 import { BlueprintCodec } from '@fbs/engine';
 import type { BeltTier, BlockPort, ExportArtifact, IGameDataCatalog, ProductionNode, SpatialBlueprintIR } from '@fbs/ir';
-import { standBalancers } from './balancerDesigns.js';
+import { standBalancerLayout, standBalancers } from './balancerDesigns.js';
 import { JobBuildError } from './job.js';
 import type { FactoryLinks, PortAddress } from './job.js';
 
@@ -55,10 +55,10 @@ class FactoryBuilder {
     const rank = (design: BalancerDesign) => tiers.indexOf(tierOf(design)!) * 2 + (design.throughputUnlimited ? 0 : 1);
     const [design] = standBalancers.filter((candidate) => candidate.inputs === inputs && candidate.outputs === outputs && tierOf(candidate))
       .sort((a, b) => rank(a) - rank(b) || a.id.localeCompare(b.id));
-    if (!design) throw new JobBuildError(`Link ${resource}: no balancer ${inputs} → ${outputs}; the full set exists only locally, tools/ingame-verify/README.md`);
+    if (!design) throw new JobBuildError(`Link ${resource}: no balancer ${inputs} → ${outputs}; add a set of your own, tools/ingame-verify/README.md`);
     const tier = tierOf(design)!;
     const blockId = `joint-${this.blocks.length + 1}-${resource}`;
-    const layout = balancerLayout(design, tier, this.catalog, resource);
+    const layout = standBalancerLayout(design, tier, this.catalog, resource);
     const ins = layout.ports!.filter(({ direction }) => direction === 'in');
     const outs = layout.ports!.filter(({ direction }) => direction === 'out');
     const rates = new Map<string, number>([
@@ -79,8 +79,8 @@ class FactoryBuilder {
   balanceLanes(resource: string, capacity: number, port: Port): Port {
     const portTier = tiers.find((tier) => Math.abs(this.catalog.getBeltThroughput(tier) - capacity) < epsilon);
     const design = standBalancers.find(({ inputs, outputs, laneBalancer }) => inputs === 1 && outputs === 1 && laneBalancer);
-    if (!portTier || !design) throw new JobBuildError(`Link ${resource}: no lane balancer for ${capacity}/s; the full set exists only locally, tools/ingame-verify/README.md`);
-    const layout = balancerLayout(design, portTier, this.catalog, resource);
+    if (!portTier || !design) throw new JobBuildError(`Link ${resource}: no lane balancer for ${capacity}/s; add a set of your own, tools/ingame-verify/README.md`);
+    const layout = standBalancerLayout(design, portTier, this.catalog, resource);
     const blockId = `lanes-${this.blocks.length + 1}-${resource}`;
     const label = `Lane balancer ${resource} (${design.id}, ${portTier})`;
     const id = (direction: BlockPort['direction']) => layout.ports!.find((candidate) => candidate.direction === direction)!.id;

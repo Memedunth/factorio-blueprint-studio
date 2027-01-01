@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { balancerLayout, vanillaSciencePacks } from '@fbs/data';
+import { vanillaSciencePacks } from '@fbs/data';
 import {
   BlueprintCodec, buildBeltRateLimiter, buildMiningField, buildNuclearPlant, buildRobotFactory, buildSolarPlant, buildSteamPlant, buildWellField, cellLibrary, CellRowStamp,
   createDefaultStampRegistry, createStampValidation, DagProductionSolver, defaultBlockFusionRules, defaultStampStrategies,
@@ -12,7 +12,7 @@ import type {
   PlacedEntity, ProductionIntent, SpatialBlueprintIR
 } from '@fbs/ir';
 import type { MiningFieldRequest, NuclearPlantRequest, RobotFactory, RobotFactoryRequest, SolarPlantRequest, SteamPlantRequest } from '@fbs/engine';
-import { standBalancers } from './balancerDesigns.js';
+import { standBalancerLayout, standBalancers } from './balancerDesigns.js';
 import type { JobMining, JobPower } from './job.js';
 import type { PipedRobots } from './robotPipes.js';
 import { passingArms, passingConsumerBook, passingTable } from './passingConsumer.js';
@@ -302,18 +302,19 @@ function singleBlueprint(spatial: SpatialBlueprintIR, catalog: IGameDataCatalog)
 /**
  * Balancers, each design on its slowest tier. `full` — all inputs full: outputs must get equal shares and together the
  * smaller of the two sides. `single` — only the first input full: each output must get 1/M of a belt. A design without
- * full throughput may slow a lone input, so its plan here is half; equality of outputs shows in the port table. Without
- * the local design set (`balancerDesigns.ts`) the scenarios have only two yellow ones.
+ * full throughput may slow a lone input, so its plan here is the worst case of the design (half, if it does not say);
+ * equality of outputs shows in the port table. The designs of the repository are all yellow; other colours need the local
+ * set (`balancerDesigns.ts`).
  */
 function balancerBook(tier: BeltTier, load: 'full' | 'single', catalog: IGameDataCatalog): ExportArtifact {
   const codec = new BlueprintCodec();
   const layouts = standBalancers.filter(({ minTier }) => minTier === tier).map((design): SpatialBlueprintIR => {
-    const layout = balancerLayout(design, tier, catalog, 'iron-plate');
+    const layout = standBalancerLayout(design, tier, catalog, 'iron-plate');
     const ports = layout.ports!;
     if (load === 'full') return { ...layout, label: design.id };
     const [source] = ports.filter(({ direction }) => direction === 'in');
     const outputs = ports.filter(({ direction }) => direction === 'out');
-    const planned = source!.capacity * (design.throughputUnlimited ? 1 : 0.5);
+    const planned = source!.capacity * (design.throughputUnlimited ? 1 : design.worstOpen ?? 0.5);
     return {
       ...layout, label: design.id,
       ports: [{ ...source!, ratePerSecond: planned }, ...outputs.map((port) => ({ ...port, ratePerSecond: planned / outputs.length }))]

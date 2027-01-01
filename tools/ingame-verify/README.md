@@ -180,7 +180,7 @@ Several blueprints in one game with their ports joined; the sum over the free po
 - `--linked book` — the blocks of a modular book assembled into a factory: the ports of an item's producer are joined to the ports of its consumers (a straight belt, or a balancer for M → N). Ports of one item in one block share a belt if their plan fits on it. An item that the blocks deliver beyond their neighbours' needs (a final target also consumed by another block) gets a free output for the surplus.
 - `--linked book-lanes` — the same, but with a lane balancer behind every producer port if one lane is not enough for at least one consumer belt.
 
-The repository holds only two balancer designs of its own, `1 → 2` and `2 → 1`. For other combinations put your own set in the `BalancerDesign` format (`packages/data/src/balancers.ts`) into `tools/ingame-verify/.work/balancers.json`; the folder is in `.gitignore`. Without it the stand names the missing combination.
+The repository has balancer designs of its own up to `8 → 8` (`packages/data/src/balancers.ts`), none of them for lanes. To use another set, put it in the same format into `tools/ingame-verify/.work/balancers.json`; the folder is in `.gitignore`, and the file replaces the designs of the repository. If a combination is missing, the stand names it.
 
 The belt between ports is replaced by the game's `linked-belt`: it carries both lanes as they are and passes back pressure. The vanilla one carries only 15 items/s, so this mode enables the stand's own mod `lua/link-mod` with a copy running at the speed of the fastest belt. The fluid ports of a group are levelled every tick to the same fill, like one pipe segment.
 
