@@ -4,7 +4,8 @@ Bug reports are the most useful contribution, above all "this blueprint does not
 
 ## Reporting a blueprint that does not work
 
-Please include:
+The shortest way: open "Details" under the blueprint on the site and choose "This does not work in my game". It opens the issue form with
+the link and the versions filled in. Otherwise please include:
 
 1. the link from the address bar of the site (it holds the whole request) or the blueprint string;
 2. the Factorio version, and whether *Space Age* is on;

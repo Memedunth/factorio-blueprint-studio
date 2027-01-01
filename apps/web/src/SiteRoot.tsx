@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
+import { PageErrorBoundary } from './components/PageErrorBoundary';
 import { SiteFooter } from './components/SiteFooter';
 import { useI18n } from './i18n/I18nProvider';
 import { isMapRoute } from './map/mapRoute';
@@ -27,11 +28,13 @@ export function SiteRoot({ app }: { app: ReactNode }) {
 
   return (
     <>
-      {page === 'app' ? app : (
-        <Suspense fallback={<p className="page-loading" role="status">{t('map.loading')}</p>}>
-          <MapPage />
-        </Suspense>
-      )}
+      <PageErrorBoundary key={page}>
+        {page === 'app' ? app : (
+          <Suspense fallback={<p className="page-loading" role="status">{t('map.loading')}</p>}>
+            <MapPage />
+          </Suspense>
+        )}
+      </PageErrorBoundary>
       <SiteFooter />
     </>
   );

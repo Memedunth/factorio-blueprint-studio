@@ -1,8 +1,11 @@
 // @vitest-environment jsdom
+import { createHash } from 'node:crypto';
+import { ENGINE_VERSION } from '@fbs/engine';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { ProductionIntent } from '@fbs/ir';
 import { InProcessAnalyzer } from '../../apps/web/src/analysis/inProcessAnalyzer';
+import { catalog } from '../../apps/web/src/catalog/gameCatalog';
 import { ImprovementStatus } from '../../apps/web/src/components/ImprovementStatus';
 import { ResultPanel, useResultView } from '../../apps/web/src/components/ResultPanel';
 import { Workbench } from '../../apps/web/src/components/Workbench';
@@ -83,6 +86,34 @@ describe('copying a result', () => {
     expect(status()).toContain('This is an example.');
     await press('Copy blueprint');
     expect(written).toEqual([single.artifact.blocks[0]!.blueprintString]);
+  });
+
+  it('says that the blueprint was measured in the game only with a run of this very blueprint', () => {
+    const { rerender } = render(site({ result: single }));
+    expect(status()).toContain('Ready, no errors');
+    expect(screen.queryByText(/^In Factorio/)).toBeNull();
+    rerender(site({ result: { ...single, standRun: { itemId: 'iron-plate', planned: 1, measured: 0.98, game: '2.1.25' } } }));
+    expect(status()).toContain('Ready, measured in the game');
+    expect(screen.getByText('In Factorio 2.1.25').nextElementSibling!.textContent).toBe('0.98/s measured, 1/s planned');
+  });
+
+  it('offers a report with the link and the fingerprint of the copied string, and sends nothing itself', async () => {
+    const link = 'https://site.example/#f=request';
+    const { rerender } = render(site({ result: book, link }));
+    const row = screen.getByText('This does not work in my game').closest('details')!;
+    expect(within(row).queryByRole('link', { hidden: true })).toBeNull();
+    await act(async () => {
+      row.open = true;
+      fireEvent(row, new Event('toggle'));
+    });
+    const request = async () => new URL((await within(row).findByRole<HTMLAnchorElement>('link', { hidden: true })).href).searchParams.get('request')!;
+    const sha256 = createHash('sha256').update(book.artifact.blueprintString).digest('hex').slice(0, 12);
+    expect(await request()).toContain(`${link}\n\nEngine ${ENGINE_VERSION}, game data ${catalog.version}\nBlueprint SHA-256: ${sha256}, blueprints in the string: ${book.artifact.blocks.length}`);
+    expect(within(row).getByText(/Nothing is sent until you/)).toBeTruthy();
+    rerender(site({ result: book, link: `${link}${'A'.repeat(9000)}`, improved: true }));
+    expect(within(row).getByText(/The link is too long/)).toBeTruthy();
+    expect(within(row).getByText(/paste the blueprint string too/)).toBeTruthy();
+    expect(await request()).not.toContain('AAAA');
   });
 
   it('after a change of the form copying still works but is not the next step', () => {

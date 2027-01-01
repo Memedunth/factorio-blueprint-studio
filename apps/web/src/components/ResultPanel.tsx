@@ -9,7 +9,7 @@ import { useGameData } from '../catalog/GameDataContext';
 import { useGameAssets } from '../graphics/GameAssets';
 import { spoilageBlocksOf } from '../catalog/spoilage';
 import type { SpoilageBlock } from '../catalog/spoilage';
-import type { GenerationPreliminary, GenerationResult } from '../generation/types';
+import type { GenerationPreliminary, GenerationResult, StandRun } from '../generation/types';
 import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/I18nProvider';
 import { localizedConstraintCodes } from '../reports/constraints';
@@ -19,6 +19,7 @@ import type { SurfaceNote } from '../reports/surface';
 import type { MineOffer, SurfaceFix, SurfaceFixes } from '../reports/surfaceAdvice';
 import { issueLocation } from '../reports/issueLocation';
 import { issueText } from '../reports/issueText';
+import { BrokenBlueprint } from './BrokenBlueprint';
 import { useBlockName } from './useBlockName';
 import { ConstraintNotes } from './ConstraintNotes';
 import { GameIcon } from './GameIcon';
@@ -65,7 +66,8 @@ export function useResultView(
     activeQuality: singleDrawing ? quality?.factory : active && quality?.blocks[active.id],
     activeExport: artifact?.blocks.find(({ spatial }) => spatial.id === active?.id),
     machines: blockNodes?.reduce((sum, { metrics }) => sum + metrics.machineCount, 0),
-    trace: result?.kind === 'preliminary' ? undefined : result?.trace
+    trace: result?.kind === 'preliminary' ? undefined : result?.trace,
+    standRun: result?.kind === 'success' ? result.standRun : undefined
   };
 }
 
@@ -83,16 +85,13 @@ const shortRate = (value: number) => value < 1 ? Number(value.toPrecision(3)) : 
 
 /** "Bring / You get": the factory's raw materials and its targets. */
 function Flows({ trace }: { trace: PipelineTrace }) {
-  const { t, number } = useI18n();
-  const { isScienceItem } = useGameData();
+  const rate = useRateText();
   const outputs = new Map<string, Flow>();
   for (const { toNodeId, itemId, isFluid, ratePerSec } of trace.graph.edges) {
     if (toNodeId !== 'FINAL_OUTPUT') continue;
     outputs.set(itemId, { itemId, isFluid, ratePerSec: (outputs.get(itemId)?.ratePerSec ?? 0) + ratePerSec });
   }
-  const rates = (flows: Iterable<Flow>) => [...flows].map(({ itemId, ratePerSec }) => ({
-    itemId, rate: isScienceItem(itemId) ? t('unit.spm', { value: number(shortRate(ratePerSec * 60)) }) : `${number(shortRate(ratePerSec))}${t('unit.perSecond')}`
-  }));
+  const rates = (flows: Iterable<Flow>) => [...flows].map(({ itemId, ratePerSec }) => ({ itemId, rate: rate(itemId, ratePerSec) }));
   return <FlowStrip bring={rates(trace.graph.rawInputs)} get={rates(outputs.values())} />;
 }
 
@@ -115,9 +114,18 @@ function IssueList({ issues, layouts, onShow }: { issues: readonly ValidationIss
   );
 }
 
-/** Machines of the whole factory and the check summary. */
-function FactoryFacts({ trace, machines, freshness }: { trace: PipelineTrace; machines?: number; freshness?: FreshnessState }) {
+/** Rate with its unit: science packs per minute, the rest per second. */
+function useRateText() {
   const { t, number } = useI18n();
+  const { isScienceItem } = useGameData();
+  return (itemId: string, ratePerSec: number) => isScienceItem(itemId) ? t('unit.spm', { value: number(shortRate(ratePerSec * 60)) })
+    : `${number(shortRate(ratePerSec))}${t('unit.perSecond')}`;
+}
+
+/** Machines of the whole factory, the check summary and the run on the in-game stand, if this very blueprint had one. */
+function FactoryFacts({ trace, machines, freshness, standRun }: { trace: PipelineTrace; machines?: number; freshness?: FreshnessState; standRun?: StandRun }) {
+  const { t, number } = useI18n();
+  const rate = useRateText();
   const { errors, warnings } = countIssues(trace, freshness);
   return (
     <dl className="stats">
@@ -125,6 +133,9 @@ function FactoryFacts({ trace, machines, freshness }: { trace: PipelineTrace; ma
       <div><dt>{t('result.validation')}</dt><dd className={errors ? 'error-text' : warnings ? 'warning-text' : 'success-text'}>
         {freshness?.status === 'checking' && !errors ? t('result.checkingFreshness') : errors || warnings ? t('result.issueCounts', { errors, warnings }) : t('result.passed')}
       </dd></div>
+      {standRun && <div><dt>{t('result.standRun', { game: standRun.game })}</dt><dd>{t('result.standRunValue', {
+        measured: rate(standRun.itemId, standRun.measured), planned: rate(standRun.itemId, standRun.planned)
+      })}</dd></div>}
     </dl>
   );
 }
@@ -200,7 +211,7 @@ export interface LinkNotice {
 
 export function ResultPanel({
   view, busy, status, notices, link, canUseModularBook, onAssemble, onSelect, onModularBook, onShow, constraints = [], surface = [], surfaceFixes, checkedFixes, onSurfaceFix,
-  mines, onMine, postponed, freshness, quality, children, changed = false, goal, statusPlace = 'bar', improvement, improvementDetails, example = false
+  mines, onMine, postponed, freshness, quality, children, changed = false, goal, statusPlace = 'bar', improvement, improvementDetails, example = false, improved = false
 }: {
   view: ResultView;
   busy: boolean;
@@ -247,6 +258,8 @@ export function ResultPanel({
   improvementDetails?: ReactNode;
   /** First build without a link: the screen shows an example, not the player's request. */
   example?: boolean;
+  /** The improver made the blueprint: the link alone builds another one. */
+  improved?: boolean;
 }) {
   const { t, number } = useI18n();
   const blockName = useBlockName();
@@ -274,7 +287,7 @@ export function ResultPanel({
   // A dead factory is not copied (a saved result bypasses the generator's check); while freshness is unknown, neither.
   const stops = freshness?.status === 'done' && stopsFromSpoilage(freshness.issues);
   const checking = freshness?.status === 'checking';
-  const { layouts, active, singleDrawing, activeMetrics, activeQuality, artifact, activeExport, trace, machines, activeSpoilage } = view;
+  const { layouts, active, singleDrawing, activeMetrics, activeQuality, artifact, activeExport, trace, machines, activeSpoilage, standRun } = view;
   const book = artifact !== undefined && artifact.blocks.length > 1;
   const copyable = artifact && activeExport && !stops && !checking ? { active: activeExport, text: book ? artifact.blueprintString : activeExport.blueprintString } : undefined;
   const several = layouts !== undefined && layouts.length > 1 && !singleDrawing;
@@ -289,7 +302,7 @@ export function ResultPanel({
   const ready: ReadyStatus = {
     ...(errors ? { tone: 'error', title: t('result.issueCounts', { errors, warnings }) }
       : warnings ? { tone: 'warning', title: t('result.readyWarnings', { count: number(warnings) }) }
-        : { tone: 'ok', title: several ? t('result.readyWorkshops', { count: number(layouts.length) }) : t('result.ready') }),
+        : { tone: 'ok', title: several ? t('result.readyWorkshops', { count: number(layouts.length) }) : t(standRun ? 'result.readyMeasured' : 'result.ready') }),
     hint: <p className="small muted">{t(example ? 'result.example' : 'copy.where')}</p>
   };
   const bar = place === 'bar' ? status
@@ -359,7 +372,7 @@ export function ResultPanel({
         {bar}
         {(active || trace || place === 'details') && (
           <Sheet label={t('result.details')} name="result-sheet" open={detailsOpen} onToggle={setDetailsOpen}>
-            {trace && <FactoryFacts trace={trace} machines={machines} freshness={freshness} />}
+            {trace && <FactoryFacts trace={trace} machines={machines} freshness={freshness} standRun={standRun} />}
             {activeMetrics && <>
               {several && <h3>{t('metrics.block')}</h3>}
               <DrawingMetrics metrics={activeMetrics} size={active} quality={activeQuality} compact={singleDrawing} spoilage={activeSpoilage}
@@ -373,6 +386,7 @@ export function ResultPanel({
             {copyable && <>
               <PlaceOnMap pages={[copyable.active.spatial]} text={copyable.active.blueprintString} />
               <BlueprintString value={failedPiece === copyable.active.blueprintString ? failedPiece : copyable.text} open={stringOpen} onToggle={setStringOpen} field={stringField} />
+              {link && !busy && <BrokenBlueprint link={link} text={copyable.text} blueprints={artifact?.blocks.length ?? 1} improved={improved} />}
             </>}
           </Sheet>
         )}

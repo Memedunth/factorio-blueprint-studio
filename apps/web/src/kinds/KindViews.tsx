@@ -5,9 +5,11 @@ import type { FormEvent, ReactNode, RefObject } from 'react';
 import type { BlueprintAnalyzer } from '../analysis/types';
 import { isKnownId } from '../catalog/gameCatalog';
 import { useGameData } from '../catalog/GameDataContext';
+import { BrokenBlueprint } from '../components/BrokenBlueprint';
 import { Drawing } from '../components/Drawing';
 import { Fold } from '../components/Fold';
 import { GameIcon } from '../components/GameIcon';
+import { GenerateButton } from '../components/GenerateButton';
 import { MaterialsReport } from '../components/MaterialsReport';
 import { PollutionReport } from '../components/PollutionReport';
 import { PowerPlantReport } from '../components/PowerPlantReport';
@@ -110,7 +112,7 @@ export function KindParameters({ module, request, advanced, running, next = true
     <form onSubmit={submit} onInvalidCapture={openInvalid}>
       <Form value={request} onChange={onChange} advanced={advanced} />
       <div className="form-end">
-        <button type="submit" className={next ? 'primary is-next' : 'primary'} disabled={running}>{t('action.generate')}</button>
+        <GenerateButton next={next} disabled={running} />
       </div>
     </form>
   );
@@ -264,12 +266,15 @@ function KindParts({ view, parts, partString, onFailed }: {
 }
 
 /** Summary, map and blueprint string: everything not needed every time. */
-function KindDetails({ facts, view, partString, text, seconds, open, onToggle, stringOpen, onString, field }: {
+function KindDetails({ facts, view, partString, text, copied, link, seconds, open, onToggle, stringOpen, onString, field }: {
   facts: readonly FactLine[];
   view: KindView;
   partString: string | undefined;
   /** String for manual copying: the whole book or a city block that could not be copied. */
   text: string;
+  /** What the main button copies. */
+  copied: string;
+  link: string | undefined;
   seconds: string;
   open: boolean;
   onToggle: (open: boolean) => void;
@@ -296,6 +301,7 @@ function KindDetails({ facts, view, partString, text, seconds, open, onToggle, s
       <Fold className="blueprint-string" name={t('result.string')} open={stringOpen} onToggle={onString}>
         <textarea ref={field} readOnly rows={4} autoComplete="off" aria-label={t('result.string')} value={text} onFocus={(event) => event.currentTarget.select()} />
       </Fold>
+      {link && <BrokenBlueprint link={link} text={copied} blueprints={pages.length} />}
     </Sheet>
   );
 }
@@ -388,7 +394,7 @@ export function KindResultPanel({ state, view, elapsedMs, onCancel, ui, notices,
           </Sheet>
         )}
         {text !== undefined && (
-          <KindDetails facts={facts.details} view={view} partString={partString} text={partString !== undefined && failedPart === partString ? partString : text}
+          <KindDetails facts={facts.details} view={view} partString={partString} text={partString !== undefined && failedPart === partString ? partString : text} copied={text} link={link}
             seconds={fixed(elapsedMs / 1000, 1)} open={detailsOpen} onToggle={setDetailsOpen} stringOpen={stringOpen} onString={setStringOpen} field={stringField} />
         )}
         {link && state.status === 'done' && <CopyLink link={link} />}

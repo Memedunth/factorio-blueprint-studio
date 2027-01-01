@@ -7,6 +7,7 @@ import { GameIcon } from './GameIcon';
 import { Icon } from './Icon';
 import { useClipboard } from './useClipboard';
 import { useDismiss } from './useDismiss';
+import { shortcutAria, shortcutText, useShortcut } from './useShortcut';
 
 /** State in the bottom row: a short heading and one line of explanation (`<p className="small muted">`) or progress. */
 export function StatusLine({ tone, title, children }: { tone?: 'ok' | 'warning' | 'error'; title: ReactNode; children?: ReactNode }) {
@@ -114,6 +115,7 @@ export function CopyMain({ text, label, done, next = false, onFailed }: {
   const { t } = useI18n();
   const { copy, copying, copied, failed, reset, status } = useClipboard();
   useEffect(reset, [reset, text]);
+  const button = useShortcut('C');
   // The button is not disabled while copying, so as not to lose keyboard focus.
   async function run() {
     if (text === undefined || copying) return;
@@ -121,7 +123,8 @@ export function CopyMain({ text, label, done, next = false, onFailed }: {
   }
   return (
     <div className="copy-main">
-      <button type="button" className={next ? 'primary is-next' : 'primary'} disabled={text === undefined} onClick={() => void run()}>
+      <button ref={button} type="button" className={next ? 'primary is-next' : 'primary'} disabled={text === undefined}
+        title={t('copy.keys', { keys: shortcutText('C') })} aria-keyshortcuts={shortcutAria('C')} onClick={() => void run()}>
         <Icon name={copied ? 'ok' : 'copy'} />{copied ? t('copy.short') : label}
       </button>
       <div className={failed ? 'copy-note' : 'visually-hidden'}>{status}</div>

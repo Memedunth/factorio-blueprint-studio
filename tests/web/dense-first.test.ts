@@ -42,10 +42,20 @@ describe('dense factories in the first blueprint', () => {
 
   it('serves an exact dense record with its stand bytes, never one kept only for its workshops', async () => {
     const sha = (text: string) => createHash('sha256').update(text).digest('hex');
-    const { artifact } = await first(runner, scenario('production-pack-red-compact'));
+    const { artifact, standRun } = await first(runner, scenario('production-pack-red-compact'));
     const record = rowLibrary.entries.find(({ stand }) => stand?.blueprintSha256 === sha(artifact.blueprintString));
     expect(record?.factory?.columns).toBeDefined();
     expect(record?.unitOnly).toBeUndefined();
+    // The player copies the string of the only block: it is the one the label speaks about.
+    expect(sha(artifact.blocks[0]!.blueprintString)).toBe(record!.stand!.blueprintSha256);
+    const { itemId, planned, measured, game } = record!.stand!;
+    expect(standRun).toEqual({ itemId, planned, measured, game });
+  }, 60_000);
+
+  it('claims no stand run for a blueprint that was not measured', async () => {
+    const { trace, standRun } = await first(runner, factory({ 'logistic-science-pack': 1, 'chemical-science-pack': 1 }));
+    expect(stamps(trace)).toEqual(['layout:rows']);
+    expect(standRun).toBeUndefined();
   }, 60_000);
 
   it('serves a mix without a stand record by rows, smaller in both numbers than the old composer', async () => {
