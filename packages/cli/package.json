@@ -27,6 +27,7 @@
   "files": [
     "dist/**/*.js",
     "dist/index.d.ts",
+    "dist/analysis.d.ts",
     "dist/request.d.ts",
     "examples",
     "NOTICE.md"

@@ -59,7 +59,7 @@ export class ToolThread {
   private run(task: Task, signal: AbortSignal): Promise<ToolResult> {
     return new Promise((resolve) => {
       const cancel = () => this.stop();
-      const timer = setTimeout(() => this.stop(`Stopped after ${timeLimitMinutes} minutes: ask for a lower rate or fewer targets.`), timeLimitMinutes * 60_000);
+      const timer = setTimeout(() => this.stop(`Stopped after ${timeLimitMinutes} minutes: ask for a lower rate, fewer targets or one page of a book.`), timeLimitMinutes * 60_000);
       this.finish = (result) => {
         this.finish = undefined;
         clearTimeout(timer);

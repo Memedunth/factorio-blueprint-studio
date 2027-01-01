@@ -1,15 +1,16 @@
 import { parseArgs } from 'node:util';
 import { similar } from './catalog.js';
 import {
-  BlueprintError, checkBlueprint, decodeBlueprint, generateBlueprint, listItems, listRecipes, parseTarget, summarizeBlueprint
+  analyseBlueprint, BlueprintError, checkBlueprint, decodeBlueprint, generateBlueprint, listItems, listRecipes, parseTarget, summarizeBlueprint
 } from './index.js';
-import type { BeaconDensity, Belt, BeltStackSize, BlueprintRequest, Layout, ModulePreset, OptimizationProfile } from './index.js';
-import { checkLine, issueLine, recipeLine, resultLines, summaryLines } from './report.js';
+import type { AnalysisOptions, BeaconDensity, Belt, BeltStackSize, BlueprintRequest, Layout, ModulePreset, OptimizationProfile } from './index.js';
+import { analysisLines, analysisNote, checkLine, issueLine, recipeLine, resultLines, summaryLines } from './report.js';
 
 export const usage = `Turn a production goal into a Factorio blueprint string.
 
 Usage:
   factorio-blueprint-studio "<rate> <item>/<s|min>" [more goals] [options]
+  factorio-blueprint-studio analyse  <blueprint string | - >   what it makes, what it needs and what holds it back
   factorio-blueprint-studio check    <blueprint string | - >   check the geometry
   factorio-blueprint-studio describe <blueprint string | - >   count what is inside
   factorio-blueprint-studio decode   <blueprint string | - >   print the JSON inside
@@ -38,6 +39,12 @@ Space Age:
   --surface <id>                    nauvis, vulcanus, gleba, fulgora, aquilo or space-platform; implies --space-age
   --technology <id>=<level>         researched level of a technology that raises recipe productivity
   --stack <1|2|3|4>                 height of item stacks on belts (default: higher only where it is needed)
+
+Analyse (always with Space Age data, which hold the base game too):
+  --page <number>                   only this blueprint of a book, from 1 (default: every one)
+  --input <id>=<item>[,<item>][@<items/s>]
+                                    what an input carries, when the guess is wrong; two items are the right and the left
+                                    lane of a belt. The ids are in the answer: --input belt:12=iron-plate@15
 
 Output:
   --ascii                           also draw the layout
@@ -83,7 +90,7 @@ const options = {
   layout: { type: 'string' }, belt: { type: 'string' }, machine: list, modules: { type: 'string' }, beacons: { type: 'string' },
   profile: { type: 'string' }, supply: list, 'snap-to-grid': { type: 'boolean' }, science: list, 'enable-recipe': list,
   'disable-recipe': list, 'space-age': { type: 'boolean' }, surface: { type: 'string' }, technology: list, stack: { type: 'string' },
-  ascii: { type: 'boolean' }, json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, version: { type: 'boolean' }
+  page: { type: 'string' }, input: list, ascii: { type: 'boolean' }, json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, version: { type: 'boolean' }
 } as const;
 type Values = ReturnType<typeof parseArgs<typeof options>>['values'];
 
@@ -107,6 +114,18 @@ function sciencePacks(values: readonly string[]): string[] {
   return packs.length === 1 && packs[0] === 'none' ? [] : packs;
 }
 
+function analysisOptions({ page, input = [] }: Values): AnalysisOptions {
+  const inputs = input.map((value) => {
+    const match = /^([^=]+)=([^@]+)(?:@(\d+(?:\.\d+)?|\.\d+))?$/.exec(value);
+    if (!match) throw new TypeError(`Cannot read the input "${value}". Write it as belt:12=iron-plate or belt:12=iron-plate,copper-plate@15.`);
+    return [match[1]!.trim(), { items: names([match[2]!]), ...(match[3] && { ratePerSecond: Number(match[3]) }) }] as const;
+  });
+  const repeated = inputs.find(([id], index) => inputs.findIndex(([other]) => other === id) < index);
+  if (repeated) throw new TypeError(`The input "${repeated[0]}" is given twice. Two items go into one option: belt:12=iron-plate,copper-plate.`);
+  if (page !== undefined && !/^\d+$/.test(page)) throw new TypeError(`Cannot read the page "${page}": it is a number, from 1.`);
+  return { ...(page !== undefined && { page: Number(page) }), inputs: Object.fromEntries(inputs) };
+}
+
 /** The library checks the values, so that its callers get the same messages. */
 function requestOf(goals: readonly string[], values: Values, spaceAge: boolean): BlueprintRequest {
   return {
@@ -128,7 +147,7 @@ function requestOf(goals: readonly string[], values: Values, spaceAge: boolean):
   };
 }
 
-const commands = ['check', 'describe', 'decode', 'items', 'recipes', 'mcp'];
+const commands = ['analyse', 'check', 'describe', 'decode', 'items', 'recipes', 'mcp'];
 
 async function run(argv: readonly string[], io: Io): Promise<number> {
   const { values, positionals } = parseArgs({ args: [...argv], allowPositionals: true, options });
@@ -141,8 +160,10 @@ async function run(argv: readonly string[], io: Io): Promise<number> {
     return 0;
   }
   const spaceAge = values['space-age'] ?? values.surface !== undefined;
-  const [command, argument] = positionals;
+  const [given, argument] = positionals;
+  const command = given === 'analyze' ? 'analyse' : given;
   if (command === undefined) throw new TypeError('No goal given.');
+  if (command !== 'analyse' && (values.page !== undefined || values.input)) throw new TypeError('--page and --input belong to "analyse".');
   if (command === 'mcp') {
     if (argv.length > 1) throw new TypeError('"mcp" takes no options: every request brings its own.');
     return io.serveMcp();
@@ -151,9 +172,11 @@ async function run(argv: readonly string[], io: Io): Promise<number> {
     if (positionals.length > 2) throw new TypeError(`"${command}" takes one part of a name, for example: ${command} iron-plate`);
     return command === 'items' ? items(argument ?? '', spaceAge, values, io) : recipes(argument ?? '', spaceAge, values, io);
   }
-  if (command === 'check' || command === 'describe' || command === 'decode') {
+  if (command === 'analyse' && values.surface !== undefined) throw new TypeError('"analyse" takes no --surface: it reads the blueprint alone.');
+  if (command === 'analyse' || command === 'check' || command === 'describe' || command === 'decode') {
     if (argument === undefined) throw new TypeError(`"${command}" needs a blueprint string, or - for stdin.`);
     const text = argument === '-' ? await io.stdin() : argument;
+    if (command === 'analyse') return analyse(text, values, io);
     if (command === 'check') return check(text, spaceAge, values, io);
     if (command === 'describe') return describe(text, values, io);
     io.out(JSON.stringify(decodeBlueprint(text), null, 2));
@@ -191,6 +214,12 @@ async function recipes(part: string, spaceAge: boolean, { json }: Values, io: Io
 function describe(text: string, { json }: Values, io: Io): number {
   const summaries = summarizeBlueprint(text);
   io.out(json ? JSON.stringify(summaries, null, 2) : summaries.flatMap(summaryLines).join('\n'));
+  return 0;
+}
+
+async function analyse(text: string, values: Values, io: Io): Promise<number> {
+  const analyses = await analyseBlueprint(text, analysisOptions(values));
+  io.out(values.json ? JSON.stringify(analyses, null, 2) : [...analyses.flatMap((analysis) => analysisLines(analysis)), analysisNote].join('\n'));
   return 0;
 }
 

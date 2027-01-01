@@ -73,7 +73,8 @@ The same engine without the site, for scripts, mods and other tools. With Node.j
 npx factorio-blueprint-studio "30 iron-plate/s" --ascii
 ```
 
-It prints the blueprint string. `npx factorio-blueprint-studio mcp` offers the same to AI assistants as an
+It prints the blueprint string. `npx factorio-blueprint-studio analyse - < blueprint.txt` tells what any blueprint makes, needs and
+lacks, like the Analysis page. `npx factorio-blueprint-studio mcp` offers the same to AI assistants as an
 [MCP server](packages/cli/README.md#mcp-server). As a library it is one call, `generateBlueprint({ targets: [{ item: 'iron-plate', ratePerSecond: 30 }] })`.
 Options, the result and examples are in [`packages/cli`](packages/cli/README.md).
 
