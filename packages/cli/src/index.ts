@@ -37,7 +37,7 @@ export interface BlueprintPart {
   width: number;
   height: number;
   entities: number;
-  /** The layout as text, one character per tile; empty when it covers too many tiles to draw. */
+  /** The layout as text, one character per tile; empty when it covers too many tiles to draw, or the parts before it did. */
   ascii: string;
 }
 
@@ -141,17 +141,26 @@ export async function generateBlueprint(request: BlueprintRequest): Promise<Blue
   }
 }
 
-/** Two belts far apart are a short string and a drawing of gigabytes. */
+/** In one answer: two belts far apart are a short string and a drawing of gigabytes, and so is a book of many such pages. */
 const mostDrawnTiles = 10_000_000;
-const drawingOf = (spatial: SpatialBlueprintIR, catalog: DatasetCatalog) => (spatial.width * spatial.height > mostDrawnTiles ? '' : renderGridToAscii(spatial, catalog));
+function drawer(catalog: DatasetCatalog): (spatial: SpatialBlueprintIR) => string {
+  let left = mostDrawnTiles;
+  return (spatial) => {
+    const tiles = spatial.width * spatial.height;
+    if (tiles > left) return '';
+    left -= tiles;
+    return renderGridToAscii(spatial, catalog);
+  };
+}
 
 function partsOf({ mode, blocks }: ExportArtifact, { issues }: PipelineTrace, catalog: DatasetCatalog, spaceAge: boolean): { parts: BlueprintPart[]; freshness: Issue[] } {
   // A whole factory can stop because its items spoil on the way; blocks that the player connects are not judged.
   const whole = (blocks.length === 1 && mode !== 'blueprint-book') || issues.some(({ code }) => code === 'FACTORY_SPLIT');
+  const drawingOf = drawer(catalog);
   return {
     parts: blocks.map(({ label, blueprintString, spatial }) => ({
       label, blueprint: blueprintString, width: spatial.width, height: spatial.height, entities: spatial.entities.length,
-      ascii: drawingOf(spatial, catalog)
+      ascii: drawingOf(spatial)
     })),
     freshness: spaceAge && whole ? freshnessIssues(blocks[0]!.spatial, catalog).map(issueOf) : []
   };
@@ -277,12 +286,13 @@ export async function checkBlueprint(blueprint: string, { spaceAge = false } = {
   const onGround = new ValidationPipeline([...geometry, new PowerCoverageRule()]);
   // A space platform powers everything on it without poles.
   const onPlatform = new ValidationPipeline(geometry);
+  const drawingOf = drawer(catalog);
   return dtos.map((dto) => {
     try {
       const spatial = fromCorner(codec.fromDto(dto, catalog));
       return {
         label: spatial.label, width: spatial.width, height: spatial.height, entities: spatial.entities.length,
-        ascii: drawingOf(spatial, catalog), issues: (isPlatform(spatial) ? onPlatform : onGround).run(spatial, catalog).map(issueOf)
+        ascii: drawingOf(spatial), issues: (isPlatform(spatial) ? onPlatform : onGround).run(spatial, catalog).map(issueOf)
       };
     } catch (error) {
       // A field of another shape than the game writes: the words of JavaScript about it help nobody.

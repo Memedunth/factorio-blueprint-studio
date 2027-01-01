@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 import { VanillaCatalog } from '@fbs/data';
-import { encodeBlueprintJson, EngineOrchestrator } from '@fbs/engine';
+import { decodeBlueprintJson, encodeBlueprintJson, EngineOrchestrator } from '@fbs/engine';
 import {
   BlueprintError, checkBlueprint, decodeBlueprint, generateBlueprint, listItems, listRecipes, parseTarget, summarizeBlueprint
 } from 'factorio-blueprint-studio';
@@ -275,6 +275,8 @@ describe('strings from elsewhere', () => {
     const belts = (x: number) => encodeBlueprintJson({ blueprint: { version: 562954250027018, entities: [0.5, x].map((place, index) => ({ entity_number: index + 1, name: 'transport-belt', position: { x: place, y: place } })) } });
     expect(await checkBlueprint(belts(1_000_000.5))).toMatchObject([{ width: 1_000_001, ascii: '' }]);
     expect((await command(['check', belts(1_000_000.5), '--ascii'])).out).toContain('1000001 x 1000001 tiles are too many to draw.');
+    const pages = [0, 1, 2].map((index) => ({ index, ...decodeBlueprintJson(belts(2_500.5)) }));
+    expect((await checkBlueprint(encodeBlueprintJson({ blueprint_book: { version: 562954250027018, blueprints: pages } }))).map(({ ascii }) => ascii !== '')).toEqual([true, false, false]);
     for (const name of ['check', 'analyse']) expect(await command([name, belts(1e15)])).toMatchObject({ code: 1, err: expect.stringContaining('damaged') });
   });
 
