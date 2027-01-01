@@ -31,8 +31,6 @@ export interface FlowResult {
   readonly arcs: Float64Array;
   /** What the end of each arc asked of it: more than it brought where something is scarce. */
   readonly asked: Float64Array;
-  /** What a place would pass on if everything after it worked at full speed. */
-  readonly wants: Float64Array;
   /** Share of the full speed of each machine. */
   readonly work: Float64Array;
   readonly isSettled: boolean;
@@ -108,6 +106,7 @@ function settleRounds({ places, beltLimits, groupLimits, arcs, machines }: FlowP
   /** Arcs of the machines with several products. */
   const isJoint = new Uint8Array(arcs.length);
   for (const { gives } of machines) if (gives.length > 1) for (const { arc } of gives) isJoint[arc] = 1;
+  /** What a place would pass on if everything after it worked at full speed. */
   const wants = new Float64Array(count);
   const work = new Float64Array(machines.length);
   const onBelt: number[][] = beltLimits.map(() => []);
@@ -205,7 +204,7 @@ function settleRounds({ places, beltLimits, groupLimits, arcs, machines }: FlowP
     for (let arc = 0; arc < flow.length; arc++) change = Math.max(change, Math.abs(flow[arc]! - before[arc]!) / Math.max(1, flow[arc]!));
     calm = change < 1e-3 ? calm + 1 : 0;
   }
-  return { arcs: flow, asked: want, wants, work, isSettled: calm >= 3 };
+  return { arcs: flow, asked: want, work, isSettled: calm >= 3 };
 }
 
 /** From the beginnings to the ends; loops are entered at their first member. */
