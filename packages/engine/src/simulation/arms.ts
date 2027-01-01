@@ -124,7 +124,7 @@ export class Arm extends Actor implements Picker {
       return;
     }
     if (this.toBelt) {
-      const at = this.toBelt.put(this.lane, this.item, this.spoils, now);
+      const at = this.toBelt.put(this.lane, { i: this.item, e: this.spoils, r: 0 }, now);
       if (at > now) {
         if (at < Infinity) this.clock.at(this, Math.max(now + 1, at));
         else this.stuck = true;

@@ -74,6 +74,9 @@ export { burnsSpoilableFuel, freshnessIssues, freshnessIssueCodes } from './vali
 export { simulateFactory } from './simulation/factorySimulation.js';
 export type { FactoryReport, FactorySimulationOptions, MachineReport, OutputReport, PortReport } from './simulation/factorySimulation.js';
 export type { Shortfall, ShortfallCause, StarvedStep } from './simulation/shortfall.js';
+export { pastedFactory } from './simulation/pastedFactory.js';
+export type { PastedFactory } from './simulation/pastedFactory.js';
+export type { TilePort } from './simulation/world.js';
 export { burnerFuel, planFuelItem } from './validators/burnerFuel.js';
 export type { BurnerFuel } from './validators/burnerFuel.js';
 export { ValidatorKernel } from './validators/validatorKernel.js';

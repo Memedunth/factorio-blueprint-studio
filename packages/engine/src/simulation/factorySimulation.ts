@@ -1,4 +1,4 @@
-import type { IGameDataCatalog, PortSpec, SpatialBlueprintIR } from '@fbs/ir';
+import type { IGameDataCatalog, SpatialBlueprintIR } from '@fbs/ir';
 import { validationDomains } from '../assemblers/compactBlueprint.js';
 import type { Segment } from './belts.js';
 import { TPS } from './clock.js';
@@ -13,7 +13,7 @@ import type { PortLink, World, WorldOptions } from './world.js';
 const windowSeconds = 60;
 /**
  * The factory is settled when two neighbouring segments agree, as on the test stand (`tools/ingame-verify`): a product
- * changes by this share of its plan, and no item piles up on belts or in pipes by more than this share of what is made of it. A belt
+ * changes by this share, and no item piles up on belts or in pipes by more than this share of what is made of it. A belt
  * that still fills takes material from the other products, and the output looks steady below its true rate.
  */
 const segmentSeconds = 600;
@@ -37,6 +37,9 @@ export interface PortReport {
   id: string;
   itemId: string;
   direction: 'in' | 'out';
+  /** The belt tile of the port. */
+  tx: number;
+  ty: number;
   planned: number;
   rate: number;
   /** Per lane: right and left of the travel direction. */
@@ -107,7 +110,7 @@ export function simulateFactory(bp: SpatialBlueprintIR, catalog: IGameDataCatalo
 
   const snapshot = (): Snapshot => ({
     outputs: products.map(({ count }) => count()),
-    inputs: world.inputs.map(({ sources }) => [sources[0]!.passed, sources[1]!.passed]),
+    inputs: world.inputs.map(({ sources: [right, left] }) => [right?.passed ?? 0, left?.passed ?? 0]),
     belts: segments.map(({ passed }) => [passed[0], passed[1]]),
     stock: stockOf(segments, world)
   });
@@ -132,7 +135,7 @@ export function simulateFactory(bp: SpatialBlueprintIR, catalog: IGameDataCatalo
     onSegment?.(end);
     // The segment after the two that agreed is the measurement.
     if (settled || end >= maxSeconds) break;
-    settled = end + segmentSeconds >= minSeconds && steady(marks, products.map(({ planned }) => planned), madeIn(machines, history, world, marks));
+    settled = end + segmentSeconds >= minSeconds && steady(marks, madeIn(machines, history, world, marks));
   }
 
   const lived = marks.length - 1;
@@ -143,8 +146,8 @@ export function simulateFactory(bp: SpatialBlueprintIR, catalog: IGameDataCatalo
   const rate = (now: number, before: number) => measured ? (now - before) / measuredSeconds : 0;
   const outputs = products.map(({ itemId, planned }, k) => ({ itemId, planned, rate: rate(last.outputs[k]!, first.outputs[k]!), series: series[k]! }));
   const laneRates = (k: number): [number, number] => [rate(last.belts[k]![0], first.belts[k]![0]), rate(last.belts[k]![1], first.belts[k]![1])];
-  const portReport = ({ port, segment }: PortLink, direction: 'in' | 'out', lanes: [number, number]): PortReport =>
-    ({ id: port.id, itemId: port.itemId, direction, planned: port.ratePerSec, rate: lanes[0] + lanes[1], lanes: segment ? lanes : [0, 0] });
+  const portReport = ({ port }: PortLink, direction: 'in' | 'out', lanes: [number, number]): PortReport =>
+    ({ id: port.id, itemId: port.itemId, direction, tx: port.tx, ty: port.ty, planned: port.ratePerSec, rate: lanes[0] + lanes[1], lanes });
   const index = new Map(segments.map((segment, k) => [segment, k]));
   const ports = [
     ...world.inputs.map((link, k) => portReport(link, 'in', [rate(last.inputs[k]![0], first.inputs[k]![0]), rate(last.inputs[k]![1], first.inputs[k]![1])])),
@@ -174,17 +177,16 @@ function productsOf(bp: SpatialBlueprintIR, catalog: IGameDataCatalog, world: Wo
     product.planned += planned;
     product.counts.push(count);
   };
-  const linked = new Map<PortSpec, PortLink>(world.outputs.map((link) => [link.port, link]));
-  for (const port of bp.outputs) {
-    const item = world.items.of(port.itemId);
-    if (port.isFluid) {
-      const pipes = found.has(port.itemId) ? [] : world.fluids.outlets(port.itemId);
-      add(port.itemId, port.ratePerSec, () => pipes.reduce((sum, { drained }) => sum + drained, 0));
-      continue;
-    }
-    const segment = linked.get(port)?.segment;
-    add(port.itemId, port.ratePerSec, () => segment?.counted?.get(item) ?? 0);
+  for (const { itemId, isFluid, ratePerSec } of bp.outputs) {
+    if (!isFluid) continue;
+    const pipes = found.has(itemId) ? [] : world.fluids.outlets(itemId);
+    add(itemId, ratePerSec, () => pipes.reduce((sum, { drained }) => sum + drained, 0));
   }
+  for (const { port: { itemId, ratePerSec }, segment } of world.outputs) {
+    const item = world.items.of(itemId);
+    add(itemId, ratePerSec, () => segment.counted?.get(item) ?? 0);
+  }
+  for (const { itemId, ratePerSec } of world.lostOutputs) add(itemId, ratePerSec, () => 0);
   for (const domain of validationDomains(bp)) {
     for (const node of domain.production ?? []) {
       if (!catalog.getEntity(node.machineId).retainsProducts) continue;
@@ -196,7 +198,10 @@ function productsOf(bp: SpatialBlueprintIR, catalog: IGameDataCatalog, world: Wo
       }
     }
   }
-  return [...found.values()].map(({ itemId, planned, count }) => ({ itemId, planned, count }));
+  // A pasted blueprint has no plan: the product is measured against its machines at full speed.
+  const fullSpeed = (itemId: string) => [...world.machines.values()].reduce((sum, { recipe, plannedCrafts, productivity }) =>
+    sum + plannedCrafts * (1 + productivity) * (recipe.results.find((result) => result.itemId === itemId)?.amount ?? 0), 0);
+  return [...found.values()].map(({ itemId, planned, count }) => ({ itemId, planned: planned || fullSpeed(itemId), count }));
 }
 
 function stockOf(segments: readonly Segment[], { fluids, items }: World): Map<number, number> {
@@ -215,13 +220,13 @@ function madeIn(machines: readonly Machine[], history: ReadonlyArray<readonly Ma
   return made;
 }
 
-function steady(marks: readonly Snapshot[], planned: readonly number[], made: ReadonlyMap<number, number>): boolean {
+function steady(marks: readonly Snapshot[], made: ReadonlyMap<number, number>): boolean {
   if (marks.length < 3) return false;
   const [a, b, c] = marks.slice(-3) as [Snapshot, Snapshot, Snapshot];
   for (const item of new Set([...b.stock.keys(), ...c.stock.keys()])) {
     if (Math.abs((c.stock.get(item) ?? 0) - (b.stock.get(item) ?? 0)) > Math.max(settledStock * (made.get(item) ?? 0), fewItems)) return false;
   }
-  return c.outputs.every((n, k) => n > 0 && Math.abs(n - 2 * b.outputs[k]! + a.outputs[k]!) <= Math.max(settledOutputs * planned[k]! * segmentSeconds, fewItems));
+  return c.outputs.every((n, k) => n > 0 && Math.abs(n - 2 * b.outputs[k]! + a.outputs[k]!) <= Math.max(settledOutputs * (n - b.outputs[k]!), fewItems));
 }
 
 function machineReport(machine: Machine, counters: readonly MachineCounters[], seconds: number, ids: readonly string[]): MachineReport {

@@ -41,6 +41,18 @@ function halfTurn(turn: number): number {
   return turn > TPS / ONE_ITEM_ARM_RATE ? Math.round(turn / 2) - 1 : turn / 2;
 }
 
+/** A belt tile where an item comes in or leaves. */
+export interface TilePort {
+  id: string;
+  itemId: string;
+  /** Items per second by plan. */
+  ratePerSec: number;
+  tx: number;
+  ty: number;
+  /** The item takes only this lane: 0 — right of the travel direction, 1 — left. */
+  lane?: LaneIndex;
+}
+
 export interface WorldOptions {
   /** `planned` — every input port gets its planned rate, `unlimited` — its belt comes full. */
   supply: 'planned' | 'unlimited';
@@ -48,13 +60,15 @@ export interface WorldOptions {
   reseedSeconds: number;
   /** How much of each product is taken, items/s: the rest stands on the output belt. Without an entry, as with fluids, the output is taken fully. */
   taken?: ReadonlyMap<string, number>;
+  /** Belt ports in place of those of the blueprint: a pasted one has none (`pastedFactory`). */
+  ports?: { readonly inputs: readonly TilePort[]; readonly outputs: readonly TilePort[] };
 }
 
-/** Where a port meets the belts. */
+/** Where a port meets the belts; `sources` of an input by lane. */
 export interface PortLink {
-  port: PortSpec;
+  port: TilePort;
   segment: Segment;
-  sources: Source[];
+  sources: [Source | undefined, Source | undefined];
 }
 
 /** A blueprint brought to life: belts, machines and inserters on one clock. */
@@ -65,6 +79,8 @@ export interface World {
   machines: ReadonlyMap<number, Machine>;
   inputs: PortLink[];
   outputs: PortLink[];
+  /** Output ports with no belt under them. */
+  lostOutputs: TilePort[];
   /** The segment that carries a belt tile, by entity ID. Splitters have none. */
   belts: ReadonlyMap<number, Segment>;
   fluids: FluidWorld;
@@ -84,15 +100,11 @@ export function buildWorld(bp: SpatialBlueprintIR, catalog: IGameDataCatalog, op
   const machines = buildMachines(bp, catalog, clock, items, fluids);
 
   // Belts: separate tiles where something happens, whole segments between them.
-  const portNode = (p: PortSpec) => {
-    if (p.isFluid || p.offsetTile === undefined) return undefined;
-    const [tx, ty] = p.side === 'left' ? [0, p.offsetTile] : p.side === 'right' ? [bp.width - 1, p.offsetTile]
-      : p.side === 'top' ? [p.offsetTile, 0] : [p.offsetTile, bp.height - 1];
-    return byTile.get(tileKey(tx, ty));
-  };
+  const ports = options.ports ?? { inputs: tilePorts(bp, bp.inputs), outputs: tilePorts(bp, bp.outputs) };
+  const portNode = ({ tx, ty }: TilePort) => byTile.get(tileKey(tx, ty));
   const limits = detectBeltRateLimits(bp.entities, bp.wires);
   const special = new Set<LaneNode>();
-  for (const port of [...bp.inputs, ...bp.outputs]) { const node = portNode(port); if (node) special.add(node); }
+  for (const port of [...ports.inputs, ...ports.outputs]) { const node = portNode(port); if (node) special.add(node); }
   const arms = bp.entities.filter((e) => isInserter(entityPrototype(catalog, e))).sort((a, b) => a.id - b.id);
   const ends = new Map(arms.map((arm) => [arm, inserterEndpoints(arm, tiles)]));
   for (const pair of ends.values()) for (const end of pair) { const node = end && byTile.get(tileKey(end.tx, end.ty)); if (node) special.add(node); }
@@ -211,26 +223,31 @@ export function buildWorld(bp: SpatialBlueprintIR, catalog: IGameDataCatalog, op
 
   // Ports.
   const outputs: PortLink[] = [];
-  for (const port of bp.outputs) {
+  const lostOutputs: TilePort[] = [];
+  for (const port of ports.outputs) {
     const node = portNode(port);
-    if (!node) continue;
+    if (!node) { lostOutputs.push(port); continue; }
     const segment = segmentOf.get(node)!;
     segment.sink = true;
     segment.counted ??= new Map();
     const taken = options.taken?.get(port.itemId);
     if (taken !== undefined && taken < port.ratePerSec) segment.rate = taken / TPS;
-    outputs.push({ port, segment, sources: [] });
+    outputs.push({ port, segment, sources: [undefined, undefined] });
   }
   const inputs: PortLink[] = [];
-  for (const port of bp.inputs) {
+  for (const port of ports.inputs) {
     const node = portNode(port);
     if (!node) continue;
     const item = items.of(port.itemId);
     const segment = segmentOf.get(node)!;
-    const sources = ([0, 1] as const).map((lane) => new Source(clock, segment, lane, item, items.life[item]!,
-      options.supply === 'unlimited' ? segment.gap : 2 * TPS / port.ratePerSec));
-    segment.feeders.push(...sources);
-    inputs.push({ port, segment, sources });
+    const source = (lane: LaneIndex) => {
+      if (port.lane !== undefined && port.lane !== lane) return undefined;
+      const made = new Source(clock, segment, lane, item, items.life[item]!,
+        options.supply === 'unlimited' ? segment.gap : (port.lane === undefined ? 2 : 1) * TPS / port.ratePerSec);
+      segment.feeders.push(made);
+      return made;
+    };
+    inputs.push({ port, segment, sources: [source(0), source(1)] });
   }
 
   // Inserters.
@@ -294,7 +311,17 @@ export function buildWorld(bp: SpatialBlueprintIR, catalog: IGameDataCatalog, op
   }
   // A machine without solid ingredients has nobody to wake it.
   for (const machine of machines.values()) clock.at(machine, 0);
-  return { clock, items, machines, inputs, outputs, belts, fluids };
+  return { clock, items, machines, inputs, outputs, lostOutputs, belts, fluids };
+}
+
+/** Item ports on the edges of a blueprint, by tile. */
+function tilePorts(bp: SpatialBlueprintIR, ports: readonly PortSpec[]): TilePort[] {
+  return ports.flatMap(({ id, itemId, isFluid, ratePerSec, side, offsetTile }) => {
+    if (isFluid || offsetTile === undefined) return [];
+    const [tx, ty] = side === 'left' ? [0, offsetTile] : side === 'right' ? [bp.width - 1, offsetTile]
+      : side === 'top' ? [offsetTile, 0] : [offsetTile, bp.height - 1];
+    return [{ id, itemId, ratePerSec, tx, ty }];
+  });
 }
 
 const machineProducts = (machine: Machine | undefined, items: Items): number[] =>
@@ -373,7 +400,8 @@ function buildMachines(bp: SpatialBlueprintIR, catalog: IGameDataCatalog, clock:
         entity, recipe, slotFill, duration: recipe.craftTimeSec * TPS / effects.craftingSpeed, productivity: recipeProductivity(recipe, effects),
         fuel: fuel && { item: items.of(fuel.itemId), ticks: TPS / fuel.perSecond }, retains: !!proto.retainsProducts,
         share: plan?.exactMachineCount ? Math.min(1, plan.exactMachineCount / peers.get(recipeId)!) : 1,
-        plannedCrafts: (plan ? plannedCrafts(plan, recipe, recipeProductivity(recipe, effects)) : 0) / peers.get(recipeId)!,
+        // Without a plan a machine is expected to work all the time.
+        plannedCrafts: plan ? plannedCrafts(plan, recipe, recipeProductivity(recipe, effects)) / peers.get(recipeId)! : effects.craftingSpeed / recipe.craftTimeSec,
         pipes: (role, itemId) => {
           const pipes = fluids.at(entity, role, itemId);
           // The output boxes of the machine hold two crafts.

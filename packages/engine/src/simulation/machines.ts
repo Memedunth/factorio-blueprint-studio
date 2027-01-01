@@ -68,7 +68,7 @@ export class Machine extends Actor {
   private readonly fuelPile: Pile = { n: 0, e: Infinity };
   private readonly fuelTicks: number;
   private readonly slotFill: number;
-  private readonly productivity: number;
+  readonly productivity: number;
   private readonly retains: boolean;
   /** Made only from the rot of its own product: the product comes out half spoiled. */
   private readonly halfSpoiled: boolean;

@@ -164,7 +164,7 @@ function detailed(entity: PlacedEntity, dto: SiteEntityDTO): PlacedEntity {
   };
 }
 
-function armFilter(dto: SiteEntityDTO): Pick<BaseLink, 'only' | 'except'> {
+export function armFilter(dto: SiteEntityDTO): Pick<BaseLink, 'only' | 'except'> {
   if (dto.use_filters !== true || !Array.isArray(dto.filters)) return {};
   const names = new Set(dto.filters.flatMap((entry) => isRecord(entry) && text(entry.name) ? [entry.name as string] : []));
   if (!names.size) return {};
@@ -205,11 +205,10 @@ export function itemsInName(name: string, isMaterial: (id: string) => boolean): 
   return last ? [last] : [];
 }
 
-/** Who takes, makes and moves what in a base: read from the blueprint and the map alone, without guessing. */
-export function buildBaseModel(input: BaseReadingInput): BaseModel {
-  const { blueprint, layout, catalog, recipes, ores = {} } = input;
+/** The entities of a layout that the catalog knows, with what the blueprint sets in them. */
+export function knownEntities(blueprint: SiteBlueprintDTO, layout: SiteLayout, catalog: IGameDataCatalog): PlacedEntity[] {
   const dtos = blueprint.entities ?? [];
-  const entities = layout.spatial.entities.filter(({ prototypeId }) => !layout.unknown.has(prototypeId)).flatMap((entity) => {
+  return layout.spatial.entities.filter(({ prototypeId }) => !layout.unknown.has(prototypeId)).flatMap((entity) => {
     try {
       catalog.getEntity(entity.prototypeId);
     } catch {
@@ -217,6 +216,13 @@ export function buildBaseModel(input: BaseReadingInput): BaseModel {
     }
     return [detailed(entity, dtos[entity.id - 1]!)];
   });
+}
+
+/** Who takes, makes and moves what in a base: read from the blueprint and the map alone, without guessing. */
+export function buildBaseModel(input: BaseReadingInput): BaseModel {
+  const { blueprint, layout, catalog, recipes, ores = {} } = input;
+  const dtos = blueprint.entities ?? [];
+  const entities = knownEntities(blueprint, layout, catalog);
   const spatial: SpatialBlueprintIR = { ...layout.spatial, entities };
   const network = buildLaneNetwork(spatial, catalog);
   const { nodes, edges, byTile, tileKey } = network;

@@ -72,8 +72,8 @@ export class Segment extends Actor {
     return Math.max(this.lanes[lane][k]!.r, this.base(lane, now) + k * this.gap) - now;
   }
 
-  /** An item comes in at the start; `due` is the moment it reached the edge. */
-  enter(lane: LaneIndex, i: number, e: number, due: number, now: number): number {
+  /** An item comes in at the start; `due` is the moment it reached the edge. The item itself moves over, not a copy. */
+  enter(lane: LaneIndex, item: BeltItem, due: number, now: number): number {
     const queue = this.lanes[lane];
     const n = queue.length;
     let at = due;
@@ -85,7 +85,8 @@ export class Segment extends Actor {
       if (at > now + eps) return at;
     }
     if (at <= now - 1) at = now;
-    this.insert(lane, n, i, e, at + this.travel[lane], now, now + this.entry);
+    item.r = at + this.travel[lane];
+    this.insert(lane, n, item, now, now + this.entry);
     return at;
   }
 
@@ -94,7 +95,7 @@ export class Segment extends Actor {
    * behind it is pushed back, with the whole lane after it: since Factorio 0.16.25 arms and side belts squeeze an item
    * into a gap of any size (https://forums.factorio.com/viewtopic.php?p=344417).
    */
-  put(lane: LaneIndex, i: number, e: number, now: number): number {
+  put(lane: LaneIndex, item: BeltItem, now: number): number {
     const queue = this.lanes[lane];
     const at = now + this.spot[lane];
     let k = queue.length - 1;
@@ -104,7 +105,8 @@ export class Segment extends Actor {
       if (ahead + this.gap <= at + eps) break;
       return queue[k]!.r < ahead && this.base(lane, now) <= now ? Infinity : now + ahead + this.gap - at;
     }
-    this.insert(lane, k + 1, i, e, at, now, now);
+    item.r = at;
+    this.insert(lane, k + 1, item, now, now);
     for (let j = k + 2; j < queue.length; j++) {
       const least = queue[j - 1]!.r + this.gap;
       if (queue[j]!.r >= least) break;
@@ -113,13 +115,13 @@ export class Segment extends Actor {
     return now;
   }
 
-  private insert(lane: LaneIndex, k: number, i: number, e: number, r: number, now: number, inReach: number): void {
-    if (e <= now) { i = this.items.result[i]!; e = Infinity; }
+  private insert(lane: LaneIndex, k: number, item: BeltItem, now: number, inReach: number): void {
+    this.refresh(item, now);
     const queue = this.lanes[lane];
-    if (k === queue.length) queue.push({ i, e, r });
-    else queue.splice(k, 0, { i, e, r });
-    if (k === 0) this.clock.at(this, r);
-    for (const picker of this.pickers) picker.offer(i, e, inReach);
+    if (k === queue.length) queue.push(item);
+    else queue.splice(k, 0, item);
+    if (k === 0) this.clock.at(this, item.r);
+    for (const picker of this.pickers) picker.offer(item.i, item.e, inReach);
   }
 
   /** Takes up to `size` items of one kind off the tile, the lane `near` first. A number is the tick to look again: nothing fits yet. */
@@ -128,7 +130,8 @@ export class Segment extends Actor {
     let n = 0;
     let sum = 0;
     let kind = -1;
-    for (const lane of [near, 1 - near] as LaneIndex[]) {
+    for (let side = 0; side < 2; side++) {
+      const lane = (side ? 1 - near : near) as LaneIndex;
       const queue = this.lanes[lane];
       for (let k = 0; k < queue.length && n < size; k++) {
         const item = queue[k]!;
@@ -219,8 +222,8 @@ export class Direct implements Route {
   /** `closed` — the lane that a side-loaded tunnel does not let through. */
   constructor(readonly to: Segment, private readonly mapping: 'keep' | LaneIndex, private readonly closed?: LaneIndex) {}
   send(lane: LaneIndex, item: BeltItem, due: number, now: number): number {
-    if (this.mapping === 'keep') return this.to.enter(lane, item.i, item.e, due, now);
-    return lane === this.closed ? Infinity : this.to.put(this.mapping, item.i, item.e, now);
+    if (this.mapping === 'keep') return this.to.enter(lane, item, due, now);
+    return lane === this.closed ? Infinity : this.to.put(this.mapping, item, now);
   }
 }
 
@@ -270,7 +273,7 @@ export class Source extends Actor {
     // An event at the wheel horizon may come before the item.
     const due = (this.count + 1) * this.interval;
     if (due > now) { this.clock.at(this, due); return; }
-    const at = this.to.enter(this.lane, this.item, now + this.life, due, now);
+    const at = this.to.enter(this.lane, { i: this.item, e: now + this.life, r: 0 }, due, now);
     if (at <= now) { this.count++; this.passed++; this.clock.at(this, Math.max(now + 1, (this.count + 1) * this.interval)); }
     else if (at < Infinity) this.clock.at(this, Math.max(now + 1, at));
     else this.stuck = true;
