@@ -147,7 +147,10 @@ its own stock first.
   its input belts are full.
 - Workshops of a book joined port to port: 2 `processing-unit`/s gave 1.125/s.
 - On Vulcanus with exactly the planned input, because surplus plates and sticks take a part of the calcite: `rail` 0.5/s gives 75 % in
-  both layouts, and `production-science-pack` 0.1/s works in waves: 71 % as a compact factory, 54 % on a main bus.
+  both layouts, and `production-science-pack` 0.1/s works in waves: 71 % as a compact factory, 54 % on a main bus. With
+  full belts `rail`, `chemical-science-pack` and the compact `production-science-pack` reach their plan, the bus after two hours.
+- With exactly the planned input `cluster-grenade` 0.3/s on Vulcanus gives 91 %, `flamethrower-turret` 0.1/s on a yellow main bus 95 %, and
+  a compact yellow `electric-furnace` 0.1/s half its rate for more than two hours.
 
 ## What the offline simulation says about them
 

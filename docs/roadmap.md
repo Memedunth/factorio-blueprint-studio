@@ -42,19 +42,21 @@ on the size of a blueprint and a choice of sides for inputs and outputs; quality
 
 - Workshops of one book joined port to port can fall short: 2 processing units/s gave 1.125/s. A main bus does not have this
   problem.
-- The validators do not catch every slow start: a long branch of a priority splitter can fill for hours. In the simulation, with
-  exactly the planned input, `chemical-science-pack` 0.1/s on Vulcanus gives nothing for more than 16 hours and a base-game
-  `electric-furnace` 0.1/s half its rate for six; with full belts both are at their rate in the second hour.
+- The validators do not catch every slow start: a long branch of a priority splitter can fill for hours. With exactly the planned
+  input, `chemical-science-pack` 0.1/s on Vulcanus gives nothing for more than 16 hours in the simulation, and a base-game
+  `electric-furnace` 0.1/s half its rate for six; the game gave that half too, for two hours and more. With full belts both are at their
+  rate in the second hour.
 - On Vulcanus the makers of surplus plates and sticks run as fast as they can. With exactly the planned calcite they take the
-  share of the product: in the simulation `rail` falls to about 75 %, and `production-science-pack` 0.1/s to 87 % as a compact factory
-  and 56 % on a main bus. With full belts all of them keep the plan. A limiter on the surplus belts would help. Robot factories there
-  still use the stone from lava exactly, without a way out for what is left over; the simulation cannot run them.
+  share of the product. In the game `rail` falls to 75 %, and `production-science-pack` 0.1/s to 71 % as a compact factory and 54 % on a
+  main bus. With full belts they keep the plan, but the bus needs two hours for it. A limiter on the surplus belts would help. Robot
+  factories there still use the stone from lava exactly, without a way out for what is left over; the simulation cannot run them.
 - Machines with spare speed can empty one of two supply belts and starve a small consumer behind them, although the other belt
-  has enough. Three of 1,400 simulated factories did: `cluster-grenade` 0.3/s on Vulcanus (90 %), and on yellow main buses
-  `flamethrower-turret` 0.1/s (92 %) and `storage-tank` 1/s (94 %). The steady-state rule does not see it, because it does not pass a
-  missing fluid on to those who need it. Serving the small consumer first would change most blueprints.
+  has enough. Three of 1,400 simulated factories did, and two of them fall short in the game too: `cluster-grenade` 0.3/s on Vulcanus
+  (91 %) and `flamethrower-turret` 0.1/s on a yellow main bus (95 %). `storage-tank` 1/s keeps its plan there. The steady-state rule does
+  not see it, because it does not pass a missing fluid on to those who need it. Serving the small consumer first would change most
+  blueprints.
 - `rocket-part` 0.01/s on a red main bus on Nauvis with *Space Age* stops for good after about five hours in the simulation with full
-  belts: once the rocket fuel is full, light oil has no way out, the refinery stops, and the gas for plastic is missing. Engine 0.1.0
+  belts, and was still working after the four hours of a run in the game: once the rocket fuel is full, light oil has no way out, the refinery stops, and the gas for plastic is missing. Engine 0.1.0
   does the same; the compact factory keeps its rate. The plan has no cracking of light oil that could drain it.
 - `ice-platform` 1/s on Aquilo gives no blueprint in any useful time: a run was stopped after 16 minutes. At 0.5/s it takes about a
   minute. The composer heats every candidate again, which is half of its time at 0.5/s; why it does not end at 1/s is not known.
