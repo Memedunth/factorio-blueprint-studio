@@ -2,7 +2,7 @@ import type { IGameDataCatalog } from '@fbs/ir';
 import type { FactoryReport, MachineReport } from './factorySimulation.js';
 
 /** A product or a recipe below this share of its plan is short: the tolerance of the in-game stand. */
-const shortShare = 0.975;
+export const shortShare = 0.975;
 /** Machines that stand less than this work all the time. */
 const idleShare = 0.03;
 
@@ -19,7 +19,7 @@ export interface StarvedStep {
 
 /**
  * Where the chain ends:
- * - `supply`: the raw item comes in as planned, and that is not enough;
+ * - `supply`: the raw item comes in as planned, or nothing brings it, and that is not enough;
  * - `transport`: the item is made or offered, but does not reach those who wait for it: a full lane, a splitter, an arm;
  * - `capacity`: the makers work all the time and are too few;
  * - `circuit`: a circuit condition holds the makers back;

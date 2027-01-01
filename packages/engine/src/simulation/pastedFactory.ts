@@ -9,20 +9,20 @@ import { armFilter, knownEntities } from '../siteMap/baseModel.js';
 import type { BaseInput, BaseReading } from '../siteMap/baseReading.js';
 import type { SiteBlueprintDTO } from '../siteMap/siteBlueprint.js';
 import type { SiteLayout } from '../siteMap/siteLayout.js';
-import type { TilePort } from './world.js';
+import type { FactoryPorts, TilePort } from './world.js';
 
 /** A pasted blueprint ready for `simulateFactory(blueprint, catalog, { ports, … })`. */
 export interface PastedFactory {
   blueprint: SpatialBlueprintIR;
-  ports: { inputs: TilePort[]; outputs: TilePort[] };
+  ports: FactoryPorts;
   /** Inputs that the simulation cannot feed: their item is not known, or they are chests, trains, drills or robots. */
   unfed: BaseInput[];
 }
 
 /**
  * Gives a pasted blueprint the ports and furnace recipes that a generated one has: inputs and recipes from the reading of
- * the base (`readBase`), outputs at the open ends of belts that machines fill. An input without a known rate is a full
- * belt; the outputs have no plan, so the report compares them with machines at full speed.
+ * the base (`readBase`), outputs at the open ends of belts that machines fill, and fluids that no machine here takes. An
+ * input without a known rate is a full belt; the outputs have no plan, so the report compares them with machines at full speed.
  */
 export function pastedFactory(source: SiteBlueprintDTO, layout: SiteLayout, reading: BaseReading, catalog: IGameDataCatalog): PastedFactory {
   const recipes = new Map(reading.places.flatMap((place) => (place.kind === 'machine' && place.recipeId ? [[place.entityId, place.recipeId] as const] : [])));
@@ -52,7 +52,15 @@ export function pastedFactory(source: SiteBlueprintDTO, layout: SiteLayout, read
       });
     });
   }
-  return { blueprint, ports: { inputs: inputs.filter(({ ratePerSec }) => ratePerSec > 0), outputs: openEnds(blueprint, catalog) }, unfed };
+  const ports = { inputs: inputs.filter(({ ratePerSec }) => ratePerSec > 0), outputs: openEnds(blueprint, catalog), fluidOutputs: spareFluids(blueprint, catalog) };
+  return { blueprint, ports, unfed };
+}
+
+/** Fluids that the recipes of a blueprint make and do not take. */
+function spareFluids({ entities }: SpatialBlueprintIR, catalog: IGameDataCatalog): string[] {
+  const recipes = [...new Set(entities.flatMap(({ recipeId }) => recipeId ?? []))].map((id) => catalog.getRecipe(id));
+  const taken = new Set(recipes.flatMap(({ ingredients }) => ingredients.map(({ itemId }) => itemId)));
+  return [...new Set(recipes.flatMap(({ results }) => results.filter(({ isFluid, itemId }) => isFluid && !taken.has(itemId)).map(({ itemId }) => itemId)))];
 }
 
 /**

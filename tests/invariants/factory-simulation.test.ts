@@ -10,9 +10,9 @@ import { recordedCases } from '../../tools/simulate/src/recorded';
 import { reportText } from '../../tools/simulate/src/text';
 
 /**
- * The factory simulation against numbers measured in the game. Nothing in the model is fitted to these numbers: belts,
- * inserters and machines follow the catalog and the sources named in `packages/engine/src/simulation`. The whole table
- * is printed by `npm run simulate:calibrate -- --large`.
+ * The factory simulation against numbers measured in the game. Belts, inserters and machines follow the catalog and the
+ * sources named in `packages/engine/src/simulation`; only the order of lanes on a side belt was chosen by these numbers, so
+ * the red cars do not prove that rule. The whole table is printed by `npm run simulate:calibrate -- --large`.
  */
 const catalog = new VanillaCatalog();
 const points = (report: FactoryReport, itemId: string) => {
@@ -69,6 +69,23 @@ describe('belts', () => {
     // Two belts into one: half of each, or all of the preferred one.
     expect(run({}, false)).toEqual([15, 15, 30]);
     expect(run({ splitterInputPriority: 'right' }, false)).toEqual([0, 30, 30]);
+  });
+});
+
+describe('ports', () => {
+  const belt = { id: 'belt', label: 'belt', width: 6, height: 1, inputs: [], outputs: [], entities: [0, 1, 2, 3, 4, 5].map((tx) => ({ id: tx + 1, prototypeId: 'fast-transport-belt', tx, ty: 0, dir: 'E' })) } as SpatialBlueprintIR;
+  const port = (itemId: string, tx: number, ratePerSec: number, lane?: 0 | 1) => ({ id: `${itemId}-${tx}`, itemId, ratePerSec, tx, ty: 0, ...(lane !== undefined && { lane }) });
+
+  it.each([16, 30, 31, 45, 60])('an input of %d/s fills a belt of 30/s and no more', (rate) => {
+    const { ports } = simulateFactory(belt, catalog, { ports: { inputs: [port('coal', 0, rate)], outputs: [port('coal', 5, rate)] } });
+    for (const { rate: flow } of ports) expect(flow).toBeCloseTo(Math.min(rate, 30), 1);
+  });
+
+  it('two items on one tile are counted apart', () => {
+    const { ports } = simulateFactory(belt, catalog, {
+      supply: undefined, ports: { inputs: [port('coal', 0, 6, 0), port('stone', 0, 3, 1)], outputs: [port('coal', 5, 6), port('stone', 5, 3)] }
+    });
+    expect(ports.map(({ itemId, lanes }) => [itemId, ...lanes.map(Math.round)])).toEqual([['coal', 6, 0], ['stone', 0, 3], ['coal', 6, 0], ['stone', 0, 3]]);
   });
 });
 
@@ -164,12 +181,39 @@ describe('the report', () => {
     const report = simulateFactory(working, catalog, { maxEvents: 2_000_000 });
     expect(report).toMatchObject({ complete: false, settled: false });
     expect(report.seconds).toBeLessThan(2_400);
+    // Nothing was measured, so nothing may look like work.
+    const { measuredSeconds, machines, shortfall } = simulateFactory(working, catalog, { maxEvents: 1_000 });
+    expect([measuredSeconds, Math.max(...machines.map((machine) => machine.working)), shortfall]).toEqual([0, 0, undefined]);
+  });
+
+  it('a wave is not a shortfall: a steel furnace on planned coal', async () => {
+    const options: ProductionIntent['options'] = { gameVersion: 'vanilla-2.0', beltTier: 'yellow', furnaceTier: 'steel', assemblerTier: 2, outputMode: 'blueprint-book' };
+    const plates = (await new EngineOrchestrator().run({ targets: [{ itemId: 'iron-plate', ratePerSecond: 1 }], options }, catalog)).artifact.blocks[0]!.spatial;
+    // One ten-minute window in its two and a half hours of fuel rhythm reads 97.0 %; the average is 100 %.
+    expect(simulateFactory(plates, catalog).shortfall).toBeUndefined();
+  });
+
+  const paste = (text: string) => {
+    const source = readSiteBlueprints(text)[0]!.blueprint;
+    const layout = siteLayout(source, { catalog, footprints: buildingFootprints });
+    return pastedFactory(source, layout, readBase({ blueprint: source, layout, catalog, recipes: catalog.listRecipes() }), catalog);
+  };
+
+  it('a pasted refinery gives the fluids that nobody in it takes', () => {
+    const { blueprint, ports } = paste(readFileSync(new URL('../fixtures/oil-and-circuit.txt', import.meta.url), 'utf8'));
+    const { outputs } = simulateFactory(blueprint, catalog, { supply: 'unlimited', ports });
+    expect(outputs.map(({ itemId, rate }) => [itemId, Math.round(rate)])).toEqual([['heavy-oil', 5], ['light-oil', 9], ['petroleum-gas', 11]]);
+  });
+
+  it('a pasted silo counts what it makes, and its missing input is a matter of supply', () => {
+    const { blueprint, ports } = paste(readFileSync(new URL('../fixtures/snap-lab-silo.txt', import.meta.url), 'utf8'));
+    const { outputs, shortfall } = simulateFactory(blueprint, catalog, { supply: 'unlimited', ports, maxSeconds: 1_200 });
+    expect(outputs).toMatchObject([{ itemId: 'rocket-part', rate: 0 }]);
+    expect(shortfall).toMatchObject({ itemId: 'rocket-part', cause: 'supply' });
   });
 
   it('a pasted string gives the same flows as the blueprint it was made from', () => {
-    const source = readSiteBlueprints(new BlueprintCodec().encode(failing, catalog))[0]!.blueprint;
-    const layout = siteLayout(source, { catalog, footprints: buildingFootprints });
-    const { blueprint, ports, unfed } = pastedFactory(source, layout, readBase({ blueprint: source, layout, catalog, recipes: catalog.listRecipes() }), catalog);
+    const { blueprint, ports, unfed } = paste(new BlueprintCodec().encode(failing, catalog));
     expect(unfed).toEqual([]);
     expect(ports.inputs.map(({ itemId }) => itemId)).toEqual(['iron-ore', 'iron-ore', 'iron-ore']);
     expect(ports.outputs.map(({ itemId }) => itemId)).toEqual(['cargo-wagon', 'cargo-wagon', 'cargo-wagon']);

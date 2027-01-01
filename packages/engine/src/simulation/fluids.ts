@@ -126,8 +126,11 @@ export interface FluidWorld {
 const holds = { '>': (a: number, b: number) => a > b, '<': (a: number, b: number) => a < b, '≥': (a: number, b: number) => a >= b, '≤': (a: number, b: number) => a <= b,
   '=': (a: number, b: number) => a === b, '≠': (a: number, b: number) => a !== b } as const;
 
-/** `planned` — paid fluids come at their planned rate; water from a pump is free and never runs short. */
-export function buildFluids(bp: SpatialBlueprintIR, catalog: IGameDataCatalog, clock: Clock, planned: boolean): FluidWorld {
+/**
+ * `planned` — paid fluids come at their planned rate; water from a pump is free and never runs short. `leaving` — fluids
+ * that leave the blueprint wherever machines make them.
+ */
+export function buildFluids(bp: SpatialBlueprintIR, catalog: IGameDataCatalog, clock: Clock, planned: boolean, leaving: readonly string[] = []): FluidWorld {
   const { nodes, pumps, machines, boundaryFlows } = buildFluidNetwork(bp, catalog);
   const pipesOf = new Map<FluidNode, Pipes>();
   const bodies: Array<{ pipes: Pipes; fluids: ReadonlySet<string> }> = [];
@@ -146,16 +149,23 @@ export function buildFluids(bp: SpatialBlueprintIR, catalog: IGameDataCatalog, c
     }
   }
   const made = new Set<Pipes>();
+  const outlets = new Map<string, Pipes[]>();
+  const drain = (itemId: string, pipes: Pipes) => {
+    const known = outlets.get(itemId) ?? outlets.set(itemId, []).get(itemId)!;
+    if (!known.includes(pipes)) known.push(pipes);
+    pipes.drains = true;
+  };
   const at = new Map<string, Pipes[]>();
   for (const { node, machine, itemId, role } of machines) {
     const pipes = pipesOf.get(node)!;
     const key = `${machine.id}:${role}:${itemId}`;
     const known = at.get(key) ?? at.set(key, []).get(key)!;
     if (!known.includes(pipes)) known.push(pipes);
-    if (role === 'output') made.add(pipes);
+    if (role !== 'output') continue;
+    made.add(pipes);
+    if (leaving.includes(itemId)) drain(itemId, pipes);
   }
   for (const { output } of pumps) made.add(pipesOf.get(output)!);
-  const outlets = new Map<string, Pipes[]>();
   for (const { node, port, role } of boundaryFlows) {
     const pipes = pipesOf.get(node)!;
     if (role === 'input') {
@@ -164,9 +174,7 @@ export function buildFluids(bp: SpatialBlueprintIR, catalog: IGameDataCatalog, c
       else pipes.raw = true;
       continue;
     }
-    const known = outlets.get(port.itemId) ?? outlets.set(port.itemId, []).get(port.itemId)!;
-    if (!known.includes(pipes)) known.push(pipes);
-    pipes.drains = true;
+    drain(port.itemId, pipes);
   }
   // Nothing in the blueprint fills these pipes: the player or a pump on the shore does.
   for (const pipes of pipesOf.values()) if (!made.has(pipes)) pipes.raw = true;

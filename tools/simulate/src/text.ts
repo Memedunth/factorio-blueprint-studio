@@ -13,7 +13,7 @@ function table(rows: readonly (readonly string[])[], text: readonly number[] = [
 const reasonText = (reason: string) => ({ output: 'room for the product', circuit: 'its circuit condition', fuel: 'fuel' })[reason] ?? reason;
 
 const causeText: Record<Shortfall['cause'], (item: string) => string> = {
-  supply: (item) => `${item} comes in as planned, and that is not enough`,
+  supply: (item) => `too little ${item} comes in from outside`,
   transport: (item) => `${item} is there, but too little of it gets where it is needed: look at lanes, splitters and inserters on its way`,
   capacity: (item) => `the machines that make ${item} work all the time and are too few`,
   circuit: (item) => `a circuit condition holds back the machines that make ${item}`,
@@ -25,11 +25,12 @@ export function reportText(report: FactoryReport, { label, width, height, entiti
   const at = new Map(entities.map((entity) => [entity.id, entity]));
   const place = (entityId: number) => `(${at.get(entityId)!.tx}, ${at.get(entityId)!.ty})`;
   const lines = [`${label ?? 'Blueprint'}: ${width}×${height}, ${entities.length} entities, ${Math.round(report.seconds / 60)} min of game time`];
-  if (!report.complete) lines.push('  The event limit cut the run short: the rates are of a factory that still fills.');
+  if (!report.complete) lines.push(`  The event limit cut the run short: ${report.measuredSeconds ? 'the rates are of a factory that still fills' : 'nothing was measured'}.`);
   else if (!report.settled) lines.push('  The flows did not settle: still filling, or working in waves. The rates are an average of the second half.');
 
   lines.push('', hasPlan ? 'Output, items/s' : 'Output, items/s (the plan is its machines at full speed)');
-  lines.push(...table([['', 'simulated', 'plan', 'share'], ...report.outputs.map(({ itemId, rate, planned }) =>
+  if (!report.outputs.length) lines.push('  No product leaves this blueprint.');
+  else lines.push(...table([['', 'simulated', 'plan', 'share'], ...report.outputs.map(({ itemId, rate, planned }) =>
     [itemId, perSecond(rate), perSecond(planned), planned ? percent(rate / planned) : ''])]));
 
   const taken = new Map<string, { rate: number; planned: number }>();

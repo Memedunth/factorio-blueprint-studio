@@ -32,9 +32,9 @@ export class Segment extends Actor {
   rate = 0;
   private credit = 4;
   private creditAt = 0;
-  /** Items that left by the end, per lane, and per item when asked to (`counted`). */
+  /** Items that left by the end, per lane, and the same by item when asked to (`counted`). */
   readonly passed: Lanes = [0, 0];
-  counted: Map<number, number> | undefined;
+  counted: Map<number, Lanes> | undefined;
   /** Ticks from the spot where arms and side belts put items to the end, per lane. */
   readonly spot: Lanes;
   /** Ticks at the start and at the end of the queue that belong to splitters: arms do not reach there. */
@@ -80,7 +80,7 @@ export class Segment extends Actor {
     if (n) {
       const base = this.base(lane, now);
       const pressed = base + n * this.gap - this.travel[lane];
-      if (pressed > now + eps || n * this.gap > this.travel[lane] - eps) return base > now ? Math.max(pressed, base) : Infinity;
+      if (pressed > now + eps || n * this.gap > this.travel[lane] - eps) return base > now ? pressed : Infinity;
       at = Math.max(due, pressed, queue[n - 1]!.r + this.gap - this.travel[lane]);
       if (at > now + eps) return at;
     }
@@ -187,7 +187,7 @@ export class Segment extends Actor {
     queue.shift();
     this.lastOut[lane] = left;
     this.passed[lane]++;
-    if (this.counted) this.counted.set(head.i, (this.counted.get(head.i) ?? 0) + 1);
+    if (this.counted) (this.counted.get(head.i) ?? this.counted.set(head.i, [0, 0]).get(head.i)!)[lane]++;
     this.freed(now);
     return queue.length ? Math.max(queue[0]!.r, left + this.gap) : Infinity;
   }
@@ -206,7 +206,7 @@ export class Segment extends Actor {
     this.stuck = false;
     this.stepping = true;
     // The right lane goes first. It matters where both lanes of a side belt press onto one lane, and no source says which
-    // wins. Chosen by records: a red `car` factory gives 88.5 % this way and 95–98 % with any other order, 89.7 % in the game.
+    // wins. Chosen by records: a red `car` factory gives 88.7 % this way and 95–98 % with any other order, 89.7 % in the game.
     for (const lane of [0, 1] as const) {
       const next = this.step(lane, now);
       if (next < Infinity) again = Math.min(again, next);

@@ -15,7 +15,7 @@ const SECONDS = 2_400;
 const CONFIRM_SECONDS = 7_200;
 /** The blueprint description allows repeating the loop seed for the first half hour. */
 const RESEED_SECONDS = 1_800;
-/** The largest Gleba blueprint from the test stand (`modular-armor`, 6 498 entities) is 14.0 million events. */
+/** The largest Gleba blueprint from the test stand (`modular-armor`, 6 498 entities) is 14.2 million events. */
 const MAX_EVENTS = 16_000_000;
 /**
  * A recipe that makes less than a third of plan stops the factory or leaves it far from plan: of 49 such blueprints in

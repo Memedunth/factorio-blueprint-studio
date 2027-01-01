@@ -1,10 +1,10 @@
-import type { IGameDataCatalog, SpatialBlueprintIR } from '@fbs/ir';
+import type { IGameDataCatalog, RecipePrototype, SpatialBlueprintIR } from '@fbs/ir';
 import { validationDomains } from '../assemblers/compactBlueprint.js';
 import type { Segment } from './belts.js';
 import { TPS } from './clock.js';
 import { HELD, NO_FUEL, OUTPUT_FULL } from './machines.js';
 import type { Machine, MachineCounters } from './machines.js';
-import { traceShortfall } from './shortfall.js';
+import { shortShare, traceShortfall } from './shortfall.js';
 import type { Shortfall } from './shortfall.js';
 import { buildWorld } from './world.js';
 import type { PortLink, World, WorldOptions } from './world.js';
@@ -21,9 +21,11 @@ const settledOutputs = 0.01;
 const settledStock = 0.02;
 /** Differences of a few items say nothing. */
 const fewItems = 4;
+/** One segment is enough to see that a factory holds its plan. Before it is called short, a wave gets this many to even out. */
+const shortSegments = 6;
 
 export interface FactorySimulationOptions extends Partial<WorldOptions> {
-  /** Shortest and longest run in seconds of game time: by default 20 minutes and 2 hours. */
+  /** Shortest and longest run in seconds of game time, rounded up to ten minutes: by default 20 minutes and 2 hours. */
   minSeconds?: number;
   maxSeconds?: number;
   /** Stops a run that grew too expensive: 2–4 million events take about a second. */
@@ -58,7 +60,7 @@ export interface OutputReport {
 export interface MachineReport {
   entityId: number;
   recipeId: string;
-  /** Share of time at work. */
+  /** Share of time at work; 0 when nothing was measured. */
   working: number;
   /** Share of time it stood, by reason, the longest first: `output` — the product has no way out, `fuel`, `circuit` — a condition holds it, or the ID of the missing item. */
   waits: ReadonlyArray<{ reason: string; share: number }>;
@@ -72,7 +74,7 @@ export interface MachineReport {
 export interface FactoryReport {
   /** Game time lived through. */
   seconds: number;
-  /** The measured part at the end: rates and shares are averages over it. */
+  /** The measured part at the end: rates and shares are averages over it. 0 — cut short before the first ten minutes, nothing was measured. */
   measuredSeconds: number;
   /** Flows stopped changing. Otherwise the factory was still filling or works in waves, and the rates are an average of the second half. */
   settled: boolean;
@@ -88,8 +90,8 @@ export interface FactoryReport {
   shortfall?: Shortfall;
 }
 
-/** Running totals by product, by lane of an input port and of a belt, and how much of each item lies on belts and in pipes now. */
-interface Snapshot { outputs: number[]; inputs: Array<[number, number]>; belts: Array<[number, number]>; stock: Map<number, number> }
+/** Running totals by product, by lane of an input port, of an output port and of a belt, and how much of each item lies on belts and in pipes now. */
+interface Snapshot { outputs: number[]; inputs: Array<[number, number]>; ports: Array<[number, number]>; belts: Array<[number, number]>; stock: Map<number, number> }
 
 /**
  * Lives through a belt factory of the base game or *Space Age* item by item: belts, splitters, inserters, machines, pipes,
@@ -98,20 +100,22 @@ interface Snapshot { outputs: number[]; inputs: Array<[number, number]>; belts: 
  *
  * How far to trust it: against 126 blueprints measured in the game the mean error is half a point of the plan, and at most
  * 3.5 points for factories that fall short (docs/architecture.md, "Factory simulation"). Say nothing about a difference
- * below 5 points, and nothing about loops of spoilable items: those are judged by `freshnessIssues`. Not modelled: power,
- * robots, trains, mining, heat, pipe throughput, circuits other than belt rate limiters and conditions on a fluid level.
+ * below 5 points; a larger one is a hint and not a verdict, because one factory that works in the game reads 94 % here. Say
+ * nothing about loops of spoilable items: those are judged by `freshnessIssues`. Not modelled: power, robots, trains,
+ * mining, heat, pipe throughput, circuits other than belt rate limiters and conditions on a fluid level.
  */
 export function simulateFactory(bp: SpatialBlueprintIR, catalog: IGameDataCatalog, options: FactorySimulationOptions = {}): FactoryReport {
-  const { minSeconds = 1_200, maxSeconds = 7_200, maxEvents = Infinity, onSegment } = options;
-  const world = buildWorld(bp, catalog, { supply: 'planned', reseedSeconds: 1_800, ...options });
+  const { minSeconds = 1_200, maxSeconds = 7_200, maxEvents = Infinity, supply = 'planned', reseedSeconds = 1_800, onSegment } = options;
+  const world = buildWorld(bp, catalog, { ...options, supply, reseedSeconds });
   const { clock, items } = world;
   const machines = [...world.machines.values()];
-  const products = productsOf(bp, catalog, world);
+  const products = productsOf(bp, catalog, world, options.ports?.fluidOutputs ?? []);
   const segments = [...new Set(world.belts.values())];
 
   const snapshot = (): Snapshot => ({
     outputs: products.map(({ count }) => count()),
     inputs: world.inputs.map(({ sources: [right, left] }) => [right?.passed ?? 0, left?.passed ?? 0]),
+    ports: world.outputs.map(({ port, segment }) => [...segment.counted!.get(items.of(port.itemId)) ?? [0, 0]]),
     belts: segments.map(({ passed }) => [passed[0], passed[1]]),
     stock: stockOf(segments, world)
   });
@@ -119,7 +123,8 @@ export function simulateFactory(bp: SpatialBlueprintIR, catalog: IGameDataCatalo
   const history: MachineCounters[][] = machines.map(() => []);
   const series: number[][] = products.map(() => []);
   let counted = marks[0]!.outputs;
-  let settled = false;
+  /** Since when the flows are settled: the index of a mark. */
+  let from = Infinity;
   let complete = true;
 
   for (let end = segmentSeconds; complete; end += segmentSeconds) {
@@ -134,25 +139,30 @@ export function simulateFactory(bp: SpatialBlueprintIR, catalog: IGameDataCatalo
     marks.push(snapshot());
     machines.forEach((machine, k) => history[k]!.push(machine.reset(clock.now)));
     onSegment?.(end);
-    // The segment after the two that agreed is the measurement.
-    if (settled || end >= maxSeconds) break;
-    settled = end + segmentSeconds >= minSeconds && steady(marks, madeIn(machines, history, world, marks));
+    // What follows the two segments that agreed is the measurement.
+    const now = marks.length - 1;
+    const isShort = () => products.some(({ planned }, k) => marks[now]!.outputs[k]! - marks[from]!.outputs[k]! < shortShare * planned * (now - from) * segmentSeconds);
+    if (end >= maxSeconds || (now > from && (now - from >= shortSegments || !isShort()))) break;
+    if (from === Infinity && end + segmentSeconds >= minSeconds && steady(marks, madeIn(machines, history, world, marks))) from = now;
   }
 
   const lived = marks.length - 1;
-  const measured = settled || lived < 2 ? Math.min(1, lived) : Math.ceil(lived / 2);
+  const settled = lived > from;
+  const measured = settled ? lived - from : Math.ceil(lived / 2);
   const measuredSeconds = measured * segmentSeconds;
   const last = marks.at(-1)!;
   const first = marks[lived - measured]!;
   const rate = (now: number, before: number) => measured ? (now - before) / measuredSeconds : 0;
   const outputs = products.map(({ itemId, planned }, k) => ({ itemId, planned, rate: rate(last.outputs[k]!, first.outputs[k]!), series: series[k]! }));
   const laneRates = (k: number): [number, number] => [rate(last.belts[k]![0], first.belts[k]![0]), rate(last.belts[k]![1], first.belts[k]![1])];
-  const portReport = ({ port }: PortLink, direction: 'in' | 'out', lanes: [number, number]): PortReport =>
-    ({ id: port.id, itemId: port.itemId, direction, tx: port.tx, ty: port.ty, planned: port.ratePerSec, rate: lanes[0] + lanes[1], lanes });
+  const portReport = ({ port }: PortLink, direction: 'in' | 'out', now: readonly [number, number], before: readonly [number, number]): PortReport => {
+    const lanes = [rate(now[0], before[0]), rate(now[1], before[1])] as const;
+    return { id: port.id, itemId: port.itemId, direction, tx: port.tx, ty: port.ty, planned: port.ratePerSec, rate: lanes[0] + lanes[1], lanes };
+  };
   const index = new Map(segments.map((segment, k) => [segment, k]));
   const ports = [
-    ...world.inputs.map((link, k) => portReport(link, 'in', [rate(last.inputs[k]![0], first.inputs[k]![0]), rate(last.inputs[k]![1], first.inputs[k]![1])])),
-    ...world.outputs.map((link) => portReport(link, 'out', laneRates(index.get(link.segment)!)))
+    ...world.inputs.map((link, k) => portReport(link, 'in', last.inputs[k]!, first.inputs[k]!)),
+    ...world.outputs.map((link, k) => portReport(link, 'out', last.ports[k]!, first.ports[k]!))
   ];
   const flows = segments.map((_, k) => laneRates(k));
   const reports = machines.map((machine, k) => machineReport(machine, history[k]!.slice(lived - measured), measuredSeconds, items.ids));
@@ -167,7 +177,7 @@ export function simulateFactory(bp: SpatialBlueprintIR, catalog: IGameDataCatalo
 interface Product { itemId: string; planned: number; count: () => number }
 
 /** Products by item: what arrives at the ports, what a fluid has left, and what labs and silos make. */
-function productsOf(bp: SpatialBlueprintIR, catalog: IGameDataCatalog, world: World): Product[] {
+function productsOf(bp: SpatialBlueprintIR, catalog: IGameDataCatalog, world: World, fluidOutputs: readonly string[]): Product[] {
   const found = new Map<string, Product & { counts: Array<() => number> }>();
   const add = (itemId: string, planned: number, count: () => number) => {
     let product = found.get(itemId);
@@ -178,30 +188,26 @@ function productsOf(bp: SpatialBlueprintIR, catalog: IGameDataCatalog, world: Wo
     product.planned += planned;
     product.counts.push(count);
   };
-  for (const { itemId, isFluid, ratePerSec } of bp.outputs) {
-    if (!isFluid) continue;
+  for (const { itemId, ratePerSec } of [...bp.outputs.filter(({ isFluid }) => isFluid), ...fluidOutputs.map((id) => ({ itemId: id, ratePerSec: 0 }))]) {
     const pipes = found.has(itemId) ? [] : world.fluids.outlets(itemId);
     add(itemId, ratePerSec, () => pipes.reduce((sum, { drained }) => sum + drained, 0));
   }
   for (const { port: { itemId, ratePerSec }, segment } of world.outputs) {
     const item = world.items.of(itemId);
-    add(itemId, ratePerSec, () => segment.counted?.get(item) ?? 0);
+    add(itemId, ratePerSec, () => { const lanes = segment.counted!.get(item); return lanes ? lanes[0] + lanes[1] : 0; });
   }
   for (const { itemId, ratePerSec } of world.lostOutputs) add(itemId, ratePerSec, () => 0);
+  const retains = (machineId: string) => !!catalog.getEntity(machineId).retainsProducts;
   for (const domain of validationDomains(bp)) {
-    for (const node of domain.production ?? []) {
-      if (!catalog.getEntity(node.machineId).retainsProducts) continue;
-      for (const { itemId, ratePerSec } of node.outputs) add(itemId, ratePerSec, () => 0);
-      const ids = new Set(domain.entities.map(({ id }) => id));
-      for (const machine of world.machines.values()) {
-        if (machine.recipe.id !== node.recipeId || !ids.has(machine.entity.id)) continue;
-        for (const { itemId } of node.outputs) add(itemId, 0, () => machine.outputs.get(world.items.of(itemId))?.n ?? 0);
-      }
-    }
+    for (const { machineId, outputs } of domain.production ?? []) if (retains(machineId)) for (const { itemId, ratePerSec } of outputs) add(itemId, ratePerSec, () => 0);
   }
-  // A pasted blueprint has no plan: the product is measured against its machines at full speed.
-  const fullSpeed = (itemId: string) => [...world.machines.values()].reduce((sum, { recipe, plannedCrafts, productivity }) =>
-    sum + plannedCrafts * (1 + productivity) * (recipe.results.find((result) => result.itemId === itemId)?.amount ?? 0), 0);
+  for (const { entity, recipe, outputs } of world.machines.values()) {
+    if (retains(entity.prototypeId)) for (const { itemId } of recipe.results) add(itemId, 0, () => outputs.get(world.items.of(itemId))?.n ?? 0);
+  }
+  // A pasted blueprint has no plan: the product is measured against its machines at full speed, less what other machines here take.
+  const amountOf = (list: RecipePrototype['results'] | RecipePrototype['ingredients'], id: string) => list.find(({ itemId }) => itemId === id)?.amount ?? 0;
+  const fullSpeed = (itemId: string) => Math.max(0, [...world.machines.values()].reduce((sum, { recipe, plannedCrafts, productivity }) =>
+    sum + plannedCrafts * ((1 + productivity) * amountOf(recipe.results, itemId) - amountOf(recipe.ingredients, itemId)), 0));
   return [...found.values()].map(({ itemId, planned, count }) => ({ itemId, planned: planned || fullSpeed(itemId), count }));
 }
 
@@ -240,7 +246,7 @@ function machineReport(machine: Machine, counters: readonly MachineCounters[], s
   const waits = [...waited].map(([why, ticks]) => ({ reason: why === OUTPUT_FULL ? 'output' : why === NO_FUEL ? 'fuel' : why === HELD ? 'circuit' : ids[why]!, share: ticks / (seconds * TPS) }))
     .sort((a, b) => b.share - a.share || (a.reason < b.reason ? -1 : 1));
   return {
-    entityId: machine.entity.id, recipeId: machine.recipe.id, working: 1 - waits.reduce((sum, { share }) => sum + share, 0), waits,
+    entityId: machine.entity.id, recipeId: machine.recipe.id, working: seconds ? 1 - waits.reduce((sum, { share }) => sum + share, 0) : 0, waits,
     rate: seconds ? crafts / seconds : 0, planned: machine.plannedCrafts, ...(machine.fuelItem >= 0 && { fuelItemId: ids[machine.fuelItem]! })
   };
 }

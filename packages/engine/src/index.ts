@@ -76,7 +76,7 @@ export type { FactoryReport, FactorySimulationOptions, MachineReport, OutputRepo
 export type { Shortfall, ShortfallCause, StarvedStep } from './simulation/shortfall.js';
 export { pastedFactory } from './simulation/pastedFactory.js';
 export type { PastedFactory } from './simulation/pastedFactory.js';
-export type { TilePort } from './simulation/world.js';
+export type { FactoryPorts, TilePort } from './simulation/world.js';
 export { burnerFuel, planFuelItem } from './validators/burnerFuel.js';
 export type { BurnerFuel } from './validators/burnerFuel.js';
 export { ValidatorKernel } from './validators/validatorKernel.js';

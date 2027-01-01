@@ -29,7 +29,7 @@ Run:
   --min-hours <n>                do not stop earlier even if the flows have settled: slow failures
   --json                         the whole report as JSON
 
-Exit code: 0 - every product reaches its plan within 2.5 %, 1 - a shortfall, 2 - wrong usage or no blueprint.
+Exit code: 0 - every product reaches its plan within 2.5 %, 1 - a shortfall or no product at all, 2 - wrong usage or no blueprint.
 The simulator is a model; the error range is in docs/architecture.md, section "Factory simulation".`;
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -130,7 +130,7 @@ async function run(): Promise<number> {
       onSegment: (seconds) => process.stderr.write(`\r${Math.round(seconds / 60)} min of game time `)
     });
     process.stderr.write(`\r${Math.round((performance.now() - started) / 1_000)} s of computing, ${(report.events / 1e6).toFixed(1)} million events\n`);
-    short ||= report.outputs.some(({ rate, planned }) => rate < planned * enough);
+    short ||= !report.outputs.length || report.outputs.some(({ rate, planned }) => rate < planned * enough);
     console.log(values.json ? JSON.stringify({ ...report, belts: Object.fromEntries(report.belts) }) : [...reportText(report, blueprint, !!goal), ...notes, ''].join('\n'));
   }
   return short ? 1 : 0;

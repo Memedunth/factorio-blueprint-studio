@@ -60,8 +60,15 @@ export interface WorldOptions {
   reseedSeconds: number;
   /** How much of each product is taken, items/s: the rest stands on the output belt. Without an entry, as with fluids, the output is taken fully. */
   taken?: ReadonlyMap<string, number>;
-  /** Belt ports in place of those of the blueprint: a pasted one has none (`pastedFactory`). */
-  ports?: { readonly inputs: readonly TilePort[]; readonly outputs: readonly TilePort[] };
+  /** Ports in place of those of the blueprint: a pasted one has none (`pastedFactory`). */
+  ports?: FactoryPorts;
+}
+
+export interface FactoryPorts {
+  readonly inputs: readonly TilePort[];
+  readonly outputs: readonly TilePort[];
+  /** Fluids that leave through the pipes of the machines that make them. */
+  readonly fluidOutputs?: readonly string[];
 }
 
 /** Where a port meets the belts; `sources` of an input by lane. */
@@ -96,7 +103,7 @@ export function buildWorld(bp: SpatialBlueprintIR, catalog: IGameDataCatalog, op
     for (let dx = 0; dx < width; dx++) for (let dy = 0; dy < height; dy++) tiles.set(tileKey(e.tx + dx, e.ty + dy), e);
   }
 
-  const fluids = buildFluids(bp, catalog, clock, options.supply === 'planned');
+  const fluids = buildFluids(bp, catalog, clock, options.supply === 'planned', options.ports?.fluidOutputs);
   const machines = buildMachines(bp, catalog, clock, items, fluids);
 
   // Belts: separate tiles where something happens, whole segments between them.
