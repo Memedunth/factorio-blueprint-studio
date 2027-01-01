@@ -5,7 +5,7 @@ import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/I18nProvider';
 
 const problems: Readonly<Record<SiteBlueprintProblem, MessageKey>> = {
-  unreadable: 'map.paste.unreadable', 'nothing-to-place': 'map.paste.nothing', 'old-version': 'map.paste.old',
+  unreadable: 'map.paste.unreadable', damaged: 'map.paste.damaged', 'nothing-to-place': 'map.paste.nothing', 'old-version': 'map.paste.old',
   planner: 'map.paste.planner'
 };
 
@@ -16,11 +16,15 @@ export interface PastedSource { readonly text: string; readonly page: number; re
  * Field for a blueprint string. A large base's string takes megabytes, so the pasted text is read at once and does not stay
  * in the field. A book with several blueprints first asks which to take.
  */
-export function PasteBlueprint({ label, action, onPick, offered }: {
+export function PasteBlueprint({ label, action = '', onPick, onRead, onFail, offered }: {
   label: string;
-  action: string;
+  /** The button that takes the chosen blueprint of a book. */
+  action?: string;
   /** `source`: none for the blueprints of `offered`. */
-  onPick: (blueprint: SiteBlueprint, source?: PastedSource) => void;
+  onPick?: (blueprint: SiteBlueprint, source?: PastedSource) => void;
+  /** Everything in the pasted string, for a page that shows the list itself; then `onPick` is not asked. */
+  onRead?: (pages: readonly SiteBlueprint[], text: string) => void;
+  onFail?: () => void;
   /** A book passed from the generator: its blueprints are in the list at once. */
   offered?: readonly SiteBlueprint[] | undefined;
 }) {
@@ -40,7 +44,8 @@ export function PasteBlueprint({ label, action, onPick, offered }: {
     if (!text.trim()) return;
     try {
       const found = readSiteBlueprints(text);
-      if (found.length === 1) onPick(found[0]!, { text, page: 0, isBook: false });
+      if (onRead) onRead(found, text);
+      else if (found.length === 1) onPick?.(found[0]!, { text, page: 0, isBook: false });
       else {
         setBook(found);
         setSource(text);
@@ -48,6 +53,7 @@ export function PasteBlueprint({ label, action, onPick, offered }: {
       }
     } catch (error) {
       setProblem(problems[error instanceof SiteBlueprintError ? error.problem : 'unreadable']);
+      onFail?.();
     }
   };
   return (
@@ -66,7 +72,7 @@ export function PasteBlueprint({ label, action, onPick, offered }: {
           <select aria-label={t('map.paste.page')} value={page} onChange={(event) => setPage(Number(event.currentTarget.value))}>
             {book.map((entry, i) => <option key={i} value={i}>{entry.label || t('map.unnamed')}</option>)}
           </select>
-          <button type="button" className="secondary" onClick={() => onPick(book[page]!, source === undefined ? undefined : { text: source, page, isBook: true })}>{action}</button>
+          <button type="button" className="secondary" onClick={() => onPick?.(book[page]!, source === undefined ? undefined : { text: source, page, isBook: true })}>{action}</button>
         </div>
       )}
     </div>

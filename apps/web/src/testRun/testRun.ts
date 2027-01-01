@@ -12,6 +12,8 @@ export interface PastedSubject {
   readonly rates?: 'named' | 'before';
   /** The site guessed what some inputs carry. */
   readonly isGuessed?: boolean;
+  /** Why the run cannot follow this blueprint, as its reading found. */
+  readonly unfit?: 'robots' | 'platform' | 'mall';
 }
 
 export interface TestRunTask {
@@ -52,17 +54,27 @@ export const slowFrom = 6_000;
 export const largestFactory = 25_000;
 
 /** Why a blueprint gets no button: nothing in it makes anything, its items spoil, it has recyclers, or it is too large. */
-export type TestRunRefusal = 'empty' | 'spoils' | 'recycles' | 'large';
+export type TestRunRefusal = 'empty' | 'spoils' | 'recycles' | 'large' | NonNullable<PastedSubject['unfit']>;
+
+/** `undefined` for a name of a mod: a pasted blueprint may hold anything, and the run leaves such things out. */
+function known<T>(get: (id: string) => T, id: string): T | undefined {
+  try {
+    return get(id);
+  } catch {
+    return undefined;
+  }
+}
 
 export function testRunRefusal({ entities }: SpatialBlueprintIR, catalog: IGameDataCatalog, recipeIds?: Iterable<string>): TestRunRefusal | undefined {
-  const recipes = new Set(recipeIds ?? entities.flatMap(({ recipeId }) => recipeId ?? []));
+  const entityOf = (id: string) => known((one) => catalog.getEntity(one), id);
+  const recipes = [...new Set(recipeIds ?? entities.flatMap(({ recipeId }) => recipeId ?? []))].flatMap((id) => known((one) => catalog.getRecipe(one), id) ?? []);
   // Furnaces of a generated blueprint may take their recipe from what they are fed; then the machine itself is enough.
-  if (!recipes.size && (recipeIds || !entities.some(({ prototypeId }) => catalog.getEntity(prototypeId).craftingSpeed))) return 'empty';
+  if (!recipes.length && (recipeIds || !entities.some(({ prototypeId }) => entityOf(prototypeId)?.craftingSpeed))) return 'empty';
   const spoils = (itemId: string) => catalog.getSpoilage?.(itemId) !== undefined;
-  if ([...recipes].some((id) => { const { ingredients, results } = catalog.getRecipe(id); return [...ingredients, ...results].some(({ itemId }) => spoils(itemId)); })) return 'spoils';
+  if (recipes.some(({ ingredients, results }) => [...ingredients, ...results].some(({ itemId }) => spoils(itemId)))) return 'spoils';
   // The model knows no machine that puts its products down without an arm: a factory on scrap would stand still from the start.
   // A machine that can recycle itself is a recycler.
-  const recycles = (prototypeId: string) => catalog.getEntity(prototypeId).craftingCategories?.includes(catalog.getRecyclingRecipe?.(prototypeId)?.category ?? '');
+  const recycles = (prototypeId: string) => entityOf(prototypeId)?.craftingCategories?.includes(catalog.getRecyclingRecipe?.(prototypeId)?.category ?? '');
   if (entities.some(({ prototypeId }) => recycles(prototypeId))) return 'recycles';
   return entities.length > largestFactory ? 'large' : undefined;
 }

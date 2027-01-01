@@ -11,7 +11,7 @@ import { GameDataSwitch } from '../components/GameDataSwitch';
 import { ResearchLevel } from '../components/ResearchLevel';
 import { useI18n } from '../i18n/I18nProvider';
 import type { useAmounts } from '../map/BaseSummary';
-import type { UpgradeRequest } from './blueprintReader';
+import type { UpgradeWish } from './lastAnalysis';
 import { useResultLine } from './UpgradeReport';
 import type { UpgradeState } from './useBlueprintAnalysis';
 
@@ -24,7 +24,7 @@ function optionsOf({ spatial: { entities } }: BlueprintAnalysis, { catalog }: Ga
 }
 
 /** What to raise in the analysed blueprint: a search for the best or for a rate, or whole groups by hand. */
-export function UpgradeForm({ analysis, game, mayBeBase, amounts, state, isReading, onCalculate, onStop }: {
+export function UpgradeForm({ analysis, game, mayBeBase, amounts, state, isReading, first, onCalculate, onStop }: {
   analysis: BlueprintAnalysis;
   /** Space Age data. */
   game: GameData;
@@ -34,19 +34,21 @@ export function UpgradeForm({ analysis, game, mayBeBase, amounts, state, isReadi
   state: UpgradeState;
   /** An answer about the inputs is being counted in: `analysis` is out of date. */
   isReading: boolean;
-  onCalculate: (request: Omit<UpgradeRequest, 'before' | 'source'>) => void;
+  /** What the form begins with. */
+  first?: UpgradeWish;
+  onCalculate: (wish: UpgradeWish) => void;
   onStop: () => void;
 }) {
   const { t, item, number } = useI18n();
   const resultLine = useResultLine(amounts);
   const goalLabel = useId();
-  const [chosenKind, setKind] = useState<UpgradeGoal['kind']>('largest');
-  const [rateText, setRateText] = useState('');
-  const [levels, setLevels] = useState<Partial<Record<UpgradeGroup, number>>>({});
-  const [chosenProduct, setProduct] = useState<string>();
-  const [areFeedsRaised, setFeedsRaised] = useState(false);
-  const [chosenGame, setGame] = useState<GameDataId>(mayBeBase ? 'base' : 'space-age');
-  const [sciencePacks, setSciencePacks] = useState<readonly string[]>();
+  const [chosenKind, setKind] = useState<UpgradeGoal['kind']>(first?.goal.kind ?? 'largest');
+  const [rateText, setRateText] = useState(first?.goal.kind === 'rate' ? String(first.goal.ratePerSecond) : '');
+  const [levels, setLevels] = useState<Partial<Record<UpgradeGroup, number>>>(first?.goal.kind === 'chosen' ? first.goal.levels : {});
+  const [chosenProduct, setProduct] = useState(first?.productId);
+  const [areFeedsRaised, setFeedsRaised] = useState(first?.areFeedsRaised ?? false);
+  const [chosenGame, setGame] = useState<GameDataId>(first?.game ?? (mayBeBase ? 'base' : 'space-age'));
+  const [sciencePacks, setSciencePacks] = useState(first?.sciencePacks);
   const own = chosenGame === 'base' ? baseGameData : game;
   const context = useMemo(() => ({ game: own }), [own]);
   const options = useMemo(() => optionsOf(analysis, own, sciencePacks), [own, sciencePacks, analysis]);

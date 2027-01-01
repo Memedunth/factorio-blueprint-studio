@@ -29,6 +29,7 @@ import { SiteHeader } from './components/SiteHeader';
 import { ResultPanel, useResultView } from './components/ResultPanel';
 import type { LinkNotice, ResultView } from './components/ResultPanel';
 import { SciencePreset } from './components/SciencePreset';
+import { showResultOnPhone } from './components/showResult';
 import { rateInputId, TargetsForm } from './components/TargetsForm';
 import { Workbench } from './components/Workbench';
 import type { WorkspaceTab } from './components/Workbench';
@@ -90,11 +91,6 @@ function searchWithoutResult(): string {
   params.delete(resultParam);
   const search = params.toString();
   return search ? `?${search}` : '';
-}
-
-/** On a phone the form is above the result: after "Generate" the page scrolls to the status and the blueprint. */
-function showResultOnPhone(): void {
-  if (window.matchMedia?.('(max-width: 860px)').matches) document.querySelector('.result')?.scrollIntoView?.({ block: 'start' });
 }
 
 /** How many targets to name in the "The blueprint is still the previous one" line. */

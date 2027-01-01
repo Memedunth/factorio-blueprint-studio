@@ -50,7 +50,8 @@ function useAnalysisWorker(task: AnalysisTask | undefined, createWorker: () => W
       if ('progress' in data) setState((before) => (id === lastId.current ? { ...before, progress: data.progress } : before));
       else finish(data);
     };
-    active.onerror = () => {
+    active.onerror = active.onmessageerror = () => {
+      active.terminate();
       worker.current = null;
       finish({ message: 'Worker' });
     };

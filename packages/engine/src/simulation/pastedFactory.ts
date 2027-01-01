@@ -27,12 +27,20 @@ export interface PastedFactory {
 export function pastedFactory(source: SiteBlueprintDTO, layout: SiteLayout, reading: BaseReading, catalog: IGameDataCatalog): PastedFactory {
   const recipes = new Map(reading.places.flatMap((place) => (place.kind === 'machine' && place.recipeId ? [[place.entityId, place.recipeId] as const] : [])));
   const dtos = source.entities ?? [];
-  const entities = knownEntities(layout, catalog).map((entity): PlacedEntity => {
+  const isKnown = (recipeId: string) => {
+    try {
+      return Boolean(catalog.getRecipe(recipeId));
+    } catch {
+      return false;
+    }
+  };
+  const entities = knownEntities(layout, catalog).map(({ recipeId: own, ...entity }): PlacedEntity => {
     const dto = dtos[entity.id - 1]!;
     const only = armFilter(dto).only;
-    const recipeId = entity.recipeId ?? recipes.get(entity.id);
+    const recipeId = own ?? recipes.get(entity.id);
     return {
-      ...entity, ...(recipeId && { recipeId }), ...(only?.size === 1 && { inserterFilterItemId: [...only][0]! }),
+      // A machine with a recipe of a mod stands idle, and the run goes on around it.
+      ...entity, ...(recipeId && isKnown(recipeId) && { recipeId }), ...(only?.size === 1 && { inserterFilterItemId: [...only][0]! }),
       ...(dto.control_behavior ? { controlBehavior: dto.control_behavior as ControlBehavior } : {})
     };
   });
