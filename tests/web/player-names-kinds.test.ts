@@ -59,8 +59,8 @@ describe('names of the other kinds', () => {
     expect(pages.map(({ cargo }) => cargo)).toEqual([undefined, 'copper-plate', 'electronic-circuit', 'iron-plate']);
 
     expect(title(parts!.blueprintString)).toBe('Electronic circuit 10/s in city blocks, block by block');
-    expect(labels(parts!.blueprintString)).toEqual(['Block 1: Electronic circuit', ...[2, 3, 4, 5].map((index) => `Block ${index}: Stops outside`), 'Block 6: Roads', ...trains]);
-    const flows = codec.decodeBook(parts!.blueprintString).blueprint_book.blueprints.flatMap(({ blueprint }) => blueprint.description?.startsWith('Place at') ? [] : blueprint.description ?? []);
-    expect(flows.sort()).toEqual(['Bring: copper plate 15/s', 'Bring: iron plate 10/s', 'Get: electronic circuit 10/s']);
+    expect(labels(parts!.blueprintString)).toEqual(['Block 1: Electronic circuit', ...[2, 3, 4].map((index) => `Block ${index}: Stops outside`), 'Block 5: Fuel depot', 'Block 6: Roads', ...trains]);
+    const flows = codec.decodeBook(parts!.blueprintString).blueprint_book.blueprints.flatMap(({ blueprint }) => blueprint.description?.startsWith('Place at') ? [] : blueprint.description?.split('\n')[0] ?? []);
+    expect(flows.sort()).toEqual(['Bring: coal for the trains', 'Bring: copper plate 15/s', 'Bring: iron plate 10/s', 'Get: electronic circuit 10/s']);
   });
 });

@@ -1,6 +1,6 @@
 import { DatasetCatalog, VanillaCatalog, vanillaDataset, type CatalogDataset } from '@fbs/data';
 import {
-  BlueprintCodec, BlueprintValidationError, CROSSING_KINDS, CityBlockNetworkError, StationModuleError, blockSizes, buildCityBlockCell, buildCityBlockNetwork, catalogWithImports, catalogWithReady, crossingHalf, cutFieldBlocks, fieldFrame, flowLines, idWords, isElevatedCrossing, nameOfId, outsideFlows, planAndBuildDense, roomyBlockSize, selectAccumulator, selectSolarPanel, solarRates, sparseBlockSize, sparseRequest, trainLengthTiles, withTriedRate,
+  BlueprintCodec, BlueprintValidationError, CROSSING_KINDS, CityBlockNetworkError, StationModuleError, blockSizes, buildCityBlockCell, buildCityBlockNetwork, catalogWithImports, catalogWithReady, crossingHalf, cutFieldBlocks, fieldFrame, idWords, isElevatedCrossing, nameOfId, outsideLines, planAndBuildDense, roomyBlockSize, selectAccumulator, selectSolarPanel, solarRates, sparseBlockSize, sparseRequest, trainLengthTiles, withTriedRate,
   type CityBlockBuildRequest, type CityBlockNetwork, type CityBlockNetworkRequest, type CityBlockPlan, type CityBlockPlanIssue, type DenseBuild, type DenseBuildRequest, type TrainPhysics
 } from '@fbs/engine';
 import type { IGameDataCatalog, ValidationIssue } from '@fbs/ir';
@@ -443,9 +443,12 @@ export function fieldParts(network: CityBlockNetwork, [field, ...trains]: readon
   const pages = blocks.map(({ stations, blueprint }, index) => {
     const products = [...new Set(stations.flatMap((station) => made.get(station) ?? []))].sort();
     // The number is the order in the book and in the site's list.
-    const contents = products.map((id, at) => (at ? idWords(id) : nameOfId(id))).join(', ') || (stations.length ? 'Stops outside' : 'Roads');
+    const stops = network.external.filter(({ station }) => stations.includes(station));
+    const contents = products.map((id, at) => (at ? idWords(id) : nameOfId(id))).join(', ') || (!stops.length ? 'Roads' : stops.every(({ mode }) => mode === 'fuel') ? 'Fuel depot' : 'Stops outside');
     const label = `Block ${index + 1}: ${contents}`;
-    const description = flowLines(outsideFlows(network, stations)).join('\n');
+    const lines = outsideLines(network, stations);
+    // A stop for plates can stand beside a workshop that makes something else.
+    const description = [...lines, ...(lines.length ? ['All of it goes through the stops outside the workshops in this block.'] : [])].join('\n');
     return { label, products, hasStops: stations.length > 0, spatial: { ...blueprint, label, ...(description && { description }) } };
   });
   return { pages, blueprintString: new BlueprintCodec().encodeBook(`${network.name}, block by block`, [...pages, ...trains].map(({ spatial }) => spatial), catalog) };

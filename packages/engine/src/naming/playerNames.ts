@@ -22,7 +22,8 @@ export const shortNumber = (value: number): string => String(value < 100 ? Numbe
 const units = [['/s', 1], ['/min', 60], ['/h', 3600]] as const;
 /** "5/s"; a slow one is "2/min", not "0.0333/s". */
 export function rateWords(ratePerSec: number): string {
-  const [unit, factor] = units.find(([, seconds]) => ratePerSec * seconds >= 0.1) ?? units[units.length - 1]!;
+  // As rounded: 0.0999999 is "0.1/s" too.
+  const [unit, factor] = units.find(([, seconds]) => Number(shortNumber(ratePerSec * seconds)) >= 0.1) ?? units[units.length - 1]!;
   return `${shortNumber(ratePerSec * factor)}${unit}`;
 }
 

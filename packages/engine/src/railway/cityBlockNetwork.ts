@@ -100,6 +100,8 @@ export interface NetworkTerminal {
 export interface CityBlockNetwork {
   /** What the field makes, as the book is called in the blueprint library. */
   readonly name: string;
+  /** What its workshops are for; anything else that leaves the field is a by-product. */
+  readonly products: readonly string[];
   readonly bookString: string;
   readonly blueprint: WiredBlueprint;
   readonly ports: CityBlockField['ports'];
@@ -559,18 +561,19 @@ async function finishNetwork(catalog: IGameDataCatalog, request: CityBlockNetwor
   const helped = feedback.filter(({ kind }) => kind !== 'track');
 
   const fuelItemId = request.physics.fuel.itemId;
-  const { products, lines } = fieldTexts(request, outsideFlows({ balance, external }), fuelItemId);
-  const name = products ? `${products} in city blocks` : 'City blocks';
-  const page = { label: products ? `Field: ${products}` : 'Field', lines };
+  const products = [...new Set(request.modules.map(({ intent }) => productionTargets(intent)[0]!.itemId))];
+  const made = productWords(fastestFirst(outsideFlows({ balance, external }).get.filter(({ itemId }) => products.includes(itemId))));
+  const name = made ? `${made} in city blocks` : 'City blocks';
+  const page = { label: made ? `Field: ${made}` : 'Field', lines: outsideLines({ balance, external, products }) };
   const { pages, placements } = networkPages(catalog, blueprint, balance, queues, seeds, fuelItemId, page);
   for (const page of pages.slice(1)) issues.push(...validation.run(page, catalog));
   if (issues.some(({ severity }) => severity === 'error')) throw new CityBlockNetworkError(issues, feedback);
   const bookString = new BlueprintCodec().encodeBook(name, pages, catalog);
-  return { network: { name, blueprint, ports, balance, modules, external, placements, bookString, warnings: issues, feedback: helped } };
+  return { network: { name, products, blueprint, ports, balance, modules, external, placements, bookString, warnings: issues, feedback: helped } };
 }
 
 /** What the trains fetch from the stops outside the workshops and what they bring there; with `stations`, only at these. */
-export function outsideFlows({ balance, external }: Pick<CityBlockNetwork, 'balance' | 'external'>, stations?: readonly string[]): { bring: NamedFlow[]; get: NamedFlow[] } {
+function outsideFlows({ balance, external }: Pick<CityBlockNetwork, 'balance' | 'external'>, stations?: readonly string[]): { bring: NamedFlow[]; get: NamedFlow[] } {
   const outside = new Set(external.map(({ station }) => station).filter((station) => !stations || stations.includes(station)));
   const named = ({ from }: TrainFlow, ratePerSec: number) => ({ itemId: from.resourceId, ratePerSec });
   return {
@@ -579,15 +582,15 @@ export function outsideFlows({ balance, external }: Pick<CityBlockNetwork, 'bala
   };
 }
 
-/** What the field makes and the first lines of its description. */
-function fieldTexts({ modules }: CityBlockNetworkRequest, { bring, get: taken }: ReturnType<typeof outsideFlows>, fuelItemId: string): { products: string; lines: string[] } {
-  const wanted = new Set(modules.map(({ intent }) => productionTargets(intent)[0]!.itemId));
-  const get = taken.filter(({ itemId }) => wanted.has(itemId));
-  const raw = flowWords(bring);
-  return {
-    products: productWords(fastestFirst(get)),
-    lines: flowLines({ bring: [raw, `${idWords(fuelItemId)} for the trains`].filter(Boolean).join(', '), get, surplus: taken.filter(({ itemId }) => !wanted.has(itemId)) })
-  };
+/** The same as the first lines of a description, with the fuel that the player brings for the trains. */
+export function outsideLines(network: Pick<CityBlockNetwork, 'balance' | 'external' | 'products'>, stations?: readonly string[]): string[] {
+  const { bring, get } = outsideFlows(network, stations);
+  const fuel = network.external.find(({ station, mode }) => mode === 'fuel' && (!stations || stations.includes(station)));
+  const isProduct = ({ itemId }: NamedFlow) => network.products.includes(itemId);
+  return flowLines({
+    bring: [...(bring.length ? [flowWords(bring)] : []), ...(fuel ? [`${idWords(fuel.itemId)} for the trains`] : [])].join(', '),
+    get: get.filter(isProduct), surplus: get.filter((flow) => !isProduct(flow))
+  });
 }
 
 /** The field and one page per train, in the order in which the player puts them on the field. */

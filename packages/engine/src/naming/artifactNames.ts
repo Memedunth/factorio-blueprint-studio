@@ -24,21 +24,34 @@ function factoryNames({ spatial }: Block, targets: readonly NamedFlow[], where: 
   };
 }
 
-/** A workshop that the player connects to others. Labs and silos keep what they make: it has no port, only the plan knows it. */
-function workshopNames({ blockId, label, spatial }: Block, plan: FactoryPlanIR | undefined): Names {
-  const spec = plan?.blocks.find(({ id }) => id === blockId);
+/** What the workshops of a plan make. Labs and silos keep it: such a block has no port, only the plan knows. */
+function workshopFlows({ blockId, spatial: { outputs } }: Block, plan: FactoryPlanIR | undefined): { made: NamedFlow[]; get: NamedFlow[]; surplus: NamedFlow[] } {
   const goals = new Map<string, Set<string>>();
   for (const { fromBlockId, toBlockId, itemId } of plan?.links ?? []) if (fromBlockId === blockId) goals.set(itemId, (goals.get(itemId) ?? new Set()).add(toBlockId));
   // What no other workshop takes and nobody asked for.
   const isSurplus = ({ itemId }: NamedFlow) => goals.get(itemId)?.size === 1 && goals.get(itemId)!.has('SURPLUS_OUTPUT');
-  const get = spatial.outputs.filter((output) => !isSurplus(output));
-  const made = fastestFirst(spatial.outputs.length ? get : spec?.nodes.at(-1)?.outputs ?? []);
-  const recipe = nameOfId(spec?.label ?? label ?? blockId);
-  const products = productWords(made);
-  return {
-    label: made.length > 1 ? `${recipe}: ${products}` : products || recipe,
-    description: withFlowLines(flowLines({ bring: spatial.inputs, get, surplus: spatial.outputs.filter(isSurplus) }), spatial.description)
-  };
+  const get = outputs.filter((output) => !isSurplus(output));
+  // A workshop can be there only to clear a surplus; then that is what it makes.
+  const made = get.length ? get : outputs.length ? outputs : plan?.blocks.find(({ id }) => id === blockId)?.nodes.at(-1)?.outputs ?? [];
+  return { made: fastestFirst(made), get, surplus: outputs.filter(isSurplus) };
+}
+
+/** Workshops that the player connects to others. A product does not say enough where a recipe has several, or where two recipes make it. */
+function workshopNames(blocks: readonly Block[], plan: FactoryPlanIR | undefined): Names[] {
+  const flows = blocks.map((block) => workshopFlows(block, plan));
+  const recipes = blocks.map(({ blockId, label }) => plan?.blocks.find(({ id }) => id === blockId)?.label ?? label ?? blockId);
+  const makers = new Map<string, Set<string>>();
+  for (const [index, { made }] of flows.entries()) for (const { itemId } of made) makers.set(itemId, (makers.get(itemId) ?? new Set()).add(recipes[index]!));
+  return blocks.map(({ spatial: { inputs, description } }, index) => {
+    const { made, get, surplus } = flows[index]!;
+    const recipe = recipes[index]!;
+    const products = productWords(made);
+    const isClear = made.length === 1 && (made[0]!.itemId === recipe || makers.get(made[0]!.itemId)!.size === 1);
+    return {
+      label: isClear ? products : [nameOfId(recipe), products].filter(Boolean).join(': '),
+      description: withFlowLines(flowLines({ bring: inputs, get, surplus }), description)
+    };
+  });
 }
 
 /** Copies of one thing in a book are told apart by their number. */
@@ -64,8 +77,8 @@ export function namedArtifact(artifact: ExportArtifact, intent: ProductionIntent
   // A request too large for one factory is a book of equal ones, which share their entities.
   const areCopies = blocks.length > 1 && blocks.every(({ spatial }) => spatial.entities === blocks[0]!.spatial.entities);
   const share = targets.map(({ itemId, ratePerSec }) => ({ itemId, ratePerSec: ratePerSec / (areCopies ? blocks.length : 1) }));
-  const names = blocks.map((block) => mode === 'blueprint-book' && !areCopies ? workshopNames(block, plan)
-    : factoryNames(block, share, mode === 'main-bus' ? ' on a main bus' : ''));
+  const names = mode === 'blueprint-book' && !areCopies ? workshopNames(blocks, plan)
+    : blocks.map((block) => factoryNames(block, share, mode === 'main-bus' ? ' on a main bus' : ''));
   const labels = numbered(names.map(({ label }) => label));
   const first = read(blocks[0]!.blueprintString);
   const sources = blocks.map(({ blueprintString }, index) => (areCopies || !index ? first : read(blueprintString)));

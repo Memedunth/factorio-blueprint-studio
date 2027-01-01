@@ -32,8 +32,8 @@ describe('words of a name', () => {
   });
 
   it('round rates so that they can be read', () => {
-    expect([5, 7.5, 1 / 3, 20.512, 1234.5, 0.1, 1 / 30, 1 / 60, 0.0001].map(rateWords))
-      .toEqual(['5/s', '7.5/s', '0.333/s', '20.5/s', '1235/s', '0.1/s', '2/min', '1/min', '0.36/h']);
+    expect([5, 7.5, 1 / 3, 20.512, 1234.5, 0.1, 0.09999999, 1 / 30, 1 / 60, 0.0001].map(rateWords))
+      .toEqual(['5/s', '7.5/s', '0.333/s', '20.5/s', '1235/s', '0.1/s', '0.1/s', '2/min', '1/min', '0.36/h']);
     expect(shortNumber(99.96)).toBe('100');
   });
 
@@ -86,6 +86,8 @@ describe('names of factories', () => {
     expect(labels).toContain('Research 3/min');
     expect(labels).toContain('Automation science pack 3/min');
     expect(labels.find((label) => label?.startsWith('Advanced oil processing'))).toMatch(/^Advanced oil processing: Petroleum gas [\d.]+\/s and 2 more$/);
+    // Two recipes give gas here: then the product alone does not say which workshop it is.
+    expect(labels.filter((label) => label?.includes('cracking')).map((label) => label!.replace(/[\d.]+/, '#'))).toEqual(['Heavy oil cracking: Light oil #/s', 'Light oil cracking: Petroleum gas #/s']);
     expect(new Set(labels).size).toBe(labels.length);
     for (const [index, [first]] of lines.entries()) expect(first, labels[index]).toMatch(/^Bring: /);
     expect(blocks.map(({ label }) => label)).toEqual(labels);
@@ -114,6 +116,11 @@ describe('names of factories', () => {
     const { labels, lines: [[, get]] } = namesIn(rails.blueprintString) as { labels: string[]; lines: [string[]] };
     expect(labels).toEqual(['Rail 1/s']);
     expect(get).toMatch(/^Get: rail 1\/s; also take away: [a-z ]+ [\d.]+\/s/);
+    const bricks = await build(request([['concrete', 5], ['stone-brick', 2]], undefined, { gameVersion: 'space-age', surfaceId: 'vulcanus', beltTier: 'red', preferredMachines: ['foundry'] }), spaceAge, engine);
+    const book = namesIn(bricks.blueprintString);
+    // Molten iron that nobody needs is cast, so that the stone keeps coming.
+    const caster = book.labels.findIndex((label) => label?.startsWith('Iron plate'));
+    expect(book.lines[caster]!.slice(0, 2)).toEqual([expect.stringMatching(/^Bring: molten iron/), expect.stringMatching(/^Take away: iron plate/)]);
     const uranium = await build(request([['uranium-235', 0.02]]));
     const { lines } = namesIn(uranium.blueprintString);
     for (const [index, { spatial }] of uranium.blocks.entries()) expect(seedLines(lines[index]!.join('\n'))).toEqual(seedLines(spatial.description));
