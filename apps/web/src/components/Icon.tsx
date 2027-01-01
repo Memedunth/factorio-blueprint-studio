@@ -6,7 +6,9 @@ const paths = {
   ok: <path d="m3.5 8.5 3 3 6-7" />,
   problem: <path d="M5.6 2.25h4.8l3.35 3.35v4.8l-3.35 3.35H5.6L2.25 10.4V5.6zM8 5v3.5M8 10.75v.1" />,
   plus: <path d="M8 3v10M3 8h10" />,
-  minus: <path d="M3 8h10" />
+  minus: <path d="M3 8h10" />,
+  undo: <path d="M5.5 2.75 2.5 5.75l3 3M2.75 5.75H9.5a3.75 3.75 0 0 1 0 7.5H6" />,
+  redo: <path d="m10.5 2.75 3 3-3 3M13.25 5.75H6.5a3.75 3.75 0 0 0 0 7.5H10" />
 } as const;
 
 export type IconName = keyof typeof paths;
