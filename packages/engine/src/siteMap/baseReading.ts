@@ -62,11 +62,22 @@ export interface BaseInput {
   readonly isRateKnown: boolean;
 }
 
+/** A place where materials leave the blueprint; what generators burn as steam does not leave. */
+export interface BaseOutput {
+  readonly id: string;
+  /** `machine`: nothing takes the product out of it. */
+  readonly kind: 'belt' | 'chest' | 'train' | 'robots' | 'fluid' | 'machine';
+  readonly tx: number;
+  readonly ty: number;
+  readonly amounts: readonly BaseAmount[];
+}
+
 export interface BaseReading {
   readonly places: readonly BasePlace[];
   /** Index in `places` by the tile of the layout (`siteCell`). */
   readonly cells: ReadonlyMap<number, number>;
   readonly inputs: readonly BaseInput[];
+  readonly outputs: readonly BaseOutput[];
   /** What the machines of the base make and use, by item. */
   readonly totals: ReadonlyArray<{ readonly itemId: string; readonly made: number; readonly used: number }>;
   readonly isSettled: boolean;
@@ -76,15 +87,24 @@ export interface BaseReading {
 const ALL = 1e6;
 const COVER_STEPS = 50_000;
 
-type Way = { readonly to: Holder; readonly link?: number; passes(itemId: string): boolean };
+type Way = { readonly to: Holder; readonly link?: number; readonly priority?: Pick<FlowArc, 'fillsFirst' | 'drawsFirst'>; passes(itemId: string): boolean };
+
+/** Whether an edge leaves or enters a splitter on its priority side. */
+function splitterPriority({ from, to, half, toHalf }: LaneEdge): Way['priority'] {
+  const side = (at: number | undefined) => (at === undefined ? undefined : at === 1 ? 'right' : 'left');
+  const fillsFirst = from.entity.splitterOutputPriority !== undefined && from.entity.splitterOutputPriority === side(half);
+  const drawsFirst = to.entity.splitterInputPriority !== undefined && to.entity.splitterInputPriority === side(toHalf);
+  return fillsFirst || drawsFirst ? { ...(fillsFirst && { fillsFirst }), ...(drawsFirst && { drawsFirst }) } : undefined;
+}
 
 /** Which holder leads where, and with which items. */
 function waysOf({ network, holders, links, accepts }: BaseModel): Way[][] {
   const ways: Way[][] = Array.from({ length: holders }, () => []);
   const takes = (to: Holder, itemId: string) => accepts.get(to)?.has(itemId) ?? true;
   const add = (edge: LaneEdge) => {
+    const priority = splitterPriority(edge);
     for (const [a, b] of laneMoves(edge)) {
-      ways[laneHolder(edge.from, a)]!.push({ to: laneHolder(edge.to, b), passes: (itemId) => passesSplitter(edge, itemId) });
+      ways[laneHolder(edge.from, a)]!.push({ to: laneHolder(edge.to, b), ...(priority && { priority }), passes: (itemId) => passesSplitter(edge, itemId) });
     }
   };
   network.edges.forEach(add);
@@ -131,14 +151,21 @@ function wishesOf(model: BaseModel, ways: readonly Way[][]): Array<Set<string>> 
   settle();
   // A furnace whose product nobody here needs may smelt anything.
   for (const { input, open } of furnaceOf.values()) {
-    const smelts = open!.recipes.flatMap(({ ingredients }) => ingredients.filter(({ isFluid }) => !isFluid).map(({ itemId }) => itemId));
-    if (!smelts.some((itemId) => wishes[input]!.has(itemId))) for (const itemId of smelts) wish(input, itemId);
+    if (!open!.expects.some((itemId) => wishes[input]!.has(itemId))) for (const itemId of open!.expects) wish(input, itemId);
   }
   settle();
   return wishes;
 }
 
-interface Supply { readonly source: OutsideSource; items: readonly string[]; status: BaseInput['status']; options: readonly string[]; answer?: BaseAnswer }
+interface Supply {
+  readonly source: OutsideSource;
+  items: readonly string[];
+  status: BaseInput['status'];
+  options: readonly string[];
+  /** Options that every answer contains. */
+  sure?: readonly string[];
+  answer?: BaseAnswer;
+}
 
 /** Follows items along the base; furnaces turn them into their products. */
 function spread(model: BaseModel, ways: readonly Way[][], onState?: (holder: Holder, itemId: string) => void) {
@@ -205,7 +232,8 @@ function nameSupplies(model: BaseModel, ways: readonly Way[][], answers: Readonl
     if (fuel && !fuel.itemIds.some((itemId) => here.has(itemId))) need(`${index}:fuel`, input, new Set([fuel.usual]));
     if (open) {
       const smelts = new Set(open.recipes.flatMap(({ ingredients }) => ingredients.map(({ itemId }) => itemId)));
-      if (![...here].some((itemId) => smelts.has(itemId))) need(`${index}:smelt`, input, smelts);
+      // A recycler for surplus may well stand idle.
+      if (smelts.size === open.expects.length && ![...here].some((itemId) => smelts.has(itemId))) need(`${index}:smelt`, input, smelts);
     }
   });
   const ownerOf = (literal: string) => literal.slice(0, literal.indexOf('|'));
@@ -247,13 +275,62 @@ function nameSupplies(model: BaseModel, ways: readonly Way[][], answers: Readonl
     if (supply.status !== 'ask') return;
     const entry = settled.get(index);
     if (!entry) supply.status = 'unused';
-    else if (entry.maybe.size) supply.options = [...entry.sure, ...entry.maybe].sort();
+    else if (entry.maybe.size) {
+      supply.options = [...entry.sure, ...entry.maybe].sort();
+      supply.sure = [...entry.sure].sort();
+    }
     else {
       supply.items = [...entry.sure].sort();
       supply.status = 'derived';
     }
   });
   return supplies;
+}
+
+/** More questions than this are not answered by guessing: the guesses would say nothing. */
+const MOST_GUESSES = 40;
+
+/**
+ * Likely answers for the inputs the blueprint does not explain, so that the first look at it already has numbers. Ore before
+ * plates, then what nothing else brings, then what most recipes need; after each guess the machines name whatever they can. The caller must call them guesses.
+ */
+export function guessAnswers(input: BaseReadingInput): Record<string, BaseAnswer> {
+  const model = buildBaseModel(input);
+  const ways = waysOf(model);
+  const planned = plannedSources(model, input.planned ?? []);
+  const raw = new Set((input.catalog.listResources?.() ?? []).flatMap(({ results }) => results.map(({ itemId }) => itemId)));
+  const uses = new Map<string, number>();
+  for (const { ingredients } of input.recipes) for (const { itemId } of ingredients) uses.set(itemId, (uses.get(itemId) ?? 0) + 1);
+  const weight = new Map<string, number>();
+  for (const { ingredients: [first, second], results } of input.recipes) {
+    if (!first || second) continue;
+    for (const { itemId } of results) weight.set(first.itemId, Math.max(weight.get(first.itemId) ?? 0, uses.get(itemId) ?? 0));
+  }
+  /** What the machines with a recipe need, and what the furnaces here can smelt it from. */
+  const needed = new Set(model.machines.flatMap(({ processes }) => processes.flatMap(({ takes }) => takes.map(({ itemId }) => itemId))));
+  const smelting = new Set(model.machines.flatMap(({ open }) => (open?.kind === 'by-input' ? open.recipes : [])));
+  for (const { ingredients, results } of smelting) if (results.some(({ itemId }) => needed.has(itemId))) for (const { itemId } of ingredients) needed.add(itemId);
+  /** Scrap gives a dozen useful things at once, an ore one. */
+  const yields = new Map<string, number>();
+  for (const { ingredients: [first], results } of smelting) {
+    if (first) yields.set(first.itemId, Math.max(yields.get(first.itemId) ?? 1, results.filter(({ itemId }) => needed.has(itemId)).length));
+  }
+  const likeliest = (options: readonly string[], supplied: ReadonlySet<string>) => [...options].sort((a, b) => Number(raw.has(b)) - Number(raw.has(a))
+    || (yields.get(b) ?? 1) - (yields.get(a) ?? 1) || Number(needed.has(b) && !supplied.has(b)) - Number(needed.has(a) && !supplied.has(a))
+    || Number(b === last) - Number(a === last) || (weight.get(b) ?? 0) - (weight.get(a) ?? 0) || (uses.get(b) ?? 0) - (uses.get(a) ?? 0) || (a < b ? -1 : 1))[0];
+  const guesses: Record<string, BaseAnswer> = {};
+  /** The belts of one furnace column lie side by side and bring the same ore. */
+  let last: string | undefined;
+  while (Object.keys(guesses).length < MOST_GUESSES) {
+    const supplies = nameSupplies(model, ways, { ...input.answers, ...guesses }, planned);
+    const asked = supplies.find(({ status }) => status === 'ask');
+    if (!asked) break;
+    const sure = asked.sure ?? [];
+    const guess = likeliest(asked.options.filter((itemId) => !sure.includes(itemId)), new Set(supplies.flatMap(({ items }) => items)));
+    if (guess && !input.catalog.getFuelValueMJ?.(guess)) last = guess;
+    guesses[asked.source.id] = { items: [...sure, ...(guess ? [guess] : [])].slice(0, 2) };
+  }
+  return guesses;
 }
 
 /** Reads a base: what every belt, machine, station and chest carries, takes and makes, and what the site has to ask about. */
@@ -291,8 +368,8 @@ export function readBase(input: BaseReadingInput): BaseReading {
 
   const arcs: FlowArc[] = [];
   const outOf: number[][] = states.map(() => []);
-  const arc = (from: number, to: number, limit: number, group?: number) => {
-    const index = arcs.push({ from, to, limit, ...(group !== undefined && { group }) }) - 1;
+  const arc = (from: number, to: number, limit: number, more: Omit<FlowArc, 'from' | 'to' | 'limit'> = {}) => {
+    const index = arcs.push({ from, to, limit, ...more }) - 1;
     if (from >= 0) outOf[from]!.push(index);
     return index;
   };
@@ -336,8 +413,8 @@ export function readBase(input: BaseReadingInput): BaseReading {
   });
   for (let index = 0; index < states.length; index++) if (drains.has(states[index]!.holder)) isUsed[index] = 1;
   // Which places lead to somebody who takes the item.
-  const linkArcs: Array<{ from: number; to: number; link?: number }> = states.flatMap(({ holder, itemId }, from) =>
-    ways[holder]!.filter((way) => way.passes(itemId)).map(({ to, link }) => ({ from, to: state(to, itemId)!, ...(link !== undefined && { link }) })));
+  const linkArcs: Array<{ from: number; to: number; link?: number; priority?: Way['priority'] }> = states.flatMap(({ holder, itemId }, from) =>
+    ways[holder]!.filter((way) => way.passes(itemId)).map(({ to, link, priority }) => ({ from, to: state(to, itemId)!, ...(link !== undefined && { link }), priority })));
   const back: number[][] = states.map(() => []);
   for (const { from, to } of linkArcs) back[to]!.push(from);
   const queue = [...isUsed.keys()].filter((index) => isUsed[index]);
@@ -348,16 +425,20 @@ export function readBase(input: BaseReadingInput): BaseReading {
       queue.push(from);
     }
   }
-  for (const { from, to, link } of linkArcs) {
+  for (const { from, to, link, priority } of linkArcs) {
     // The end of a bus does not draw what its branches use; a product nobody uses here simply leaves.
     if (isUsed[from] && !isUsed[to]) continue;
-    arc(from, to, link === undefined ? Math.min(beltLane(states[from]!.holder), beltLane(states[to]!.holder)) : Math.min(links[link]!.ratePerSecond, ALL), link);
+    if (link === undefined) arc(from, to, Math.min(beltLane(states[from]!.holder), beltLane(states[to]!.holder)), priority);
+    else arc(from, to, Math.min(links[link]!.ratePerSecond, ALL), { group: link });
   }
-  const isStore = new Set(model.stores.map(({ holder }) => holder));
-  states.forEach(({ holder }, index) => {
-    if (drains.has(holder)) arc(index, -1, ALL);
-    // A belt that ends goes on outside the blueprint; a chest nobody empties is full sooner or later.
-    else if (!isUsed[index] && !outOf[index]!.length && !isStore.has(holder)) arc(index, -1, holder < laneCount ? laneLimit(holder) : ALL);
+  // A chest nobody empties is full sooner or later, unless the player empties it; a machine keeps what it cannot use.
+  const keeps = new Set([...machines.map((machine) => machine.input), ...model.stores.filter(({ isRequester }) => isRequester || !input.areChestsEmptied).map(({ holder }) => holder)]);
+  const leaving: Array<{ holder: Holder; itemId: string; arc: number }> = [];
+  states.forEach(({ holder, itemId }, index) => {
+    // A belt that ends goes on outside the blueprint.
+    const isEnd = !isUsed[index] && !outOf[index]!.length && !keeps.has(holder);
+    if (drains.has(holder)) leaving.push({ holder, itemId, arc: arc(index, -1, ALL) });
+    else if (isEnd) leaving.push({ holder, itemId, arc: arc(index, -1, holder < laneCount ? laneLimit(holder) : ALL) });
   });
   const supplyArcs = starts.map(({ holder, itemId, limit, supply }) => ({ supply, itemId, arc: arc(-1, state(holder, itemId)!, limit) }));
 
@@ -428,7 +509,7 @@ export function readBase(input: BaseReadingInput): BaseReading {
     for (const { itemId, ratePerSecond } of gives) count(itemId, 'made', ratePerSecond);
     const work = round(own.reduce((sum, run) => sum + (runs[run]!.missing.length ? 0 : result.work[run]!), 0) / (own.length || 1));
     const isShort = own.some((run) => runs[run]!.missing.length || runs[run]!.takes.some(({ arc: at, ratePerSecond }) =>
-      result.arcs[at]! < Math.min(ratePerSecond, wantedBy(runs[run]!)) * 0.95));
+      result.arcs[at]! < ratePerSecond * roomFor(runs[run]!) * 0.95));
     const lacks = new Map<string, number>();
     for (const run of own) {
       const { takes: taken, missing } = runs[run]!;
@@ -442,11 +523,9 @@ export function readBase(input: BaseReadingInput): BaseReading {
       state: machine.problem ?? (!own.length ? 'nothing-arrives' : work >= 0.95 ? 'works' : isShort ? 'short' : 'waits')
     });
   });
-  /** Rate the outputs leave room for, as a share of the full speed. */
-  function wantedBy({ gives, takes }: Run): number {
-    if (!gives.length) return Infinity;
-    const asked = Math.max(...gives.map(({ arc: at, ratePerSecond }) => result.wants[arcs[at]!.to]! / (ratePerSecond || 1)));
-    return asked >= 1 ? Infinity : asked * Math.max(...takes.map(({ ratePerSecond }) => ratePerSecond), 0);
+  /** Share of the full speed the outputs leave room for. */
+  function roomFor({ gives }: Run): number {
+    return Math.min(1, ...gives.map(({ arc: at, ratePerSecond }) => (ratePerSecond ? result.wants[arcs[at]!.to]! / ratePerSecond : 1)));
   }
   for (const { entity, name, unload, load } of model.stations) {
     put(entity, {
@@ -468,6 +547,16 @@ export function readBase(input: BaseReadingInput): BaseReading {
     for (const entity of entities) cover(entity, place);
   }
 
+  const outputs = new Map<Holder, { id: string; kind: BaseOutput['kind']; tx: number; ty: number; amounts: Map<string, number> }>();
+  for (const { holder, itemId, arc: at } of leaving) {
+    const rate = result.arcs[at]!;
+    if (rate < 1e-3 || model.steam.has(holder)) continue;
+    const from = holder < laneCount ? holder & ~1 : holder;
+    let output = outputs.get(from);
+    if (!output) outputs.set(from, output = { ...exitOf(model, from), amounts: new Map() });
+    output.amounts.set(itemId, (output.amounts.get(itemId) ?? 0) + rate);
+  }
+
   const drawn = supplies.map(() => new Map<string, { amount: number; limit: number }>());
   for (const { supply, itemId, arc: at } of supplyArcs) {
     const entry = drawn[supply]!.get(itemId) ?? { amount: 0, limit: 0 };
@@ -479,8 +568,27 @@ export function readBase(input: BaseReadingInput): BaseReading {
       id, kind, tx, ty, itemIds: items, status, options, isRateKnown: (answer?.ratePerSecond ?? ratePerSecond) !== undefined,
       amounts: [...drawn[index]!].map(([itemId, { amount, limit }]) => ({ itemId, ratePerSecond: round(amount), ...(limit < ALL && { limit: round(limit) }) }))
     })),
+    outputs: [...outputs.values()].map(({ amounts, ...output }) => ({
+      ...output, amounts: [...amounts].map(([itemId, rate]) => ({ itemId, ratePerSecond: round(rate) })).sort((a, b) => b.ratePerSecond - a.ratePerSecond || (a.itemId < b.itemId ? -1 : 1))
+    })).sort((a, b) => a.ty - b.ty || a.tx - b.tx || (a.id < b.id ? -1 : 1)),
     totals: [...made].map(([itemId, entry]) => ({ itemId, made: round(entry.made), used: round(entry.used) })).sort((a, b) => (a.itemId < b.itemId ? -1 : 1))
   };
+}
+
+/** What kind of place a holder from which something leaves is, and where. */
+function exitOf({ network: { nodes }, machines, stations, stores, pipes, nameless }: BaseModel, holder: Holder): Pick<BaseOutput, 'id' | 'kind' | 'tx' | 'ty'> {
+  const at = (kind: BaseOutput['kind'], { id, tx, ty }: PlacedEntity) => ({ id: `${kind}:${id}`, kind, tx, ty });
+  if (holder < 2 * nodes.length) return at('belt', nodes[holder >> 1]!.entity);
+  const store = stores.find((entry) => entry.holder === holder);
+  if (store) return at('chest', store.entity);
+  const machine = machines.find(({ output }) => output === holder);
+  if (machine) return at('machine', machine.entity);
+  const net = pipes.find((entry) => entry.holder === holder);
+  if (net) return at('fluid', net.entities[0]!);
+  const station = stations.find(({ load }) => load === holder);
+  if (station) return at('train', station.entity);
+  const kind = holder === nameless ? 'train' : 'robots';
+  return { id: kind, kind, tx: 0, ty: 0 };
 }
 
 const round = (value: number) => Math.round(value * 1000) / 1000;

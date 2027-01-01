@@ -6,6 +6,9 @@ export interface FlowArc {
   readonly limit: number;
   /** Arcs of one arm share its rate. */
   readonly group?: number;
+  /** Priority sides of splitters: the place at its start fills this arc first, and the place at its end takes from it first. */
+  readonly fillsFirst?: boolean;
+  readonly drawsFirst?: boolean;
 }
 
 /** A machine: takes along some arcs, gives along others, in fixed proportions. */
@@ -35,7 +38,9 @@ export interface FlowResult {
   readonly isSettled: boolean;
 }
 
-const MAX_ROUNDS = 300;
+const MAX_ROUNDS = 500;
+/** With output priorities the rounds either settle soon or swing for ever. */
+const PRIORITY_ROUNDS = 150;
 const EPSILON = 1e-6;
 
 /** Shares an amount evenly; nobody gets more than their limit, and what they leave goes to the others. */
@@ -51,12 +56,32 @@ export function shareEvenly(amount: number, limits: readonly number[]): number[]
   return shares;
 }
 
+/** The same, but those marked `first` are served before the others. */
+function shareInTurn(amount: number, limits: readonly number[], first: readonly boolean[]): number[] {
+  if (!first.includes(true)) return shareEvenly(amount, limits);
+  const shares = shareEvenly(amount, limits.map((limit, index) => (first[index] ? limit : 0)));
+  const left = amount - shares.reduce((all, share) => all + share, 0);
+  const rest = shareEvenly(left, limits.map((limit, index) => (first[index] ? 0 : limit)));
+  return shares.map((share, index) => share + rest[index]!);
+}
+
 /**
  * Long-run rates of a base. Wishes go against the flow and materials along it, round after round, until nothing changes: a
  * belt backs up behind machines that are satisfied, a splitter gives what one side leaves to the other, and a machine works
- * as fast as its scarcest input allows. An estimate, not a tick simulation.
+ * as fast as its scarcest input allows. A machine with several products stops when one of them has nowhere to go, so a
+ * refinery makes no more heavy oil than is cracked. An estimate, not a tick simulation.
+ *
+ * Where there is too little for both outputs of a splitter, its priority side is served first if the rates then settle;
+ * otherwise the outputs share evenly, as without a priority.
  */
-export function settleFlows({ places, beltLimits, groupLimits, arcs, machines }: FlowProblem): FlowResult {
+export function settleFlows(problem: FlowProblem): FlowResult {
+  const even = settleRounds(problem, false, MAX_ROUNDS);
+  if (!problem.arcs.some(({ fillsFirst }) => fillsFirst)) return even;
+  const ranked = settleRounds(problem, true, PRIORITY_ROUNDS);
+  return ranked.isSettled ? ranked : even;
+}
+
+function settleRounds({ places, beltLimits, groupLimits, arcs, machines }: FlowProblem, usesPriority: boolean, rounds: number): FlowResult {
   const count = places.length;
   const total = count + machines.length;
   const inOf: number[][] = Array.from({ length: total }, () => []);
@@ -71,6 +96,8 @@ export function settleFlows({ places, beltLimits, groupLimits, arcs, machines }:
     if (tails[index]! >= 0) outOf[tails[index]!]!.push(index);
     if (heads[index]! >= 0) inOf[heads[index]!]!.push(index);
   });
+  const drawsFirst = inOf.map((list) => list.map((arc) => arcs[arc]!.drawsFirst === true));
+  const fillsFirst = outOf.map((list) => list.map((arc) => usesPriority && arcs[arc]!.fillsFirst === true));
   const order = flowOrder(total, inOf, outOf, heads);
 
   const flow = new Float64Array(arcs.length);
@@ -78,6 +105,9 @@ export function settleFlows({ places, beltLimits, groupLimits, arcs, machines }:
   /** Wishes before an arm divides its rate among them. */
   const wished = Float64Array.from(want);
   const offer = Float64Array.from(arcs, ({ limit }) => limit);
+  /** Arcs of the machines with several products. */
+  const isJoint = new Uint8Array(arcs.length);
+  for (const { gives } of machines) if (gives.length > 1) for (const { arc } of gives) isJoint[arc] = 1;
   const wants = new Float64Array(count);
   const work = new Float64Array(machines.length);
   const onBelt: number[][] = beltLimits.map(() => []);
@@ -96,7 +126,14 @@ export function settleFlows({ places, beltLimits, groupLimits, arcs, machines }:
       if (all > beltLimits[belt]!) wish *= beltLimits[belt]! / all;
     }
     const list = inOf[place]!;
-    const shares = shareEvenly(wish, list.map((arc) => offer[arc]!));
+    const shares = shareInTurn(wish, list.map((arc) => (isJoint[arc] ? 0 : offer[arc]!)), drawsFirst[place]!);
+    if (list.some((arc) => isJoint[arc])) {
+      // Cracking is asked first, or the refinery would stop, full of heavy oil; the refinery covers what cracking does not bring.
+      const left = wish - list.reduce((all, arc, index) => all + Math.min(shares[index]!, flow[arc]!), 0);
+      shareEvenly(left, list.map((arc) => (isJoint[arc] ? offer[arc]! : 0))).forEach((share, index) => {
+        if (isJoint[list[index]!]) shares[index] = share;
+      });
+    }
     // What nobody offers is still asked for: the need has to reach those who make the item.
     const missing = Math.max(0, wish - shares.reduce((all, share) => all + share, 0)) / (list.length || 1);
     list.forEach((arc, index) => want[arc] = wished[arc] = Math.min(shares[index]! + missing, arcs[arc]!.limit));
@@ -107,12 +144,14 @@ export function settleFlows({ places, beltLimits, groupLimits, arcs, machines }:
       if (all > groupLimits[group]!) want[arc] = wished[arc]! * groupLimits[group]! / all;
     }
   };
+  /** Share of the full speed at which every product still has somewhere to go. */
+  const roomFor = (gives: FlowMachine['gives']) => Math.min(1, ...gives.map(({ arc, ratePerSecond }) => (ratePerSecond ? want[arc]! / ratePerSecond : 1)));
   const pullMachine = (index: number) => {
     const { takes, gives } = machines[index]!;
-    const asked = gives.length ? Math.max(...gives.map(({ arc, ratePerSecond }) => (ratePerSecond ? want[arc]! / ratePerSecond : 0))) : 1;
+    const asked = roomFor(gives);
     const can = takes.map(({ arc, ratePerSecond }) => (ratePerSecond ? Math.min(1, offer[arc]! / ratePerSecond) : 1));
     takes.forEach(({ arc, ratePerSecond }, at) => {
-      want[arc] = ratePerSecond * Math.min(1, asked, ...can.filter((_, other) => other !== at));
+      want[arc] = ratePerSecond * Math.min(asked, ...can.filter((_, other) => other !== at));
     });
   };
   /** An arc that did not bring what was asked offers no more than a little over what it brought. */
@@ -124,28 +163,31 @@ export function settleFlows({ places, beltLimits, groupLimits, arcs, machines }:
     const have = sum(inOf[place]!, flow);
     const could = Math.min(placeLimit[place]!, sum(inOf[place]!, offer));
     const list = outOf[place]!;
-    const shares = shareEvenly(have, list.map((arc) => want[arc]!));
+    const first = fillsFirst[place]!;
+    const shares = shareInTurn(have, list.map((arc) => want[arc]!), first);
     const given = shares.reduce((all, share) => all + share, 0);
+    const givenFirst = shares.reduce((all, share, index) => all + (first[index] ? share : 0), 0);
     list.forEach((arc, index) => {
       flow[arc] = shares[index]!;
-      setOffer(arc, could - given + shares[index]!);
+      setOffer(arc, could - (first[index] ? givenFirst : given) + shares[index]!);
     });
   };
   const pushMachine = (index: number) => {
     const { takes, gives } = machines[index]!;
     const ratio = (of: Float64Array) => Math.min(1, ...takes.map(({ arc, ratePerSecond }) => (ratePerSecond ? of[arc]! / ratePerSecond : 1)));
-    const asked = gives.length ? Math.max(...gives.map(({ arc, ratePerSecond }) => (ratePerSecond ? want[arc]! / ratePerSecond : 0))) : 1;
+    const asked = roomFor(gives);
     work[index] = Math.min(ratio(flow), asked);
     const could = ratio(offer);
     for (const { arc, ratePerSecond } of gives) {
       flow[arc] = Math.min(want[arc]!, work[index]! * ratePerSecond);
-      setOffer(arc, could * ratePerSecond);
+      // It could bring more of one product only while the others have room too.
+      setOffer(arc, Math.min(could, roomFor(gives.filter((other) => other.arc !== arc)) + 1e-3) * ratePerSecond);
     }
   };
 
   let calm = 0;
   const before = new Float64Array(arcs.length);
-  for (let round = 0; round < MAX_ROUNDS && calm < 3; round++) {
+  for (let round = 0; round < rounds && calm < 3; round++) {
     before.set(flow);
     for (let at = order.length - 1; at >= 0; at--) {
       const node = order[at]!;

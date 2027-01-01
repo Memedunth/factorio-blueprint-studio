@@ -1,6 +1,6 @@
 import type {
-  CardinalDir, EntityPrototype, IGameDataCatalog, MiningProfile, PlacedEntity, PlacedRail, PlacedRollingStock, PlacedTile, RailwayPrototype,
-  SignalDirection, SpatialBlueprintIR
+  BlueprintInsertPlan, CardinalDir, EntityPrototype, IGameDataCatalog, MiningProfile, PlacedEntity, PlacedRail, PlacedRollingStock, PlacedTile,
+  RailwayPrototype, SignalDirection, SpatialBlueprintIR
 } from '@fbs/ir';
 import { getEntityFootprint } from '../grid/tileGrid.js';
 import { ELEVATED_SHAPE_SPECS } from '../railway/elevatedShapes.js';
@@ -70,6 +70,24 @@ export function siteDirection(entity: SiteEntityDTO, catalog: IGameDataCatalog):
 }
 
 const modulo = (value: number, size: number) => ((value % size) + size) % size;
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
+const text = (value: unknown) => typeof value === 'string' && value ? value : undefined;
+const sideOf = (value: unknown) => value === 'left' || value === 'right' ? value : undefined;
+
+/** Quality, modules and splitter settings: what flows and the power depend on them. A strange value of a mod is left out, not an error. */
+function detailed(entity: PlacedEntity, dto: SiteEntityDTO, catalog: IGameDataCatalog): PlacedEntity {
+  const isKnown = (quality: string) => !catalog.getQuality || catalog.getQuality(quality) !== undefined;
+  const filter = isRecord(dto.filter) ? text(dto.filter.name) : text(dto.filter);
+  const quality = text(dto.quality);
+  const input = sideOf(dto.input_priority);
+  const output = sideOf(dto.output_priority);
+  const items = Array.isArray(dto.items) && dto.items.every((plan) => isRecord(plan) && isRecord(plan.id) && typeof plan.id.name === 'string' && isRecord(plan.items))
+    ? (dto.items as BlueprintInsertPlan[]).filter(({ id }) => !id.quality || isKnown(id.quality)) : undefined;
+  return {
+    ...entity, ...(quality && quality !== 'normal' && isKnown(quality) && { quality }), ...(items && { items }), ...(filter && { splitterFilterItemId: filter }),
+    ...(input && { splitterInputPriority: input }), ...(output && { splitterOutputPriority: output })
+  };
+}
 
 export function siteLayout(blueprint: SiteBlueprintDTO, { catalog, footprints }: SiteLayoutSource, id = 'site', label = blueprint.label ?? id): SiteLayout {
   const prototypes = new Map<string, EntityPrototype | undefined>();
@@ -147,10 +165,10 @@ export function siteLayout(blueprint: SiteBlueprintDTO, { catalog, footprints }:
     }
     bodies.push({ name, tx, ty, ...size, direction, ...(proto?.mining && { mining: proto.mining }), ...(intake && { intake }) });
     const { type, recipe } = entity;
-    entities.push({
+    entities.push(detailed({
       id: entityId, prototypeId: name, tx, ty, dir,
       ...((type === 'input' || type === 'output') && { undergroundType: type }), ...(typeof recipe === 'string' && { recipeId: recipe })
-    });
+    }, entity, catalog));
   });
   const tiles = (blueprint.tiles ?? []).map(({ name, position }): PlacedTile => {
     const [tx, ty] = [Math.floor(position.x), Math.floor(position.y)];

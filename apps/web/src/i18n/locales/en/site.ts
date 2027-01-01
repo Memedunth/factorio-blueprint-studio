@@ -841,6 +841,7 @@ const site = {
   'map.paste.unreadable': 'This is not a Factorio blueprint string.',
   'map.paste.nothing': 'The string has no blueprints with buildings.',
   'map.paste.old': 'The blueprint was saved before version 2.0. Open it in the game and export it again.',
+  'map.paste.planner': 'This is an upgrade or deconstruction planner: it holds no buildings. Copy a blueprint or a book instead.',
   'map.paste.page': 'Blueprint of the book',
 
 
