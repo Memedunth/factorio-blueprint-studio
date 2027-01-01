@@ -262,6 +262,11 @@ describe('time to fill', () => {
     expect(Math.abs(second! - 102)).toBeLessThanOrEqual(1);
   });
 
+  it('stays exact for a chest that takes days', () => {
+    const [seconds] = fillTimes([{ craftsPerSecond: 0.5, amount: 1, materials: [], parts: [], chest: { items: 100_000, armRate: 10 } }], []).fullAfter;
+    expect(Math.abs(seconds! / 200_000 - 1)).toBeLessThan(0.005);
+  });
+
   it('counts a follower as the last one served', () => {
     const maker = { craftsPerSecond: 1, amount: 1, materials: [], parts: [], chest: { items: 60, armRate: 10 } };
     const follower = { ...maker, parts: [{ maker: 0, amount: 1, armRate: 10 }], chest: { items: 30, armRate: 10 } };

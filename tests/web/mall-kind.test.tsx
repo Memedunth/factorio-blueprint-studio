@@ -102,10 +102,10 @@ describe('mall kind', () => {
     const texts = (locale: 'en' | 'uk') => issues.map((issue) => issueText(issue, ui, createTranslator(locale)));
     expect(texts('en')).toMatchInlineSnapshot(`
       [
+        "The mall is calculated, not measured in the game. The times assume full belts and empty chests.",
         "Left out: Express transport belt. It needs a fluid: Lubricant. Belts do not carry it.",
         "Left out: Oil refinery. It needs more than four materials: Steel plate, Iron gear wheel, Stone brick, Electronic circuit, Iron plate.",
         "Left out: Laser turret. Not researched yet: needs Military science pack.",
-        "The mall is calculated, not measured in the game. The times assume full belts and empty chests.",
       ]
     `);
     for (const text of texts('uk')) expect(text).not.toMatch(/[{}]|MALL_|[a-z]{3}/);

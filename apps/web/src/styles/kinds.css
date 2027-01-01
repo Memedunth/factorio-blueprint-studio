@@ -39,6 +39,7 @@
 .mall-item > small { grid-column: 1 / -1; padding: 0 0 6px 26px; }
 .mall-item input[type="number"] { width: 100%; color: var(--text); }
 .mall-refused { display: grid; gap: 4px; margin-top: 4px; }
+.mall-refused b { font-size: inherit; }
 .rail-workshop { padding-bottom: 12px; border-bottom: 1px solid var(--line); }
 .rail-workshop .icon-button { width: 24px; }
 .rail-inputs { display: grid; gap: 6px; }

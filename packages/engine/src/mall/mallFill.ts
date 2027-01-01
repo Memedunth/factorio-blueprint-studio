@@ -20,12 +20,13 @@ export interface FillResult {
   peak: number[];
 }
 
-/** Resolution of the model. A chest takes minutes to fill, so one second more or less does not matter. */
-const stepSeconds = 1;
+/** A chest takes minutes to fill, so the model starts with steps of one second and doubles them after every `stepsAlike` steps. */
+const firstStepSeconds = 1;
+const stepsAlike = 3600;
 /** A machine keeps ingredients and products of this many crafts, as the game does, and at least what it uses in one step. */
 const bufferCrafts = 2;
-/** More steps than any mall needs: 32 stacks of the slowest item. */
-const mostSteps = 2_000_000;
+/** More steps than any mall needs: with them the model is years ahead. */
+const mostSteps = 30 * stepsAlike;
 
 /**
  * Who takes first when the chest of a machine and its neighbours wait for the same product. The game settles that by the order
@@ -49,7 +50,7 @@ export function fillTimes(machines: readonly FillMachine[], laneRates: readonly 
 }
 
 /**
- * One order of taking. Second by second, each machine crafts what its parts, its lanes and its free room allow; machines
+ * One order of taking. Step by step, each machine crafts what its parts, its lanes and its free room allow; machines
  * nearer the start of the belts take first.
  */
 function fillOnce(machines: readonly FillMachine[], laneRates: readonly number[], { chestFirst, lastNeighbourFirst }: Turn): FillResult {
@@ -62,10 +63,14 @@ function fillOnce(machines: readonly FillMachine[], laneRates: readonly number[]
     const found = machines.flatMap(({ parts }, index) => parts.flatMap((part, slot) => (part.maker === maker ? [{ index, slot, part }] : [])));
     return lastNeighbourFirst ? found.reverse() : found;
   });
-  const crafts = machines.map(({ craftsPerSecond }) => craftsPerSecond * stepSeconds);
-  const buffer = crafts.map((perStep) => Math.max(bufferCrafts, 2 * perStep));
   let waiting = left.filter((items) => items > 0).length;
+  let stepSeconds = firstStepSeconds;
+  let now = 0;
   for (let step = 1; waiting > 0 && step <= mostSteps; step++) {
+    if (step % stepsAlike === 0) stepSeconds *= 2;
+    now += stepSeconds;
+    const crafts = machines.map(({ craftsPerSecond }) => craftsPerSecond * stepSeconds);
+    const buffer = crafts.map((perStep) => Math.max(bufferCrafts, 2 * perStep));
     for (const [index, { amount, chest }] of machines.entries()) {
       const toChest = () => {
         if (!chest || left[index]! <= 0) return;
@@ -74,7 +79,7 @@ function fillOnce(machines: readonly FillMachine[], laneRates: readonly number[]
         left[index]! -= items;
         if (left[index]! > mallEpsilon * amount) return;
         left[index] = 0;
-        fullAfter[index] = step * stepSeconds;
+        fullAfter[index] = now;
         waiting--;
       };
       if (chestFirst) toChest();

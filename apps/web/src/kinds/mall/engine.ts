@@ -108,7 +108,8 @@ async function run(request: MallRequest, catalog: IGameDataCatalog, { signal, on
     onProgress?.(1);
     return {
       kind: 'success', blueprintString, pages: [{ label: blueprint.label, spatial: blueprint }],
-      issues: [...mall.refused.map(refusalIssue), ...uniqueIssues([...checked, ...mall.issues])], facts: factsOf(mall)
+      // What the numbers are worth comes first: the list of refusals can be long.
+      issues: [...uniqueIssues([...mall.issues, ...checked]), ...mall.refused.map(refusalIssue)], facts: factsOf(mall)
     };
   } catch (error) {
     if (signal?.aborted) throw error;
