@@ -1066,6 +1066,7 @@ const site = {
   'kinds.label': 'Factory kind',
   'kinds.belts': 'Production',
   'kinds.mall': 'Mall',
+  'kinds.balancer': 'Balancer',
   'kinds.mining': 'Mining',
   'kinds.power': 'Power',
   'kinds.robots': 'Robots',

@@ -1,8 +1,9 @@
 # Foundry (`tools/foundry`)
 
-An offline Python tool using OR-Tools CP-SAT. It searches for small repeating blueprint objects; the first model is the
-cell of a machine row (the same space as the enumeration in `tools/cell-synth`). The result is an artifact with
-provenance in `artifacts/`. The foundry does not change the engine library
+An offline Python tool using OR-Tools CP-SAT. It searches for small repeating blueprint objects. The first model is the
+cell of a machine row (the same space as the enumeration in `tools/cell-synth`), and this page is about it down to the results.
+The second one lays [belt balancers](#belt-balancers). The result is an artifact with provenance in `artifacts/`. The foundry does
+not change the engine library
 (`packages/engine/src/stamps/cells/library.generated.ts`): a cell goes there only after an in-game test. No package and
 not `apps/web` depend on the foundry.
 
@@ -123,3 +124,76 @@ the TypeScript `enumerateStacks` (recorded once; the test keeps the foundry enum
 | `ac-red-am3-b4 --rows 2` | none (no candidate after 26.5 min) | 665 | 67 min (first cell after 4 min) | `feasible`, bound 494 | OK, +5.0% |
 
 Measured in a 4-core container with 8 threads.
+
+## Belt balancers
+
+```bash
+.venv/bin/python -m foundry.balancers --size 4-4 --size 4-8 --minutes 10 --ascii    # search; goes on from the last run
+.venv/bin/python -m foundry.balancers --improve --size 6-5 --minutes 10             # shrink the large designs that are known
+.venv/bin/python -m foundry.balancers --prove --minutes 10                          # raise the area bounds
+.venv/bin/python -m foundry.balancers --publish                                     # check all designs and write the data
+```
+
+The designs go to `packages/data/src/generated/balancerDesigns.json`, each with the model version, the solver, the number of
+splitters, the status and the area bound. Graphs and layouts of the search itself stay in `.work/balancers.json`, which git
+ignores; without it a run starts from the published designs. As with cells, the repository stores the result and not the run: the search is limited by time. No design, code or
+result of another project went into it; the only idea from outside is the Beneš network, a textbook graph.
+
+**1. Splitter graphs** (`splitter_graph.py`, `splitter_search.py`). A graph of splitters and belts is checked by a belt model
+without tiles: a belt holds a little flow and passes back pressure, a splitter moves what both sides allow and divides it equally.
+
+- Small graphs come from annealing: a fixed number of splitters is joined at random, and two belts swap ends until all shares are
+  equal and every cut is wide enough. The smallest number of splitters that gives a graph wins.
+- Large graphs come from networks of 2, 4 or 8 lines. Lines left over return to free inputs, and then splitters are taken out one
+  by one while the promise holds.
+- A splitter may take one belt first. Only loops need it, where a return and new items would hold each other back.
+
+**2. Tiles** (`balancer_layout.py`, `balancer_search.py`). Every tile holds a belt, an end of an underground belt or half a splitter,
+and the label of the splitter that its flow goes to. CP-SAT finds the directions.
+
+| What | In the model |
+|---|---|
+| Belts | every belt has exactly one feeder, so nothing is side-loaded and the two lanes never mix |
+| Underground belts | the reach of yellow ones; no other end on the same line in between, whatever its direction |
+| Closed splitter side | faces an empty tile inside the box, or one that takes nothing; never the outside, where a belt may lie |
+| Ports | inputs in neighbouring columns of the bottom row, outputs in neighbouring columns of the top row |
+
+Up to seven splitters every box is tried in order of area, at most two columns wider than the belts. An infeasible box is a proof,
+so the first layout is the smallest one of its graph: status `optimal`. That is said of the graph and not of the size: another graph
+of the same size may fit a smaller box. Larger graphs start as a loose layout, stage by stage, with the returning belts of loops
+at the side. Then windows of 4 to 11 rows or columns are laid anew, one row lower, until the time is over: status `feasible`, and
+`areaBound` says how far `--prove` got (without it, only the tiles of the splitters). A layout that
+runs backwards, turned half round, also serves the opposite size.
+
+**Proof.** `tests/invariants/balancer-proofs.test.ts` checks every promise again with a model of its own that reads only the tiles,
+over all sets of full inputs and open outputs, from empty and from jammed belts. A second model moves single items and checks the equal
+shares once more.
+
+**Inputs that stand still.** A splitter that takes the returning belt first can stop the belt beside it. Such a graph is used only if
+there is no other: today in 8 → 7, where one of eight full inputs does not move (`stopsInput`). The page says so.
+
+**What the model does not know.** The promise of full throughput is about an even flow. In a model of single items some sets of belts
+lose a part of it, even in textbook graphs such as 4 → 4, and how much depends on how the splitters of the game take turns when one
+side is blocked. Nothing was measured in the game yet. The stand scenarios `balancers-yellow-full` and `balancers-yellow-single` hold
+every design.
+
+### Results (model `balancers-1`)
+
+Box of every design, width × height. Bold: full throughput for every set of belts. A mark `…` means that the size of the box is not
+proved to be the smallest for its graph.
+
+| In \ out | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | – | **2×3** | **4×4** | **4×2** | **5×7** | **6×4** | **8×4** | **8×3** |
+| 2 | **2×3** | **2×1** | **4×6** | 4×2 · **6×3** | 5×7 · **9×25…** | 8×4 · **8×13…** | 9×4 · **9×17…** | 8×3 · **8×7…** |
+| 3 | **3×3** | 3×2 · **3×8** | 5×6 · **5×7** | 4×5 · **5×6** | 7×11… | 7×5 | 8×5 | 8×4 |
+| 4 | **4×3** | 4×2 · **4×6** | 4×8 | 5×5 · **5×6** | 9×15… | 8×11… · **10×25…** | 9×11… | 8×4 · **8×14…** |
+| 5 | **6×3** | 5×3 · **5×8** | 5×7 | 5×6 | 7×18… | 8×14… | 9×10… | 8×8… |
+| 6 | **7×3** | 6×3 · **8×5** | 8×5 | 8×4 | 12×21… | 8×10… | 9×15… | 8×8… · **8×20…** |
+| 7 | **7×4** | 7×4 | 8×5 | 9×4 | 11×20… | 9×13… | 9×15… | 8×10… |
+| 8 | **8×4** | 10×3 · **8×8…** | 8×7 | 8×5 · **8×15…** | 12×19… | 10×15… | 9×15… | 8×10… · **8×19…** |
+
+That is 81 designs for all 63 sizes, two of them (1 → 2 and 2 → 1) older than the search; 34 have full throughput for
+every set of belts, and 49 boxes are proved. The whole search took 2 h 25 min with two workers on a shared 4-core machine, attempts
+that failed included. For the sizes without a bold entry it found no graph, or found one and could not lay it in time. The boxes of
+5, 6 and 7 outputs are loose, 6 → 5, 7 → 5 and 8 → 5 most of all: `--improve` goes on from there.

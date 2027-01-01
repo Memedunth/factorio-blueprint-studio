@@ -40,7 +40,7 @@ export type SiteKind = 'belts' | FactoryKindId;
 
 /** Kind icon: the item by which it is recognised in the game. */
 const kindIcons: Readonly<Record<SiteKind, string>> = {
-  belts: 'assembling-machine-2', mall: 'iron-chest', mining: 'electric-mining-drill', power: 'steam-turbine', robots: 'logistic-robot', rail: 'locomotive',
+  belts: 'assembling-machine-2', mall: 'iron-chest', balancer: 'splitter', mining: 'electric-mining-drill', power: 'steam-turbine', robots: 'logistic-robot', rail: 'locomotive',
   ship: 'space-platform-hub'
 };
 
@@ -168,7 +168,7 @@ function IssueList({ issues, ui }: { issues: readonly KindIssue[]; ui: Ui | unde
  */
 const detailFacts: ReadonlySet<string> = new Set([
   'fact.computedWorkshop', 'fact.delivered', 'fact.route', 'fact.sharedRoute', 'fact.entities', 'fact.roboports', 'fact.powerMW', 'fact.intakeChests',
-  'fact.order', 'fact.stock'
+  'fact.order', 'fact.stock', 'promise.equal', 'promise.any', 'promise.open', 'promise.full', 'promise.evenInputs', 'promise.unevenInputs', 'promise.stoppedInput', 'promise.lanes'
 ]);
 const startFacts: ReadonlySet<string> = new Set([
   'fact.import.nauvis', 'fact.import.vulcanus', 'fact.import.gleba', 'fact.import.fulgora', 'fact.startMagazines', 'fact.magazines', 'fact.heatingFuel', 'fact.coolantFill'

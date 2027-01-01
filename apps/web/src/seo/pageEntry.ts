@@ -43,6 +43,16 @@ export const PAGE_META: Readonly<Record<SeoTopicId, Readonly<Record<'en' | 'uk',
       description: 'Створіть креслення мола для Factorio 2.0: виберіть будівлі, які мають бути в запасі, обмеження скрині для кожної, стрічки й автомат — і отримайте матеріали, час заповнення та потужність.'
     }
   },
+  balancer: {
+    en: {
+      title: 'Factorio Belt Balancer Blueprints — Any Size up to 8 to 8, with Checked Throughput | Factorio Blueprint Studio',
+      description: 'Get a Factorio 2.0 belt balancer blueprint: choose the belts in and out and the belt colour, and see what it guarantees — equal outputs, even inputs, full throughput for any belts.'
+    },
+    uk: {
+      title: 'Балансири конвеєрів Factorio — креслення до 8 на 8 з перевіреною пропускною здатністю | Factorio Blueprint Studio',
+      description: 'Креслення балансира для Factorio 2.0: виберіть, скільки стрічок заходить і виходить, та колір конвеєрів — і побачите, що він гарантує: рівні виходи, рівні входи, повну пропускну здатність.'
+    }
+  },
   mining: {
     en: {
       title: 'Factorio Mining Blueprint Generator — Ore Outposts & Oil Pumpjacks | Factorio Blueprint Studio',

@@ -2,14 +2,14 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { VanillaCatalog } from '@fbs/data';
-import { BlueprintCodec, EngineOrchestrator, renderGridToAscii } from '@fbs/engine';
+import { BlueprintCodec, createStampValidation, EngineOrchestrator, renderGridToAscii } from '@fbs/engine';
 import type { ExportArtifact, ProductionIntent, SpatialBlueprintIR } from '@fbs/ir';
 import {
   FLUID_MIN_WARMUP_TICKS, PORT_MAX_MEASURE_TICKS, PORT_MIN_ITEMS, PORT_SETTLE_MIN_ITEMS, PORT_SETTLE_TOLERANCE, JobBuildError, NUCLEAR_DEFAULT_BOOTSTRAP_FUEL, NUCLEAR_DEFAULT_PREHEAT_TEMP, NUCLEAR_MEASURE_TICKS,
   POWER_TARGET, RESEARCH_PRESETS, SOLAR_DAY_TICKS, buildJob, jobToLuaModule, luaString, toLua
 } from '../../tools/ingame-verify/src/job.js';
 import type { VerifyJob, VerifyTiming } from '../../tools/ingame-verify/src/job.js';
-import { hasLocalBalancers } from '../../tools/ingame-verify/src/balancerDesigns.js';
+import { standBalancerLayout, standBalancers } from '../../tools/ingame-verify/src/balancerDesigns.js';
 import { linkBook, linkCopies } from '../../tools/ingame-verify/src/link.js';
 import { passingArms, passingRowLayout, passingRows } from '../../tools/ingame-verify/src/passingConsumer.js';
 import { SETTLE_FLOOR, asArray, compareScenario, findCatalogDrift, formatScenarioReport, portVerdict, productLump } from '../../tools/ingame-verify/src/report.js';
@@ -408,8 +408,21 @@ describe('in-game verification stand: modes', () => {
     for (const port of job.blueprints[0]!.ports) expect(port.plannedSupply).toBe(port.direction === 'in' ? true : undefined);
   });
 
-  // The 1 → 3 and 2 → 3 splits exist only in the local balancer set (`tools/ingame-verify/README.md`).
-  it.runIf(hasLocalBalancers)('feeds the copies of a module from shared belts and judges their total', async () => {
+  it('gives every balancer a belt of its own at each port', () => {
+    const scenario = SCENARIOS.find(({ id }) => id === 'balancers-yellow-full')!;
+    const artifact = scenario.artifact!(catalog);
+    const job = buildJob(artifact, [], timing, research, 'out/result.json');
+    expect(job.blueprints).toHaveLength(standBalancers.filter(({ minTier }) => minTier === 'yellow').length);
+    for (const design of standBalancers) {
+      const layout = standBalancerLayout(design, 'yellow', catalog, 'iron-plate');
+      const ids = layout.ports!.map(({ tx, ty }) => layout.entities.find((entity) => entity.tx === tx && entity.ty === ty)?.prototypeId);
+      expect(ids.every((id) => id === 'transport-belt' || id === 'underground-belt'), design.id).toBe(true);
+      expect(createStampValidation().run(layout, catalog).filter(({ severity }) => severity === 'error'), design.id).toEqual([]);
+    }
+  });
+
+  // The 1 → 3 and 2 → 3 splits are balancers of `packages/data`, or of the local set (`tools/ingame-verify/README.md`).
+  it('feeds the copies of a module from shared belts and judges their total', async () => {
     const { artifact, trace } = await iron();
     const factory = linkCopies(artifact, trace.graph.nodes, 3, catalog);
     const job = buildJob(factory.artifact, [], timing, research, 'out/result.json', false, undefined, { links: factory.links, plannedSupply: true });
@@ -441,7 +454,7 @@ describe('in-game verification stand: modes', () => {
     expect(short.factoryFailures!.join('\n')).toContain('factory output shortfall iron-plate');
   });
 
-  it.runIf(hasLocalBalancers)('names a starved copy even when the spare capacity of the others covers the factory plan', async () => {
+  it('names a starved copy even when the spare capacity of the others covers the factory plan', async () => {
     const { artifact, trace } = await iron();
     const factory = linkCopies(artifact, trace.graph.nodes, 3, catalog);
     const job = buildJob(factory.artifact, [], timing, research, 'out/result.json', false, undefined, { links: factory.links });
@@ -474,7 +487,7 @@ describe('in-game verification stand: modes', () => {
     expect(job.fluidLinks!.map(({ resource }) => resource)).toContain('petroleum-gas');
   });
 
-  it.runIf(hasLocalBalancers)('keeps a free output for a target that other blocks of the book also consume', async () => {
+  it('keeps a free output for a target that other blocks of the book also consume', async () => {
     const { artifact } = await new EngineOrchestrator().run({
       targets: [{ itemId: 'electronic-circuit', ratePerSecond: 5 }, { itemId: 'inserter', ratePerSecond: 1 }],
       options: { ...ironIntent.options }

@@ -14,6 +14,9 @@ Engine version 0.1.0: the same blueprints as before.
 
 - **Mall**, a new kind of factory: one machine per building item around a belt of raw materials, each with its own chest and a
   limit in stacks. Calculated, not measured in the game yet.
+- **Balancers**, a new kind: choose belts in, belts out and the belt colour. Each design says what it guarantees: equal outputs,
+  inputs emptied evenly, full throughput for any belts or the worst case in percent. All of them are our own
+  designs. Calculated, not measured in the game.
 - **Analysis**, a new page: paste any blueprint and see what it makes, how fast, and what limits it. Calculated from the drawing, with
   the doubts named.
 - **Upgrade in place**, on the Analysis page: raise belts, inserters, assemblers and furnaces of a pasted blueprint and

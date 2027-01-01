@@ -14,6 +14,7 @@ type Loader<T> = () => Promise<T>;
 // Request types of the kinds differ; the registry returns them as `unknown`, and each half parses its own request.
 export const kindEngines: Partial<Record<FactoryKindId, Loader<FactoryKindEngine<unknown>>>> = {
   mall: () => import('./mall/engine').then(({ mallKind }) => mallKind as FactoryKindEngine<unknown>),
+  balancer: () => import('./balancer/engine').then(({ balancerKind }) => balancerKind as FactoryKindEngine<unknown>),
   mining: () => import('./mining/engine').then(({ miningEngine }) => miningEngine as FactoryKindEngine<unknown>),
   power: () => import('./power/engine').then(({ powerEngine }) => powerEngine as FactoryKindEngine<unknown>),
   robots: () => import('./robots/engine').then(({ robotsKind }) => robotsKind as FactoryKindEngine<unknown>),
@@ -23,6 +24,7 @@ export const kindEngines: Partial<Record<FactoryKindId, Loader<FactoryKindEngine
 
 export const kindUis: Partial<Record<FactoryKindId, Loader<FactoryKindUi<unknown>>>> = {
   mall: () => import('./mall/ui').then(({ mallUi }) => mallUi as unknown as FactoryKindUi<unknown>),
+  balancer: () => import('./balancer/ui').then(({ balancerUi }) => balancerUi as unknown as FactoryKindUi<unknown>),
   mining: () => import('./mining/ui').then(({ miningUi }) => miningUi as unknown as FactoryKindUi<unknown>),
   power: () => import('./power/ui').then(({ powerUi }) => powerUi as unknown as FactoryKindUi<unknown>),
   robots: () => import('./robots/ui').then(({ robotsKindUi }) => robotsKindUi as unknown as FactoryKindUi<unknown>),

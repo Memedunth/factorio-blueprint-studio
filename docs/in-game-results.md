@@ -79,6 +79,7 @@ The other junction kinds and styles were tried on 47 more fields. Two failed: pr
 | Kind | Result |
 |---|---|
 | Malls | not measured yet |
+| Balancers | not measured yet; `balancers-yellow-full` and `balancers-yellow-single` are ready |
 | Mining fields and oil wells | 7 of 7 scenarios pass |
 | Steam, solar, nuclear and fusion plants | every type reaches its rated power |
 | Robot factories | 6 of 6 scenarios pass |
