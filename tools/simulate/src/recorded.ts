@@ -44,7 +44,8 @@ export function recordedCases(catalog: VanillaCatalog): RecordedCase[] {
     { id: 'red car 1/s, 84×66', itemId: 'car', game: 1.022, supply: 'unlimited', build: fixture('strained-car', 'first') },
     { id: 'yellow fluid-wagon 1/s', itemId: 'fluid-wagon', game: 0.866, supply: 'planned', hours: 4, large: true, build: request('fluid-wagon', 'yellow') },
     { id: 'yellow locomotive 1/s', itemId: 'locomotive', game: 0.968, supply: 'planned', hours: 4, large: true, build: request('locomotive', 'yellow') },
-    { id: 'yellow research 1/s, planned input', itemId: 'research', game: 0.745, supply: 'planned', hours: 6, large: true, build: request('research', 'yellow') },
+    // It holds the full rate for an hour and falls when the brick belts are full, in the fourth hour; the second half is measured.
+    { id: 'yellow research 1/s, planned input', itemId: 'research', game: 0.745, supply: 'planned', hours: 8, large: true, build: request('research', 'yellow') },
     { id: 'yellow research 1/s, full belts', itemId: 'research', game: 1, supply: 'unlimited', hours: 3, large: true, build: request('research', 'yellow') },
     ...rowLibrary.entries.flatMap((entry): RecordedCase[] => {
       const { stand } = entry;

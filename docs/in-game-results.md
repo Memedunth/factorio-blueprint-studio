@@ -107,7 +107,7 @@ ones.
   from the right lane and nothing from the left. The next splitter (159, 36) takes the rest of the right lane, and the pipes are left
   with part of the left one. To check in the game: does the left lane of the belt at (155, 37) stand still? If it does, a lane balancer
   before such a side-load, or taking the small branches off before the large ones, should help.
-- **Yellow `research` 1/s with planned input**: 75.4 % after about four hours, the game gave 74.5 %. Rails starve, and with them
+- **Yellow `research` 1/s with planned input**: 75.0 % after about four hours, the game gave 74.5 %. Rails starve, and with them
   `production-science-pack`. In each of the three copies a belt of 5.0 stone/s feeds a row of brick furnaces through a priority splitter,
   and the rails get the rest. A second brick row has its own belt. Once the brick belts are full, the first row makes more than its
   share of the bricks: it takes 3.75 stone/s instead of 3.33, and 1.25 instead of 1.67 is left for the rails, three quarters. With full

@@ -181,7 +181,7 @@ measured for every blueprint with a stand record:
 | Yellow `fluid-wagon` 1/s, planned input | 86.6 %, in waves | 83.4 %, in waves |
 | Yellow `locomotive` 1/s, planned input | 96.8 % | 96.5 % |
 | Red `efficiency-module-3` 1/s, planned input | 96.2 % | 97.0 %, in waves |
-| Yellow `research` 1/s, planned input | 74.5 % | 75.4 %, after four hours |
+| Yellow `research` 1/s, planned input | 74.5 % | 75.0 %, after four hours |
 | Yellow `research` 1/s, full belts | full rate | 100.0 % |
 | 30 `plastic-bar`/s with fast arms, with bulk arms | 28.0/s, 29.3/s | 28.0/s, 29.3/s |
 | 118 factories of the row library | all pass | 117 pass, one reads 96.0 % (98.2 % in the game); mean difference 0.5 points, 117 within 5 |
