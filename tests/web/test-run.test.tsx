@@ -279,17 +279,20 @@ describe('pages', () => {
     expect(screen.getByText(/^This is another blueprint now/)).toBeTruthy();
   });
 
+  class AnalysisWorker {
+    onmessage: ((event: { data: AnalysisWorkerResponse }) => void) | null = null;
+    postMessage(request: AnalysisWorkerRequest): void {
+      void answerAnalysis(request).then((data) => this.onmessage?.({ data }));
+    }
+    terminate(): void {}
+  }
+  const createWorker = () => new AnalysisWorker() as unknown as Worker;
+  const openAnalysis = (locale: string) =>
+    render(<GameAssetsProvider load={false}><I18nProvider initialLocale={locale}><AnalysisPage createWorker={createWorker} /></I18nProvider></GameAssetsProvider>);
+
   it('the Analysis page: full belts, the chain to the machine without cable, and a click that opens the drawing', { timeout: 40_000 }, async () => {
     FakeWorker.isReal = true;
-    class AnalysisWorker {
-      onmessage: ((event: { data: AnalysisWorkerResponse }) => void) | null = null;
-      postMessage(request: AnalysisWorkerRequest): void {
-        void answerAnalysis(request).then((data) => this.onmessage?.({ data }));
-      }
-      terminate(): void {}
-    }
-    const createWorker = () => new AnalysisWorker() as unknown as Worker;
-    render(<GameAssetsProvider load={false}><I18nProvider initialLocale="uk"><AnalysisPage createWorker={createWorker} /></I18nProvider></GameAssetsProvider>);
+    openAnalysis('uk');
     const paste = (text: string) => fireEvent.paste(screen.getByLabelText('Рядок креслення'), { clipboardData: { getData: () => text } });
     paste(exampleBlueprint);
     fireEvent.click(await screen.findByRole('tab', { name: 'Пробний запуск' }, slow));
@@ -307,6 +310,28 @@ describe('pages', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Пробний запуск' }));
     expect(await screen.findByText(/^Запускати нічого/, {}, slow)).toBeTruthy();
     await waitFor(() => expect(screen.queryByText('Схоже, машини працюють не на повну')).toBeNull());
+  });
+
+  it('the Analysis page: a rate that the player named limits the input', { timeout: 40_000 }, async () => {
+    FakeWorker.isReal = true;
+    openAnalysis('en');
+    const at = (name: string, x: number, y: number, more = {}) => ({ name, position: { x, y }, ...more });
+    const belt = (y: number) => Array.from({ length: 6 }, (_, i) => at('transport-belt', 0.5 + i, y, { direction: 4 }));
+    const entities = [...belt(0.5), at('fast-inserter', 1.5, 1.5, { direction: 0 }), at('electric-furnace', 1.5, 3.5), at('fast-inserter', 1.5, 5.5, { direction: 0 }), ...belt(6.5)]
+      .map((entity, k) => ({ entity_number: k + 1, ...entity }));
+    const text = encodeBlueprintJson({ blueprint: { item: 'blueprint', label: 'Smelter', version: 562954250027018, entities } });
+    fireEvent.paste(screen.getByLabelText('Blueprint string'), { clipboardData: { getData: () => text } });
+    fireEvent.click(await screen.findByRole('button', { name: 'Change' }, slow));
+    fireEvent.change(screen.getByLabelText('Item, or the right lane'), { target: { value: 'iron-ore' } });
+    fireEvent.change(screen.getByRole('textbox', { name: /rate|per second|\/s/i }), { target: { value: '0.25' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await screen.findByText(/^Makes Iron plate 0.25/, {}, slow);
+    fireEvent.click(screen.getByRole('tab', { name: 'Test run' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Start the test run' }, slow));
+    expect(screen.getByRole<HTMLInputElement>('radio', { name: 'At your rates' }).checked).toBe(true);
+    expect(await screen.findByText('The machines seem to run below full speed', {}, slow)).toBeTruthy();
+    expect(screen.getByText('0.25/s (40%)')).toBeTruthy();
+    expect(screen.getByText('Too little “Iron ore” comes in from outside.')).toBeTruthy();
   });
 });
 

@@ -43,11 +43,10 @@ function Panel({ blueprint, pasted, improving = false, onShow, text }: TestRunPa
   const { number } = useI18n();
   const { catalog, id: gameData } = useGameData();
   const { state, start, stop } = useTestRun(blueprint);
-  // The plan is the default of the engine. In a pasted blueprint only the rates that the player named are a plan.
-  const hasNamed = !!pasted?.reading.inputs.some(({ kind, isRateKnown }) => kind === 'belt' && isRateKnown);
   const [chosen, setChosen] = useState<TestSupply>();
-  const supply = pasted && !hasNamed ? 'unlimited' : chosen ?? 'planned';
-  const supplyName = (one: TestSupply) => (one === 'planned' && pasted ? 'named' : one);
+  // The plan is the default of the engine. A pasted blueprint has none, and its belts are full unless something limits them.
+  const supply = pasted && !pasted.rates ? 'unlimited' : chosen ?? 'planned';
+  const supplyName = (one: TestSupply) => (one === 'planned' ? pasted?.rates ?? one : one);
   const refusal = useMemo(() => blueprint && testRunRefusal(blueprint, catalog,
     pasted?.reading.places.flatMap((place) => (place.kind === 'machine' && place.recipeId ? [place.recipeId] : []))), [blueprint, catalog, pasted]);
   const name = useId();
@@ -65,7 +64,7 @@ function Panel({ blueprint, pasted, improving = false, onShow, text }: TestRunPa
   return <>
     <section className="test-start">
       <p className="muted">{text(pasted ? 'introPasted' : 'intro')}</p>
-      {(!pasted || hasNamed) && <div className="test-supply">
+      {(!pasted || pasted.rates) && <div className="test-supply">
         <div className="mode-switch" role="radiogroup" aria-label={text('supply.label')}>
           {supplies.map((one) => <label key={one}>
             <input type="radio" name={name} checked={supply === one} disabled={isRunning} onChange={() => setChosen(one)} />{text(`supply.${supplyName(one)}`)}
@@ -89,7 +88,7 @@ function Panel({ blueprint, pasted, improving = false, onShow, text }: TestRunPa
       {state.status === 'idle' && state.reason && <p className="small" role="status">{text(state.reason)}</p>}
       {state.status === 'failed' && <p className="error-text" role="alert">{state.message ? text('failed', { message: state.message }) : text('crashed')}</p>}
     </section>
-    {state.status === 'done' && <Result result={state.result} blueprint={blueprint} text={text} onShow={onShow} />}
+    {state.status === 'done' && <Result result={state.result} supplied={supplyName(state.result.supply)} blueprint={blueprint} text={text} onShow={onShow} />}
     <Fold name={text('limits.heading')}>
       <p className="small">{text('limits.missing')}</p>
       <p className="small">{text('limits.error', { points: number(100 * modelError) })}</p>
@@ -105,7 +104,9 @@ function timeText(text: TestRunText, number: (value: number) => string) {
   };
 }
 
-function Result({ result, blueprint, text, onShow }: { result: TestRunResult; blueprint: SpatialBlueprintIR; text: TestRunText; onShow: TestRunPanelProps['onShow'] }) {
+function Result({ result, supplied, blueprint, text, onShow }: {
+  result: TestRunResult; supplied: TestSupply | NonNullable<PastedSubject['rates']>; blueprint: SpatialBlueprintIR; text: TestRunText; onShow: TestRunPanelProps['onShow'];
+}) {
   const { t, number, percent, item, entity, recipe } = useI18n();
   const { isScienceItem } = useGameData();
   const summary = useMemo(() => summarise(result), [result]);
@@ -132,7 +133,7 @@ function Result({ result, blueprint, text, onShow }: { result: TestRunResult; bl
         {verdict === 'noProduct' && <p>{text('verdict.noProductHint')}</p>}
         <p>{text(verdict === 'nothing' && flows === 'waves' ? 'flows.nothing' : `flows.${flows}`, { time: time(result.report.seconds / 60) })}</p>
         {shortfall && <p>{text('hint')}{!isPasted && supply === 'planned' && ` ${text('tryFull')}`}</p>}
-        <p className="small muted">{text(`supplied.${supply === 'planned' && isPasted ? 'named' : supply}`)}</p>
+        <p className="small muted">{text(`supplied.${supplied}`)}</p>
       </StatusLine>
     </section>
     {unfed.length > 0 && <Unfed unfed={unfed} text={text} onShow={onShow} />}

@@ -8,6 +8,8 @@ export type TestSupply = 'planned' | 'unlimited';
 export interface PastedSubject {
   readonly source: SiteBlueprintDTO;
   readonly reading: BaseReading;
+  /** Whose limits the inputs of the reading have: `named` by the player, or what the belts brought `before` an upgrade. Without it they are full. */
+  readonly rates?: 'named' | 'before';
 }
 
 export interface TestRunTask {

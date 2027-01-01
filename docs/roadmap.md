@@ -16,6 +16,8 @@ What works, what comes next and what is known to be broken. Measurements are in 
 - **Analysis.** Reads any pasted blueprint by itself: rates, machine load, bottleneck, materials and power.
 - **Upgrade in place.** Raises belts, inserters, assemblers and furnaces of a pasted blueprint and compares the rates.
   Calculated, not measured in the game.
+- **Test run.** Runs a belt factory or a pasted blueprint item by item in the browser and says when it reaches its rate and what
+  starves first. A model, compared with the game.
 - **Speed.** Search, validators and row layout run in Rust compiled to WebAssembly.
 - **Command line.** The engine as an npm package, [`factorio-blueprint-studio`](../packages/cli/README.md).
 
@@ -54,6 +56,9 @@ on the size of a blueprint and a choice of sides for inputs and outputs; quality
   assembler. Parts that do the same job are raised together (machines of one recipe, one connected belt line), even where a
   few of them would do. Where two ingredients are short at once, the model can show a
   loss or a gain of a few percent that is not real.
+- The test run does not see power, robots, trains, drills, heat or pipe throughput, and refuses blueprints with items that spoil. One
+  compact factory that works in the game reads 94 % there. Other kinds of factories have no test run: malls give no output that it
+  could measure, and mining, power, robots, city blocks and ships run on what it does not model.
 - The mining form of the generator puts oil wells on a regular grid and drills on ideal ore. Fields on a real deposit are built
   on the map page, except on Aquilo, where wells lie in the ammonia ocean. These fields were not measured in the game.
 - A field on a real patch does not know what the player has already mined, and its lifetime is an average: the drills on the

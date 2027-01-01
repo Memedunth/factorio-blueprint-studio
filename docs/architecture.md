@@ -141,7 +141,8 @@ The validator is a model written by the authors of the generator, so it can be w
 ## Factory simulation
 
 `packages/engine/src/simulation` lives through a factory item by item instead of solving for its flows. The rules of
-`ValidationPipeline` stay as they are; nobody calls the simulation during generation, and it raises no errors on the site.
+`ValidationPipeline` stay as they are; nobody calls the simulation during generation, and it raises no errors on the site:
+the player starts it as the "Test run".
 The freshness check of Gleba factories (`freshnessIssues`) reads the same core.
 
 ```ts
@@ -201,6 +202,20 @@ named in the code.
 - Not modelled: power, robots, trains, drills, heat, pipe throughput, circuits other than belt limiters and conditions on a fluid level.
 
 It is a model by the authors of the generator, like the validator. The stand stays the judge.
+
+**On the site** (`apps/web/src/testRun`) a run starts only by a button, in a Worker of its own, and stopping it ends the Worker. A result
+belongs to the blueprint object it was made from, so a new generation, another workshop or an upgrade drops it.
+
+- `summary.ts` turns the report into what the page says. Within 5 points a product counts as on plan and nothing is called short, although the engine
+  already traces a shortfall at 2.5 %.
+- The longest run is six hours of game time, and `maxEventsFor` limits the events by the number of entities: 120 to 300 million.
+  Measured on one core, at the planned rate: 49 entities 0.2 s; 2,020 entities 36 s, because they work in waves for all six hours;
+  12,500 entities 54 s; 15,700 entities 127 s in Node and 84 s in Chromium; 21,500 entities 168 s. The heap grew by 0.7 GB at most. Above
+  25,000 entities there is no button.
+- A generated factory starts with inputs at the planned rate. A pasted blueprint gets full belts, unless the player
+  named rates; an upgraded one gets what its inputs could bring before, as in the calculation of the upgrade.
+- There is no button where a recipe has an item that spoils. Other kinds of factories have no tab: run on their default requests, a mall
+  gives no product at a port, and mining, power, robots, city blocks and ships have nothing that moves in the model.
 
 The steady-state model (`strainsLanes`) agrees with the game on the red wagon, the red cars and the yellow `locomotive`. It reports
 nothing for the yellow `fluid-wagon` and `research` with planned input, which fall short in the simulation and in the game.
