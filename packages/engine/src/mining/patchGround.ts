@@ -6,7 +6,7 @@ import type { WellGround } from './wellField.js';
 export interface PatchGround extends WellGround {
   /** Ore of the patch on each tile; 0 where there is none, or where another drill already digs it. */
   ore: ArrayLike<number>;
-  /** Not 0 where an ore of another kind lies. */
+  /** Not 0 where another ore lies that the drills would dig as well. */
   foreign: ArrayLike<number>;
 }
 

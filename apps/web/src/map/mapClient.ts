@@ -1,7 +1,7 @@
 import type { AnchorBase, BaseAnchor } from '@fbs/engine';
 import type { MapTerrain } from '@fbs/renderer';
 import { mapTileSize } from './mapProtocol';
-import type { AreaOres, MapArea, MapInfo, MapJob, MapJobResult, MapPatch, MapTileResult, MapWorkerRequest, MapWorkerResponse } from './mapProtocol';
+import type { AreaOres, MapArea, MapInfo, MapJob, MapJobResult, MapPatch, MapTileResult, OreField, MapWorkerRequest, MapWorkerResponse } from './mapProtocol';
 import type { MapSettings } from './mapSettings';
 
 /** Terrain pictures in memory: each is 256 KB. */
@@ -109,10 +109,16 @@ export class MapClient implements MapTerrain {
     });
   }
 
-  /** The oil field on a tile, however far from the start. */
+  /** The ore patch or oil field on a tile, however far from the start. */
   async field(x: number, y: number): Promise<MapPatch | undefined> {
     const result = await this.run({ type: 'field', x, y }, true);
     return result.type === 'field' ? result.patch : undefined;
+  }
+
+  /** Ore by ore and tile by tile: the patch on a tile with the land around it. */
+  async ore(x: number, y: number): Promise<OreField | undefined> {
+    const result = await this.run({ type: 'ore', x, y }, true);
+    return result.type === 'ore' ? result.field : undefined;
   }
 
   /** What hinders building in a small rectangle: sooner than the pictures of it, which cover much more. */

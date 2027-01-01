@@ -1,7 +1,7 @@
 import type { BaseAnswer, SiteBlueprintDTO } from '@fbs/engine';
 import type { MapIdentity } from './mapRoute';
 import type { MapSettings } from './mapSettings';
-import type { LeftWell } from './wellBuilder';
+import type { LeftWell, OreBlock, OreOptions } from './fieldBuilder';
 
 /** Block input by the generator's plan: `x`, `y` is a tile of the blueprint itself. */
 export interface PieceInput { readonly x: number; readonly y: number; readonly itemId: string; readonly ratePerSecond: number }
@@ -19,6 +19,16 @@ export interface PieceWells {
   readonly left: readonly LeftWell[];
 }
 
+/** What a block of drills on an ore patch of the map was built for. */
+export interface PieceOre extends Pick<OreBlock, 'used' | 'belts' | 'ratePerSecond' | 'amount' | 'patchAmount' | 'lifetimeSeconds' | 'skipped' | 'isBeltLimited'> {
+  readonly resourceId: string;
+  /** A tile of the patch. */
+  readonly tile: { readonly x: number; readonly y: number };
+  /** The only corner, after these quarter turns, where the drills stand on their ore. */
+  readonly home: { readonly x: number; readonly y: number; readonly turns: number };
+  readonly options: OreOptions;
+}
+
 /** Blueprint on the map. `x`, `y` is the map tile under its top-left corner. */
 export interface SavedPiece {
   readonly id: string;
@@ -32,6 +42,8 @@ export interface SavedPiece {
   readonly inputs?: readonly PieceInput[];
   /** Pumpjacks on the wells of this map. */
   readonly wells?: PieceWells;
+  /** Drills on the ore of this map. */
+  readonly ore?: PieceOre;
   /** What the player said about inputs, by input key (`BaseInput.id`). */
   readonly answers?: Readonly<Record<string, BaseAnswer>>;
 }

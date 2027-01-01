@@ -124,6 +124,7 @@ function MiningForm({ value, onChange, advanced }: KindFormProps<MiningRequest>)
               <NumberField label={kt('form.height')} value={value.areaHeight} integer min={1} max={miningLimits.areaSide} invalidText={invalid}
                 onChange={(areaHeight) => set({ areaHeight })} />
             </>}
+          <p className="small muted">{kt('form.oreHint')} <a href={mapHref(window.location)}>{kt('form.wellsMap')}</a></p>
         </>}
       </>}
       <GameDataSwitch value={spaceAge ? 'space-age' : 'base'} {...(value.surfaceId !== undefined && { surfaceId: value.surfaceId })}

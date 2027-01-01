@@ -3,6 +3,7 @@ import { drillAreas, drillRates } from '@fbs/engine';
 import type { SiteLayout } from '@fbs/engine';
 import type { BeltTier, IGameDataCatalog } from '@fbs/ir';
 import { baseGameData, defaultSurfaceId } from '../catalog/gameData';
+import { availableBeltTiers } from '../catalog/gameCatalog';
 import type { GameData, GameDataId } from '../catalog/gameData';
 import { buildIntent, defaultMachinesOf, defaultOptions, newRow } from '../form/factoryForm';
 import { depositOf, drillChoices, isFluidResource } from '../kinds/mining/choices';
@@ -14,6 +15,7 @@ import { placingItems, tileItem } from '../reports/billOfMaterials';
 import type { CountedItem } from '../reports/billOfMaterials';
 import { encodeFactoryHash, encodeKindHash, normalizeIntent } from '../share/factoryLink';
 import { linkVersions } from '../share/linkVersions';
+import { resourceIdOf } from './mapProtocol';
 import type { MapPatch, MapResource } from './mapProtocol';
 import { mainPageHref } from './mapRoute';
 import type { SavedPiece } from './siteStore';
@@ -32,8 +34,8 @@ export function siteGameId(planet: string, layouts: readonly SiteLayout[], space
 }
 
 /** The belt tier that is most common on the map. */
-export function siteBeltTier(game: GameData, layouts: readonly SiteLayout[]): BeltTier | undefined {
-  const tiers = new Map(game.beltTiers.map((tier) => [game.catalog.getBeltEntityId(tier), tier]));
+export function siteBeltTier({ catalog }: Pick<GameData, 'catalog'>, layouts: readonly SiteLayout[]): BeltTier | undefined {
+  const tiers = new Map(availableBeltTiers(catalog).map((tier) => [catalog.getBeltEntityId(tier), tier]));
   const counts = new Map<BeltTier, number>();
   for (const { spatial } of layouts) for (const { prototypeId } of spatial.entities) {
     const tier = tiers.get(prototypeId);
@@ -91,7 +93,7 @@ export function rawSource(catalog: DatasetCatalog, planet: string, itemId: strin
 }
 
 /** Link to a mine or wells; in the base game the request has no surface. */
-export function mineHref(location: Place, game: GameData, planet: string, itemId: string, ratePerSecond: number, beltTier: BeltTier | undefined): string | undefined {
+export function mineHref(location: Place, game: Pick<GameData, 'id' | 'catalog'>, planet: string, itemId: string, ratePerSecond: number, beltTier: BeltTier | undefined): string | undefined {
   const request = miningRequestFor(game.catalog, planet, itemId, enough(ratePerSecond), beltTier);
   if (!request) return undefined;
   const { surfaceId, ...rest } = request;
@@ -123,7 +125,7 @@ export interface NearPatch extends MapPatch { readonly distance: number; readonl
 export function nearestPatch(
   patches: readonly MapPatch[], resources: readonly MapResource[], resourceId: string, from: { x: number; y: number }, drills: ReadonlyArray<{ x: number; y: number }>
 ): NearPatch | undefined {
-  return patches.filter(({ resource }) => resources[resource]?.name.replaceAll('_', '-') === resourceId).map((patch) => ({
+  return patches.filter(({ resource }) => resourceIdOf(resources[resource]!) === resourceId).map((patch) => ({
     ...patch, distance: Math.hypot(patch.x - from.x, patch.y - from.y),
     isMined: drills.some(({ x, y }) => Math.abs(x - patch.x) * 2 <= patch.width && Math.abs(y - patch.y) * 2 <= patch.height)
   })).sort((a, b) => Number(a.isMined) - Number(b.isMined) || a.distance - b.distance)[0];

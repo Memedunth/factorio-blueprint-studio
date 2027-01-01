@@ -5,6 +5,7 @@ import { cameraKey, zoomStep } from '@fbs/renderer';
 import type { SiteMapLabel, SiteMapLayer, SiteMapOutline, SiteMapRenderer } from '@fbs/renderer';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
+import { baseGameData } from '../catalog/gameData';
 import { loadGameCatalog } from '../catalog/gameDataId';
 import { Fold } from '../components/Fold';
 import { Icon } from '../components/Icon';
@@ -18,25 +19,29 @@ import { createBaseWorker, plannedFor, useSiteReadings } from './baseReader';
 import type { BaseState, ReadPart } from './baseReader';
 import { BaseSummary, InputList, placeLine, useAmounts } from './BaseSummary';
 import { MapCanvas } from './MapCanvas';
+import { createFieldWorker } from './fieldBuilder';
+import type { OreOptions } from './fieldBuilder';
+import { FieldNotes, homeOf, isHome } from './FieldNotes';
 import { MapClient, mapWorkerCount } from './mapClient';
+import { resourceIdOf } from './mapProtocol';
 import type { MapInfo, MapPatch } from './mapProtocol';
 import { mainPageHref, mapSearch, parseMapRoute } from './mapRoute';
 import type { MapIdentity } from './mapRoute';
 import { defaultMapSettings } from './mapSettings';
 import type { MapSettings } from './mapSettings';
 import { MapSettingsForm } from './MapSettingsForm';
+import { OreForm, oreOptionsFor } from './OreForm';
 import { PasteBlueprint } from './PasteBlueprint';
 import { changeSite, dropSiteStep, historyKey, isTextField, openSite, redoSite, undoSite } from './siteHistory';
 import type { SiteHistory } from './siteHistory';
 import { freeCorner, SiteChecks, SiteLayouts, snapGrid, snapModes } from './siteLayouts';
 import type { SnapMode } from './siteLayouts';
 import { SiteNeedsPanel } from './SiteNeedsPanel';
+import { mineHref, siteBeltTier, siteGameId } from './siteOffers';
 import { IndexedDbSiteStore } from './siteStore';
-import type { PieceInput, SavedPiece, SavedSite, SiteStore } from './siteStore';
+import type { PieceInput, PieceOre, SavedPiece, SavedSite, SiteStore } from './siteStore';
+import { canBuildFields, useFieldBlocks } from './useFieldBlocks';
 import { useMapNames } from './useMapNames';
-import { canBuildWells, useWellBlocks } from './useWellBlocks';
-import { createWellWorker } from './wellBuilder';
-import { isHome, WellNotes } from './WellNotes';
 
 const baseId = 'base';
 /** Radius within which the page names deposits. */
@@ -66,7 +71,7 @@ const freeId = (pieces: readonly SavedPiece[]) => {
 };
 
 /** The "Map" page: map by seed, the player's base and the blocks they place themselves. A separate lazy chunk. */
-export default function MapPage({ store = defaultStore, createWorker = createMapWorker, createReader = createBaseWorker, createBuilder = createWellWorker }: {
+export default function MapPage({ store = defaultStore, createWorker = createMapWorker, createReader = createBaseWorker, createBuilder = createFieldWorker }: {
   store?: SiteStore;
   createWorker?: () => Worker;
   createReader?: () => Worker;
@@ -353,23 +358,33 @@ function MapWorkspace({ catalog, history, isFirst, onHistory, store, createWorke
     // A second read finds nothing.
   }, [store, client, addPiece]);
 
-  const wellBlocks = useWellBlocks({ client, info, layouts, latestSite, createWorker: createBuilder, onBuilt: (piece) => {
+  const fieldBlocks = useFieldBlocks({ client, info, layouts, latestSite, catalog, createWorker: createBuilder, onBuilt: (piece, replaced) => {
     const { pieces: placedNow } = latestSite.current;
-    const id = freeId(placedNow);
-    update((current) => ({ ...current, pieces: [...current.pieces, { ...piece, id }] }));
+    const id = placedNow.some((known) => known.id === replaced) ? replaced! : freeId(placedNow);
+    update((current) => ({ ...current, pieces: id === replaced ? current.pieces.map((known) => known.id === id ? { ...piece, id } : known) : [...current.pieces, { ...piece, id }] }));
     setSelected(id);
   } });
-  const { field, progress, chooseField, pickField } = wellBlocks;
-  /** A field with its block already in place shows the block instead of building a second one. */
-  const buildWells = (patch: MapPatch) => {
-    const known = pieces.find((piece) => piece.wells?.field.x === patch.x && piece.wells.field.y === patch.y && isHome(piece, piece.wells));
+  const { field, progress, chooseField, pickField } = fieldBlocks;
+  const allLayouts = useMemo(() => [...placedBase ? [placedBase] : [], ...placed].map(({ layout }) => layout), [placedBase, placed]);
+  const gameId = useMemo(() => siteGameId(settings.planet, allLayouts, catalog), [settings.planet, allLayouts, catalog]);
+  /** What the player chose for fields of drills; the rest is what their map already has. */
+  const [oreChoice, setOreChoice] = useState<Partial<OreOptions>>({});
+  const oreOptions = (resourceId: string) => oreOptionsFor(catalog, { gameId, planet: settings.planet, resourceId, beltTier: siteBeltTier({ catalog }, allLayouts) }, oreChoice);
+  const buildField = (patch: MapPatch) => {
+    // A field with pumpjacks already in place shows them instead of building others. Ore may have room for a second block.
+    const known = pieces.find((piece) => piece.wells?.field.x === patch.x && piece.wells.field.y === patch.y && isHome(piece));
     chooseField(known ? undefined : patch);
     setSelected(known?.id ?? null);
-    if (!known) wellBlocks.build(patch);
+    const options = info && oreOptions(resourceIdOf(info.resources[patch.resource]!));
+    if (!known && options) fieldBlocks.build(patch, options);
     const { x, y, width, height } = patch;
     view.current?.focus({ x0: x - width / 2 - 10, y0: y - height / 2 - 10, x1: x + width / 2 + 10, y1: y + height / 2 + 10 });
   };
-  const isBuildable = canBuildWells(catalog, settings.planet);
+  const rebuildOre = ({ id, ore }: SavedPiece, options: OreOptions) => {
+    const resource = info?.resources.findIndex((entry) => resourceIdOf(entry) === ore?.resourceId) ?? -1;
+    if (ore && resource >= 0) fieldBlocks.build({ resource, tile: ore.tile, ...ore.tile }, options, id);
+  };
+  const isBuildable = canBuildFields(catalog, settings.planet);
 
   const movePiece = (id: string, x: number, y: number, { isFree = false, group }: { isFree?: boolean; group?: string } = {}) => update((current) => {
     if (id === baseId) {
@@ -384,8 +399,8 @@ function MapWorkspace({ catalog, history, isFirst, onHistory, store, createWorke
     }) };
   }, group);
 
-  const returnToWells = (id: string) => update((current) => ({ ...current, pieces: current.pieces.map((piece) =>
-    piece.id === id && piece.wells ? { ...piece, ...piece.wells.home, turns: 0 } : piece) }));
+  const returnHome = (id: string) => update((current) => ({ ...current, pieces: current.pieces.map((piece) =>
+    piece.id === id ? { ...piece, ...homeOf(piece) } : piece) }));
 
   const turnPiece = (id: string) => update((current) => ({ ...current, pieces: current.pieces.map((piece) => {
     if (piece.id !== id) return piece;
@@ -496,6 +511,19 @@ function MapWorkspace({ catalog, history, isFirst, onHistory, store, createWorke
   const nearest = info?.resources.map((resource, index) => ({ resource, found: patches.filter((patch) => patch.resource === index) })).filter(({ found }) => found.length) ?? [];
   const isTerrainKnown = settings.planet === 'nauvis';
 
+  /** The chosen patch of solid ore with what a field on it would be built with. */
+  const chosenOre = (() => {
+    const resource = field && !field.wells ? info?.resources[field.resource] : undefined;
+    const resourceId = resource && resourceIdOf(resource);
+    const options = resourceId && oreOptions(resourceId);
+    return field && resource && resourceId && options ? { field, resource, resourceId, options } : undefined;
+  })();
+  const idealHref = (() => {
+    const resourceId = chosenOre?.resourceId ?? active?.ore?.resourceId;
+    const itemId = resourceId && catalog.getResource(resourceId)?.results[0]?.itemId;
+    return itemId && mineHref(window.location, gameId === 'base' ? baseGameData : { id: gameId, catalog }, settings.planet, itemId, 0, chosenOre?.options.beltTier);
+  })();
+
   const isAddOpen = addOpen ?? !placed.length;
   const isAnotherSaved = !saved.some(({ game, planet, seed }) => game === settings.game && planet === settings.planet && seed === settings.seed);
 
@@ -578,6 +606,7 @@ function MapWorkspace({ catalog, history, isFirst, onHistory, store, createWorke
                 return (
                   <li key={piece.id}>
                     <button type="button" className="block" aria-pressed={piece.id === selected} title={piece.label} onClick={() => {
+                      chooseField(undefined);
                       setSelected(piece.id);
                       view.current?.focus({ x0: piece.x - 20, y0: piece.y - 20, x1: piece.x + width + 20, y1: piece.y + height + 20 });
                     }}>
@@ -591,21 +620,34 @@ function MapWorkspace({ catalog, history, isFirst, onHistory, store, createWorke
           {active && <ActivePiece piece={active} layout={active.layout} report={reports.get(active.id)} onMove={(x, y) => movePiece(active.id, x, y, { isFree: true, group: runOf(`fields:${active.id}`, performance.now()) })}
             state={readings.get(active.id)} catalog={catalog} onAnswer={(ids, answer) => answerInputs(active.id, ids, answer)}
             onShow={({ tx, ty }) => view.current?.setCamera({ x: active.x + tx, y: active.y + ty, scale: 16 })}>
-            {active.wells && <WellNotes piece={active} wells={active.wells} catalog={catalog} onReturn={() => returnToWells(active.id)} />}
+            <FieldNotes piece={active} catalog={catalog} onReturn={() => returnHome(active.id)} />
+            {active.ore && <OreSettings key={active.id} ore={active.ore} catalog={catalog} planet={settings.planet} isBuilding={progress.status === 'building'}
+              onBuild={(options) => {
+                setOreChoice(options);
+                rebuildOre(active, options);
+              }} />}
           </ActivePiece>}
+          {chosenOre && !active && isBuildable && <ShownPanel of={chosenOre.field}>
+            <p><strong>{resourceName(chosenOre.resource.name)}</strong> <span className="small muted">{t('map.oreSize', {
+              amount: compact(chosenOre.field.amount), width: number(chosenOre.field.width), height: number(chosenOre.field.height)
+            })}</span></p>
+            <OreForm catalog={catalog} planet={settings.planet} resourceId={chosenOre.resourceId} value={chosenOre.options} onChange={setOreChoice} />
+            <div className="map-actions"><button type="button" className="secondary" disabled={progress.status === 'building'} onClick={() => buildField(chosenOre.field)}>
+              {t(progress.status === 'building' ? 'map.oreBuilding' : 'map.oreBuild')}</button></div>
+          </ShownPanel>}
           <Fold name={t('map.add')} open={isAddOpen} onToggle={(open) => {
             // The event also comes from the page itself (a block appeared, the row collapsed): only a change is the player's choice.
             if (open !== isAddOpen) setAddOpen(open);
           }}>
             <p className="small muted">{t('map.piecesHint')} <a href={mainPageHref(window.location)}>{t('map.openGenerator')}</a></p>
-            {isBuildable && patches.some(({ places }) => places?.length) && <p className="small muted">{t('map.wellsHint')}</p>}
+            {isBuildable && patches.length > 0 && <p className="small muted">{t('map.fieldsHint')}</p>}
             <PasteBlueprint label={t('map.piecePaste')} action={t('map.pieceAdd')} offered={offered} onPick={(blueprint: PickedBlueprint) => void addPiece(blueprint)} />
           </Fold>
           {refused === 'piece' && <p className="error-text" role="alert">{t('map.platform')}</p>}
         </section>
 
         <SiteNeedsPanel catalog={catalog} planet={settings.planet} base={placedBase} pieces={placed} readings={readings} patches={found} info={info} client={client}
-          onBuildWells={isBuildable ? buildWells : undefined}
+          onBuild={isBuildable ? buildField : undefined}
           onShow={({ x, y }) => view.current?.setCamera({ x, y, scale: 6 })} />
 
         <section className="fields more" aria-labelledby="map-patches-heading">
@@ -623,7 +665,7 @@ function MapWorkspace({ catalog, history, isFirst, onHistory, store, createWorke
                         <button key={`${x}:${y}`} type="button" className="link-button" title={`${x}, ${y}`} onClick={() => {
                           view.current?.setCamera({ x, y, scale: 6 });
                           setSelected(null);
-                          chooseField(wells ? patch : undefined);
+                          chooseField(patch);
                         }}>
                           {wells ? t('map.wells', { count: wells }) : compact(amount)}
                         </button>
@@ -668,14 +710,16 @@ function MapWorkspace({ catalog, history, isFirst, onHistory, store, createWorke
                 <button type="button" className="quiet" onClick={() => removePiece(active.id)}>{t('map.remove')}</button>
               </>}
               {field && !active && isBuildable
-                ? <button type="button" className="secondary" disabled={progress.status === 'building'} onClick={() => buildWells(field)}>
-                  {progress.status === 'building' ? t('map.wellsBuilding') : t('map.wellsBuild', { count: number(field.wells) })}</button>
+                ? <button type="button" className="secondary" disabled={progress.status === 'building'} onClick={() => buildField(field)}>
+                  {progress.status === 'building' ? t(chosenOre ? 'map.oreBuilding' : 'map.wellsBuilding')
+                    : chosenOre ? t('map.oreBuild') : t('map.wellsBuild', { count: number(field.wells) })}</button>
                 : <select aria-label={t('map.snap')} title={t('map.snap')} value={snap} onChange={(event) => setSnap(snapModes.find((id) => id === event.currentTarget.value)!)}>
                   {snapModes.map((id) => <option key={id} value={id}>{t(`map.snap.${id}`)}</option>)}
                 </select>}
             </div>
             {field && !isBuildable && <p className="map-warning" role="status">{t('map.wellsFrozen')}</p>}
-            {progress.status === 'none-usable' && <p className="map-warning" role="alert">{t('map.wellsNone')}</p>}
+            {progress.status === 'none-usable' && <p className="map-warning" role="alert">{t(chosenOre || active?.ore ? 'map.oreNone' : 'map.wellsNone')}
+              {idealHref && <> <a href={idealHref}>{t('map.oreIdeal')}</a></>}</p>}
             {progress.status === 'broken' && <p className="map-warning" role="alert">{t('map.wellsFailed', { message: progress.message })}</p>}
             {!isTerrainKnown && <p className="map-warning">{t('map.planetNote')}</p>}
           </div>
@@ -744,30 +788,54 @@ function ActivePiece({ piece, layout, report, state, catalog, onMove, onAnswer, 
 }) {
   const { t, number } = useI18n();
   const amounts = useAmounts(catalog);
-  const panel = useRef<HTMLDivElement>(null);
-  // A block chosen on the map shows its fields even if the panel is scrolled. Where the whole page scrolls (phone),
-  // the map with the block buttons stays on screen.
-  useEffect(() => {
-    const scroller = panel.current?.closest('.parameters');
-    if (scroller && getComputedStyle(scroller).overflowY === 'auto') panel.current?.scrollIntoView?.({ block: 'nearest' });
-  }, [piece.id]);
   const counts = new Map<SiteProblem, number>();
   for (const { problem } of report?.blocked ?? []) counts.set(problem, (counts.get(problem) ?? 0) + 1);
   return (
-    <div className="map-active" ref={panel}>
+    <ShownPanel of={piece.id}>
       <p className="small muted">{t('drawing.size', { width: number(layout.spatial.width), height: number(layout.spatial.height) })}</p>
       {children}
       <ul className="issues small">
         {[...counts].map(([problem, count]) => <li key={problem} className="error-text">{t(problemKeys[problem], { count: number(count) })}</li>)}
         {!!report?.shared && <li className="muted">{t('map.shared', { count: number(report.shared) })}</li>}
         {!!report?.trees && <li className="warning-text">{t('map.trees', { count: number(report.trees) })}</li>}
-        {!!report?.ore && !piece.wells && <li className="warning-text">{t('map.ore', { count: number(report.ore) })}</li>}
+        {!!report?.ore && !homeOf(piece) && <li className="warning-text">{t('map.ore', { count: number(report.ore) })}</li>}
         {layout.unknown.size > 0 && <li className="warning-text">{t('map.unknown', {
           count: [...layout.unknown.values()].reduce((sum, count) => sum + count, 0), names: [...layout.unknown.keys()].slice(0, 4).join(', ')
         })}</li>}
       </ul>
       <Fold name={t('map.position')} value={`${piece.x}, ${piece.y}`}><PlaceFields x={piece.x} y={piece.y} onChange={onMove} /></Fold>
       {state?.status === 'done' && <InputList title={t('map.blockInputs')} reading={state.reading} amounts={amounts} onAnswer={onAnswer} onShow={onShow} />}
-    </div>
+    </ShownPanel>
+  );
+}
+
+/** What was chosen on the map. Its fields come into view even if the panel is scrolled; `of` changes with the choice. */
+function ShownPanel({ of, children }: { of: unknown; children: ReactNode }) {
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // Where the whole page scrolls (phone), the map with the block buttons stays on screen.
+    const scroller = panel.current?.closest('.parameters');
+    if (scroller && getComputedStyle(scroller).overflowY === 'auto') panel.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [of]);
+  return <div className="map-active" ref={panel}>{children}</div>;
+}
+
+/** The same patch with another belt, drill or research: the new block takes the place of this one. */
+function OreSettings({ ore, catalog, planet, isBuilding, onBuild }: {
+  ore: PieceOre;
+  catalog: DatasetCatalog;
+  planet: string;
+  isBuilding: boolean;
+  onBuild: (options: OreOptions) => void;
+}) {
+  const { t } = useI18n();
+  const [options, setOptions] = useState(ore.options);
+  useEffect(() => setOptions(ore.options), [ore.options]);
+  return (
+    <Fold name={t('map.oreSettings')}>
+      <OreForm catalog={catalog} planet={planet} resourceId={ore.resourceId} value={options} onChange={setOptions} />
+      <div className="map-actions"><button type="button" className="secondary" disabled={isBuilding} onClick={() => onBuild(options)}>
+        {t(isBuilding ? 'map.oreBuilding' : 'map.oreRebuild')}</button></div>
+    </Fold>
   );
 }

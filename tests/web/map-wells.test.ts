@@ -10,8 +10,8 @@ import { mapTileSize } from '../../apps/web/src/map/mapProtocol';
 import type { MapPatch } from '../../apps/web/src/map/mapProtocol';
 import { defaultMapSettings, mapGenOptions } from '../../apps/web/src/map/mapSettings';
 import { SiteChecks } from '../../apps/web/src/map/siteLayouts';
-import { answerWellBlock, buildWellBlock } from '../../apps/web/src/map/wellBlock';
-import { wellArea, wellGround } from '../../apps/web/src/map/wellBuilder';
+import { answerFieldBlock, buildWellBlock } from '../../apps/web/src/map/fieldBlock';
+import { wellArea, wellGround } from '../../apps/web/src/map/fieldBuilder';
 
 const data = JSON.parse(readFileSync('packages/mapgen/data/2.1.json', 'utf8')) as MapGenData;
 const catalog = await loadSpaceAgeCatalog();
@@ -97,7 +97,7 @@ describe('pumpjacks on the wells of a seed', () => {
     const [first] = field.places!;
     // The same block standing there takes the place of every well.
     const ground = wellGround(terrain.area, terrain.bits, [whole]);
-    expect(answerWellBlock({ id: 3, resourceId: 'crude-oil', planet: 'nauvis', wells: field.places!, ground }, catalog)).toEqual({ id: 3, failure: 'none-usable' });
+    expect(answerFieldBlock({ id: 3, kind: 'wells', resourceId: 'crude-oil', planet: 'nauvis', wells: field.places!, ground }, catalog)).toEqual({ id: 3, failure: 'none-usable' });
     // One building on one well costs that well alone.
     const furnace = siteLayout({ version: 562954250027018, entities: [{ entity_number: 1, name: 'stone-furnace', position: { x: 1, y: 1 } }] },
       { catalog, footprints: buildingFootprints });
@@ -111,8 +111,6 @@ describe('pumpjacks on the wells of a seed', () => {
     const [{ x, y }] = far.places as [{ x: number; y: number }];
     expect(fieldAt(surface, x + 1, y - 1)?.places).toEqual(far.places);
     expect(fieldAt(surface, 0, 0)).toBeUndefined();
-    const ore = surface.resourcePatches(-200, -200, 200, 200).find(({ resource }) => !surface.resources[resource]!.wells)!;
-    expect(fieldAt(surface, Math.round(ore.x), Math.round(ore.y))).toBeUndefined();
     expect((terrainOf(surface, far).at(x, y) ?? 0) & SITE_TERRAIN.well).toBeTruthy();
   });
 });

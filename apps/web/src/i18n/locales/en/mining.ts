@@ -8,6 +8,7 @@ const mining = {
   'form.rate': 'Rate, items/s',
   'form.width': 'Width, tiles',
   'form.height': 'Height, tiles',
+  'form.oreHint': 'Here the drills stand on ideal ore. For the real shape of a patch open the map by your seed and click the ore.',
   'form.wells': 'Wells',
   'form.wellsHint': 'The site places the wells on an even grid, and real ones stand at random. For the wells of your own game open the map by its seed and click the oil field.',
   'form.wellsMap': 'Open the map',

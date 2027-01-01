@@ -114,6 +114,16 @@ describe('drills on a real ore patch', () => {
     }
   });
 
+  it('runs the belts to the side the player asks for', () => {
+    const ground = groundOf(disc(14));
+    for (const [outputSide, turns] of [['S', 0], ['W', 1], ['N', 2], ['E', 3]] as const) {
+      const field = build(ground, { outputSide });
+      expect(field.turns).toBe(turns);
+      expect(errorsOf(field, ground)).toEqual([]);
+      expect(field.ore.tiles / field.ore.patchTiles).toBeGreaterThan(0.95);
+    }
+  });
+
   it('digs exactly the promised ore when the page turns and places the blueprint', () => {
     for (const change of [(glyph: string) => glyph, (glyph: string, x: number) => x > 20 ? ' ' : glyph, (glyph: string, _: number, y: number) => y > 20 ? '#' : glyph]) {
       const ground = groundOf(disc(18, change));
@@ -165,6 +175,14 @@ describe('drills on a real ore patch', () => {
     expect([errorsOf(yellow, ground), errorsOf(red, ground)]).toEqual([[], []]);
   });
 
+  it('covers scattered ore: a drill is measured by the best place, not by a full area', () => {
+    // Two tiles of five, as the scrap of Fulgora: no drill area is half full.
+    const ground = groundOf(square(40, 40).map((row, y) => [...row].map((glyph, x) => (x + 2 * y) % 5 < 2 ? glyph : ' ').join('')));
+    const field = build(ground);
+    expect(errorsOf(field, ground)).toEqual([]);
+    expect(field.ore.tiles / field.ore.patchTiles).toBeGreaterThan(0.95);
+  });
+
   it('limits the belts and keeps them side by side on the richest part', () => {
     const ground = groundOf(disc(20));
     const counts = [1, 2, 3].map((maxBelts) => {
@@ -190,10 +208,10 @@ describe('drills on a real ore patch', () => {
 
   it('refuses what does not hold one line of drills, and says which request is wrong', () => {
     const refused = (ground: PatchGround, more: Partial<PatchFieldRequest> = {}) => codeOf(() => build(ground, more));
-    expect(refused(groundOf(square(4, 4)))).toBe('MINING_NO_DRILL_LINE');
-    // Two tiles are less than half of the five a drill digs.
-    expect(refused(groundOf(square(2, 60)))).toBe('MINING_NO_DRILL_LINE');
-    expect(refused(groundOf(square(3, 60)))).toBeUndefined();
+    expect(refused(groundOf(square(3, 3)))).toBe('MINING_NO_DRILL_LINE');
+    // One tile is less than a quarter of the five a drill digs across.
+    expect(refused(groundOf(square(1, 60)))).toBe('MINING_NO_DRILL_LINE');
+    expect(refused(groundOf(square(2, 60)))).toBeUndefined();
     expect(refused(groundOf(square(30, 30, '#')))).toBe('MINING_NO_DRILL_LINE');
     const ground = groundOf(disc(10));
     expect(refused(ground, { maxBelts: 0 })).toBe('MINING_INVALID_REQUEST');

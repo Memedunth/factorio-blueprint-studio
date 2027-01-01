@@ -1,4 +1,4 @@
-import type { IGameDataCatalog } from '@fbs/ir';
+import type { CardinalDir, IGameDataCatalog } from '@fbs/ir';
 import { getEntityFootprint } from '../grid/tileGrid.js';
 import { drillPattern, finishField, layPattern, patternIssues } from './miningField.js';
 import type { DrillLine, DrillPattern, FieldLayout, FieldOptions, MiningField } from './miningField.js';
@@ -10,7 +10,12 @@ export interface PatchFieldRequest extends FieldOptions {
   ground: PatchGround;
   /** At most this many belts, side by side on the richest part of the patch. Without it the whole patch is covered. */
   maxBelts?: number;
+  /** Side of the map the belts must run to. Without it the side that suits the patch best. */
+  outputSide?: CardinalDir;
 }
+
+/** Where the belts of the pattern run after each quarter turn clockwise. */
+const sideAfter = ['S', 'W', 'N', 'E'] as const satisfies readonly CardinalDir[];
 
 export interface PatchField extends Omit<MiningField, 'oreArea'> {
   /** Quarter turns clockwise the blueprint needs: its belts run south, those on the map where the patch suits them best. */
@@ -29,10 +34,13 @@ export interface PatchField extends Omit<MiningField, 'oreArea'> {
 }
 
 /**
- * Share of a drill's area that must hold ore. With less, nearly all of it also lies in the area of the next drill, so the
- * extra drill only empties the edge of the patch sooner.
+ * A drill must reach at least this share of the ore tiles that the best place on the patch has. With less, nearly all of them
+ * also lie in the area of the next drill, so the extra drill only empties the edge of the patch sooner. The best place is
+ * the measure because scrap lies scattered: no drill has half of its area full.
  */
 const minimumOreShare = 0.5;
+/** The same as a share of the whole area, for a speck of ore that no place covers well. */
+const minimumAreaShare = 0.25;
 /** A line with fewer drills is not worth its belt and poles. */
 const minimumLineDrills = 3;
 /** Positions that reach this share of the best one's ore are equally good; then the cheaper one wins. */
@@ -101,12 +109,14 @@ function richestRun(lines: readonly SpotLine[], limit: number): SpotLine[] {
   return lines.slice(best.from, best.to);
 }
 
+const oreTilesIn = (ground: PatchGround) => summed(ground, (tile) => Number(ground.ore[tile]! > 0));
+
 /** Every offset of the pattern on a ground that is already turned. */
-function candidatesOn(ground: PatchGround, turns: number, pattern: DrillPattern, maxBelts: number): Candidate[] {
+function candidatesOn(ground: PatchGround, turns: number, pattern: DrillPattern, { enough, maxBelts }: { enough: number; maxBelts: number }): Candidate[] {
   const { drill, depth, pitch, lineWidth, headerHeight, bridgeHeight, usefulRows } = pattern;
   const size = { width: depth, height: pitch };
   const { areaSize } = drill.mining;
-  const tilesIn = summed(ground, (tile) => Number(ground.ore[tile]! > 0));
+  const tilesIn = oreTilesIn(ground);
   const oreIn = summed(ground, (tile) => ground.ore[tile]!);
   const foreignIn = summed(ground, (tile) => Number(ground.foreign[tile] !== 0));
   const freeIn = summed(ground, (tile) => Number(ground.blocked[tile] === 0));
@@ -128,7 +138,7 @@ function candidatesOn(ground: PatchGround, turns: number, pattern: DrillPattern,
       const lane = (dx: number): Spot[] => Array.from({ length: rows }, (_, row) => row).flatMap((row) => {
         const at = { tx: left + dx, ty: topOf(row) };
         const area = minedRect(at, size, areaSize);
-        if (tilesIn(area) < minimumOreShare * areaSize ** 2) return [];
+        if (tilesIn(area) < enough) return [];
         const problem = foreignIn(area) ? 'mixed' : freeIn({ ...at, ...size }) < depth * pitch ? 'blocked' : undefined;
         if (!problem) return [{ row, ore: oreIn(area) }];
         skipped[problem]++;
@@ -196,7 +206,7 @@ function candidatesOn(ground: PatchGround, turns: number, pattern: DrillPattern,
  * output per drill wins, then the one with fewer belts, then with fewer drills: each of them has more ore to dig.
  */
 export function buildPatchField(request: PatchFieldRequest, catalog: IGameDataCatalog): PatchField {
-  const { ground, maxBelts = Infinity, ...options } = request;
+  const { ground, maxBelts = Infinity, outputSide, ...options } = request;
   const length = ground.width * ground.height;
   if (!(length > 0) || [ground.ore, ground.foreign, ground.blocked].some((layer) => layer.length !== length)) {
     throw new MiningRequestError('MINING_INVALID_REQUEST', `The ground must have ${ground.width}×${ground.height} tiles in every layer`);
@@ -206,8 +216,13 @@ export function buildPatchField(request: PatchFieldRequest, catalog: IGameDataCa
   }
   const pattern = drillPattern(options, catalog);
   const { depth, pitch } = pattern;
+  const { areaSize } = pattern.drill.mining;
+  const tilesIn = oreTilesIn(ground);
+  const best = Array.from({ length }, (_, i) =>
+    tilesIn({ tx: ground.tx + i % ground.width, ty: ground.ty + Math.floor(i / ground.width), width: areaSize, height: areaSize })).reduce((a, b) => Math.max(a, b));
+  const enough = Math.max(minimumOreShare * best, minimumAreaShare * areaSize ** 2);
   const grounds = [0, 1, 2, 3].map((turns) => turnedBack(ground, turns));
-  const candidates = grounds.flatMap((turned, turns) => candidatesOn(turned, turns, pattern, maxBelts));
+  const candidates = grounds.flatMap((turned, turns) => outputSide && outputSide !== sideAfter[turns] ? [] : candidatesOn(turned, turns, pattern, { enough, maxBelts }));
   const linesOf = ({ lines, base }: Candidate) => {
     const lowest = Math.min(...spotsOf(lines).map(({ row }) => row));
     const rows = (lane: readonly Spot[]) => lane.map(({ row }) => row - lowest);
