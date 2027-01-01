@@ -113,7 +113,11 @@ export function buildSolarPlant(request: SolarPlantRequest, catalog: IGameDataCa
 
   const failures: string[] = [];
   const candidates: SolarLayout[] = [];
-  for (const pole of solarPoleCandidates(catalog, request.poleId)) {
+  // Widest supply first: the plant takes the fewest poles, so most of the others are then out before anything is placed.
+  const poles = solarPoleCandidates(catalog, request.poleId).sort((a, b) => (b.powerSupplyRadius ?? 0) - (a.powerSupplyRadius ?? 0));
+  for (const pole of poles) {
+    const fewest = panelCount / mostSupplied(pole, panel) + accumulatorCount / mostSupplied(pole, accumulator);
+    if (candidates.some(({ poleCount }) => poleCount < fewest)) continue;
     const block = layBlockGrid(panelCount, accumulatorCount, panel, accumulator, pole, catalog);
     const band = layBandGrid(panelCount, accumulatorCount, panel, accumulator, pole, catalog);
     const valid = [block, band].filter((result): result is SolarLayout => typeof result !== 'string');
@@ -180,6 +184,13 @@ export function buildSolarPlant(request: SolarPlantRequest, catalog: IGameDataCa
     dayCycle,
     issues
   };
+}
+
+/** More entities than one pole can supply: all that touch its supply square lie in that square with one more entity on every side. */
+function mostSupplied(pole: EntityPrototype, entity: EntityPrototype): number {
+  const side = 2 * (pole.powerSupplyRadius ?? 0);
+  const { width, height } = getEntityFootprint(entity, 'N');
+  return (side + 2 * width) * (side + 2 * height) / (width * height);
 }
 
 /** Shifts draft entities to `(0, 0)`, places them onto a fresh `TileGrid`, wires the pole grid, and checks coverage. */

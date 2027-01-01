@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { mostSolarBuildings, selectAccumulator, selectSolarPanel, solarCounts, solarRates } from '@fbs/engine';
+import { mostSolarBuildings, selectAccumulator, selectSolarPanel, solarCounts, solarRates, surfaceDayCycle } from '@fbs/engine';
 import { catalog } from '../../apps/web/src/catalog/gameCatalog';
+import { loadGameCatalog } from '../../apps/web/src/catalog/gameDataId';
 import { createTranslator } from '../../apps/web/src/i18n/translate';
 import { issueText } from '../../apps/web/src/kinds/KindViews';
 import type { FactoryKindId, KindFailure, KindIssue, KindSuccess } from '../../apps/web/src/kinds/contract';
@@ -41,7 +42,17 @@ describe('mining: the largest fields', () => {
     const most = result.issues[0]!.params!.most as number;
     for (const text of await textsOf('mining', result.issues[0]!)) expect(text).toContain(String(most));
     expect((await mining({ ...wide, ratePerSecond: most })).kind).toBe('success');
-    expect((await mining({ ...wide, ratePerSecond: most * 1.1 })).kind).toBe('failure');
+    expect((await mining({ ...wide, ratePerSecond: most + 1 })).kind).toBe('failure');
+  }, timeout);
+
+  it('names the widest area on acid, whatever its height', async () => {
+    const wide = { resourceId: 'uranium-ore', target: 'area' as const, areaWidth: miningLimits.areaSide, areaHeight: 20 };
+    const result = await mining(wide) as KindFailure;
+    expect(result.issues.map(({ code }) => code)).toEqual(['MINING_AREA_TOO_WIDE']);
+    const most = result.issues[0]!.params!.most as number;
+    for (const text of await textsOf('mining', result.issues[0]!)) expect(text).toContain(String(most));
+    expect((await mining({ ...wide, areaWidth: most })).kind).toBe('success');
+    expect((await mining({ ...wide, areaWidth: most + 1 })).kind).toBe('failure');
   }, timeout);
 
   it('places one drill for next to nothing', async () => {
@@ -58,13 +69,18 @@ describe('power: the largest plants', () => {
   }, timeout);
 
   it('refuses solar power where the sun is too weak for it, and names the power that one plant gives', async () => {
-    const result = await power({ plant: 'solar', powerMW: 400, gameData: 'space-age', surfaceId: 'aquilo' }) as KindFailure;
-    expect(result.issues.map(({ code, params }) => ({ code, params }))).toEqual([{ code: 'POWER_SOLAR_TOO_LARGE', params: { most: 200 } }]);
-    for (const text of await textsOf('power', result.issues[0]!)) expect(text).toContain('200');
+    const result = await power({ plant: 'solar', powerMW: maxPowerMW, gameData: 'space-age', surfaceId: 'aquilo' }) as KindFailure;
+    expect(result.issues.map(({ code, params }) => ({ code, params }))).toEqual([{ code: 'POWER_SOLAR_TOO_LARGE', params: { most: 610 } }]);
+    for (const text of await textsOf('power', result.issues[0]!)) expect(text).toContain('610');
   });
 
-  it('still takes the whole range of the form on Nauvis', () => {
-    const { panelCount, accumulatorCount } = solarCounts(maxPowerMW, solarRates(selectSolarPanel(catalog), selectAccumulator(catalog)));
-    expect(panelCount + accumulatorCount).toBeLessThan(mostSolarBuildings);
+  it('takes the whole range of the form on every planet with more sun than Aquilo', async () => {
+    const spaceAge = await loadGameCatalog('space-age');
+    const [panel, accumulator] = [selectSolarPanel(spaceAge), selectAccumulator(spaceAge)];
+    for (const id of ['nauvis', 'vulcanus', 'gleba', 'fulgora']) {
+      const cycle = surfaceDayCycle(spaceAge.getSurface!(id)!);
+      const { panelCount, accumulatorCount } = solarCounts(maxPowerMW, solarRates(panel, accumulator, cycle), cycle);
+      expect(panelCount + accumulatorCount, id).toBeLessThan(mostSolarBuildings);
+    }
   });
 });

@@ -71,6 +71,7 @@ on the size of a blueprint and a choice of sides for inputs and outputs; quality
   larger ones would do.
 - City blocks for far more than one field holds take one to six minutes, because several smaller fields are tried one after another.
   They always end: every search there counts its steps.
+- The largest solar plants of the form take one to two minutes: on Fulgora and Aquilo they have more than a million buildings.
 - *Space Age* has to be chosen again in every kind of factory: the choice made for belts is not carried over.
 - The names of generated blueprints are words of the engine ("rows ec2.5-yellow-compact x2", "iron-ore mining 15/s"). They are part of the
   bytes of a blueprint, so better ones need a new engine version.

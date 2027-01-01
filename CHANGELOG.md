@@ -62,9 +62,9 @@ one, see "Changed".
 - **Robot factories** end at any rate. One for 500 electronic circuits/s calculated for more than an hour, and anybody who opened such a
   link got the same. Now it takes about a second, with the same blueprints as before for every request that used to end. Beyond what one
   network carries you get a part and the number of factories to build, and far beyond that the largest rate that works.
-- **Mining and power**: the largest fields and steam plants of the form take seconds, not minutes. A uranium field whose acid pipe would
-  be too long, and a solar plant where the sun is too weak for the power asked, name the largest size that works. Next to nothing of an
-  ore gives one drill, not an internal message.
+- **Mining and power**: the largest fields and steam plants of the form take seconds, not minutes, and solar plants half the time. A
+  uranium field whose acid pipe would be too long, and a solar plant too large for the weak sun of Aquilo, name the largest size that
+  works. Next to nothing of an ore gives one drill, not an internal message.
 - **City blocks**: large networks are found faster, still with the same result.
 - A very short string that unpacks to gigabytes is refused instead of taking the page or the server down.
 - **Command line**: `check` no longer ends with a stack trace for a recipe or quality of a mod, for fields of a wrong shape or for a

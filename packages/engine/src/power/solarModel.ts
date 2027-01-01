@@ -262,8 +262,11 @@ export function solarCounts(plannedMW: number, rates: SolarRates, cycle: SolarDa
   return { panelCount, accumulatorCount, requiredStorageMJ };
 }
 
-/** Panels and accumulators of one plant: about half a minute of work in a browser and a string of several megabytes. */
-export const mostSolarBuildings = 500_000;
+/**
+ * Panels and accumulators of one plant. Every tile of a plant is an entry of one map, and a map of JavaScript holds 2^24 of them:
+ * not much above this number the work ended, after minutes, with that message.
+ */
+export const mostSolarBuildings = 1_500_000;
 
 /** The largest power below `tooMuchMW` that `mostSolarBuildings` give, in two significant digits. */
 export function largestSolarPowerMW(tooMuchMW: number, rates: SolarRates, cycle: SolarDayCycle): number {
