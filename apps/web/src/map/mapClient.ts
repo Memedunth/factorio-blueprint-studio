@@ -1,7 +1,7 @@
 import type { AnchorBase, BaseAnchor } from '@fbs/engine';
 import type { MapTerrain } from '@fbs/renderer';
 import { mapTileSize } from './mapProtocol';
-import type { AreaOres, MapArea, MapInfo, MapJob, MapJobResult, MapPatch, MapTileResult, MapWorkerRequest, MapWorkerResponse } from './mapProtocol';
+import type { AreaOres, MapArea, MapInfo, MapJob, MapJobResult, MapPatch, MapTileResult, OreField, MapWorkerRequest, MapWorkerResponse } from './mapProtocol';
 import type { MapSettings } from './mapSettings';
 
 /** Terrain pictures in memory: each is 256 KB. */
@@ -32,6 +32,7 @@ export class MapClient implements MapTerrain {
   private readonly wanted = new Map<string, { level: number; cx: number; cy: number; at: number }>();
   /** Jobs waiting for a free Worker outside the screen queue: tile data, deposits, base anchoring. */
   private readonly queue: Array<Omit<Pending, 'slot'>> = [];
+  private readonly urgent: Array<Omit<Pending, 'slot'>> = [];
   private readonly awaited = new Map<string, { promise: Promise<MapTileResult>; resolve: (tile: MapTileResult) => void; reject: (error: Error) => void }>();
   private lastCell: { cx: number; cy: number; bits: Uint8Array | undefined } | undefined;
   private isReady = false;
@@ -53,9 +54,10 @@ export class MapClient implements MapTerrain {
     this.tiles.clear();
     this.wanted.clear();
     this.lastCell = undefined;
-    const dropped = [...this.pending.values(), ...this.queue].map(({ fail }) => fail).concat([...this.awaited.values()].map(({ reject }) => reject));
+    const dropped = [...this.pending.values(), ...this.urgent, ...this.queue].map(({ fail }) => fail).concat([...this.awaited.values()].map(({ reject }) => reject));
     this.pending.clear();
     this.awaited.clear();
+    this.urgent.length = 0;
     this.queue.length = 0;
     for (const fail of dropped) fail(new DOMException('Another map was opened', 'AbortError'));
     for (const slot of this.slots) {
@@ -105,6 +107,24 @@ export class MapClient implements MapTerrain {
       const key = `${resource}:${x}:${y}`;
       return !seen.has(key) && seen.add(key);
     });
+  }
+
+  /** The ore patch or oil field on a tile, however far from the start. */
+  async field(x: number, y: number): Promise<MapPatch | undefined> {
+    const result = await this.run({ type: 'field', x, y }, true);
+    return result.type === 'field' ? result.patch : undefined;
+  }
+
+  /** Ore by ore and tile by tile: the patch on a tile with the land around it. */
+  async ore(x: number, y: number): Promise<OreField | undefined> {
+    const result = await this.run({ type: 'ore', x, y }, true);
+    return result.type === 'ore' ? result.field : undefined;
+  }
+
+  /** What hinders building in a small rectangle: sooner than the pictures of it, which cover much more. */
+  async ground(area: { x: number; y: number; width: number; height: number }): Promise<Uint8Array> {
+    const result = await this.run({ type: 'ground', ...area }, true);
+    return result.type === 'ground' ? result.bits : new Uint8Array();
   }
 
   /** Looks for the base's place in a square of side `2 × tiles × 256` around the start. */
@@ -174,9 +194,10 @@ export class MapClient implements MapTerrain {
     return waiting.promise;
   }
 
-  private run(job: MapJob): Promise<MapJobResult> {
+  /** `isAwaited` — the player has pressed something and waits: the screen queue lets it through. */
+  private run(job: MapJob, isAwaited = false): Promise<MapJobResult> {
     return new Promise((settle, fail) => {
-      this.queue.push({ job, settle, fail });
+      (isAwaited ? this.urgent : this.queue).push({ job, settle, fail });
       this.pump();
     });
   }
@@ -185,7 +206,7 @@ export class MapClient implements MapTerrain {
     if (!this.isReady) return;
     for (const slot of this.slots) {
       if (slot.busy) continue;
-      const next = this.nextWanted() ?? this.nextQueued();
+      const next = this.urgent.shift() ?? this.nextWanted() ?? this.nextQueued();
       if (!next) return;
       const id = ++this.nextId;
       slot.busy = true;

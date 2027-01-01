@@ -4,9 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { VanillaCatalog, vanillaDataset } from '@fbs/data';
 import {
   BlueprintCodec, buildMiningField, buildWellField, createMiningValidation, createStampValidation, miningProductivityBonus,
-  MiningRequestError, renderGridToAscii
+  MiningRequestError, renderGridToAscii, wellOfMap
 } from '@fbs/engine';
-import type { MiningFieldRequest, Well, WellFieldRequest, WiredBlueprint } from '@fbs/engine';
+import type { MiningFieldRequest, Well, WellFieldRequest, WellGround, WiredBlueprint } from '@fbs/engine';
 import type { IGameDataCatalog, SpatialBlueprintIR } from '@fbs/ir';
 import { buildJob, jobToLuaModule, RESEARCH_PRESETS } from '../../tools/ingame-verify/src/job.js';
 import { SCENARIOS } from '../../tools/ingame-verify/src/scenarios.js';
@@ -223,6 +223,77 @@ describe('oil wells', () => {
     expect(() => buildWellField({ resourceId: 'crude-oil', wells: [{ tx: 0, ty: 0 }, { tx: 2, ty: 0 }] }, catalog)).toThrow(MiningRequestError);
     expect(() => buildWellField({ resourceId: 'iron-ore', wells: [{ tx: 0, ty: 0 }] }, catalog)).toThrow(/buildMiningField/);
     expect(() => buildWellField({ resourceId: 'crude-oil', wells: [] }, catalog)).toThrow(MiningRequestError);
+  });
+});
+
+describe('oil wells of a real map', () => {
+  /** Ground drawn by hand: `#` is water or a cliff; its first tile is (0, 0). */
+  const groundOf = (rows: readonly string[]): WellGround => ({
+    tx: 0, ty: 0, width: rows[0]!.length, height: rows.length, blocked: Uint8Array.from(rows.join(''), (tile) => Number(tile === '#'))
+  });
+  const build = (wells: readonly Well[], ground?: WellGround) => buildWellField({ resourceId: 'crude-oil', wells, skipUnusable: true, ...(ground && { ground }) }, catalog);
+  const reasons = ({ skipped }: ReturnType<typeof build>) => skipped.map(({ well, reason }) => [well.tx, well.ty, reason]);
+  /** Tiles the field takes that the ground does not give. */
+  const onObstacles = ({ blueprint, origin }: ReturnType<typeof build>, ground: WellGround) => blueprint.entities.filter(({ tx, ty }) =>
+    ground.blocked[(ty + origin.ty - ground.ty) * ground.width + tx + origin.tx - ground.tx]);
+
+  it('turns the centre tile and the amount of the map into the top-left tile and the percentage of the game', () => {
+    // The game writes 300 000 as 100 % and never goes below 60 000.
+    const oil = catalog.getResource('crude-oil')!;
+    expect(wellOfMap({ x: 10, y: -4, amount: 390_000 }, oil)).toEqual({ tx: 9, ty: -5, yieldPercent: 130 });
+    expect(wellOfMap({ x: 0, y: 0, amount: 30_000 }, oil)).toEqual({ tx: -1, ty: -1, yieldPercent: 20 });
+    const { infinite: _, ...finite } = oil;
+    expect(wellOfMap({ x: 1, y: 1, amount: 5 }, finite)).toEqual({ tx: 0, ty: 0 });
+  });
+
+  it('gives the place to the richest of wells that are too close', () => {
+    const wells: Well[] = [{ tx: 0, ty: 0, yieldPercent: 90 }, { tx: 2, ty: 1, yieldPercent: 140 }, { tx: 3, ty: 3, yieldPercent: 110 }, { tx: 12, ty: 2 }];
+    const result = build(wells);
+    expect(reasons(result)).toEqual([[3, 3, 'overlap'], [0, 0, 'overlap']]);
+    expect([result.drillCount, result.ratePerSecond]).toEqual([2, 24]);
+    expect(check(result.blueprint, 'crude-oil', 0, result.yields)).toEqual([]);
+    expect(build([...wells].reverse()).blueprint).toEqual(result.blueprint);
+  });
+
+  it('leads pipes and poles through a gap in the cliffs', () => {
+    const row = (wall: string) => `.........${wall}.........`;
+    const ground = groundOf([...Array.from({ length: 14 }, () => row('##')), row('..'), ...Array.from({ length: 5 }, () => row('##'))]);
+    const wells = [{ tx: 2, ty: 3 }, { tx: 14, ty: 4 }];
+    const result = build(wells, ground);
+    expect(result.skipped).toEqual([]);
+    expect(onObstacles(result, ground)).toEqual([]);
+    expect(check(result.blueprint, 'crude-oil', 0, result.yields)).toEqual([]);
+    expect(ascii(result.blueprint).join('\n')).toMatchSnapshot();
+  });
+
+  it('names the wells in water, behind it and without room for a pole', () => {
+    const ground = groundOf([
+      '..............................',
+      '.##............#########......',
+      '.##............#.......#......',
+      '...............#.......#......',
+      '...............#.......#......',
+      '...............#########......',
+      '..............................',
+      '#########################.....',
+      '########################..####',
+      '#######################..#####',
+      '######################..######',
+      '#####################..#######',
+      '####################..########',
+      '##################...#########',
+      '##################...#########',
+      '##################...#########',
+      '##############################',
+      '..............................'
+    ]);
+    const wells = [{ tx: 2, ty: 1 }, { tx: 8, ty: 2 }, { tx: 17, ty: 2, yieldPercent: 300 }, { tx: 18, ty: 13 }];
+    const result = build(wells, ground);
+    expect(reasons(result)).toEqual([[2, 1, 'blocked'], [17, 2, 'unreachable'], [18, 13, 'unpowered']]);
+    expect(onObstacles(result, ground)).toEqual([]);
+    expect(check(result.blueprint, 'crude-oil', 0, result.yields)).toEqual([]);
+    expect(() => build([wells[0]!, wells[2]!], ground)).toThrow(/any of the wells/);
+    expect(() => buildWellField({ resourceId: 'crude-oil', wells, ground }, catalog)).toThrow(MiningRequestError);
   });
 });
 

@@ -10,7 +10,7 @@ import { siteCell } from './siteLayout.js';
 import type { SiteLayout } from './siteLayout.js';
 import { getEntityFootprint } from '../grid/tileGrid.js';
 
-export type { BaseAnswer, BaseReadingInput, PlannedInput } from './baseModel.js';
+export type { BaseAnswer, BaseMining, BaseReadingInput, PlannedInput } from './baseModel.js';
 export { drillAreas, itemsInName } from './baseModel.js';
 
 export interface BaseAmount { readonly itemId: string; readonly ratePerSecond: number }

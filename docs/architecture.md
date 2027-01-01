@@ -193,6 +193,15 @@ Malls, mining, power plants, robot factories and space ships have their own fold
   sprites. A player who owns the game can load the original ones from their folder; they never leave the browser.
 - **Map.** `packages/mapgen` computes the terrain of a seed. `packages/engine/src/siteMap` reads a pasted base, even with
   unknown entities, finds its place, and works out what it makes, uses and lacks.
+- **Pumpjacks on real wells.** The map generator replays which wells the game places in a field. `buildWellField` gets them with
+  the ground around them (`WellGround`), leads pipes and poles round water, cliffs and buildings, and names each well it leaves
+  out with the reason: of two wells too close together the richer one gets the drill. `origin` puts the block on its tiles. The
+  wells are only as exact as the generator: see `chunkResources` in `packages/mapgen/src/surface.ts`.
+- **Drills on real ore.** `buildPatchField` lays the lines of `buildMiningField` over one patch (`PatchGround`) in every offset
+  and all four turns. A drill stays if it reaches at least half as many ore tiles as the best place on the patch, no other ore
+  that it would dig as well, and has a free way for its belt. Of the positions that reach nearly all the ore that any of them
+  does, the one with the most output per drill wins, then fewer belts, then fewer drills. Its belts always run south in the
+  blueprint; `turns` and `origin` put it on the map. `PatchGroundRule` checks the finished blueprint against the same ground.
 - **Analysis.** `analyseBlueprint` in the same folder runs that reader on one blueprint without a map. It guesses what unclear
   inputs carry, groups the machines, looks for the bottleneck and lists what the flow model does not see. `readBase` is the only
   source of rates there, so a more exact one can take its place by filling a `BaseReading`.

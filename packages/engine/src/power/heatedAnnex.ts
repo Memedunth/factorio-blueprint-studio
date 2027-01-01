@@ -73,7 +73,7 @@ function layAnnex(
   const belt = catalog.getBeltEntityId('yellow');
   for (let tx = 0; tx <= armColumn; tx++) grid.place({ prototypeId: belt, tx, ty: row(annexRows.belt), dir: 'E' });
   const armEntity = grid.place({ prototypeId: arm.id, tx: armColumn, ty: row(annexRows.arm), dir: below ? 'S' : 'N' });
-  grid.place({ prototypeId: tower.id, tx: 0, ty: row(annexRows.tower, tower.baseHeight), dir: 'N' });
+  const towerAt = grid.place({ prototypeId: tower.id, tx: 0, ty: row(annexRows.tower, tower.baseHeight), dir: 'N' });
 
   const connections = (blueprint.powerConnections ?? []).map(([a, b]): [number, number] => [ids.get(a)!.id, ids.get(b)!.id]);
   const wires = new Map<number, number>();
@@ -130,8 +130,10 @@ function layAnnex(
     }]
   }, catalog);
   const { composition: _composition, ...heated } = heatComposedBlueprint({ ...annexed, composition: { blocks: [], beltFlows: [], fluidGroups: [] } }, catalog);
+  // A heat pipe outside the edge moves the whole blueprint once more.
+  const moved = heated.entities.find(({ prototypeId }) => prototypeId === tower.id)!;
   return {
-    blueprint: heated, shift, fuel: { itemId, ratePerSecond },
+    blueprint: heated, shift: { tx: shift.tx + moved.tx - towerAt.tx, ty: shift.ty + moved.ty - towerAt.ty }, fuel: { itemId, ratePerSecond },
     issues: [{
       code: failure.startCode, severity: 'warning', blockId: blueprint.id,
       message: `Buildings freeze on ${surface.id}: put the first ${itemId} into the ${tower.id} by hand, it thaws its own fuel belt; on ice and ice platforms lay concrete under the blueprint first`

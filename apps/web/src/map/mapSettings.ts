@@ -35,6 +35,13 @@ export function mapControls(data: MapGenData, { planet, preset }: Pick<MapSettin
   }).sort((a, b) => categories.indexOf(a.category) - categories.indexOf(b.category));
 }
 
+/** Whether a map has the same land and deposits with both settings. `info` is of the map with one of them; a slider put back to its preset changes nothing. */
+export function isSameLand(a: MapSettings, b: MapSettings, info: { readonly controls: readonly MapControl[]; readonly startingArea: number }): boolean {
+  return a.preset === b.preset && (a.startingArea ?? info.startingArea) === (b.startingArea ?? info.startingArea)
+    && info.controls.every(({ name, preset }) => (['frequency', 'size', 'richness'] as const)
+      .every((field) => (a.controls[name]?.[field] ?? preset[field]) === (b.controls[name]?.[field] ?? preset[field])));
+}
+
 function defined(value: AutoplaceControlValue = {}): AutoplaceControlValue {
   return Object.fromEntries(Object.entries(value).filter(([, part]) => part !== undefined));
 }

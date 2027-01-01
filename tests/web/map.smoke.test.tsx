@@ -8,13 +8,17 @@ import { GameAssetsProvider } from '../../apps/web/src/graphics/GameAssets';
 import { I18nProvider } from '../../apps/web/src/i18n/I18nProvider';
 import type { BaseWorkerRequest, BaseWorkerResponse } from '../../apps/web/src/map/baseReader';
 import { mapTileSize } from '../../apps/web/src/map/mapProtocol';
-import type { MapWorkerRequest, MapWorkerResponse } from '../../apps/web/src/map/mapProtocol';
+import type { MapPatch, MapWorkerRequest, MapWorkerResponse } from '../../apps/web/src/map/mapProtocol';
 import MapPage from '../../apps/web/src/map/MapPage';
+import { answerFieldBlock } from '../../apps/web/src/map/fieldBlock';
+import type { FieldAnswer, FieldRequest } from '../../apps/web/src/map/fieldBuilder';
 import { SiteReader } from '../../apps/web/src/map/siteReader';
 import { IndexedDbSiteStore } from '../../apps/web/src/map/siteStore';
 import { decodeFactoryHash, decodeKindHash } from '../../apps/web/src/share/factoryLink';
+import { loadSpaceAgeCatalog } from '@fbs/data';
 import { linkVersions } from '../../apps/web/src/share/linkVersions';
 
+const ironPatch: MapPatch = { resource: 0, x: 44, y: 54, tile: { x: 40, y: 50 }, amount: 381_000, wells: 0, starting: true, width: 9, height: 9 };
 /** Map: ore is a 9 × 9 square from (40, 50), a lake is everything left of x = -100. */
 class SmallMapWorker {
   onmessage: ((event: { data: MapWorkerResponse }) => void) | null = null;
@@ -31,11 +35,23 @@ class SmallMapWorker {
     }
     const { id, job } = request;
     if (job.type === 'patches') {
-      answer({ type: 'done', generation, id, result: { type: 'patches', patches: [{ resource: 0, x: 44, y: 54, amount: 381_000, wells: 0, starting: true, width: 9, height: 9 }] } });
+      answer({ type: 'done', generation, id, result: { type: 'patches', patches: [ironPatch] } });
     } else if (job.type === 'anchor') {
       answer({ type: 'done', generation, id, result: { type: 'anchor', anchor: anchorBase(job.base, job.map) } });
     } else if (job.type === 'shore') {
       answer({ type: 'done', generation, id, result: { type: 'shore', at: { x: -101, y: job.y } } });
+    } else if (job.type === 'field') {
+      const isOre = job.x >= 40 && job.x < 49 && job.y >= 50 && job.y < 59;
+      answer({ type: 'done', generation, id, result: { type: 'field', patch: isOre ? ironPatch : undefined } });
+    } else if (job.type === 'ore') {
+      const [side, spare] = [33, 12];
+      const ore = Uint32Array.from({ length: side * side }, (_, i) => {
+        const [x, y] = [i % side - spare, Math.floor(i / side) - spare];
+        return x >= 0 && x < 9 && y >= 0 && y < 9 ? 4700 : 0;
+      });
+      answer({ type: 'done', generation, id, result: { type: 'ore', field: {
+        x: 40 - spare, y: 50 - spare, width: side, height: side, ore, bits: new Uint8Array(side * side), foreign: new Uint8Array(side * side)
+      } } });
     } else if (job.type === 'ores') {
       const ores = Object.fromEntries(job.areas.map(({ id: area, x, y }) => [area, x >= 38 && x < 49 && y >= 48 && y < 59 ? { 'iron-ore': 20 } : {}]));
       answer({ type: 'done', generation, id, result: { type: 'ores', ores } });
@@ -62,6 +78,36 @@ class SameThreadReader {
   terminate(): void {}
 }
 const createReader = () => new SameThreadReader() as unknown as Worker;
+
+/** The same map with an oil field: two of its three wells are too close for two pumpjacks. */
+class OilMapWorker extends SmallMapWorker {
+  override postMessage(request: MapWorkerRequest): void {
+    const answer = (message: MapWorkerResponse) => setTimeout(() => this.onmessage?.({ data: message }), 0);
+    const { generation } = request;
+    if (request.type === 'open') {
+      answer({ type: 'opened', generation, info: { resources: [{ name: 'crude-oil', color: '#c3c', wells: true }], presets: ['default'], startingArea: 1, controls: [] } });
+    } else if (request.job.type === 'patches') {
+      const places = [{ x: 10, y: 20, amount: 600_000 }, { x: 12, y: 21, amount: 300_000 }, { x: 25, y: 24, amount: 300_000 }];
+      answer({ type: 'done', generation, id: request.id, result: { type: 'patches', patches: [
+        { resource: 0, x: 18, y: 22, tile: { x: 10, y: 20 }, amount: 4, wells: 3, places, starting: false, width: 18, height: 8 }
+      ] } });
+    } else if (request.job.type === 'ground') {
+      answer({ type: 'done', generation, id: request.id, result: { type: 'ground', bits: new Uint8Array(request.job.width * request.job.height) } });
+    } else if (request.job.type === 'ores') {
+      answer({ type: 'done', generation, id: request.id, result: { type: 'ores', ores: Object.fromEntries(request.job.areas.map(({ id }) => [id, { 'crude-oil': 9 }])) } });
+    } else super.postMessage(request);
+  }
+}
+/** The Worker of fields without a separate thread. */
+class SameThreadBuilder {
+  onmessage: ((event: { data: FieldAnswer }) => void) | null = null;
+  onerror: (() => void) | null = null;
+  postMessage(request: FieldRequest & { id: number }): void {
+    void loadSpaceAgeCatalog().then((catalog) => this.onmessage?.({ data: answerFieldBlock(request, catalog) }));
+  }
+  terminate(): void {}
+}
+const createBuilder = () => new SameThreadBuilder() as unknown as Worker;
 
 const version = 562954250027018;
 const entity = (name: string, x: number, y: number, more = {}) => ({ name, position: { x, y }, ...more });
@@ -91,13 +137,13 @@ afterEach(() => {
   window.history.replaceState(null, '', '/');
 });
 
-function open(url: string) {
+function open(url: string, createMap = createWorker) {
   window.history.replaceState(null, '', url);
   return render(
     <StrictMode>
       <GameAssetsProvider load={false}>
         <I18nProvider initialLocale="en">
-          <MapPage store={store} createWorker={createWorker} createReader={createReader} />
+          <MapPage store={store} createWorker={createMap} createReader={createReader} createBuilder={createBuilder} />
         </I18nProvider>
       </GameAssetsProvider>
     </StrictMode>
@@ -108,6 +154,121 @@ const paste = (label: string, text: string) => fireEvent.paste(screen.getByLabel
 const section = (name: string) => within(screen.getByRole('region', { name }));
 
 describe('map page', () => {
+  it('puts pumpjacks on the wells of a chosen field, and says which well is left and why', { timeout: 20_000 }, async () => {
+    open('/?map=77', () => new OilMapWorker() as unknown as Worker);
+    fireEvent.click(await screen.findByRole('button', { name: 'wells: 3' }, { timeout: 10_000 }));
+    fireEvent.click(screen.getByRole('button', { name: 'Put pumpjacks on the wells: 3' }));
+    const blocks = section('Blocks and workshops');
+    expect(await blocks.findByText(/^Pumpjacks stand on 2 of 3 wells/, {}, { timeout: 10_000 })).toBeTruthy();
+    expect(blocks.getByText(/Crude oil 30 /)).toBeTruthy();
+    expect(blocks.getByText('12, 21 (100 %): too close to a richer well for two pumpjacks')).toBeTruthy();
+    const x = () => blocks.getByLabelText('X of the left edge') as HTMLInputElement;
+    // The left pumpjack is the left edge: its centre is on the well.
+    expect(x().value).toBe('9');
+    fireEvent.change(x(), { target: { value: '30' } });
+    expect(blocks.getByText(/^The block is not in its place/)).toBeTruthy();
+    fireEvent.click(blocks.getByRole('button', { name: 'Back to the wells' }));
+    expect([x().value, blocks.queryByText(/^The block is not in its place/)]).toEqual(['9', null]);
+    // The same field again shows its block.
+    fireEvent.click(screen.getByRole('button', { name: 'wells: 3' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Put pumpjacks on the wells: 3' }));
+    expect(blocks.getAllByRole('button', { pressed: true })).toHaveLength(1);
+    await waitFor(async () => expect((await store.load({ seed: 77, planet: 'nauvis', game: '2.1' }))?.pieces.map(({ wells }) => [wells?.used, wells?.mining])).toEqual([[2, { wellYield: 1.5 }]]), { timeout: 3000 });
+    for (let steps = 0; steps < 3; steps++) fireEvent.click(screen.getByRole('button', { name: 'Undo (Ctrl+Z)' }));
+    expect(screen.getByText('New blocks: 0')).toBeTruthy();
+  });
+
+  it('offers the real wells to a block that lacks oil', { timeout: 20_000 }, async () => {
+    open('/?map=77', () => new OilMapWorker() as unknown as Worker);
+    await screen.findByLabelText('Block or workshop blueprint', {}, { timeout: 10_000 });
+    paste('Block or workshop blueprint', blueprint('Refinery', [
+      entity('oil-refinery', 2.5, 2.5, { recipe: 'basic-oil-processing' }), ...[1.5, 3.5].map((x) => entity('pipe', x, 5.5))
+    ]));
+    await screen.findByRole('region', { name: 'What is missing' }, { timeout: 10_000 });
+    const needs = section('What is missing');
+    fireEvent.click(await needs.findByRole('button', { name: 'Put pumpjacks on this field' }, { timeout: 10_000 }));
+    expect(await section('Blocks and workshops').findByText(/^Pumpjacks stand on 2 of 3 wells/, {}, { timeout: 10_000 })).toBeTruthy();
+    await waitFor(() => expect(needs.queryByText('Crude oil')).toBeNull(), { timeout: 5000 });
+  });
+
+  it('puts drills on a chosen ore patch, says how long the ore lasts, and builds again with other settings', { timeout: 20_000 }, async () => {
+    open('/?map=77');
+    fireEvent.click(await screen.findByRole('button', { name: '381K' }, { timeout: 10_000 }));
+    const blocks = section('Blocks and workshops');
+    expect(blocks.getByText('381K, 9 × 9 tiles')).toBeTruthy();
+    // Nauvis without buildings of Space Age: the drill of the base game.
+    expect((blocks.getByLabelText('Drill') as HTMLSelectElement).value).toBe('electric-mining-drill');
+    fireEvent.click(blocks.getByRole('button', { name: 'Put drills on the ore' }));
+    // Three rows of two drills reach all 81 tiles: 6 × 0.5 ore/s, 380 700 ore in 35 hours.
+    expect(await blocks.findByText('Drills: 6, belts: 1. Together they give Iron ore 3 items/s.', {}, { timeout: 10_000 })).toBeTruthy();
+    expect(blocks.getByText(/^The drills reach 381K of 381K ore. At full speed it lasts about 35.3 h/)).toBeTruthy();
+    const x = () => blocks.getByLabelText('X of the left edge') as HTMLInputElement;
+    const home = x().value;
+    fireEvent.change(x(), { target: { value: '80' } });
+    expect(blocks.getByText(/^The block is not in its place/)).toBeTruthy();
+    fireEvent.click(blocks.getByRole('button', { name: 'Back to the ore' }));
+    expect([x().value, blocks.queryByText(/^The block is not in its place/)]).toEqual([home, null]);
+
+    fireEvent.change(blocks.getByLabelText('Mining productivity level'), { target: { value: '2' } });
+    fireEvent.change(blocks.getByLabelText('Drill'), { target: { value: 'big-mining-drill' } });
+    fireEvent.click(blocks.getByRole('button', { name: 'Build again' }));
+    expect(await blocks.findByText(/^Drills: \d+, belts: 1. Together they give Iron ore (?!3 )/, {}, { timeout: 10_000 })).toBeTruthy();
+    expect(screen.getByText('New blocks: 1')).toBeTruthy();
+    await waitFor(async () => expect((await store.load({ seed: 77, planet: 'nauvis', game: '2.1' }))?.pieces.map(({ ore }) => [ore?.options.drillId, ore?.options.productivityLevel]))
+      .toEqual([['big-mining-drill', 2]]), { timeout: 3000 });
+    // Building again is one step back; then the move, its return and the block itself.
+    fireEvent.click(screen.getByRole('button', { name: 'Undo (Ctrl+Z)' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Iron ore × 6/ }));
+    expect(blocks.getByText(/^Drills: 6, belts: 1/)).toBeTruthy();
+    for (let steps = 0; steps < 3; steps++) fireEvent.click(screen.getByRole('button', { name: 'Undo (Ctrl+Z)' }));
+    expect(screen.getByText('New blocks: 0')).toBeTruthy();
+  });
+
+  it('brings back no block that was removed while it was being built again', { timeout: 20_000 }, async () => {
+    open('/?map=77');
+    fireEvent.click(await screen.findByRole('button', { name: '381K' }, { timeout: 10_000 }));
+    const blocks = section('Blocks and workshops');
+    fireEvent.click(blocks.getByRole('button', { name: 'Put drills on the ore' }));
+    await blocks.findByText(/^Drills: 6, belts: 1/, {}, { timeout: 10_000 });
+    fireEvent.click(screen.getByRole('button', { name: 'Duplicate' }));
+    expect(await screen.findByText('New blocks: 2', {}, { timeout: 5000 })).toBeTruthy();
+    fireEvent.click(blocks.getAllByRole('button', { name: /^Iron ore × 6/ })[0]!);
+    fireEvent.click(blocks.getByRole('button', { name: 'Build again' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    // Long enough for the answer: a build of this patch takes a tenth of it.
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    expect(screen.getByText('New blocks: 1')).toBeTruthy();
+  });
+
+  it('warns when other ore settings have moved the deposit', { timeout: 20_000 }, async () => {
+    open('/?map=77');
+    fireEvent.click(await screen.findByRole('button', { name: '381K' }, { timeout: 10_000 }));
+    const blocks = section('Blocks and workshops');
+    fireEvent.click(blocks.getByRole('button', { name: 'Put drills on the ore' }));
+    await blocks.findByText(/^Drills: 6, belts: 1/, {}, { timeout: 10_000 });
+    expect(blocks.queryByText(/^The map settings have changed/)).toBeNull();
+    for (const [percent, isOutdated] of [['2', true], ['1', false]] as const) {
+      fireEvent.change(screen.getByLabelText('Iron ore: Size'), { target: { value: percent } });
+      fireEvent.click(screen.getByRole('button', { name: 'Show the map' }));
+      fireEvent.click(screen.getByRole('button', { name: /^Iron ore × 6/ }));
+      expect(blocks.queryByText(/^The map settings have changed/) !== null, percent).toBe(isOutdated);
+      await screen.findByLabelText('Iron ore: Size', {}, { timeout: 5000 });
+    }
+  });
+
+  it('refuses a patch whose ore the base already digs, and points to a field on ideal ore', { timeout: 20_000 }, async () => {
+    open('/?map=77');
+    const patch = await screen.findByRole('button', { name: '381K' }, { timeout: 10_000 });
+    paste('Base blueprint', base);
+    await screen.findByText(/9 of 9/, {}, { timeout: 10_000 });
+    fireEvent.click(patch);
+    fireEvent.click(section('Blocks and workshops').getByRole('button', { name: 'Put drills on the ore' }));
+    const refusal = within((await screen.findByText(/^No row of drills fits on this patch/, {}, { timeout: 10_000 })));
+    expect(screen.getByText('New blocks: 0')).toBeTruthy();
+    const link = new URL((refusal.getByRole('link', { name: 'Generate a field for ideal ore' }) as HTMLAnchorElement).href);
+    expect(decodeKindHash(link.hash, linkVersions)).toMatchObject({ kind: 'ok', link: { kind: 'mining', record: { r: 'iron-ore', b: 'yellow', q: 15 } } });
+  });
+
   it('shows the map of a seed and moves the address to another one', { timeout: 20_000 }, async () => {
     open('/?map=77&r=abc');
     expect((await screen.findByLabelText('Seed') as HTMLInputElement).value).toBe('77');
@@ -222,6 +383,11 @@ describe('map page', () => {
     expect(row.getByRole('button', { name: /patch of 381K/ })).toBeTruthy();
     expect(row.getByRole('link', { name: 'Generate a mine' })).toBeTruthy();
     expect(needs.queryByText(/unclear inputs/)).toBeNull();
+    fireEvent.click(row.getByRole('button', { name: 'Put drills on this patch' }));
+    expect(await blocks.findByText(/^Drills: 6, belts: 1/, {}, { timeout: 10_000 })).toBeTruthy();
+    // So little needs one belt, not the whole patch.
+    expect((blocks.getByLabelText('Belts, at most') as HTMLSelectElement).value).toBe('1');
+    await waitFor(() => expect(needs.queryByText('Iron ore')).toBeNull(), { timeout: 5000 });
   });
 
   it('places a block from the generator, turns it, warns about water and copies it with its place', { timeout: 20_000 }, async () => {

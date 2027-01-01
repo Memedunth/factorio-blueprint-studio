@@ -1,7 +1,7 @@
 import { SITE_TERRAIN } from '@fbs/engine';
 import type { MapSurface, PatchMeasure, SampleGrid } from '@fbs/mapgen';
-import type { AreaOres, MapArea, MapPatch, MapResource } from './mapProtocol';
-import { mapTileSize } from './mapProtocol';
+import type { AreaOres, MapArea, MapPatch, MapResource, OreField } from './mapProtocol';
+import { mapTileSize, resourceIdOf } from './mapProtocol';
 
 type Rgb = readonly [number, number, number];
 export const cssColor = ([r, g, b]: Rgb) => `rgb(${r}, ${g}, ${b})`;
@@ -41,6 +41,10 @@ export function paintTile(surface: MapSurface, grid: SampleGrid): Uint8ClampedAr
   return rgba;
 }
 
+/** `terrainBits` of a rectangle on its own, without the picture. */
+export const groundIn = (surface: MapSurface, { x, y, width, height }: Omit<MapArea, 'id'>): Uint8Array =>
+  terrainBits(surface, surface.sample(x, y, width, height, 1, { trees: true, cliffs: true, wells: true }));
+
 /** What hinders building on each level 0 tile. */
 export function terrainBits(surface: MapSurface, grid: SampleGrid): Uint8Array {
   return Uint8Array.from(grid.tile, (tile, i) => {
@@ -56,7 +60,7 @@ export function oresIn(surface: MapSurface, areas: readonly MapArea[]): AreaOres
     const counts: Record<string, number> = {};
     for (const value of surface.sample(x, y, width, height, 1, { wells: true }).resource) {
       if (!value) continue;
-      const name = surface.resources[value - 1]!.name.replaceAll('_', '-');
+      const name = resourceIdOf(surface.resources[value - 1]!);
       counts[name] = (counts[name] ?? 0) + 1;
     }
     return [id, counts];
@@ -129,6 +133,51 @@ function scanned(surface: MapSurface, x0: number, y0: number, x1: number, y1: nu
     .sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y));
 }
 
+function patchOf(surface: MapSurface, measured: PatchMeasure, starting: boolean): MapPatch {
+  const { wells, normalYield } = surface.resources[measured.resource]!;
+  const first = measured.mask.indexOf(1);
+  return {
+    resource: measured.resource, starting, width: measured.width, height: measured.height, wells: wells ? Math.max(1, Math.round(measured.entities)) : 0,
+    x: Math.round(measured.x0 + measured.width / 2), y: Math.round(measured.y0 + measured.height / 2),
+    tile: { x: measured.x0 + first % measured.width, y: measured.y0 + Math.floor(first / measured.width) },
+    amount: wells && normalYield ? measured.amount / normalYield : measured.amount,
+    ...(wells && { places: measured.wells.map(({ x, y, amount }) => ({ x, y, amount })) })
+  };
+}
+
+/** The deposit on a tile; an oil field between its wells too, as a zoomed out map draws them only roughly. */
+export function fieldAt(surface: MapSurface, x: number, y: number): MapPatch | undefined {
+  const measured = surface.measurePatch(x, y);
+  return measured && (measured.wells.length || !surface.resources[measured.resource]!.wells) ? patchOf(surface, measured, false) : undefined;
+}
+
+/** Free land around a patch: room for the drills on its edge and for what joins their belts, pipes and poles. */
+const oreMargin = 12;
+
+/** The ore patch on a tile as the game places it: every ore tile with its amount, and what hinders building around it. */
+export function oreAt(surface: MapSurface, x: number, y: number): OreField | undefined {
+  const patch = surface.measurePatch(x, y);
+  if (!patch || surface.resources[patch.resource]!.wells) return undefined;
+  const area = { x: patch.x0 - oreMargin, y: patch.y0 - oreMargin, width: patch.width + 2 * oreMargin, height: patch.height + 2 * oreMargin };
+  const ore = new Uint32Array(area.width * area.height);
+  const foreign = new Uint8Array(ore.length);
+  const chunk = 32;
+  for (let cy = Math.floor(area.y / chunk); cy * chunk < area.y + area.height; cy++) {
+    for (let cx = Math.floor(area.x / chunk); cx * chunk < area.x + area.width; cx++) {
+      for (const placed of surface.chunkResources(cx, cy)) {
+        const [dx, dy] = [placed.x - area.x, placed.y - area.y];
+        if (dx < 0 || dy < 0 || dx >= area.width || dy >= area.height) continue;
+        const at = dy * area.width + dx;
+        // The same ore of a neighbouring patch is no obstacle, but this field does not count on it.
+        const [px, py] = [placed.x - patch.x0, placed.y - patch.y0];
+        if (placed.resource !== patch.resource) foreign[at] = placed.resource + 1;
+        else if (px >= 0 && py >= 0 && px < patch.width && py < patch.height && patch.mask[py * patch.width + px]) ore[at] = placed.amount;
+      }
+    }
+  }
+  return { ...area, bits: groundIn(surface, area), ore, foreign };
+}
+
 /** Deposits with a centre in the rectangle, measured tile by tile. */
 export function patchesIn(surface: MapSurface, x0: number, y0: number, x1: number, y1: number): MapPatch[] {
   const patches: MapPatch[] = [];
@@ -138,14 +187,9 @@ export function patchesIn(surface: MapSurface, x0: number, y0: number, x1: numbe
     boxes.push(measured);
     // Two centres can merge into one deposit.
     const key = `${resource}:${measured.x0}:${measured.y0}:${measured.tiles}`;
-    const { wells, normalYield } = surface.resources[resource]!;
-    if (seen.has(key) || (wells && !measured.entities)) return;
+    if (seen.has(key) || (surface.resources[resource]!.wells && !measured.entities)) return;
     seen.add(key);
-    patches.push({
-      resource, starting, width: measured.width, height: measured.height, wells: wells ? Math.max(1, Math.round(measured.entities)) : 0,
-      x: Math.round(measured.x0 + measured.width / 2), y: Math.round(measured.y0 + measured.height / 2),
-      amount: wells && normalYield ? measured.amount / normalYield : measured.amount
-    });
+    patches.push(patchOf(surface, measured, starting));
   };
   for (const { resource, x, y, radius, starting } of surface.resourcePatches(x0, y0, x1, y1)) {
     let measured: PatchMeasure | null = surface.measurePatch(Math.round(x), Math.round(y));

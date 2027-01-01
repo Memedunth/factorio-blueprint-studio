@@ -23,6 +23,11 @@ Engine version 0.1.0: the same blueprints as before.
 - The rates of a pasted blueprint level out in far more cases. Before, refineries beside machines that were too fast for their
   plates could read at a fraction of their real rate.
 - The form keeps its last state over a reload, and one click sets the research level up to red, green or blue science.
+- **Map**: click an oil field of your seed and get pumpjacks on its real wells, with pipes and poles, exactly in place. The
+  wells that cannot be used are listed with the reason.
+- **Map**: click an ore patch and get drills that follow its real shape, with the belts, drills, modules and poles of the mining
+  form. The block shows its rate, the ore in reach of the drills and how long it lasts. Drills that would put another ore on
+  the belt, or stand on water, cliffs or buildings, are left out and counted.
 - **Map**: undo and redo, zoom with two fingers, and the whole view from the keyboard. The drawing of a blueprint has the same zoom
   and keys, and a tap shows a building.
 - Shortcuts: Ctrl+Enter generates, Ctrl+C copies the blueprint when no text is selected.
@@ -34,6 +39,10 @@ Engine version 0.1.0: the same blueprints as before.
 - **Command line and library**: the analysis of the new page for any blueprint or book, as the command `analyse`, the function
   `analyseBlueprint` and the MCP tool `analyse_blueprint`.
 - Pages in English and Ukrainian that search engines can read, with a sitemap.
+
+### Fixed
+
+- **Map**: the acid a field of uranium drills needs is counted for every drill, not only for those at a pipe.
 
 ### Changed
 

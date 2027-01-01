@@ -11,7 +11,8 @@ What works, what comes next and what is known to be broken. Measurements are in 
 - **Mining, power and robot factories.** Ore fields, oil wells; steam, solar, nuclear and fusion plants.
 - **Space Age.** Data and machines of every planet, all six science packs, heating on Aquilo, spoilage on Gleba.
 - **Space ships.** Inner planets, Aquilo and promethium runs.
-- **Map.** Shows a map seed, reads the base you paste, and lets you place new blocks beside it.
+- **Map.** Shows a map seed, reads the base you paste, and lets you place new blocks beside it. Puts pumpjacks on the wells and
+  drills on the ore that the seed really has.
 - **Analysis.** Reads any pasted blueprint by itself: rates, machine load, bottleneck, materials and power.
 - **Upgrade in place.** Raises belts, inserters, assemblers and furnaces of a pasted blueprint and compares the rates.
   Calculated, not measured in the game.
@@ -53,7 +54,10 @@ on the size of a blueprint and a choice of sides for inputs and outputs; quality
   assembler. Parts that do the same job are raised together (machines of one recipe, one connected belt line), even where a
   few of them would do. Where two ingredients are short at once, the model can show a
   loss or a gain of a few percent that is not real.
-- Oil wells on the site stand on a regular grid, not at the positions of a real field.
+- The mining form of the generator puts oil wells on a regular grid and drills on ideal ore. Fields on a real deposit are built
+  on the map page, except on Aquilo, where wells lie in the ammonia ocean. These fields were not measured in the game.
+- A field on a real patch does not know what the player has already mined, and its lifetime is an average: the drills on the
+  edge run dry first, and the rate falls with them.
 - Game data is from 2.1.28. Some older measurements were made on 2.1.25, whose recipes and machines are the same.
 
 A blueprint that does not work is the most useful thing to report:

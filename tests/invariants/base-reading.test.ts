@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { buildingFootprints, loadSpaceAgeCatalog, VanillaCatalog, vanillaDataset } from '@fbs/data';
 import {
-  BlueprintCodec, drillAreas, EngineOrchestrator, itemsInName, planAndBuild, readBase, readSiteBlueprints, renderGridToAscii, siteCell, siteLayout, turnSiteBlueprint
+  BlueprintCodec, buildMiningField, buildWellField, drillAreas, EngineOrchestrator, itemsInName, planAndBuild, readBase, readSiteBlueprints, renderGridToAscii, siteCell, siteLayout, turnSiteBlueprint
 } from '@fbs/engine';
-import type { BaseAnswer, BasePlace, BaseReading, SiteBlueprintDTO } from '@fbs/engine';
+import type { BaseAnswer, BaseMining, BasePlace, BaseReading, SiteBlueprintDTO } from '@fbs/engine';
 import type { ProductionIntent } from '@fbs/ir';
 import { HighsProductionSolver } from '@fbs/solver-highs';
 import { describe, expect, it } from 'vitest';
@@ -125,6 +125,37 @@ describe('what a base carries', () => {
     expect(as(placeAt(reading, 7, 6), 'machine')).toMatchObject({ recipeId: 'copper-plate', state: 'works' });
     // Without the map the drills are a question, not a guess.
     expect(read(blueprint).inputs).toMatchObject([{ kind: 'drills', status: 'ask' }]);
+  });
+
+  it('follows the acid of uranium from drill to drill', () => {
+    const { blueprint: field, drillCount } = buildMiningField({ resourceId: 'uranium-ore', beltTier: 'yellow', drillId: 'electric-mining-drill', ratePerSecond: 5 }, catalog);
+    const [{ blueprint }] = readSiteBlueprints(new BlueprintCodec().encode(field, catalog)) as [ReturnType<typeof readSiteBlueprints>[number]];
+    const areas = drillAreas(layoutOf(blueprint), catalog);
+    const reading = (ore: string) => read(blueprint, { ores: Object.fromEntries(areas.map(({ id }) => [id, { [ore]: 25 }])) });
+    // 20 drills at 0.25 acid/s. Only the first two touch a pipe.
+    expect([drillCount, areas.length]).toEqual([20, 20]);
+    expect(reading('uranium-ore').inputs).toMatchObject([{ kind: 'fluid', itemIds: ['sulfuric-acid'] }]);
+    expect(reading('uranium-ore').totals.find(({ itemId }) => itemId === 'sulfuric-acid')?.used).toBeCloseTo(5, 3);
+    // Over iron the same drills pass nothing on.
+    expect(reading('iron-ore').inputs).toEqual([]);
+  });
+
+  it('counts the yields and the research that are known of a block', () => {
+    const wells = [{ tx: 0, ty: 0, yieldPercent: 250 }, { tx: 9, ty: 4, yieldPercent: 50 }];
+    const used = (field: Parameters<BlueprintCodec['encode']>[0], resource: string, itemId: string, mining?: BaseMining) => {
+      const [{ blueprint }] = readSiteBlueprints(new BlueprintCodec().encode(field, catalog)) as [ReturnType<typeof readSiteBlueprints>[number]];
+      const ores = Object.fromEntries(drillAreas(layoutOf(blueprint), catalog).map(({ id }) => [id, { [resource]: 9 }]));
+      return read(blueprint, { ores, ...(mining && { mining }) }).totals.find((total) => total.itemId === itemId)?.made;
+    };
+    // 10/s from a well at 100 %.
+    const oil = buildWellField({ resourceId: 'crude-oil', wells }, catalog);
+    expect(oil.ratePerSecond).toBe(30);
+    expect(used(oil.blueprint, 'crude-oil', 'crude-oil')).toBeCloseTo(20, 6);
+    expect(used(oil.blueprint, 'crude-oil', 'crude-oil', { wellYield: 1.5 })).toBeCloseTo(30, 6);
+    // Ore has no yield; 20 % of research counts.
+    const iron = buildMiningField({ resourceId: 'iron-ore', beltTier: 'yellow', drillId: 'electric-mining-drill', ratePerSecond: 5 }, catalog);
+    expect(used(iron.blueprint, 'iron-ore', 'iron-ore', { wellYield: 3 })).toBeCloseTo(5, 6);
+    expect(used(iron.blueprint, 'iron-ore', 'iron-ore', { productivityBonus: 0.2 })).toBeCloseTo(6, 6);
   });
 
   it('lets the machines on the pipe name what an offshore pump gives', () => {
