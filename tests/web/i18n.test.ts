@@ -71,6 +71,8 @@ describe('item names', () => {
     expect(humanizeId('iron-gear-wheel')).toBe('Iron gear wheel');
     expect(itemName('uk', 'no-such-item')).toBe('No such item');
     expect(itemName('en', 'research')).toBe('Research (labs)');
+    expect(itemName('en', 'constructor')).toBe('Constructor');
+    expect(createTranslator('uk').recipe('__proto__')).toBe('__proto__');
   });
 
   const datasets = [vanilla, spaceAge];

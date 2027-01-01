@@ -121,7 +121,8 @@ const isRecord = (value: unknown): value is Record<string, unknown> => typeof va
 const signalSettings = ['circuit_enabled', 'connect_to_logistic_network', 'set_recipe', 'circuit_set_filters'];
 const isSwitched = ({ control_behavior: control }: SiteEntityDTO) => isRecord(control) && signalSettings.some((setting) => control[setting] === true);
 
-function doubtsOf({ places, totals, outputs, isSettled }: BaseReading, { entities = [] }: SiteBlueprintDTO, { spatial, unknown }: SiteLayout, catalog: IGameDataCatalog): AnalysisDoubt[] {
+function doubtsOf({ places, totals, outputs, isSettled }: BaseReading, { entities: placed }: SiteBlueprintDTO, { spatial, unknown }: SiteLayout, catalog: IGameDataCatalog): AnalysisDoubt[] {
+  const entities = placed ?? [];
   const machines = places.filter((place): place is MachinePlace => place.kind === 'machine');
   const counts: Record<AnalysisDoubt['kind'], number> = {
     unknown: [...unknown.values()].reduce((sum, count) => sum + count, 0),

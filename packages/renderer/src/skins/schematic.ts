@@ -51,7 +51,7 @@ const undergroundColors = { input: '#b49867', output: '#e5c586' };
 export function schematicColor(entity: Pick<DrawEntity, 'prototypeId' | 'category' | 'undergroundType' | 'railway'>): string {
   if (entity.railway) return railwayColor(entity.railway.kind);
   if (entity.category === 'underground-belt' && entity.undergroundType) return undergroundColors[entity.undergroundType];
-  return prototypeColors[entity.prototypeId] ?? colors[entity.category] ?? unknownCategoryColor;
+  return (Object.hasOwn(prototypeColors, entity.prototypeId) ? prototypeColors[entity.prototypeId] : undefined) ?? colors[entity.category] ?? unknownCategoryColor;
 }
 
 /** Marks of platform buildings: `SpriteSkin` also uses them for those missing from the atlas. */
