@@ -13,8 +13,11 @@ and measured after the flows had settled. This page lists what was measured, inc
 
 ## Belt factories, base game
 
-The 15 standard scenarios of the stand (plates, circuits, processing units, the six science packs, research and 60 science packs
-per minute on a main bus) were repeated on 2.1.28 with this version of the code: all pass.
+All 112 other scenarios of `npm run verify:ingame` than balancers (base-game factories, mining, power plants, robots and probes of single
+rules; eight are controls that have to fall short) were repeated on 2.1.28 with engine 0.2.0. 111 end as they should. The one that does
+not is `processing-unit` 2.5/s as a compact factory on red belts with beacons: 94 % after two hours and 96 %
+after four, the same as with engine 0.1.0. `uranium-235` 0.1/s passes only with a longer start, because its Kovarex loop fills its own
+stock for hours.
 
 | What | Measured | Result |
 |---|---|---|
@@ -74,6 +77,11 @@ Dense fields with trains, 1/s unless noted.
 | `iron-plate`, 400/s | 412.6 / 400 | 2.8 s | pass |
 | `utility-science-pack` | 1.071 | 4.4 s | output reached, but 20 of 753 train loads were incomplete |
 | `bulk-inserter` | 1.101 | 5.5 s | output reached, but 3 of 126 train loads were incomplete |
+
+Red and blue belts (`npm run verify:rail-belts`), fields as the site makes them: `electronic-circuit` 12.5/s and `plastic-bar` 22/s reach
+their plan on both colours, and `electronic-circuit` 10/s on yellow belts too. Of six single workshops, each with the trains of the stand, four
+pass. `plastic-bar` 22/s on blue belts gave 19.7/s, because gas trains came so often that the coal trains had to wait for their turn;
+on red belts it gave 23.8/s, but its trains stood two seconds on the main line, which the stand does not accept.
 
 The other junction kinds and styles were tried on 47 more fields. Two failed: production science in square 100 × 100 blocks
 (trains queue on the main line) and an overpass in chunk-sized blocks (95.5 % of the plan).
@@ -155,16 +163,18 @@ its own stock first.
 ## What the offline simulation says about them
 
 The [factory simulation](architecture.md#factory-simulation) reproduces some of these failures without the game. What follows are
-**hypotheses of a model**, not causes confirmed in Factorio. The blueprints were generated again, so they may differ from the measured
+**hypotheses of a model**; only where it says so the cause was confirmed in Factorio. The blueprints were generated again, so they may differ from the measured
 ones.
 
 - **Yellow `fluid-wagon` 1/s** ([#24](https://github.com/Memedunth/factorio-blueprint-studio/issues/24)): 84 % in waves, the game gave 86.6 % in waves. The west pipe machines starve: their
   port (164, 5) gets 2.2 of 4.0 iron plates/s. They are the last branch of a belt that carries 13.8 plates/s, evenly on both
   lanes. Its first splitter (154, 36) sends a priority branch to a row of steel furnaces, and that branch ends by side-loading both of
-  its lanes onto one lane of the row. Only the right lane moves there and the left one stands full, so the splitter takes 4.1 plates/s
-  from the right lane and nothing from the left. The next splitter (159, 36) takes the rest of the right lane, and the pipes are left
-  with part of the left one. To check in the game: does the left lane of the belt at (155, 37) stand still? If it does, a lane balancer
-  before such a side-load, or taking the small branches off before the large ones, should help.
+  its lanes onto one lane of the row. Only one of them moves there and the other stands full, so the splitter takes all it can from one
+  lane and nothing from the other. The next splitter (159, 36) takes the rest, and nothing may be left for the pipes.
+  **Confirmed in the game** by counting the items on these belts: on the first branch (155, 37) one lane stands still all the time. For
+  two hours the stock hides it and the factory keeps its plan. From the third hour on the branch takes the whole moving lane again and
+  again, 7 plates/s, and then the pipes get none. A lane balancer before such a side-load, or taking the small branches off before the
+  large ones, should help.
 - **Yellow `research` 1/s with planned input**: 75.0 % after about four hours, the game gave 74.5 %. Rails starve, and with them
   `production-science-pack`. In each of the three copies a belt of 5.0 stone/s feeds a row of brick furnaces through a priority splitter,
   and the rails get the rest. A second brick row has its own belt. Once the brick belts are full, the first row makes more than its
