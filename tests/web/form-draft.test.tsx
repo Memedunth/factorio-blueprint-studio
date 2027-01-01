@@ -26,7 +26,7 @@ afterEach(() => {
 });
 
 const timeout = 60_000;
-const restored = /Your changes from before the reload are back/;
+const restored = /The changes you had not built yet are back/;
 const rate = () => screen.getByRole('spinbutton', { name: 'Rate' }) as HTMLInputElement;
 const generateButton = () => screen.getByRole('button', { name: 'Generate' }) as HTMLButtonElement;
 const ready = () => screen.findByRole('textbox', { name: 'Blueprint string' }, { timeout });

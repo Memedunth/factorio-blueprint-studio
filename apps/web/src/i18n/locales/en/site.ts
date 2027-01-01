@@ -199,7 +199,7 @@ const site = {
   'stored.shown': 'Saved improved blueprint {id}: {area} tiles (the first blueprint for this request had {baseline}).',
   'stored.missing': 'The saved blueprint {id} is not in this browser.',
   'stored.engineMismatch': 'This blueprint was saved with engine {linked}; the current engine is {current}. It is shown exactly as saved.',
-  'draft.restored': 'Your changes from before the reload are back in the form. Press Generate to build them.',
+  'draft.restored': 'The changes you had not built yet are back in the form. Press Generate to build them.',
   'link.copy': 'Copy link',
   'link.copied': 'Link copied',
   'link.short': 'Link',
