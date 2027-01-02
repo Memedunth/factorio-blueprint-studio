@@ -34,12 +34,29 @@
 .kind-form .two-rows label:last-child:nth-child(odd) { grid-column: 1 / -1; }
 /* Mall: lists by stage, and an item with its limit on the right and the reason under it. */
 .button-choice { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
-.mall-groups { display: grid; grid-template-columns: minmax(0, 1fr); }
-.mall-item { display: grid; grid-template-columns: minmax(0, 1fr) 60px; align-items: center; gap: 0 8px; min-height: 32px; }
-.mall-item > small { grid-column: 1 / -1; padding: 0 0 6px 26px; }
-.mall-item input[type="number"] { width: 100%; color: var(--text); }
-.mall-refused { display: grid; gap: 4px; margin-top: 4px; }
-.mall-refused b { font-size: inherit; }
+.mall-chosen, .mall-materials { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; gap: 4px; }
+/* The hidden names of the fields are placed by this list, or they would stretch the page. */
+.mall-chosen { position: relative; max-height: 420px; overflow-y: auto; }
+.mall-chosen li { display: grid; grid-template-columns: 24px minmax(0, 1fr) 56px auto; align-items: center; gap: 0 6px; min-height: 36px; }
+.mall-chosen li > small { grid-column: 2 / -1; padding-bottom: 6px; }
+.mall-chosen input[type="number"] { width: 100%; }
+.mall-chosen .icon-button { width: 22px; }
+.mall-buttons { display: flex; }
+.mall-name { overflow-wrap: anywhere; line-height: 1.2; }
+.mall-name small { display: block; }
+.mall-materials li { display: grid; grid-template-columns: 24px minmax(0, 1fr) 132px; align-items: center; gap: 0 6px; min-height: 40px; }
+.mall-groups { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.mall-group-actions { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.mall-switches { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 4px; }
+.mall-switches.is-named { grid-template-columns: minmax(0, 1fr); }
+.mall-switches label { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 4px; border-radius: var(--radius-small); background: var(--field); cursor: pointer; }
+.mall-switches.is-named label { justify-content: flex-start; padding: 4px 8px; }
+.mall-switches label:hover { background: var(--raised); }
+.mall-switches label:has(:checked) { background: var(--hover); box-shadow: inset 0 -2px var(--accent); }
+.mall-switches label:has(:focus-visible) { outline: 2px solid var(--text); outline-offset: 2px; }
+.mall-switches .is-closed > :not(input, span) { opacity: .4; }
+.mall-switches small { display: block; color: var(--muted); }
+.mall-switches input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
 .balancer-any > span { flex: 1 1 0; min-width: 0; }
 .balancer-report { display: grid; gap: 8px; }
 .balancer-report ul { display: grid; gap: 4px; padding-left: 18px; list-style: disc; }
@@ -60,5 +77,10 @@
 @media (max-width: 860px) {
   .kind-actions { width: 100%; }
   .kind-actions .icon-button { width: 44px; }
+  .mall-chosen li { grid-template-columns: 24px minmax(0, 1fr) 56px; }
+  .mall-buttons { grid-column: 2 / -1; }
+  .mall-chosen .icon-button { width: 44px; }
+  .mall-switches { grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); }
+  .mall-switches label { min-height: 46px; }
   .kind-actions .secondary { flex: 1; }
 }

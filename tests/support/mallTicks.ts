@@ -22,23 +22,26 @@ export function mallTicks({ blueprint, stock }: Mall, catalog: IGameDataCatalog,
   }
   const belts = new Map([...laneMaterials(blueprint, catalog)].map(([{ entity }, lanes]) => [entity, lanes.flatMap((items) => [...items])]));
   const machines = new Map(blueprint.entities.filter(({ recipeId }) => recipeId !== undefined).map((entity) => {
-    const { ingredients, results, craftTimeSec } = catalog.getRecipe(entity.recipeId!);
+    const { ingredients: all, results, craftTimeSec } = catalog.getRecipe(entity.recipeId!);
+    const ingredients = all.filter(({ isFluid }) => !isFluid);
     return [entity, {
       ingredients, product: results[0]!, seconds: craftTimeSec / catalog.getEntity(entity.prototypeId).craftingSpeed!,
       left: undefined as number | undefined, products: 0, has: new Map(ingredients.map(({ itemId }) => [itemId, 0]))
     }] as const;
   }));
   const chests = new Map(stock.map(({ itemId, tx, ty, count }) => [tiles.get(`${tx},${ty}`)!, { itemId, count, items: 0 }]));
-  const arms = blueprint.entities.filter(({ prototypeId }) => isInserter(catalog.getEntity(prototypeId))).map((arm) => {
+  const arms = blueprint.entities.filter(({ prototypeId }) => isInserter(catalog.getEntity(prototypeId))).flatMap((arm) => {
     const { beltItemsPerSecond, directItemsPerSecond } = catalog.getEntity(arm.prototypeId);
     const reach = inserterReach(arm.prototypeId);
     const [dx, dy] = directionStep[arm.dir];
     const from = tiles.get(`${arm.tx + reach * dx},${arm.ty + reach * dy}`)!;
     const to = tiles.get(`${arm.tx - reach * dx},${arm.ty - reach * dy}`)!;
-    return {
+    // What a machine puts on a belt is already there: these belts are never empty.
+    if (belts.has(to)) return [];
+    return [{
       maker: machines.get(from), offers: belts.get(from) ?? [machines.get(from)!.product.itemId], machine: machines.get(to), chest: chests.get(to),
       swing: 1 / (machines.has(from) ? directItemsPerSecond! : beltItemsPerSecond!), wait: 0, hand: undefined as string | undefined
-    };
+    }];
   });
 
   const full = new Map<string, number>();

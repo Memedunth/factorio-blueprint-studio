@@ -198,6 +198,26 @@ describe('Space Age belt factories', () => {
     expect(plannerSelect.disabled).toBe(true);
   }, timeout);
 
+  it('leaves nothing of Space Age in the request after the base game is chosen again', async () => {
+    const intent = normalizeIntent(buildIntent([newRow('iron-gear-wheel', '1')], {
+      ...defaultOptions, beltTier: 'turbo', disabledRecipes: ['casting-iron', 'iron-stick'], sciencePacks: ['automation-science-pack', 'metallurgic-science-pack']
+    }, 'advanced', { game: spaceAge, surfaceId: 'nauvis' }));
+    window.history.replaceState(null, '', `/#${encodeFactoryHash(intent, versions, 'highs')}`);
+    render(<I18nProvider initialLocale="en"><App generator={new InProcessGenerator()} analyzer={new InProcessAnalyzer()} /></I18nProvider>);
+    const belts = () => screen.getByRole('combobox', { name: 'Belts' }) as HTMLSelectElement;
+    await waitFor(() => expect(belts().value).toBe('turbo'), { timeout });
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Generate' }).getAttribute('aria-disabled')).toBeNull(), { timeout });
+    fireEvent.click(screen.getByRole('radio', { name: 'Base game' }));
+    await waitFor(() => expect(belts().textContent).not.toContain('Turbo'));
+    fireEvent.click(screen.getByRole('button', { name: 'Generate' }));
+    const decoded = decodeFactoryHash(window.location.hash, versions);
+    if (decoded.kind !== 'ok') throw new Error(decoded.kind);
+    expect(belts().value).toBe('yellow');
+    expect(decoded.intent.options).toMatchObject({
+      gameVersion: 'vanilla-2.0', beltTier: 'yellow', constraints: { recipes: { disabled: ['iron-stick'] }, sciencePacks: ['automation-science-pack'] }
+    });
+  }, timeout);
+
   it('shows the translated surface diagnostic in the page', async () => {
     const intent = normalizeIntent(buildIntent([newRow('wooden-chest', '1')], defaultOptions, 'simple', { game: spaceAge, surfaceId: 'vulcanus' }));
     window.history.replaceState(null, '', `/#${encodeFactoryHash(intent, versions, 'highs')}`);

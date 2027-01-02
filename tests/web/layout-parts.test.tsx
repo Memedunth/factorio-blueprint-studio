@@ -7,7 +7,7 @@ import { openInvalid } from '../../apps/web/src/components/openInvalid';
 import { CopyMain, FlowStrip, LongStringNote, PieceStrip, Sheet, StatusLine } from '../../apps/web/src/components/ResultParts';
 import { SiteHeader } from '../../apps/web/src/components/SiteHeader';
 import { GameAssetsProvider } from '../../apps/web/src/graphics/GameAssets';
-import { I18nProvider } from '../../apps/web/src/i18n/I18nProvider';
+import { I18nProvider, startLocale } from '../../apps/web/src/i18n/I18nProvider';
 import { firstLocale, savedLocale } from '../../apps/web/src/i18n/translate';
 
 afterEach(() => {
@@ -42,6 +42,22 @@ describe('first language', () => {
     cleanup();
     open();
     expect((screen.getByRole('combobox', { name: 'Language' }) as HTMLSelectElement).value).toBe('en');
+  });
+
+  it('is the one of the entry page until the visitor chooses another', () => {
+    vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['en-US']);
+    const entry = document.head.appendChild(Object.assign(document.createElement('meta'), { name: 'fbs-entry', content: '{"kind":"mining","locale":"uk"}' }));
+    try {
+      expect(startLocale()).toBe('uk');
+      render(<GameAssetsProvider load={false}><I18nProvider><SiteHeader page="generator" /></I18nProvider></GameAssetsProvider>);
+      fireEvent.change(screen.getByRole('combobox', { name: 'Мова' }), { target: { value: 'en' } });
+      // A reload of the same page.
+      expect(startLocale()).toBe('en');
+      localStorage.setItem('fbs.locale', 'xx');
+      expect(startLocale()).toBe('uk');
+    } finally {
+      entry.remove();
+    }
   });
 });
 

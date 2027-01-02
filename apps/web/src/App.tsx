@@ -34,7 +34,7 @@ import { rateInputId, TargetsForm } from './components/TargetsForm';
 import { Workbench } from './components/Workbench';
 import type { WorkspaceTab } from './components/Workbench';
 import {
-  buildIntent, defaultMachinesOf, formFromIntent, initialIntent, loadSiteMode, newRow, rowRatePerSecond, saveSiteMode
+  buildIntent, defaultMachinesOf, defaultOptions, formFromIntent, initialIntent, loadSiteMode, newRow, rowRatePerSecond, saveSiteMode
 } from './form/factoryForm';
 import type { FactoryOptions, GameChoice, SiteMode, TargetRow } from './form/factoryForm';
 import { constraintDiagnostics } from './reports/constraints';
@@ -210,7 +210,13 @@ export function App({ generator, checker = generator, analyzer, improver, store,
   const kindModule = useKindModule(activeKind);
   const [kindRequests, setKindRequests] = useState<Partial<Record<FactoryKindId, unknown>>>({});
   const kindGeneration = useKindGeneration(kindGenerator);
-  const [kindNotices, setKindNotices] = useState<LinkNotice[]>([]);
+  /** Messages about links and drafts, each list in the panel of its own kind. */
+  const [allNotices, setAllNotices] = useState<Partial<Record<SiteKind, readonly LinkNotice[]>>>({});
+  const showNotices = useCallback((kind: SiteKind, next: readonly LinkNotice[] | ((previous: readonly LinkNotice[]) => readonly LinkNotice[])) =>
+    setAllNotices((all) => ({ ...all, [kind]: typeof next === 'function' ? next(all[kind] ?? []) : next })), []);
+  const notices = allNotices[siteKind] ?? [];
+  const shownKind = useRef(siteKind);
+  shownKind.current = siteKind;
   const [rows, setRows] = useState<TargetRow[]>(initialForm.rows);
   const [options, setOptions] = useState<FactoryOptions>(initialForm.options);
   const [mode, setMode] = useState<SiteMode>(() => loadSiteMode(browserStorage()));
@@ -232,7 +238,6 @@ export function App({ generator, checker = generator, analyzer, improver, store,
   plannerRef.current = mode === 'advanced' ? planner : 'linear';
   const [activeId, setActiveId] = useState<string>();
   const [tab, setTab] = useState<WorkspaceTab>('canvas');
-  const [notices, setNotices] = useState<LinkNotice[]>([]);
   const [lanesOn, setLanesOn] = useState(false);
   const [focus, setFocus] = useState<DrawingFocus>();
   const { state, elapsedMs, start, cancel } = useGeneration(generator);
@@ -446,44 +451,50 @@ export function App({ generator, checker = generator, analyzer, improver, store,
     return engine.decode(record, schema, game === 'base' ? catalog : await loadGameCatalog(game));
   }, []);
   /** A factory kind from a link: its part is loaded, parses the record and starts generation. */
-  const openKind = useCallback((decoded: Extract<DecodedKindLink, { kind: 'ok' }>) => {
+  const openKind = useCallback((decoded: Extract<DecodedKindLink, { kind: 'ok' }>, extra: readonly LinkNotice[]) => {
     const { kind } = decoded.link;
     settled.current.add(kind);
     const opening = openings.current.kind;
-    setKindNotices(kindLinkNotices(decoded));
+    showNotices(kind, [...extra, ...kindLinkNotices(decoded)]);
     readKind(decoded.link).then((request) => {
       if (openings.current.kind !== opening) return;
       setOpened(true);
       if (request === undefined) {
-        setKindNotices([{ key: 'link.invalidIntent', error: true }]);
+        showNotices(kind, [...extra, { key: 'link.invalidIntent', error: true }]);
         return;
       }
       setKindRequests((previous) => ({ ...previous, [kind]: request }));
       startKind(kind, request);
-    }, (error: unknown) => setKindNotices([{ key: 'kinds.loadFailed', params: { message: String(error) }, error: true }]));
-  }, [readKind, startKind]);
+    }, (error: unknown) => showNotices(kind, [...extra, { key: 'kinds.loadFailed', params: { message: String(error) }, error: true }]));
+  }, [readKind, startKind, showNotices]);
 
-  /** `keepsKind` — the form on screen stays (a draft), the request of the address is opened behind it. */
-  const openFromHash = useCallback((extra: readonly LinkNotice[] = [], keepsKind = false): boolean => {
+  /**
+   * `keepsKind` — the form on screen stays (a draft), the request of the address is opened behind it. A link that does not
+   * open belongs to no kind: `failedIn` is the kind the player sees instead, and the reason is shown there.
+   */
+  const openFromHash = useCallback((extra: readonly LinkNotice[] = [], keepsKind = false, failedIn = shownKind.current): boolean => {
     openings.current.belts++;
     openings.current.kind++;
+    // A draft may already be back in the form on screen: its message stays.
+    const fail = (reasons: readonly LinkNotice[]) => {
+      showNotices(failedIn, (previous) => [...extra, ...reasons, ...previous.filter(({ key }) => key === 'draft.restored')]);
+      return false;
+    };
     const kindLink = decodeKindHash(window.location.hash, versions);
     if (kindLink.kind === 'ok' && kindGenerator && isRegisteredKind(kindLink.link.kind)) {
-      setNotices([...extra]);
       forgetResultInAddress();
       if (!keepsKind) setSiteKind(kindLink.link.kind);
-      openKind(kindLink);
+      openKind(kindLink, extra);
       return true;
     }
     if (kindLink.kind !== 'none') {
-      setNotices([...extra, ...(kindLink.kind === 'ok'
-        ? [{ key: 'link.unknownKind', params: { kind: kindLink.link.kind }, error: true } as const]
-        : kindLinkNotices(kindLink))]);
-      return false;
+      return fail(kindLink.kind === 'ok'
+        ? [{ key: 'link.unknownKind', params: { kind: kindLink.link.kind }, error: true }]
+        : kindLinkNotices(kindLink));
     }
     const decoded = decodeFactoryHash(window.location.hash, versions);
-    setNotices([...extra, ...linkNotices(decoded)]);
-    if (decoded.kind !== 'ok') return false;
+    if (decoded.kind !== 'ok') return fail(linkNotices(decoded));
+    showNotices('belts', [...extra, ...linkNotices(decoded)]);
     if (!keepsKind) setSiteKind('belts');
     settled.current.add('belts');
     withGameOf(decoded.intent, (game) => {
@@ -493,7 +504,7 @@ export function App({ generator, checker = generator, analyzer, improver, store,
       setOpened(true);
     });
     return true;
-  }, [run, fillForm, markForm, withGameOf, kindGenerator, openKind]);
+  }, [run, fillForm, markForm, withGameOf, kindGenerator, openKind, showNotices]);
 
   /** Saved improved result: the same bytes, without generation. */
   const openStored = useCallback((id: string, record: StoredResult) => {
@@ -507,14 +518,21 @@ export function App({ generator, checker = generator, analyzer, improver, store,
       setExample(false);
       markForm();
       setOpened(true);
-      setNotices(record.engine === ENGINE_VERSION ? []
+      showNotices('belts', record.engine === ENGINE_VERSION ? []
         : [{ key: 'stored.engineMismatch', params: { linked: record.engine, current: ENGINE_VERSION }, error: false }]);
     });
-  }, [fillForm, markForm, withGameOf, resetImprovement]);
+  }, [fillForm, markForm, withGameOf, resetImprovement, showNotices]);
 
   /** The form with the machines of another data set and without what it does not know. */
   const fitForm = useCallback((game: GameData) => {
-    setOptions((previous) => ({ ...previous, machines: defaultMachinesOf(game) }));
+    setOptions(({ sciencePacks, ...previous }) => ({
+      ...previous,
+      machines: defaultMachinesOf(game),
+      beltTier: game.beltTiers.includes(previous.beltTier) ? previous.beltTier : defaultOptions.beltTier,
+      ...(sciencePacks && { sciencePacks: sciencePacks.filter((id) => game.sciencePacks.includes(id)) }),
+      enabledRecipes: previous.enabledRecipes.filter((id) => game.isKnownId(id)),
+      disabledRecipes: previous.disabledRecipes.filter((id) => game.isKnownId(id))
+    }));
     setSupplied((previous) => previous.filter((itemId) => game.isKnownId(itemId)));
     setRows((previous) => {
       const known = previous.filter(({ itemId }) => game.isKnownId(itemId));
@@ -561,11 +579,12 @@ export function App({ generator, checker = generator, analyzer, improver, store,
   useEffect(() => {
     let active = true;
     const keepsKind = startDraft.current !== undefined;
+    const entry = readPageEntry();
+    const entryKind = entry.kind && kindGenerator && isRegisteredKind(entry.kind) ? entry.kind : undefined;
     const openDefault = () => {
-      const entry = readPageEntry();
-      if (entry.kind && kindGenerator && isRegisteredKind(entry.kind)) {
-        if (entry.kind === 'rail') production.current = 'rail';
-        if (!keepsKind) setSiteKind(entry.kind);
+      if (entryKind) {
+        if (entryKind === 'rail') production.current = 'rail';
+        if (!keepsKind) setSiteKind(entryKind);
         setOpened(true);
       } else if (entry.game === 'space-age') {
         settled.current.add('belts');
@@ -583,12 +602,15 @@ export function App({ generator, checker = generator, analyzer, improver, store,
       void store.load(id).catch(() => undefined).then((record) => {
         if (!active) return;
         if (record) openStored(id, record);
-        else if (!openFromHash([{ key: 'stored.missing', params: { id }, error: true }], keepsKind)) openDefault();
+        else if (!openFromHash([{ key: 'stored.missing', params: { id }, error: true }], keepsKind, keepsKind ? undefined : entryKind)) openDefault();
       });
     } else if (!openFromHash([], keepsKind)) {
       openDefault();
     }
-    const onHashChange = () => void openFromHash();
+    const onHashChange = () => {
+      setAllNotices({});
+      openFromHash();
+    };
     window.addEventListener('hashchange', onHashChange);
     return () => {
       active = false;
@@ -607,7 +629,7 @@ export function App({ generator, checker = generator, analyzer, improver, store,
       input?.reportValidity();
       return;
     }
-    setNotices([]);
+    showNotices('belts', []);
     run(formIntent(rows, options), true);
     markForm();
     showResultOnPhone();
@@ -645,11 +667,11 @@ export function App({ generator, checker = generator, analyzer, improver, store,
       openings.current.kind++;
       settled.current.add('mining');
       window.history.replaceState(null, '', kindHash({ kind: 'mining', schema: miningEngine.schema, record: miningEngine.encode(request) }));
-      setKindNotices([]);
+      showNotices('mining', []);
       setSiteKind('mining');
       setKindRequests((previous) => ({ ...previous, mining: request }));
       startKind('mining', request);
-    }, (error: unknown) => setNotices([{ key: 'kinds.loadFailed', params: { message: String(error) }, error: true }]));
+    }, (error: unknown) => showNotices('belts', [{ key: 'kinds.loadFailed', params: { message: String(error) }, error: true }]));
   }
 
   /** The same request with another layout: separate workshops or a main bus factory. */
@@ -682,7 +704,7 @@ export function App({ generator, checker = generator, analyzer, improver, store,
     const next = changedIntent(fix);
     if (!next) return;
     fillForm(next, 'highs', resultGame);
-    setNotices([]);
+    showNotices('belts', []);
     run(next, true);
     markForm();
   }
@@ -763,13 +785,13 @@ export function App({ generator, checker = generator, analyzer, improver, store,
       readKind(kindLink.link).then((request) => {
         if (!take() || request === undefined) return;
         setKindRequests((previous) => ({ ...previous, [kind]: request }));
-        setKindNotices((previous) => [...previous, restored]);
+        showNotices(kind, (previous) => [...previous, restored]);
       }, dropDraft);
     } else if (decoded.kind === 'ok') {
       withGameOf(decoded.intent, (game) => {
         if (!take()) return;
         fillForm(decoded.intent, decoded.planner, game);
-        setNotices((previous) => [...previous, restored]);
+        showNotices('belts', (previous) => [...previous, restored]);
       });
     } else {
       dropDraft();
@@ -801,7 +823,7 @@ export function App({ generator, checker = generator, analyzer, improver, store,
     if (intent && beltStyleOf(intent.layoutMode) === style) return;
     const isValid = nextRows.length > 0 && nextRows.every((row) => !Number.isNaN(rowRatePerSecond(row)));
     if (isValid && formReady) {
-      setNotices([]);
+      showNotices('belts', []);
       run(formIntent(nextRows, styled), true);
       markForm();
     } else if (!intent) {
@@ -821,14 +843,14 @@ export function App({ generator, checker = generator, analyzer, improver, store,
       const city = kindRequests.rail as RailRequest | undefined;
       if (style === 'city-block') {
         setKindRequests((previous) => ({ ...previous, rail: cityRequest(rows, options.beltTier, city) }));
-        setKindNotices([]);
+        showNotices('rail', []);
         setSiteKind('rail');
         return;
       }
       setSiteKind('belts');
       if (city?.targets?.length) showStyle(style, rowsOf(city.targets), { ...options, beltTier: city.beltTier });
       else showStyle(style, rows, options);
-    }, (error: unknown) => setNotices([{ key: 'kinds.loadFailed', params: { message: String(error) }, error: true }]));
+    }, (error: unknown) => showNotices(siteKind, [{ key: 'kinds.loadFailed', params: { message: String(error) }, error: true }]));
   }
 
   function generateKind() {
@@ -837,7 +859,7 @@ export function App({ generator, checker = generator, analyzer, improver, store,
     openings.current.kind++;
     settled.current.add(activeKind);
     window.history.replaceState(null, '', kindHash({ kind: activeKind, schema: kindEngine.schema, record: kindEngine.encode(kindRequest) }));
-    setKindNotices([]);
+    showNotices(activeKind, []);
     kindGeneration.start(activeKind, kindRequest);
     showResultOnPhone();
   }
@@ -871,7 +893,7 @@ export function App({ generator, checker = generator, analyzer, improver, store,
           </SiteModeContext.Provider>
           <GameDataProvider value={kindResultContext}>
             <KindResultPanel state={kindState} view={kindView} elapsedMs={kindGeneration.elapsedMs} onCancel={kindGeneration.cancel} ui={kindUi}
-              notices={kindNotices} changed={kindChanged} goal={kindGoal} {...(kindLink && { link: kindLink })}>
+              notices={notices} changed={kindChanged} goal={kindGoal} {...(kindLink && { link: kindLink })}>
               <GameDataProvider value={previousKind?.context ?? kindResultContext}>
                 <KindWorkbench key={activeKind} result={kindResult ?? previousKind?.result} view={kindView} ui={kindUi} title={title} analyzer={analyzer}
                   previous={Boolean(previousKind)} changed={kindChanged} />

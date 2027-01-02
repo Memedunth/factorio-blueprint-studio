@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { useState } from 'react';
 import type { ContextType } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ItemPicker } from '../../apps/web/src/components/ItemPicker';
+import { SuppliedItems } from '../../apps/web/src/components/SuppliedItems';
 import { GameAssetsContext } from '../../apps/web/src/graphics/GameAssets';
 import { I18nProvider } from '../../apps/web/src/i18n/I18nProvider';
 
@@ -62,5 +64,19 @@ describe('item picker', () => {
     expect(activeName(list)).toBe(0);
     fireEvent.keyDown(input, { key: 'ArrowDown' });
     expect(activeName(list)).toBe(1);
+  });
+
+  it('keeps the focus after a choice in the list of supplied items', () => {
+    const Form = () => {
+      const [items, setItems] = useState(['iron-plate', 'coal']);
+      return <SuppliedItems items={items} exclude={[]} onChange={setItems} />;
+    };
+    render(<I18nProvider initialLocale="en"><Form /></I18nProvider>);
+    const field = screen.getAllByRole<HTMLInputElement>('combobox')[0]!;
+    field.focus();
+    fireEvent.change(field, { target: { value: 'copper plate' } });
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(screen.getAllByRole<HTMLInputElement>('combobox').map(({ value }) => value)).toEqual(['Copper plate', 'Coal']);
+    expect(document.activeElement).toBe(screen.getAllByRole('combobox')[0]);
   });
 });

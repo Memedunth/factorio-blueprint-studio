@@ -1,4 +1,5 @@
 import type { ContainerProfile, EntityPrototype, IGameDataCatalog, RoboportProfile, RobotPrototype } from '@fbs/ir';
+import type { LogisticRequestFiltersDTO } from '../codec/blueprintCodec.js';
 import { inserterReach, isInserter, mixedInserterEfficiency } from '../grid/inserterGeometry.js';
 import { getEntityFootprint } from '../grid/tileGrid.js';
 
@@ -294,3 +295,11 @@ export function inLogisticArea(center: Point, radius: number, point: Point): boo
 export function roboportsJoin(a: Point, b: Point, radius: number): boolean {
   return Math.abs(a.x - b.x) <= 2 * radius + robotEpsilon && Math.abs(a.y - b.y) <= 2 * radius + robotEpsilon;
 }
+
+/** Requests of a chest in the form of the blueprint: one section, normal quality. */
+export const requestSection = (requests: ReadonlyArray<{ itemId: string; count: number }>): LogisticRequestFiltersDTO => ({
+  sections: [{
+    index: 1,
+    filters: requests.map(({ itemId, count }, index) => ({ index: index + 1, name: itemId, quality: 'normal', comparator: '=', count }))
+  }]
+});

@@ -44,7 +44,7 @@ v.v......vv.vv.......v.v
 | Kind | What you get | In-game evidence |
 |---|---|---|
 | Belt factories | One compact factory, a main bus, or a book of workshops; optional modules and beacons | 117 of 117 dense factories; 30 of 37 very large ones |
-| Malls | The buildings you choose, one machine and one limited chest each, around belts of up to four materials | All 73 items: every chest fills, a whole mall within 15 % of the calculated time |
+| Malls | The items you choose, one machine and one limited chest each, on belts or on robots. You bring each material once, and the mall makes its own gears and circuits if you want | On belts: every chest of ten malls fills, the last one at most 9 % later than calculated |
 | Balancers | Belt balancers of every size from 1 to 8 belts on each side, on belts of any colour, with what each one guarantees; 34 of the 63 sizes have full throughput for any belts | 81 of 81 designs on yellow, red and blue belts; a belt model checked every set of full inputs and open outputs |
 | Mining | Ore fields and oil wells | 7 of 7 scenarios |
 | Power | Steam, solar, nuclear and fusion plants | Each type measured |

@@ -8,7 +8,7 @@ import { surfaceScopeOf } from '../surfaces/surfaceCatalog.js';
 import { meetsSurfaceConditions } from '../surfaces/surfaceScope.js';
 import { maxCopperWiresPerPole } from '../validators/powerCoverageRule.js';
 import {
-  armRate, chestArms, fleetNeed, inLogisticArea, mostRobotMachines, passiveProviderMode, requestCount, requesterMode, robotBonuses,
+  armRate, chestArms, fleetNeed, inLogisticArea, mostRobotMachines, passiveProviderMode, requestCount, requesterMode, requestSection, robotBonuses,
   robotEpsilon, robotPoleCandidates, robotRates, RobotRequestError, roboportsJoin, RoboportSquares, selectLogisticChest, selectLogisticRobot,
   selectRoboport
 } from './robotModel.js';
@@ -370,7 +370,8 @@ export function buildRobotFactory(graph: ProductionGraphIR, request: RobotFactor
   };
 }
 
-const round = (value: number) => Number(value.toFixed(3));
+/** Three decimals, or three digits of a small rate: it must not read as zero. */
+const round = (value: number) => Number(value < 0.01 ? value.toPrecision(3) : value.toFixed(3));
 
 /** The ends of the pipes as ports, so the rules follow each fluid from the edge to its machines. */
 const pipePorts = (pipes: readonly RobotFactoryPipe[], direction: RobotFactoryPipe['direction']): PortSpec[] => pipes.flatMap((pipe) => (pipe.direction === direction
@@ -393,6 +394,13 @@ function checkSurface(roboport: EntityPrototype, catalog: IGameDataCatalog): voi
 function checkMachineCount(counts: readonly number[]): void {
   const count = counts.reduce((sum, own) => sum + own, 0);
   if (!(count <= mostRobotMachines)) throw new RobotRequestError('ROBOTS_TOO_LARGE', `The plan needs ${count} machines, a robot factory takes at most ${mostRobotMachines}`);
+}
+
+/** A refusal about one item; `params` are catalog IDs for the UI to put into its own words. */
+class RobotItemError extends RobotRequestError {
+  constructor(code: string, message: string, readonly params: Readonly<Record<string, string>>) {
+    super(code, message);
+  }
 }
 
 /** Raw items and products of the plan; it fails on what a robot factory of this stage cannot build. */
@@ -432,7 +440,20 @@ function planFlows(graph: ProductionGraphIR, catalog: IGameDataCatalog): PlanFlo
     // Fluid leaves by the pipe of its machine.
     if (isFluid || (toNodeId !== 'FINAL_OUTPUT' && toNodeId !== 'SURPLUS_OUTPUT')) continue;
     if (consumed.has(itemId)) {
-      throw new RobotRequestError('ROBOTS_FINAL_CONSUMED', `${itemId} is both a product and an ingredient: the outtake would starve the machines that use it`);
+      if (toNodeId === 'FINAL_OUTPUT') {
+        throw new RobotItemError('ROBOTS_FINAL_CONSUMED', `${itemId} is both a product and an ingredient: the outtake would starve the machines that use it`, { item: itemId });
+      }
+      // Nobody asked for it: recycled scrap gives more gears than the plan turns into plates. Left inside, they would fill the chests.
+      // Brought ready, what is made from it frees it; a target cannot be brought, but the other ingredients that hold it back can.
+      const targets = new Set(graph.edges.flatMap((edge) => (edge.toNodeId === 'FINAL_OUTPUT' ? [edge.itemId] : [])));
+      const given = new Set([...targets, ...graph.rawInputs.map((input) => input.itemId), itemId]);
+      const bring = new Set(graph.nodes.filter(({ inputs }) => inputs.some((input) => input.itemId === itemId))
+        .flatMap(({ inputs, outputs }) => solid(outputs.some((output) => targets.has(output.itemId)) ? inputs : outputs))
+        .flatMap((entry) => (given.has(entry.itemId) ? [] : [entry.itemId])));
+      // Another target's leftovers: nothing brought would use them up.
+      if (!bring.size) throw new RobotItemError('ROBOTS_SURPLUS_SPLIT', `${itemId} is left over from one target, but another one uses it: build them separately`, { item: itemId });
+      const list = [...bring].join(', ');
+      throw new RobotItemError('ROBOTS_SURPLUS_CONSUMED', `${itemId} is left over, but the factory also uses it: the outtake would starve those machines; bring from outside ${list}`, { item: itemId, bring: list });
     }
     sum(retained.has(itemId) ? kept : out, itemId, ratePerSec);
   }
@@ -839,13 +860,6 @@ interface Parts {
   pole: EntityPrototype;
 }
 
-const filters = (requests: ReadonlyArray<{ itemId: string; count: number }>): LogisticRequestFiltersDTO => ({
-  sections: [{
-    index: 1,
-    filters: requests.map(({ itemId, count }, index) => ({ index: index + 1, name: itemId, quality: 'normal', comparator: '=', count }))
-  }]
-});
-
 /** Places every entity for one pole type, or explains why that pole does not fit the units. */
 function layFactory(geometry: Geometry, parts: Parts, rates: RobotRates, catalog: IGameDataCatalog): FactoryLayout | string {
   const { requester, provider, roboport, pole } = parts;
@@ -889,7 +903,7 @@ function layFactory(geometry: Geometry, parts: Parts, rates: RobotRates, catalog
       machineAt(chestX + 2);
     }
     const to = center(into.tx, into.ty);
-    if (chest) requests.set(chest.id, filters(unitRequests(unit, catalog).map(({ itemId, ratePerSecond, perCraft }) => ({
+    if (chest) requests.set(chest.id, requestSection(unitRequests(unit, catalog).map(({ itemId, ratePerSecond, perCraft }) => ({
       itemId, count: requestCount(ratePerSecond, farthest(itemId, to), rates, perCraft)
     }))));
     stamped.push({ tile: unitTile(unit, unit.pole), powered });
@@ -911,7 +925,7 @@ function layFactory(geometry: Geometry, parts: Parts, rates: RobotRates, catalog
   for (const chest of geometry.outtake) {
     const entity = grid.place({ prototypeId: requester.id, tx: chest.tx, ty: chest.ty, dir: 'N' });
     const count = requestCount(chest.ratePerSecond, farthest(chest.itemId, center(chest.tx, chest.ty)), rates, 0);
-    requests.set(entity.id, filters([{ itemId: chest.itemId, count }]));
+    requests.set(entity.id, requestSection([{ itemId: chest.itemId, count }]));
     outtakeRequests.set(`${chest.tx},${chest.ty}`, count);
   }
 

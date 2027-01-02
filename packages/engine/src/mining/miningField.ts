@@ -157,7 +157,9 @@ export function buildMiningField(request: MiningFieldRequest, catalog: IGameData
   const areaRows = area ? Math.floor((area.height - headerHeight - bridgeHeight) / pitch) : Infinity;
   const areaLines = area ? Math.floor(area.width / lineWidth) : Infinity;
   if (areaRows < 1 || areaLines < 1) {
-    throw new MiningRequestError('MINING_AREA_TOO_SMALL', `Area ${area!.width}×${area!.height} does not fit one line of ${lineWidth}×${pitch + headerHeight} tiles`);
+    const least = { width: lineWidth, height: pitch + headerHeight + bridgeHeight };
+    throw new MiningRequestError(ratePerSecond === undefined ? 'MINING_AREA_BELOW_MINIMUM' : 'MINING_AREA_TOO_SMALL',
+      `Area ${area!.width}×${area!.height} does not fit one line of ${least.width}×${least.height} tiles`, least);
   }
   const rows = Math.min(usefulRows, areaRows);
 

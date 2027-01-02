@@ -32,6 +32,34 @@ describe('research level on a Space Age surface', () => {
     expect(kinds(packs('automation', 'logistic', 'chemical'))).toEqual([]);
   });
 
+  it('refuses turbo belts on Nauvis with red, green and blue science', () => {
+    const red = request('iron-gear-wheel', 1, { sciencePacks: packs('automation', 'logistic', 'chemical') });
+    const analysis = analyze({ ...red, options: { ...red.options, beltTier: 'turbo' } });
+    expect(analysis.blocked).toBe(true);
+    expect(analysis.blockedTrace().issues.map(({ code }) => code)).toEqual(['CONSTRAINT_BELT_LOCKED']);
+  });
+
+  it.each<[string, string[], string[]]>([
+    ['electronic-circuit', ['automation'], ['assembling-machine-1']],
+    ['electronic-circuit', ['automation', 'logistic'], ['assembling-machine-1', 'assembling-machine-2']],
+    ['plastic-bar', ['automation', 'logistic', 'chemical'], ['chemical-plant']],
+    ['rocket-fuel', ['automation', 'logistic', 'chemical'], ['assembling-machine-2']],
+    // The biochamber is unlocked on Gleba without packs, but nothing makes its nutrients on Nauvis yet.
+    ['rocket-fuel', ['automation', 'logistic', 'chemical', 'space'], ['assembling-machine-2']]
+  ])('makes %s with %j only in machines the player can have', (itemId, names, machines) => {
+    // Nauvis cannot make the parts of an electromagnetic plant, but that does not unlock it.
+    const analysis = analyze(request(itemId, 1, { sciencePacks: packs(...names) }));
+    expect(analysis.catalog.getMachinesForRecipe(catalog.getRecipe(itemId)).map(({ id }) => id)).toEqual(machines);
+  });
+
+  it('names the missing fuel when it is all a machine lacks', () => {
+    const disabled = catalog.getRecipesProducing('nutrients').map(({ id }) => id);
+    const intent = request('bioflux', 1, { recipes: { disabled } });
+    const { diagnostics } = analyze({ ...intent, options: { ...intent.options, surfaceId: 'gleba' } });
+    expect(diagnostics).toMatchObject([{ kind: 'target-unreachable', itemId: 'bioflux', noRoute: false, lockedMachines: [] }]);
+    expect((diagnostics[0] as { disabledRecipes: string[] }).disabledRecipes.length).toBeGreaterThan(0);
+  });
+
   it('keeps an item without a deposit on the surface unreachable', () => {
     // Vulcanus has no crude oil: a recipe the player enables cannot make it a raw material there.
     const vulcanus = analyze(request('iron-plate', 1, { recipes: { enabled: ['basic-oil-processing'] } }, 'vulcanus'));

@@ -120,7 +120,7 @@ describe('mining kind', () => {
   it('reports an engine error as a coded failure, not an exception', async () => {
     const request = { ...miningEngine.defaultRequest(catalog), target: 'area' as const, areaWidth: 3, areaHeight: 3 };
     const result = await runKind('mining', request, catalog);
-    expect(result).toMatchObject({ kind: 'failure', issues: [{ code: 'MINING_AREA_TOO_SMALL', severity: 'error' }] });
+    expect(result).toMatchObject({ kind: 'failure', issues: [{ code: 'MINING_AREA_BELOW_MINIMUM', severity: 'error', params: { width: 7, height: 3 } }] });
   });
 });
 

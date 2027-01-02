@@ -6,7 +6,8 @@ What works, what comes next and what is known to be broken. Measurements are in 
 
 - **Belt factories.** All 184 base-game items with a buildable recipe: one compact factory, a main bus or separate workshops.
 - **Railway city blocks.** Seven junctions, six styles, stations, signals, trains, schedules and refuelling.
-- **Malls.** 73 of 79 items that players keep in stock, with a chest limit for each. All 73 measured in the game.
+- **Malls.** Every item that an assembler makes, in any order and with a chest limit for each, on belts or on robots. The mall makes
+  its own gears, circuits and the like when asked. The 79 items that players usually keep in stock all build.
 - **Balancers.** Every size from 1 to 8 belts on each side, found by `tools/foundry`, with a proof for every set of full inputs
   and open outputs. All measured in the game on yellow, red and blue belts.
 - **Mining, power and robot factories.** Ore fields, oil wells; steam, solar, nuclear and fusion plants.
@@ -27,8 +28,6 @@ What works, what comes next and what is known to be broken. Measurements are in 
 
 - **Join a new block to an existing base.** The map already lists what a new block lacks; connecting it to the rails or to the
   main bus is the next step.
-- **Malls.** The items that need a fluid or more than four materials, *Space
-  Age* items, and a mall fed by robots.
 - **Gleba main buses.** About 170 of 196 items build, but some of them stop in the game (see "Known defects").
 - **Large factories.** Eight very large ones stay at 87 to 97 % of their rate without a warning; the cause is not known yet.
 - **Balancers.** Full throughput for every set of belts is missing for 29 of
@@ -40,6 +39,14 @@ on the size of a blueprint and a choice of sides for inputs and outputs; quality
 
 ## Known defects
 
+- In the simulator some compact factories that need lubricant stop for good after one to five hours when their belts and pipes are always
+  full: robot frames at 0.2/s and construction robots at 0.2 and 0.5/s on blue belts, and express splitters with *Space Age*, there also on
+  a main bus. Petroleum gas fills up and the refinery waits. Nothing warns of it yet, and it was not tried in the game.
+- The analysis reads flipped machines with pipes (`mirror` in the blueprint) as if they were not flipped, and counts no power of fusion
+  generators. Both need a new field in `packages/ir`.
+- With red and green science alone everything from oil is refused, although the player has basic oil processing. The game pipes its crude oil
+  into the second input of the refinery, and the catalog does not carry that: on the stand such a factory took no oil.
+- In the simulator tanks at 0.05/s and combat shotguns at 0.5/s on blue belts stay well below their rate for hours. Not tried in the game.
 - Workshops of one book joined port to port can fall short: 2 processing units/s gave 1.125/s. A main bus does not have this
   problem.
 - The validators do not catch every slow start: a long branch of a priority splitter can fill for hours. With exactly the planned

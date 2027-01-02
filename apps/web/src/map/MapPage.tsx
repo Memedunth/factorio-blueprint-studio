@@ -3,7 +3,7 @@ import { exportSitePieces, readSiteBlueprints, siteCell, snapSiteCorner } from '
 import type { BaseAnchor, BaseAnswer, BaseInput, SiteBlueprint, SiteLayout, SiteProblem, SiteReport } from '@fbs/engine';
 import { cameraKey, zoomStep } from '@fbs/renderer';
 import type { SiteMapLabel, SiteMapLayer, SiteMapOutline, SiteMapRenderer } from '@fbs/renderer';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { baseGameData } from '../catalog/gameData';
 import { loadGameCatalog } from '../catalog/gameDataId';
@@ -281,8 +281,10 @@ function MapWorkspace({ catalog, history, isFirst, onChosen, onHistory, store, c
     setSelected(null);
     chooseField(undefined);
     setSearch(undefined);
-    camera.current = undefined;
     const isSame = next.seed === settings.seed && next.planet === settings.planet && next.game === settings.game;
+    // The last change belongs to the map being left. What is on the map the site showed first goes along instead.
+    if (!isSame && !isFirst && saveTimer.current !== undefined) saveNow();
+    camera.current = undefined;
     onChosen();
     if (isSame) {
       update((current) => ({ ...current, settings: next }));
@@ -835,18 +837,35 @@ function CopyPieces({ content, text, next, disabled }: { content: unknown; text:
   );
 }
 
+/** One coordinate. It keeps its own text while the player types: an empty one or a lone minus is not a number yet. */
+function CoordinateField({ label, value, onChange }: { label: string; value: number; onChange: (value: number) => void }) {
+  const [text, setText] = useState<string>();
+  const last = useRef(value);
+  const isTyped = useRef(false);
+  // A passive effect could run after the next key and drop it.
+  useLayoutEffect(() => {
+    // Moved by something else (a drag, undo): the typed text is no longer about this place.
+    if (last.current !== value && !isTyped.current) setText(undefined);
+    last.current = value;
+    isTyped.current = false;
+  });
+  return (
+    <label className="field-row number"><span>{label}</span><input type="number" step={1} value={text ?? String(value)} onBlur={() => setText(undefined)} onChange={(event) => {
+      const next = event.currentTarget.valueAsNumber;
+      setText(event.currentTarget.value);
+      if (!Number.isInteger(next)) return;
+      isTyped.current = true;
+      onChange(next);
+    }} /></label>
+  );
+}
+
 /** Exact place in numbers: game coordinates (F4 → coordinates under the cursor). */
 function PlaceFields({ x, y, onChange }: { x: number; y: number; onChange: (x: number, y: number) => void }) {
   const { t } = useI18n();
-  const field = (label: string, value: number, set: (next: number) => void) => (
-    <label className="field-row number"><span>{label}</span><input type="number" step={1} value={value} onChange={(event) => {
-      const next = event.currentTarget.valueAsNumber;
-      if (Number.isInteger(next)) set(next);
-    }} /></label>
-  );
   return <>
-    {field(t('map.x'), x, (next) => onChange(next, y))}
-    {field(t('map.y'), y, (next) => onChange(x, next))}
+    <CoordinateField label={t('map.x')} value={x} onChange={(next) => onChange(next, y)} />
+    <CoordinateField label={t('map.y')} value={y} onChange={(next) => onChange(x, next)} />
   </>;
 }
 

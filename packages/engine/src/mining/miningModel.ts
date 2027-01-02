@@ -7,7 +7,8 @@ import { meetsSurfaceConditions } from '../surfaces/surfaceScope.js';
 
 /** The request cannot be built; `code` is stable for the UI, the message explains what to change. */
 export class MiningRequestError extends Error {
-  constructor(readonly code: string, message: string) {
+  /** `params` are numbers the UI puts into its own text. */
+  constructor(readonly code: string, message: string, readonly params?: Readonly<Record<string, number>>) {
     super(message);
     this.name = 'MiningRequestError';
   }

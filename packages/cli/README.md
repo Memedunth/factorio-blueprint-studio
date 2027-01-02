@@ -97,7 +97,7 @@ const { blueprint, parts, machines, inputs, warnings } = await generateBlueprint
 | `generateBlueprint(request)` | Builds and checks a factory. Throws `BlueprintError` with `issues` when there is no valid layout |
 | `analyseBlueprint(string, { page, inputs })` | What any blueprint or book makes, needs and lacks, its bottleneck and the doubts |
 | `upgradeBlueprint(string, options)` | The blueprint with better parts in the same places, and what it gives |
-| `checkBlueprint(string, { spaceAge })` | Checks the geometry of any blueprint or book: overlaps, power, belts, pipes, wires |
+| `checkBlueprint(string, { spaceAge })` | Checks the geometry of any blueprint or book: overlaps, power, belts, pipes, wires. Names in a warning what the game data does not hold, such as radars, cars and buildings of mods |
 | `summarizeBlueprint(string)` | Counts entities, recipes, modules and floor tiles of any blueprint or book, mods included |
 | `decodeBlueprint(string)` | The JSON inside a string |
 | `listItems({ spaceAge })` | Names that can be requested |

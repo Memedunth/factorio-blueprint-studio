@@ -1,15 +1,16 @@
 import { DatasetCatalog, loadSpaceAgeDataset, spaceAgePreferredMachines, surfaceLightning } from '@fbs/data';
 import {
-  analyzeSuppliedItems, analyzeSurface, analyzeUserConstraints, BlueprintCodec, buildRobotFactory, catalogWithPipedFluids, createRobotFactoryValidation,
+  analyzeSuppliedItems, analyzeSurface, analyzeUserConstraints, BlueprintCodec, constraintIssue, buildRobotFactory, catalogWithPipedFluids, createRobotFactoryValidation,
   DagProductionSolver, ResearchLockedEntityRule, ResearchState, RobotRequestError
 } from '@fbs/engine';
-import type { RobotFactoryRequest } from '@fbs/engine';
-import type { IGameDataCatalog, ProductionIntent, ValidationIssue } from '@fbs/ir';
+import type { ConstraintDiagnostic, RobotFactoryRequest, UserConstraintAnalysis } from '@fbs/engine';
+import type { IGameDataCatalog, ProductionIntent, SpatialBlueprintIR, ValidationIssue } from '@fbs/ir';
 import { automaticMachines, catalogMachineGroups } from '../../catalog/constraintChoices';
 import { availableBeltTiers } from '../../catalog/gameCatalog';
 import { defaultSurfaceId, isSurfaceId } from '../../catalog/gameDataId';
 import { importsFor } from '../../reports/surfaceAdvice';
-import type { FactoryKindEngine, KindFact, KindResult, KindRunOptions } from '../contract';
+import type { FactoryKindEngine, KindFact, KindFailure, KindIssue, KindResult, KindRunOptions } from '../contract';
+import { failureFromError } from '../kindResults';
 
 /**
  * The logistic robot factory for the site. The request is a plain JSON structure: targets, research level
@@ -82,7 +83,8 @@ export function robotsIntent(request: RobotsRequest, catalog: IGameDataCatalog):
 }
 
 const error = (code: string, message: string): ValidationIssue => ({ code, severity: 'error', message });
-const round = (value: number) => Number(value.toFixed(3));
+/** Six digits, as the site shows: a fixed number of decimals would turn a small rate into zero. */
+const round = (value: number) => Number(value.toPrecision(6));
 /** Three digits, never more than the value: the page promises that this rate works. */
 function roundDown(value: number): number {
   const step = 10 ** (Math.floor(Math.log10(value)) - 2);
@@ -91,8 +93,49 @@ function roundDown(value: number): number {
 const errorsOf = (issues: readonly ValidationIssue[]) => issues.filter(({ severity }) => severity === 'error');
 const warningsOf = (issues: readonly ValidationIssue[]) => issues.filter(({ severity }) => severity !== 'error');
 
+/**
+ * Research diagnostics with IDs for the kind's texts. They name the missing science packs: that is what the player sets in the
+ * form, while the chain of technologies can be dozens long. It stays in the engine message.
+ */
+function researchIssues(diagnostics: readonly ConstraintDiagnostic[], { scope: { research } }: UserConstraintAnalysis): KindIssue[] {
+  return diagnostics.map((diagnostic): KindIssue => {
+    const issue = constraintIssue(diagnostic);
+    if (diagnostic.kind === 'target-unreachable') {
+      const { itemId: item, sciencePacks } = diagnostic;
+      // Without missing packs the cause is not research: no machine makes the item.
+      return sciencePacks.length ? { ...issue, params: { item, packs: sciencePacks.join(', ') } } : { ...issue, code: robotsKindIssueCodes.noRoute, params: { item } };
+    }
+    if (diagnostic.kind !== 'machine-fallback') return issue;
+    const { machineId: machine, usedMachineId: used, technologies } = diagnostic;
+    return { ...issue, params: { machine, used, packs: research.missingPacks(technologies).join(', ') } };
+  });
+}
+
+/** Buildings the research level has not unlocked yet, in one line: one warning per building would repeat the same advice. */
+function lockedBuildings(issues: readonly ValidationIssue[], blueprint: SpatialBlueprintIR, { scope: { research } }: UserConstraintAnalysis): KindIssue[] {
+  const [first] = issues;
+  if (!first) return [];
+  const entityIds = issues.flatMap((issue) => issue.entityIds ?? []);
+  const wanted = new Set(entityIds);
+  const buildings = [...new Set(blueprint.entities.flatMap(({ id, prototypeId }) => (wanted.has(id) ? [prototypeId] : [])))];
+  const packs = research.missingPacks(buildings.flatMap((id) => research.entityGap(id) ?? []));
+  return [{ ...first, entityIds, message: issues.map(({ message }) => message).join('; '), params: { buildings: buildings.join(', '), packs: packs.join(', ') } }];
+}
+
+/** Advice to bring items without those the player already lists; when none is left, only separate requests help. */
+function withoutListed(failure: KindFailure, listed: readonly string[]): KindFailure {
+  return {
+    ...failure, issues: failure.issues.map((issue): KindIssue => {
+      const { item, bring } = issue.params ?? {};
+      if (issue.code !== 'ROBOTS_SURPLUS_CONSUMED' || typeof item !== 'string' || typeof bring !== 'string') return issue;
+      const rest = bring.split(', ').filter((id) => !listed.includes(id));
+      return rest.length ? { ...issue, params: { item, bring: rest.join(', ') } } : { ...issue, code: 'ROBOTS_SURPLUS_SPLIT', params: { item } };
+    })
+  };
+}
+
 /** Codes the kind produces itself, before the engine. */
-export const robotsKindIssueCodes = { target: 'ROBOTS_TARGET_INVALID', fluid: 'ROBOTS_FLUID_TARGET', imports: 'ROBOTS_IMPORTS', smaller: 'ROBOTS_SMALLER', copies: 'ROBOTS_TOO_MANY_COPIES' } as const;
+export const robotsKindIssueCodes = { target: 'ROBOTS_TARGET_INVALID', fluid: 'ROBOTS_FLUID_TARGET', imports: 'ROBOTS_IMPORTS', smaller: 'ROBOTS_SMALLER', copies: 'ROBOTS_TOO_MANY_COPIES', noRoute: 'ROBOTS_TARGET_NO_RECIPE' } as const;
 
 function checkAbort(signal: AbortSignal | undefined) {
   if (signal?.aborted) throw signal.reason ?? new Error('Aborted');
@@ -164,7 +207,7 @@ async function runRobots(request: RobotsRequest, gameCatalog: IGameDataCatalog, 
   if (surface?.blocked) return { kind: 'failure', issues: surface.blockedTrace().issues };
   const source = surface?.catalog ?? catalog;
   const constraints = analyzeUserConstraints(intent, source);
-  if (constraints?.blocked) return { kind: 'failure', issues: constraints.blockedTrace().issues };
+  if (constraints?.blocked) return { kind: 'failure', issues: researchIssues(constraints.diagnostics, constraints) };
   const solverCatalog = constraints ? constraints.catalog : source;
   const supplied = analyzeSuppliedItems(intent, solverCatalog);
   if (supplied?.errors.length) return { kind: 'failure', issues: [...supplied.errors] };
@@ -188,7 +231,7 @@ async function runRobots(request: RobotsRequest, gameCatalog: IGameDataCatalog, 
   try {
     factory = buildRobotFactory(graph, factoryRequest, source);
   } catch (caught) {
-    if (caught instanceof RobotRequestError) return { kind: 'failure', issues: [error(caught.code, caught.message)] };
+    if (caught instanceof RobotRequestError) return withoutListed(failureFromError(caught), request.suppliedItems ?? []);
     throw caught;
   }
   checkAbort(signal);
@@ -198,7 +241,7 @@ async function runRobots(request: RobotsRequest, gameCatalog: IGameDataCatalog, 
     ...createRobotFactoryValidation({ intake: factory.intake, robotCount: factory.robotCount, researchedTechnologies: factoryRequest.researchedTechnologies })
       .run(blueprint, catalog),
     // Robots, roboports and chests the research level has not unlocked yet: a warning, as in the belt kind.
-    ...(constraints ? new ResearchLockedEntityRule().validate(blueprint, constraints.catalog) : [])
+    ...(constraints ? lockedBuildings(new ResearchLockedEntityRule().validate(blueprint, constraints.catalog), blueprint, constraints) : [])
   ];
   if (errorsOf(checked).length) return { kind: 'failure', issues: errorsOf(checked) };
   const blueprintString = new BlueprintCodec().encode(blueprint, catalog);
@@ -227,7 +270,7 @@ async function runRobots(request: RobotsRequest, gameCatalog: IGameDataCatalog, 
     blueprintString,
     pages: [{ label: blueprint.label, spatial: blueprint }],
     issues: [
-      ...(constraints?.warnings(graph) ?? []), ...(suppliedWarnings ?? []), ...factory.issues, ...warningsOf(checked),
+      ...(constraints ? researchIssues([...constraints.diagnostics, ...constraints.planDiagnostics(graph)], constraints) : []), ...(suppliedWarnings ?? []), ...factory.issues, ...warningsOf(checked),
       ...(brought.length ? [{ code: robotsKindIssueCodes.imports, severity: 'warning' as const, blockId: blueprint.id, message: `${request.surfaceId} does not make ${brought.join(', ')}: bring them ready-made` }] : []),
       ...(struck ? [{
         code: 'ROBOTS_LIGHTNING', severity: 'warning' as const, blockId: blueprint.id,

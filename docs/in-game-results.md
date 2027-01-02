@@ -82,7 +82,8 @@ The other junction kinds and styles were tried on 47 more fields. Two failed: pr
 
 | Kind | Result |
 |---|---|
-| Malls | 10 malls with all 73 items, yellow and blue belts: every chest fills up with its own item alone, see below |
+| Malls on robots | 4 of 4 runs: every chest fills up, and again after the player empties it, see below |
+| Malls on belts | 10 malls, among them two with 77 items, yellow and blue belts: every chest fills up with its own item alone, and again after the player empties it, see below |
 | Balancers | all 81 designs pass on yellow, red and blue belts; one hard set of belts of 2 → 5 loses up to 2.8 %, see below |
 | Mining fields and oil wells on ideal ground | 7 of 7 scenarios pass |
 | Drills and pumpjacks on the real deposits of the map | 44 of 45 fields stand and give what the page says; the other lacks four wells of the map, see below |
@@ -95,11 +96,23 @@ The other junction kinds and styles were tried on 47 more fields. Two failed: pr
 
 ## Malls
 
-`npm run verify:malls` keeps the belts full and waits until every chest has reached its limit.
+`npm run verify:malls` keeps the belts and pipes full and waits until every chest has reached its limit. Then it empties all chests and
+waits again. Measured on 2027-01-02 for malls on belts:
 
-- Every list of the site and malls with all 73 items: all 205 chests filled up, none held another item.
-- The last chest was full within 15 % of the calculated time: between 15 % sooner and 14 % later.
-- A single chest can take longer than calculated: 14 of 205 were more than 15 % late, the worst 1.6 times.
+- Every list of the site with gears, cable, circuits and sticks made in the mall, two lists with every material brought, and two malls
+  with 77 items, blue belts, refinery and concrete among them: all 266 chests filled up twice, none held another item.
+- The last chest was full between 31 % sooner and 9 % later than calculated. The large malls are the ones that are sooner.
+- A single chest can take much longer than calculated while the belts of a large mall fill up for the first time.
+- Nuclear reactors and landfill were left out of the two large malls: they only take long.
+
+Malls on robots: the start list with an express belt, with roboports of its own, and the material chests beside it. Two malls, the
+stock open to the robots or kept for the player, each without any robot research and with all of it (`--researched`).
+
+- All chests filled up twice, the last one between 17 % sooner and 12 % later than calculated. Single chests are less exact.
+- With one roboport such a mall hardly moves: its four chargers are the limit. So the generator places as many as the traffic needs
+  (five for this mall without research) and says how many robots keep up (536).
+- Robots take nothing out of the buffer chests where a mall keeps the stock for the player.
+- Larger malls on robots and *Space Age* items were not measured.
 
 ## Balancers
 

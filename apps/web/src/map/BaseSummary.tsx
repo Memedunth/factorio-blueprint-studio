@@ -192,13 +192,23 @@ function InputRow({ group, amounts, onShow, onAnswer }: {
   const isStill = kind === 'fluid' && group.every(({ amounts: own }) => own.every(({ ratePerSecond }) => !ratePerSecond));
   const flows = isStill ? [] : mergeLanes(group.map(({ amounts: own }) => own));
   const ids = group.map(({ id }) => id);
+  /** The rate given before: what the machines draw of it (`ratePerSecond`) can be less. */
+  const givenRate = group.every(({ isRateKnown }) => isRateKnown)
+    ? group.flatMap(({ amounts: own }) => own).reduce((sum, { limit }) => sum + (limit ?? 0), 0) : 0;
   const save = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const items = ['first', 'second'].map((name) => String(form.get(name) ?? '')).filter(Boolean);
-    const rate = Number(String(form.get('rate') ?? '').replace(',', '.'));
+    const text = String(form.get('rate') ?? '').trim();
+    const rate = Number(text.replace(',', '.'));
+    if (text && !(rate > 0 && Number.isFinite(rate))) {
+      const field = event.currentTarget.elements.namedItem('rate') as HTMLInputElement;
+      field.setCustomValidity(t('targets.rateInvalid'));
+      field.reportValidity();
+      return;
+    }
     if (!items.length) return;
-    onAnswer(ids, { items: [...new Set(items)], ...(rate > 0 && { ratePerSecond: rate / group.length }) });
+    onAnswer(ids, { items: [...new Set(items)], ...(text && { ratePerSecond: rate / group.length }) });
     setOpen(false);
   };
   const choice = (name: string, label: string, value: string) => (
@@ -222,7 +232,8 @@ function InputRow({ group, amounts, onShow, onAnswer }: {
       {isOpen && <form className="map-input-form" onSubmit={save}>
         {choice('first', t(kind === 'belt' ? 'map.inputRight' : 'map.inputItem'), first.itemIds[0] ?? '')}
         {choice('second', t(kind === 'belt' ? 'map.inputLeft' : 'map.inputItemMore'), first.itemIds[1] ?? '')}
-        <label className="field-row"><span>{t('map.inputRate')}</span><input name="rate" type="text" inputMode="decimal" placeholder={t('map.inputRateFull')} /></label>
+        <label className="field-row"><span>{t('map.inputRate')}</span><input name="rate" type="text" inputMode="decimal" placeholder={t('map.inputRateFull')}
+          defaultValue={givenRate > 0 ? Math.round(givenRate * 1000) / 1000 : ''} onChange={(event) => event.currentTarget.setCustomValidity('')} /></label>
         <div className="map-actions">
           <button type="submit" className="secondary">{t('map.inputSave')}</button>
           {status === 'answered' && <button type="button" className="secondary" onClick={() => {

@@ -36,11 +36,11 @@ export const PAGE_META: Readonly<Record<SeoTopicId, Readonly<Record<'en' | 'uk',
   mall: {
     en: {
       title: 'Factorio Mall Blueprint Generator — Belts, Inserters & Assemblers in Stock | Factorio Blueprint Studio',
-      description: 'Generate a Factorio 2.0 mall blueprint: choose the buildings to keep in stock, a chest limit for each in stacks, belts and assembler, and get the materials, fill time and power.'
+      description: 'Generate a Factorio 2.0 mall blueprint on belts or robots: choose the items to keep in stock, their order and chest limits, and what the mall makes itself. Space Age included.'
     },
     uk: {
       title: 'Генератор креслень мола Factorio — конвеєри, маніпулятори й автомати в запас | Factorio Blueprint Studio',
-      description: 'Створіть креслення мола для Factorio 2.0: виберіть будівлі, які мають бути в запасі, обмеження скрині для кожної, стрічки й автомат — і отримайте матеріали, час заповнення та потужність.'
+      description: 'Створіть креслення мола для Factorio 2.0 на стрічках або роботах: виберіть предмети в запас, їхній порядок, обмеження скринь і те, що мол робить сам. Є й Space Age.'
     }
   },
   balancer: {

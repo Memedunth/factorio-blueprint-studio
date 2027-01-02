@@ -325,10 +325,11 @@ export class EngineOrchestrator {
     return this.timer ? this.timer.time(stage, run) : run();
   }
 
-  /** A vanilla single factory that its own by-product fluid would stall gets a plan that finishes the leftover; others do not. */
+  /** A vanilla factory, single or on a main bus, that its own by-product fluid would stall gets a plan that finishes the leftover; others do not. */
   private async solve(intent: ProductionIntent, catalog: IGameDataCatalog): Promise<ProductionGraphIR> {
     const plain = (request: ProductionIntent) => this.solver.solve(request, catalog);
-    const solve = intent.layoutMode === 'compact-factory' && isBaseGame(intent) ? steadySolve(plain, catalog) : plain;
+    const isOneFactory = intent.layoutMode === 'compact-factory' || intent.layoutMode === 'main-bus';
+    const solve = isOneFactory && isBaseGame(intent) ? steadySolve(plain, catalog) : plain;
     const graph = await (this.timer ? this.timer.timeAsync('solve', () => solve(intent)) : solve(intent));
     return withScrapMargin(graph, { intent, catalog });
   }

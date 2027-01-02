@@ -1,20 +1,20 @@
 import { DatasetCatalog, VanillaCatalog, vanillaDataset, type CatalogDataset } from '@fbs/data';
 import {
-  BlueprintCodec, BlueprintValidationError, CROSSING_KINDS, CityBlockNetworkError, StationModuleError, blockSizes, buildCityBlockCell, buildCityBlockNetwork, catalogWithImports, catalogWithReady, crossingHalf, cutFieldBlocks, fieldFrame, idWords, isElevatedCrossing, nameOfId, outsideLines, planAndBuildDense, roomyBlockSize, selectAccumulator, selectSolarPanel, solarRates, sparseBlockSize, sparseRequest, trainLengthTiles, withTriedRate,
+  BlueprintCodec, BlueprintValidationError, CROSSING_KINDS, CityBlockNetworkError, StationModuleError, blockSizes, buildCityBlockCell, buildCityBlockNetwork, catalogWithImports, catalogWithReady, crossingHalf, cutFieldBlocks, fieldFrame, idWords, isElevatedCrossing, nameOfId, outsideLines, planAndBuildDense, roomyBlockSize, selectAccumulator, selectSolarPanel, solarRates, sparseBlockSize, sparseRequest, suppliedItemIssueCodes, trainLengthTiles, withTriedRate,
   type CityBlockBuildRequest, type CityBlockNetwork, type CityBlockNetworkRequest, type CityBlockPlan, type CityBlockPlanIssue, type DenseBuild, type DenseBuildRequest, type TrainPhysics
 } from '@fbs/engine';
 import type { IGameDataCatalog, ValidationIssue } from '@fbs/ir';
 import { defaultSurfaceId, type GameDataId } from '../../catalog/gameDataId';
 import { importsFor } from '../../reports/surfaceAdvice';
 import { isRecord } from '../requestFields';
-import type { FactoryKindEngine, KindFact, KindFailure, KindPage, KindResult, KindSuccess } from '../contract';
+import type { FactoryKindEngine, KindFact, KindFailure, KindIssue, KindPage, KindResult, KindSuccess } from '../contract';
 import { detailCode, type RailDetailCode, type RailDetailParams } from './details';
 import { finishes } from './finishes';
 import { findRailPreset, type RailPreset } from './presets';
 import { decodeRailRequest, encodeRailRequest, isBlockSide, maxBlockSide, minBlockSide, railSchema, targetsRailRequest, type RailRequest, type RailTarget } from './request';
 
 /** Diagnostic codes of the kind itself: a request the engine will not accept. */
-export const railRequestCodes = ['RAIL_PRESET', 'RAIL_UNKNOWN_ITEM', 'RAIL_NOT_PRODUCIBLE', 'RAIL_RATE', 'RAIL_DATA', 'RAIL_SPLIT', 'RAIL_MORE_FIELDS', 'RAIL_NO_RATE', 'RAIL_NO_BLOCK', 'RAIL_SPARSE_FIELD', 'RAIL_BLOCK_SIZE', 'RAIL_BLOCK_SMALL', 'RAIL_BLOCK_TIGHT', 'RAIL_SHAPE_TIGHT', 'RAIL_BRIDGE_ITEM', 'RAIL_SMALLER_FIELD', 'RAIL_KEPT', 'RAIL_IMPORTS', 'RAIL_READY', 'RAIL_IN_PARTS'] as const;
+export const railRequestCodes = ['RAIL_PRESET', 'RAIL_UNKNOWN_ITEM', 'RAIL_NOT_PRODUCIBLE', 'RAIL_RATE', 'RAIL_DATA', 'RAIL_SPLIT', 'RAIL_MORE_FIELDS', 'RAIL_NO_RATE', 'RAIL_NO_BLOCK', 'RAIL_SPARSE_FIELD', 'RAIL_BLOCK_SIZE', 'RAIL_BLOCK_SMALL', 'RAIL_BLOCK_TIGHT', 'RAIL_SHAPE_TIGHT', 'RAIL_BRIDGE_ITEM', 'RAIL_SMALLER_FIELD', 'RAIL_KEPT', 'RAIL_IMPORTS', 'RAIL_READY', 'RAIL_IN_PARTS', 'RAIL_INPUT_FLUID', 'RAIL_INPUT_PRODUCT'] as const;
 
 const error = (code: string, message: string, blockId?: string): ValidationIssue =>
   ({ code, severity: 'error', message, ...(blockId !== undefined && { blockId }) });
@@ -51,6 +51,7 @@ function physicsOf(dataset: CatalogDataset, preset: RailPreset, stackSizes: Read
 /** A check the engine does late or not at all: unknown items and impossible rates. */
 function checkRequest(request: RailRequest, catalog: IGameDataCatalog, dataset: CatalogDataset): ValidationIssue[] {
   const known = new Set([...dataset.items.map(({ id }) => id), ...dataset.fluids.map(({ id }) => id)]);
+  const fluids = new Set(dataset.fluids.map(({ id }) => id));
   const issues: ValidationIssue[] = [];
   for (const { itemId, ratePerSecond } of request.targets ?? []) {
     const wrong = (code: string, message: string) => issues.push(error(code, message), detail('RAIL_DETAIL_ITEM', { item: itemId }));
@@ -62,7 +63,11 @@ function checkRequest(request: RailRequest, catalog: IGameDataCatalog, dataset: 
     if (!known.has(itemId)) issues.push(error('RAIL_UNKNOWN_ITEM', `Workshop ${id}: unknown item ${itemId}`, id));
     else if (!catalog.getRecipesProducing(itemId).length) issues.push(error('RAIL_NOT_PRODUCIBLE', `Workshop ${id}: no recipe makes ${itemId}`, id));
     if (!Number.isFinite(ratePerSecond) || ratePerSecond <= 0) issues.push(error('RAIL_RATE', `Workshop ${id}: rate must be above zero`, id));
-    for (const input of inputs) if (!known.has(input)) issues.push(error('RAIL_UNKNOWN_ITEM', `Workshop ${id}: unknown input ${input}`, id));
+    for (const input of new Set(inputs)) {
+      if (!known.has(input)) issues.push(error('RAIL_UNKNOWN_ITEM', `Workshop ${id}: unknown input ${input}`, id));
+      else if (input === itemId) issues.push(error('RAIL_INPUT_PRODUCT', `Workshop ${id} makes its input ${input}`, id), detail('RAIL_DETAIL_ITEM', { item: input }));
+      else if (fluids.has(input)) issues.push(error('RAIL_INPUT_FLUID', `Workshop ${id}: input ${input} is a fluid`, id), detail('RAIL_DETAIL_ITEM', { item: input }));
+    }
   }
   return issues;
 }
@@ -169,7 +174,8 @@ export function networkRequest(request: RailRequest, preset: RailPreset, physics
         targets: [{ itemId, ratePerSecond }],
         options: {
           gameVersion, beltTier: request.beltTier, furnaceTier, assemblerTier, outputMode,
-          suppliedItems: inputs.map((input) => ({ itemId: input }))
+          // The same input twice in the form is one input.
+          suppliedItems: [...new Set(inputs)].map((input) => ({ itemId: input }))
         }
       }
     })),
@@ -252,6 +258,12 @@ export function groupIssues(issues: readonly ValidationIssue[]): ValidationIssue
     grouped.set(key, code && severity ? { code, severity, message: `${message}\n${issue.message}` } : issue);
   }
   return [...grouped.values()];
+}
+
+/** An input no machine of the workshop takes, with its ID for the kind's text: the engine names it only in its message. */
+function withInput(issue: ValidationIssue): KindIssue {
+  const item = issue.code === suppliedItemIssueCodes.unused ? /^Supplied item (\S+) /.exec(issue.message)?.[1] : undefined;
+  return item === undefined ? issue : { ...issue, params: { item } };
 }
 
 function failureOf(caught: unknown): KindFailure {
@@ -635,7 +647,7 @@ async function runRail(asked: RailRequest, gameCatalog: IGameDataCatalog, signal
       blueprintString: network.bookString,
       pages,
       ...(parts && { parts }),
-      issues: groupIssues(warnings.filter(({ severity }) => severity !== 'error')),
+      issues: groupIssues(warnings.filter(({ severity }) => severity !== 'error')).map(withInput),
       facts: [...networkFacts(network, planned), ...solarFacts(network, catalog, asked)]
     };
     advance(1);

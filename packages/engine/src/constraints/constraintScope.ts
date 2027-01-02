@@ -1,4 +1,5 @@
 import type { EntityPrototype, IGameDataCatalog, RecipePrototype, UserConstraints } from '@fbs/ir';
+import { burnerFuelItemId } from '../solvers/machineSelection.js';
 import { ResearchState } from './researchState.js';
 import { isSpoilageStep } from '../surfaces/spoilage.js';
 import { surfaceScopeOf } from '../surfaces/surfaceCatalog.js';
@@ -28,6 +29,7 @@ const compareIds = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
  * brought in ready-made (`supplied`). On a Space Age surface raw is only what the surface gives itself
  * (`SurfaceScope.isRaw`): Nauvis coal has a synthesis recipe but is mined, and Vulcanus oil has no recipe but is not
  * there; and a catalyst that a recipe returns no less of than it takes does not close the recipe, as in `SurfaceScope`.
+ * There a burner machine also needs its fuel to be produced: a biochamber is of no use before nutrients are researched.
  * The set of produced items is the least fixed point, so it does not depend on traversal order; new items are examined
  * on demand.
  */
@@ -43,12 +45,15 @@ export class ConstraintScope {
   private readonly items = new Set<string>();
   private readonly recipes = new Map<string, RecipePrototype>();
   private producible = new Set<string>();
+  private readonly researchedCache = new Map<string, readonly EntityPrototype[]>();
   private readonly machineCache = new Map<string, readonly EntityPrototype[]>();
 
   constructor(readonly base: IGameDataCatalog, readonly constraints: UserConstraints,
-    private readonly supplied: ReadonlySet<string> = new Set()) {
-    this.research = new ResearchState(base, constraints.sciencePacks);
+    private readonly supplied: ReadonlySet<string> = new Set(), private readonly fuelItemId?: string) {
     this.surface = surfaceScopeOf(base);
+    // Research is judged by the recipes of the whole game: a surface hides those it cannot run, and an item without recipes
+    // counts as available, which would give Nauvis an electromagnetic plant before anybody has been to Fulgora.
+    this.research = new ResearchState(this.surface?.base ?? base, constraints.sciencePacks);
     this.disabled = new Set(constraints.recipes?.disabled ?? []);
     const unknown: string[] = [];
     const known = (id: string): RecipePrototype | undefined => {
@@ -102,23 +107,41 @@ export class ConstraintScope {
     return this.disabled.has(recipeId);
   }
 
+  /** Researched machines of the recipe, whether or not there is fuel for them. */
+  private researchedMachines(recipe: RecipePrototype): readonly EntityPrototype[] {
+    let machines = this.researchedCache.get(recipe.id);
+    if (!machines) {
+      machines = this.base.getMachinesForRecipe(recipe).filter(({ id }) => this.research.entityGap(id) === undefined);
+      this.researchedCache.set(recipe.id, machines);
+    }
+    return machines;
+  }
+
+  /** Fuel the machine has to get; without a surface (vanilla) fuel restricts nothing. */
+  private fuel(machine: EntityPrototype): string | undefined {
+    return this.surface && burnerFuelItemId(machine, this.base, this.fuelItemId);
+  }
+
   /** Available machines of the recipe in catalog order (by ascending speed). */
   availableMachines(recipe: RecipePrototype): readonly EntityPrototype[] {
     let machines = this.machineCache.get(recipe.id);
     if (!machines) {
-      machines = this.base.getMachinesForRecipe(recipe).filter(({ id }) => this.research.entityGap(id) === undefined);
+      machines = this.researchedMachines(recipe).filter((machine) => {
+        const fuel = this.fuel(machine);
+        return fuel === undefined || this.isProducible(fuel);
+      });
       this.machineCache.set(recipe.id, machines);
     }
     return machines;
   }
 
   /**
-   * The recipe itself is usable: allowed, researched and has an available machine. A spoilage step of a surface has
-   * neither a machine nor a technology: it is usable if not forbidden.
+   * The recipe itself is usable: allowed, researched and has one of `machines`. A spoilage step of a surface has neither a
+   * machine nor a technology: it is usable if not forbidden.
    */
-  private ownUsable(recipe: RecipePrototype): boolean {
+  private ownUsable(recipe: RecipePrototype, machines: (recipe: RecipePrototype) => readonly EntityPrototype[]): boolean {
     if (isSpoilageStep(recipe, this.base)) return !this.disabled.has(recipe.id);
-    return !this.disabled.has(recipe.id) && this.research.isRecipeResearched(recipe.id) && this.availableMachines(recipe).length > 0;
+    return !this.disabled.has(recipe.id) && this.research.isRecipeResearched(recipe.id) && machines(recipe).length > 0;
   }
 
   private explore(itemId: string): void {
@@ -130,7 +153,8 @@ export class ConstraintScope {
       for (const recipe of this.candidates(next)) {
         if (this.recipes.has(recipe.id)) continue;
         this.recipes.set(recipe.id, recipe);
-        for (const { itemId: id } of [...recipe.ingredients, ...recipe.results]) {
+        const fuels = this.researchedMachines(recipe).flatMap((machine) => this.fuel(machine) ?? []);
+        for (const id of [...recipe.ingredients, ...recipe.results].map(({ itemId }) => itemId).concat(fuels)) {
           if (this.items.has(id)) continue;
           this.items.add(id);
           queue.push(id);
@@ -139,12 +163,16 @@ export class ConstraintScope {
     }
     // Least fixed point over all known recipes: the result does not depend on the order of queries.
     const producible = new Set([...this.items].filter((id) => this.isRaw(id)));
+    const fuelled = (recipe: RecipePrototype) => this.researchedMachines(recipe).filter((machine) => {
+      const fuel = this.fuel(machine);
+      return fuel === undefined || producible.has(fuel);
+    });
     for (let changed = true; changed;) {
       changed = false;
       for (const recipe of this.recipes.values()) {
         const made = this.makes(recipe);
         if (made.every((id) => producible.has(id))) continue;
-        if (!this.ownUsable(recipe) || !this.needs(recipe).every(({ itemId: id }) => producible.has(id))) continue;
+        if (!this.ownUsable(recipe, fuelled) || !this.needs(recipe).every(({ itemId: id }) => producible.has(id))) continue;
         for (const id of made) {
           if (producible.has(id)) continue;
           producible.add(id);
@@ -162,7 +190,7 @@ export class ConstraintScope {
 
   /** Usable recipes of the item in `candidates` order. */
   usableProducers(itemId: string): RecipePrototype[] {
-    return this.candidates(itemId).filter((recipe) => this.ownUsable(recipe)
+    return this.candidates(itemId).filter((recipe) => this.ownUsable(recipe, (own) => this.availableMachines(own))
       && this.needs(recipe).every(({ itemId: id }) => this.isProducible(id)));
   }
 
@@ -206,14 +234,16 @@ export class ConstraintScope {
         own.lockedRecipes.add(recipe.id);
         for (const id of gap) own.technologies.add(id);
       }
-      if (this.availableMachines(recipe).length === 0) {
+      const [researched] = this.researchedMachines(recipe);
+      if (!researched) {
         const choice = machines.map((machine) => ({ machine, gap: this.research.entityGap(machine.id) ?? [] }))
           .reduce((a, b) => (b.gap.length < a.gap.length ? b : a));
         own.lockedMachines.add(choice.machine.id);
         for (const id of choice.gap) own.technologies.add(id);
       }
       let complete = true;
-      for (const { itemId: ingredient } of this.needs(recipe)) {
+      const fuel = researched && this.availableMachines(recipe).length === 0 ? this.fuel(researched) : undefined;
+      for (const ingredient of [...this.needs(recipe).map(({ itemId: id }) => id), ...(fuel === undefined ? [] : [fuel])]) {
         const nested = this.explain(ingredient, path);
         if (!nested) {
           complete = false;

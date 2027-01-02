@@ -1,12 +1,14 @@
+import { buildingFootprints } from '@fbs/data';
 import type { DatasetCatalog } from '@fbs/data';
 import {
   BeltRoutingRule, BlueprintCodec, BlueprintValidationError, CircuitRule, decodeBlueprintJson, DEEPEST_BOOK, EngineOrchestrator, FluidRoutingRule,
   freshnessIssues, isMapPoint, NoOverlapRule, PowerCoverageRule, renderGridToAscii, ValidationPipeline
 } from '@fbs/engine';
 import type { FactorioBlueprintDTO } from '@fbs/engine';
-import type { ExportArtifact, PipelineTrace, ProductionIntent, ProductionNode, SpatialBlueprintIR } from '@fbs/ir';
+import type { EntityPrototype, ExportArtifact, IGameDataCatalog, PipelineTrace, ProductionIntent, ProductionNode, SpatialBlueprintIR } from '@fbs/ir';
 import { catalogOf, requestableItems, selectableRecipes } from './catalog.js';
 import { intentOf } from './intent.js';
+import { problems } from './reading.js';
 import { BlueprintError } from './request.js';
 import type { BlueprintRequest, Issue } from './request.js';
 import { recordedRows } from './recordedRows.js';
@@ -143,9 +145,9 @@ export async function generateBlueprint(request: BlueprintRequest): Promise<Blue
 
 /** In one answer: two belts far apart are a short string and a drawing of gigabytes, and so is a book of many such pages. */
 const mostDrawnTiles = 10_000_000;
-function drawer(catalog: DatasetCatalog): (spatial: SpatialBlueprintIR) => string {
+function drawer(gameData: DatasetCatalog): (spatial: SpatialBlueprintIR, catalog?: IGameDataCatalog) => string {
   let left = mostDrawnTiles;
-  return (spatial) => {
+  return (spatial, catalog = gameData) => {
     const tiles = spatial.width * spatial.height;
     if (tiles > left) return '';
     left -= tiles;
@@ -274,30 +276,120 @@ export interface BlueprintCheck extends Omit<BlueprintPart, 'blueprint'> {
   issues: Issue[];
 }
 
+/** Before 2.0 the same number of a direction meant another side, and only the game converts them. Strings of tools can lack a version. */
+const isOld = (version: unknown) => typeof version === 'number' && version < 2 * 2 ** 48;
+
+function knows(catalog: DatasetCatalog, name: string): boolean {
+  if (catalog.getRailway(name)) return true;
+  try {
+    catalog.getEntity(name);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** A blueprint without what the game data does not know: radars and gates are kept by their size, cars and buildings of mods left out. */
+interface Checkable {
+  dto: FactorioBlueprintDTO;
+  catalog: IGameDataCatalog;
+  warnings: Issue[];
+  /** Poles are also joined through something that is not checked, for example a power switch. */
+  hiddenPower: boolean;
+}
+
+/** Wire connectors up to this number are for circuits, the next ones for copper: of a pole and of both sides of a power switch. */
+const mostCircuitConnector = 4;
+
+/** Buildings of the base game that only the data of *Space Age* describes: a blueprint with them does not need the option. */
+const baseGameDefence: ReadonlySet<string> = new Set(['stone-wall', 'gun-turret', 'laser-turret', 'flamethrower-turret']);
+
+function checkable(dto: FactorioBlueprintDTO, catalog: DatasetCatalog, spaceAge: DatasetCatalog): Checkable {
+  const { entities, wires } = dto.blueprint;
+  const sized = new Map<string, EntityPrototype>();
+  const missing = new Set<string>();
+  for (const name of new Set(entities.map((entity) => entity.name))) {
+    // What only Space Age knows stays an error that names the option.
+    if (knows(catalog, name) || (knows(spaceAge, name) && !baseGameDefence.has(name))) continue;
+    // The string may name an entity "constructor", which every object has.
+    const [baseWidth, baseHeight] = Object.hasOwn(buildingFootprints, name) ? buildingFootprints[name]! : [];
+    if (baseWidth === undefined || baseHeight === undefined) missing.add(name);
+    else sized.set(name, { id: name, category: 'unknown', baseWidth, baseHeight, rotatable: true });
+  }
+  if (!sized.size && !missing.size) return { dto, catalog, warnings: [], hiddenPower: false };
+
+  const namesOf = new Map(entities.map(({ entity_number: id, name }) => [id, name]));
+  const isCopper = ([, from, , to]: readonly number[]) => from! > mostCircuitConnector || to! > mostCircuitConnector;
+  const isHidden = (wire: readonly number[]) => [wire[0]!, wire[2]!].some((id) => {
+    const name = namesOf.get(id);
+    return name !== undefined && (missing.has(name) || (sized.has(name) && isCopper(wire)));
+  });
+  const view: Partial<IGameDataCatalog> = {
+    getEntity: (name) => sized.get(name) ?? catalog.getEntity(name),
+    getEntityOfQuality: (name, quality) => sized.get(name) ?? catalog.getEntityOfQuality(name, quality)
+  };
+  const warning = (code: string, names: Iterable<string>, message: string): Issue[] => {
+    const list = [...names].map((name) => `${entities.filter((entity) => entity.name === name).length} ${name}`);
+    return list.length ? [{ code, severity: 'warning', message: `${message}: ${list.join(', ')}` }] : [];
+  };
+  return {
+    dto: { blueprint: {
+      ...dto.blueprint, entities: entities.filter(({ name }) => !missing.has(name)), ...(wires && { wires: wires.filter((wire) => !isHidden(wire)) })
+    } },
+    catalog: Object.create(catalog, Object.getOwnPropertyDescriptors(view)) as IGameDataCatalog,
+    warnings: [
+      ...warning('CHECKED_BY_SIZE', sized.keys(), 'The game data holds only the size of these buildings, so their power and connections are not checked'),
+      ...warning('NOT_CHECKED', missing, 'The game data does not hold these, so they are left out, and what depends on them may be reported wrongly')
+    ],
+    hiddenPower: wires?.some((wire) => isHidden(wire) && isCopper(wire)) ?? false
+  };
+}
+
 /**
  * Checks the geometry of any blueprint or book, one answer per blueprint: overlaps, power coverage, belts, pipes and wires.
- * A string holds no planned rates, so this does not say whether the factory reaches its rate.
+ * A string holds no planned rates, so this does not say whether the factory reaches its rate. A blueprint of a book that
+ * cannot be checked has the reason in its `issues`.
+ * @throws {BlueprintError} when the string cannot be read, or its only blueprint cannot be checked
  */
 export async function checkBlueprint(blueprint: string, { spaceAge = false } = {}): Promise<BlueprintCheck[]> {
-  const catalog = await catalogOf(spaceAge);
+  const gameData = await catalogOf(spaceAge);
   const dtos = blueprintsOf(blueprint);
+  const isFamiliar = dtos.every(({ blueprint: { entities } }) => [...new Set(entities.map(({ name }) => name))].every((name) => knows(gameData, name)));
+  const fullData = isFamiliar ? gameData : await catalogOf(true);
   const codec = new BlueprintCodec();
   const geometry = [new NoOverlapRule(), new BeltRoutingRule(), new FluidRoutingRule(), new CircuitRule()];
   const onGround = new ValidationPipeline([...geometry, new PowerCoverageRule()]);
   // A space platform powers everything on it without poles.
   const onPlatform = new ValidationPipeline(geometry);
-  const drawingOf = drawer(catalog);
-  return dtos.map((dto) => {
+  const drawingOf = drawer(gameData);
+  const check = (page: FactorioBlueprintDTO): BlueprintCheck => {
+    if (isOld(page.blueprint.version)) throw new BlueprintError(problems['old-version']);
     try {
+      const { dto, catalog, warnings, hiddenPower } = checkable(page, gameData, fullData);
       const spatial = fromCorner(codec.fromDto(dto, catalog));
+      const issues = (isPlatform(spatial) ? onPlatform : onGround).run(spatial, catalog).map(issueOf)
+        .filter(({ code }) => !(hiddenPower && code === 'POWER_NETWORK_DISCONNECTED'));
       return {
         label: spatial.label, width: spatial.width, height: spatial.height, entities: spatial.entities.length,
-        ascii: drawingOf(spatial), issues: (isPlatform(spatial) ? onPlatform : onGround).run(spatial, catalog).map(issueOf)
+        ascii: drawingOf(spatial, catalog), issues: [...warnings, ...issues]
       };
     } catch (error) {
       // A field of another shape than the game writes: the words of JavaScript about it help nobody.
       if (error instanceof TypeError) throw new BlueprintError(damaged);
       throw new BlueprintError(`${error instanceof Error ? error.message : String(error)}${spaceAge ? '' : ' (a Space Age blueprint needs the spaceAge option)'}`);
+    }
+  };
+  if (dtos.length === 1) return dtos.map(check);
+  return dtos.map((page) => {
+    try {
+      return check(page);
+    } catch (error) {
+      if (!(error instanceof BlueprintError)) throw error;
+      const { label, entities } = page.blueprint;
+      return {
+        label: typeof label === 'string' ? label : '', width: 0, height: 0, entities: entities.length, ascii: '',
+        issues: [{ code: 'PAGE_NOT_CHECKED', severity: 'error', message: error.message }]
+      };
     }
   });
 }

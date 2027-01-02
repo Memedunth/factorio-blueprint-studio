@@ -119,7 +119,7 @@ export const SEO_TOPICS = [
     entry: { kind: 'mall' },
     en: {
       title: 'Factorio Mall Blueprint Generator — Belts, Inserters & Assemblers in Stock | Factorio Blueprint Studio',
-      description: 'Generate a Factorio 2.0 mall blueprint: choose the buildings to keep in stock, a chest limit for each in stacks, belts and assembler, and get the materials, fill time and power.',
+      description: 'Generate a Factorio 2.0 mall blueprint on belts or robots: choose the items to keep in stock, their order and chest limits, and what the mall makes itself. Space Age included.',
       ogTitle: 'Factorio Mall Blueprint Generator',
       ogDescription: 'Choose which buildings your Factorio base keeps in stock and get a belt-fed mall with one chest and one limit per item.',
       imageAlt: 'Factorio mall blueprint generated in Factorio Blueprint Studio',
@@ -143,7 +143,7 @@ export const SEO_TOPICS = [
     },
     uk: {
       title: 'Генератор креслень мола Factorio — конвеєри, маніпулятори й автомати в запас | Factorio Blueprint Studio',
-      description: 'Створіть креслення мола для Factorio 2.0: виберіть будівлі, які мають бути в запасі, обмеження скрині для кожної, стрічки й автомат — і отримайте матеріали, час заповнення та потужність.',
+      description: 'Створіть креслення мола для Factorio 2.0 на стрічках або роботах: виберіть предмети в запас, їхній порядок, обмеження скринь і те, що мол робить сам. Є й Space Age.',
       ogTitle: 'Генератор креслень мола Factorio',
       ogDescription: 'Виберіть, які будівлі ваша база Factorio тримає в запасі, й отримайте мол на стрічках: одна скриня та одне обмеження на предмет.',
       imageAlt: 'Креслення мола Factorio у Factorio Blueprint Studio',
@@ -670,7 +670,7 @@ export function pageFileName(topic, locale) {
 export function entryPayload(topic, locale) {
   /** @type {Record<string, string>} */
   const payload = { ...topic.entry };
-  // Root English `/` preserves browser-language auto-detection for visitors; explicit subpages lock their declared locale.
+  // Root English `/` preserves browser-language auto-detection for visitors; explicit subpages open in their declared locale until the visitor chooses another.
   if (locale !== 'en' || topic.slug !== '') payload.locale = locale;
   return payload;
 }

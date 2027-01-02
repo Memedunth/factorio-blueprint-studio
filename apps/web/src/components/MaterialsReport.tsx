@@ -1,10 +1,9 @@
 import type { SpatialBlueprintIR } from '@fbs/ir';
 import { useEffect, useMemo, useState } from 'react';
 import { useGameData } from '../catalog/GameDataContext';
-import { defaultSurfaceId } from '../catalog/gameDataId';
 import { useGameAssets } from '../graphics/GameAssets';
 import { useI18n } from '../i18n/I18nProvider';
-import { buildCost, countBuildings, formatMaterialList, isPlatform } from '../reports/billOfMaterials';
+import { buildCost, countBuildings, formatMaterialList } from '../reports/billOfMaterials';
 import type { BuildCost, CountedItem, MaterialAmount } from '../reports/billOfMaterials';
 import { materialsCsv } from '../reports/materialsCsv';
 import { downloadFile, fileNamePart } from './downloadFile';
@@ -54,20 +53,18 @@ export function MaterialsReport({ layouts, active, singleDrawing }: {
     [layouts, active, scope, singleDrawing]);
   const list = useMemo(() => countBuildings(scoped, catalog), [scoped, catalog]);
   const items = useMemo(() => [...list.buildings, ...list.modules], [list]);
-  // The rail field is also built from Nauvis resources, even when the bridges take Space Age data.
-  const surfaceId = isPlatform(scoped) || scoped.some(({ rails }) => rails?.length) ? defaultSurfaceId : undefined;
   const [cost, setCost] = useState<CostState>();
 
   useEffect(() => {
     let live = true;
-    buildCost(items, catalog, surfaceId).then(
+    buildCost(items, catalog).then(
       (value) => live && setCost({ items, value }),
       (error: unknown) => live && setCost({ items, error: error instanceof Error ? error.message : String(error) })
     );
     return () => {
       live = false;
     };
-  }, [items, catalog, surfaceId]);
+  }, [items, catalog]);
 
   const current = cost?.items === items ? cost : undefined;
   const counted = (rows: readonly CountedItem[]) => rows.map(({ itemId, count }) => ({ itemId, value: number(count) }));

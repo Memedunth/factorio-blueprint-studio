@@ -91,6 +91,14 @@ describe('A by-product fluid with nowhere to go', () => {
     expect(surplus(trace.graph)).toEqual(['petroleum-gas']);
   }, 60_000);
 
+  it('a main bus gets the plan that does not stall as well', async () => {
+    const intent: ProductionIntent = { ...intentOf('yellow', { 'express-splitter': 0.1 }), layoutMode: 'main-bus' };
+    expect(stops(await solve(intent))).toBe(true);
+    const { trace, artifact } = await new EngineOrchestrator().run(intent, catalog);
+    expect(stops(trace.graph)).toBe(false);
+    expect(artifact.blueprintString).not.toBe('');
+  }, 60_000);
+
   it('no library workshop played on the stand is considered dead', () => {
     for (const { id, workshops } of rowLibrary.entries) for (const { id: part, graph } of workshops) expect(graphStop(graph), `${id}/${part}`).toBeUndefined();
   });

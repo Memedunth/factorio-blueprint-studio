@@ -160,6 +160,24 @@ describe('drill fields for solid ore', () => {
     expect(code({ area: { width: 6, height: 30 } })).toBe('MINING_AREA_TOO_SMALL');
   });
 
+  it.each(['iron-ore', 'uranium-ore'])('without a rate names the smallest area for %s, and that area works', (resourceId) => {
+    const build = (area: { width: number; height: number }) => field({ resourceId, beltTier: 'yellow', area });
+    const refusal = (area: { width: number; height: number }) => {
+      try {
+        build(area);
+      } catch (error) {
+        return error as MiningRequestError;
+      }
+      return undefined;
+    };
+    const { code, params } = refusal({ width: 1, height: 1 })!;
+    expect(code).toBe('MINING_AREA_BELOW_MINIMUM');
+    const { width, height } = params as { width: number; height: number };
+    expect(build({ width, height }).drillCount).toBe(2);
+    expect(refusal({ width: width - 1, height })?.code).toBe(code);
+    expect(refusal({ width, height: height - 1 })?.code).toBe(code);
+  });
+
   it('counts productivity levels past the finite technologies', () => {
     expect([0, 1, 3, 5].map((level) => miningProductivityBonus(catalog, level))).toEqual([0, 0.1, 0.3, 0.5]);
   });
