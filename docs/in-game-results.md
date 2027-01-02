@@ -30,7 +30,7 @@ Large factories that fall short, all without an error or warning on the site:
 
 | Request, 1/s | Output |
 |---|---|
-| Yellow `fluid-wagon` | 86.6 %, in waves |
+| Yellow `fluid-wagon` | 86.6 %, in waves; 83.9 % over six hours |
 | Yellow `destroyer-capsule` | 94.7 % |
 | Yellow `cargo-landing-pad` | 95.4 % |
 | Red `efficiency-module-3`, `productivity-module-3` | 96.2 % |
@@ -166,14 +166,14 @@ The [factory simulation](architecture.md#factory-simulation) reproduces some of 
 **hypotheses of a model**; only where it says so the cause was confirmed in Factorio. The blueprints were generated again, so they may differ from the measured
 ones.
 
-- **Yellow `fluid-wagon` 1/s** ([#24](https://github.com/Memedunth/factorio-blueprint-studio/issues/24)): 84 % in waves, the game gave 86.6 % in waves. The west pipe machines starve: their
+- **Yellow `fluid-wagon` 1/s** ([#24](https://github.com/Memedunth/factorio-blueprint-studio/issues/24)): 84 % in waves, the game gave 86.6 % in waves, and 83.9 % over six hours with engine 0.2.0. The west pipe machines starve: their
   port (164, 5) gets 2.2 of 4.0 iron plates/s. They are the last branch of a belt that carries 13.8 plates/s, evenly on both
   lanes. Its first splitter (154, 36) sends a priority branch to a row of steel furnaces, and that branch ends by side-loading both of
   its lanes onto one lane of the row. Only one of them moves there and the other stands full, so the splitter takes all it can from one
   lane and nothing from the other. The next splitter (159, 36) takes the rest, and nothing may be left for the pipes.
   **Confirmed in the game** by counting the items on these belts: on the first branch (155, 37) one lane stands still all the time. For
-  two hours the stock hides it and the factory keeps its plan. From the third hour on the branch takes the whole moving lane again and
-  again, 7 plates/s, and then the pipes get none. A lane balancer before such a side-load, or taking the small branches off before the
+  a little over two hours the stock hides it and the factory reaches its plan. After that the branch takes the whole moving lane again
+  and again, 7 plates/s, and then the pipes get none: the rate swings between 56 and 109 %. A lane balancer before such a side-load, or taking the small branches off before the
   large ones, should help.
 - **Yellow `research` 1/s with planned input**: 75.0 % after about four hours, the game gave 74.5 %. Rails starve, and with them
   `production-science-pack`. In each of the three copies a belt of 5.0 stone/s feeds a row of brick furnaces through a priority splitter,

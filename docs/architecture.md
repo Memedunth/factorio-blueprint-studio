@@ -194,7 +194,7 @@ named in the code.
 | Red `cargo-wagon` 0.6/s, 55×62 | 101.7 % | 101.9 % |
 | Red `car` 1/s, 81×67 | 89.7 % | 88.7 % |
 | Red `car` 1/s, 84×66 | 102.2 % | 100.0 % |
-| Yellow `fluid-wagon` 1/s, planned input | 86.6 %, in waves | 83.6 %, in waves |
+| Yellow `fluid-wagon` 1/s, planned input | 86.6 %, in waves; 83.9 % over six hours | 83.6 %, in waves |
 | Yellow `locomotive` 1/s, planned input | 96.8 % | 96.7 % |
 | Red `efficiency-module-3` 1/s, planned input | 96.2 % | 96.1 %, in waves, after four hours |
 | Yellow `research` 1/s, planned input | 74.5 % | 75.0 %, after four hours |

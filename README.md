@@ -205,7 +205,7 @@ its own sprites.
 - Promethium factories can hatch biter eggs if the output stays blocked for more than about 30 minutes.
 - Trains share a shortage by arrival order, not by the plan.
 - Large factories can take hours of game time to reach their planned rate, and eight very large ones measured at 1/s stay at
-  87 to 97 % of it, for example yellow `fluid-wagon` and red `rocket-silo`: see [the results](docs/in-game-results.md).
+  84 to 97 % of it, for example yellow `fluid-wagon` and red `rocket-silo`: see [the results](docs/in-game-results.md).
 
 Open items are in the [roadmap](docs/roadmap.md), changes in the [changelog](CHANGELOG.md).
 
