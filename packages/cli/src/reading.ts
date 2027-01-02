@@ -6,7 +6,7 @@ import type { AnalysedDoubt, AnalysisOptions, InputAnswer } from './analysis.js'
 import { oneOf } from './catalog.js';
 import { BlueprintError } from './request.js';
 
-const problems: Readonly<Record<SiteBlueprintError['problem'], string>> = {
+export const problems: Readonly<Record<SiteBlueprintError['problem'], string>> = {
   unreadable: 'This is not a readable blueprint string.',
   damaged: 'This blueprint string is damaged or cut off. Copy it again, whole.',
   'nothing-to-place': 'The string has no blueprints with buildings.',

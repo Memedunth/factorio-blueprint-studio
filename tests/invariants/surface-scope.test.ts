@@ -59,6 +59,35 @@ describe('surface scope', () => {
     });
   }
 
+  for (const [name, solver] of [['HiGHS', highs], ['LP', linear]] as Array<[string, IProductionSolver]>) {
+    it(`${name}: fish on Nauvis is gathered, because only fish itself makes the nutrients to breed it`, async () => {
+      for (const itemId of ['wood', 'raw-fish']) {
+        const graph = await solver.solve(intent(itemId, { surfaceId: 'nauvis' }, 0.5), catalog);
+        expect(graph.nodes, itemId).toEqual([]);
+        expect(graph.rawInputs, itemId).toEqual([{ itemId, isFluid: false, ratePerSec: 0.5 }]);
+      }
+      // With nutrients brought in, fish is bred and gathering does not answer the target.
+      const bred = await solver.solve(intent('raw-fish', { surfaceId: 'nauvis', ...supplied('nutrients') }, 0.5), catalog);
+      expect(bred.nodes.map(({ recipeId }) => recipeId)).toEqual(['fish-breeding']);
+      expect(bred.rawInputs.map(({ itemId }) => itemId).sort()).toEqual(['nutrients', 'water']);
+    });
+
+    it(`${name}: fish beside another target does not stop it`, async () => {
+      const targets = [{ itemId: 'rail-signal', ratePerSecond: 0.05 }, { itemId: 'raw-fish', ratePerSecond: 0.5 }];
+      const request: ProductionIntent = { targets, options: { ...base, surfaceId: 'nauvis' } };
+      const { trace, artifact } = await new EngineOrchestrator({ solver }).run(request, catalog);
+      expect(trace.issues.filter(({ severity }) => severity === 'error')).toEqual([]);
+      expect(trace.graph.nodes.map(({ recipeId }) => recipeId)).toContain('rail-signal');
+      expect(artifact.blocks.length).toBeGreaterThan(0);
+    });
+  }
+
+  it('answers a request for fish alone like one for wood', async () => {
+    const issues = async (itemId: string) => (await blocked(intent(itemId, { surfaceId: 'nauvis' }, 0.5)))
+      .map(({ code, message }) => ({ code, message: message.replace(itemId, 'ITEM') }));
+    expect(await issues('raw-fish')).toEqual(await issues('wood'));
+  });
+
   it('scopes machines, buildings, deposits and free fluids', () => {
     const nauvis = surfaceCatalogFor(intent('iron-plate', { surfaceId: 'nauvis' }), catalog);
     const platform = surfaceCatalogFor(intent('iron-plate', { surfaceId: 'space-platform' }), catalog);

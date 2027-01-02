@@ -77,6 +77,26 @@ function materialAmount(ingredients: readonly RecipeIngredient[], itemId: string
   return ingredients.reduce((sum, ingredient) => sum + (ingredient.itemId === itemId ? ingredient.amount : 0), 0);
 }
 
+/** Items the column takes more of than it returns, its fuel included. */
+function netInputs({ ingredients, results }: RecipeColumn): string[] {
+  return ingredients.map(({ itemId }) => itemId).filter((id) => materialAmount(ingredients, id) > materialAmount(results, id));
+}
+
+/** Items the columns can make from the raw materials other than `excluded`: the least fixed point, whatever the order. */
+function producibleWithout(excluded: string, columns: readonly RecipeColumn[], raw: ReadonlySet<string>): ReadonlySet<string> {
+  const producible = new Set([...raw].filter((id) => id !== excluded));
+  for (let size = -1; size !== producible.size;) {
+    size = producible.size;
+    for (const column of columns) {
+      if (!netInputs(column).every((id) => producible.has(id))) continue;
+      for (const { itemId } of column.results) {
+        if (materialAmount(column.results, itemId) > materialAmount(column.ingredients, itemId)) producible.add(itemId);
+      }
+    }
+  }
+  return producible;
+}
+
 function scaleFlows(entries: RecipeIngredient[], craftsPerSec: number): Flow[] {
   return entries.map(({ itemId, isFluid, amount }) => ({ itemId, isFluid, ratePerSec: clean(amount * craftsPerSec) }))
     .filter(({ ratePerSec }) => ratePerSec > 0);
@@ -229,12 +249,17 @@ export function buildProductionModel(
 
   const columns = [...recipes.values()].flat();
   // A gathered catalyst can seed a positive loop. For an explicit production target, gathering
-  // alone must not satisfy the demand when a usable recipe grows more of that same catalyst.
+  // alone must not satisfy the demand when a usable recipe grows more of that same catalyst. If what the recipe takes
+  // besides comes only from the catalyst itself (Nauvis: fish breeding on nutrients from fish), gathering stays the source.
   for (const id of surface?.surface.gatheredItemIds ?? []) {
-    if (demand.has(id) && columns.some(({ ingredients, results }) => {
+    if (!demand.has(id)) continue;
+    const growing = columns.filter(({ ingredients, results }) => {
       const used = materialAmount(ingredients, id);
       return used > 0 && materialAmount(results, id) > used;
-    })) raw.delete(id);
+    });
+    if (growing.length === 0) continue;
+    const without = producibleWithout(id, columns, raw);
+    if (growing.some((column) => netInputs(column).every((itemId) => without.has(itemId)))) raw.delete(id);
   }
   const rawItems = [...raw];
   const items = [...materials.keys()];

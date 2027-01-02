@@ -25,8 +25,8 @@ function browserLanguage(): string | undefined {
   return typeof navigator === 'undefined' ? undefined : navigator.languages?.[0] ?? navigator.language;
 }
 
-/** The language of this visitor: explicit entry page language, saved choice, or the browser's. */
-export const startLocale = () => readPageEntry().locale ?? savedLocale(browserStorage(), browserLanguage());
+/** The language of this visitor: saved choice, entry page language, or the browser's. */
+export const startLocale = () => savedLocale(browserStorage(), browserLanguage(), readPageEntry().locale);
 
 export function I18nProvider({ children, initialLocale }: { children: ReactNode; initialLocale?: Locale }) {
   const [locale, setLocaleState] = useState<Locale>(() => initialLocale ?? startLocale());

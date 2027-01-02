@@ -233,6 +233,18 @@ describe('nuclear plant sizing, layout & ASCII invariants', () => {
     expect(customFuel.blueprint.description).toContain(plainWords(warn!.message, catalog));
   });
 
+  it.each([5, 10, 40, 100])('feeds steam engines by volume: their plant gives %i MW', (powerMW) => {
+    // 500 °C steam does not make a steam engine stronger: 30 steam/s still give 0.9 MW, so an exchanger feeds 3.09 MW of them.
+    const engines = plant({ powerMW, turbineId: 'steam-engine' });
+    expect(checkNuclear(engines.blueprint, powerMW)).toEqual([]);
+    const steam = 10_000 / 97;
+    expect(engines.exchangerCount * steam * 0.9 / 30).toBeGreaterThanOrEqual(powerMW);
+    expect(engines.turbineCount * 0.9).toBeGreaterThanOrEqual(powerMW);
+    expect(engines.reactorLayout.thermalMW * steam / 10 * 0.9 / 30).toBeGreaterThanOrEqual(powerMW);
+    expect(engines.capacityMW).toBeGreaterThanOrEqual(powerMW);
+    expectRoundTrip(engines.blueprint);
+  });
+
   it('rejects invalid requests with stable PowerRequestError codes', () => {
     const code = (req: Partial<NuclearPlantRequest>) => {
       try {

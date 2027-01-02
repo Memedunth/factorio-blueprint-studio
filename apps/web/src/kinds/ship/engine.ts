@@ -185,6 +185,10 @@ export function refusalIssues(issue: KindIssue, request: ShipKindRequest): KindI
     return { ...rest, code, ...(params && { params }) };
   };
   const known = (code: string) => shipEn[`issue.${code}`] !== undefined;
+  // Research the player already has is not advice: only the bays and the speed have to change.
+  if (issue.code === 'SHIP_NEEDS_RESEARCH_AND_SLOWER' && number('damage')! <= request.projectileDamageLevel && number('shooting')! <= request.shootingSpeedLevel) {
+    return [as('SHIP_NEEDS_BAYS_AND_SLOWER', { bays: number('bays')!, max: number('max')! })];
+  }
   const plain = [as(known(plainText(issue.code)) ? plainText(issue.code) : 'SHIP_OTHER')];
   const empty = [...(shipEn[`issue.${issue.code}`] ?? '').matchAll(/\{(\w+)\}/g)].some(([, name]) => number(name!) === undefined && typeof issue.params?.[name!] !== 'string');
   if (area === 'inner' || !advised.has(issue.code)) {

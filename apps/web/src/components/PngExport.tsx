@@ -85,7 +85,7 @@ export function PngExport({ id, blueprint, layouts, intent, caption, issues, res
       const drawings = [];
       for (const page of selected) {
         analyzing = withLanes;
-        const loads = withLanes ? (await loadBlueprintLanes(analyzer, page, { signal })).loads : undefined;
+        const loads = withLanes ? (await loadBlueprintLanes(analyzer, page, { signal, ...(game.id !== 'base' && { gameData: game.id }) })).loads : undefined;
         signal.throwIfAborted();
         const overlay = loads && buildLaneOverlay(page, loads, catalog);
         const named = blockName(page.id);

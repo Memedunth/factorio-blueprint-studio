@@ -268,7 +268,11 @@ async function run(request: PowerRequest, catalog: IGameDataCatalog, { signal, o
     return { kind: 'success', blueprintString, pages: [{ label: blueprint.label, spatial: { ...blueprint, ...(ports && { ports }) } }], issues, facts };
   } catch (error) {
     if (signal?.aborted) throw error;
-    return failureFromError(error);
+    const failure = failureFromError(error);
+    // The engine's advice is about the fuel; an arm the player chose themselves is what has to change.
+    return request.inserterId === undefined || !fieldsOf(request.plant).includes('inserterId') ? failure : {
+      ...failure, issues: failure.issues.map((issue) => (issue.code === 'POWER_INSERTER_UNSUITABLE' ? { ...issue, code: 'POWER_INSERTER_CHOSEN' } : issue))
+    };
   }
 }
 

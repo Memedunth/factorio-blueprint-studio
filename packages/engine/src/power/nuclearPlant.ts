@@ -147,6 +147,7 @@ export function buildNuclearPlant(request: NuclearPlantRequest, catalog: IGameDa
   }
 
   const rates = nuclearRates(catalog, parts, fuelItemId);
+  const exchangerElectricMW = rates.exchangerMW * rates.electricShare;
   const inserter = selectFuelInserter(catalog, rates.fuelPerReactor, request.inserterId);
   const beltId = catalog.getBeltEntityId(beltTier);
   const undergroundBeltId = catalog.getUndergroundBeltEntityId(beltTier);
@@ -157,7 +158,7 @@ export function buildNuclearPlant(request: NuclearPlantRequest, catalog: IGameDa
   for (let previous = -1; reactorPlan.count !== previous;) {
     previous = reactorPlan.count;
     const ownUseMW = reactorPlan.count * 2 * armMW;
-    const neededThermalKW = (powerMW + ownUseMW) / parts.turbine.powerSource.effectivity * 1000;
+    const neededThermalKW = (powerMW + ownUseMW) / rates.electricShare * 1000;
     reactorPlan = selectReactorGrid(neededThermalKW, parts.reactor.powerSource);
   }
 
@@ -175,16 +176,16 @@ export function buildNuclearPlant(request: NuclearPlantRequest, catalog: IGameDa
   let westWing: WingPlan | undefined;
   let eastWing: WingPlan;
   if (!hasWestWing) {
-    const exchangerTotal = Math.ceil(grossMW / rates.exchangerMW - powerEpsilon);
+    const exchangerTotal = Math.ceil(grossMW / exchangerElectricMW - powerEpsilon);
     const turbineTotal = Math.ceil(grossMW / rates.turbineMW - powerEpsilon);
     eastWing = makeWingPlan(exchangerTotal, turbineTotal, reactorPlan.rows);
   } else {
     const halfTarget = grossMW / 2;
-    const westHx = Math.ceil(halfTarget / rates.exchangerMW - powerEpsilon);
+    const westHx = Math.ceil(halfTarget / exchangerElectricMW - powerEpsilon);
     const westTurb = Math.ceil(halfTarget / rates.turbineMW - powerEpsilon);
-    const westDeliv = Math.min(westHx * rates.exchangerMW, westTurb * rates.turbineMW);
+    const westDeliv = Math.min(westHx * exchangerElectricMW, westTurb * rates.turbineMW);
     const eastTarget = Math.max(0, grossMW - westDeliv);
-    const eastHx = Math.ceil(eastTarget / rates.exchangerMW - powerEpsilon);
+    const eastHx = Math.ceil(eastTarget / exchangerElectricMW - powerEpsilon);
     const eastTurb = Math.ceil(eastTarget / rates.turbineMW - powerEpsilon);
     westWing = makeWingPlan(westHx, westTurb, reactorPlan.rows);
     eastWing = makeWingPlan(eastHx, eastTurb, reactorPlan.rows);
@@ -222,11 +223,11 @@ export function buildNuclearPlant(request: NuclearPlantRequest, catalog: IGameDa
   }
 
   const id = 'nuclear-plant';
-  const westCap = westWing ? Math.min(westWing.exchangerTotal * rates.exchangerMW, westWing.turbineTotal * rates.turbineMW) : 0;
-  const eastCap = Math.min(eastWing.exchangerTotal * rates.exchangerMW, eastWing.turbineTotal * rates.turbineMW);
-  const capacityMW = Math.min(reactorPlan.thermalMW * parts.turbine.powerSource.effectivity, westCap + eastCap);
+  const westCap = westWing ? Math.min(westWing.exchangerTotal * exchangerElectricMW, westWing.turbineTotal * rates.turbineMW) : 0;
+  const eastCap = Math.min(eastWing.exchangerTotal * exchangerElectricMW, eastWing.turbineTotal * rates.turbineMW);
+  const capacityMW = Math.min(reactorPlan.thermalMW * rates.electricShare, westCap + eastCap);
   const waterFluid = parts.exchanger.powerSource.inputFluidId!;
-  const waterPerSecond = grossMW / parts.turbine.powerSource.effectivity / rates.exchangerMW * rates.exchangerWaterPerSecond;
+  const waterPerSecond = grossMW / rates.electricShare / rates.exchangerMW * rates.exchangerWaterPerSecond;
 
   const inputs: PortSpec[] = [{
     id: `${id}-in-${fuelItemId}-1`,

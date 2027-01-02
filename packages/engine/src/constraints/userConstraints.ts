@@ -153,7 +153,7 @@ export function analyzeUserConstraints(intent: ProductionIntent, catalog: IGameD
   if (!hasUserConstraints(constraints)) return undefined;
   const base = withoutRequestWrappers(catalog);
   const supplied = new Set(intent.options.suppliedItems?.map(({ itemId }) => itemId));
-  const scope = new ConstraintScope(base, constraints, supplied);
+  const scope = new ConstraintScope(base, constraints, supplied, intent.options.fuelItemId);
   const diagnostics: ConstraintDiagnostic[] = [];
   if (scope.research.missingTechnologyData) diagnostics.push({ kind: 'no-technology-data' });
   for (const recipeId of scope.unknownRecipes) diagnostics.push({ kind: 'unknown-recipe', recipeId });

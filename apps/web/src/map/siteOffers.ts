@@ -11,7 +11,7 @@ import { miningEngine, miningRequestFor } from '../kinds/mining/engine';
 import { plantSurface, plantsFor } from '../kinds/power/choices';
 import type { PowerPlantType } from '../kinds/power/choices';
 import { maxPowerMW, powerEngine } from '../kinds/power/engine';
-import { placingItems, tileItem } from '../reports/billOfMaterials';
+import { itemsToPlace, placingItems, tileItem } from '../reports/billOfMaterials';
 import type { CountedItem } from '../reports/billOfMaterials';
 import { encodeFactoryHash, encodeKindHash, normalizeIntent } from '../share/factoryLink';
 import { linkVersions } from '../share/linkVersions';
@@ -143,12 +143,6 @@ export function nearestPatch(
 export const drillsAt = ({ layout, x, y }: PlacedPart, catalog: IGameDataCatalog) =>
   drillAreas(layout, catalog).map((area) => ({ x: x + area.x + area.width / 2, y: y + area.y + area.height / 2 }));
 
-/** Rails per piece of track (`placeable_by` of game prototypes): the catalog lacks it, the rest is placed by one item. */
-const railPieces: Readonly<Record<string, number>> = {
-  'straight-rail': 1, 'half-diagonal-rail': 2, 'curved-rail-a': 3, 'curved-rail-b': 3, 'legacy-straight-rail': 1, 'legacy-curved-rail': 4,
-  'elevated-straight-rail': 1, 'elevated-half-diagonal-rail': 2, 'elevated-curved-rail-a': 3, 'elevated-curved-rail-b': 3
-};
-
 type Blueprints = ReadonlyArray<Pick<PlacedPart, 'blueprint' | 'x' | 'y' | 'layout'>>;
 
 function* placesOf(parts: Blueprints) {
@@ -169,9 +163,8 @@ export function blockMaterials(parts: Blueprints, already: ReadonlySet<string>, 
   for (const { entity: { name, items }, key } of placesOf(parts)) {
     if (already.has(key) || seen.has(key)) continue;
     seen.add(key);
-    const rails = Object.hasOwn(railPieces, name) ? railPieces[name] : undefined;
-    const item = placing.get(rails ? 'straight-rail' : name);
-    if (item) add(item, rails ?? 1);
+    const item = itemsToPlace(placing, name);
+    if (item) add(item.itemId, item.count);
     if (!Array.isArray(items)) continue;
     for (const { id, items: slots } of items as Array<{ id?: { name?: string }; items?: { in_inventory?: Array<{ count?: number }> } }>) {
       if (id?.name && modules.has(id.name)) add(id.name, (slots?.in_inventory ?? []).reduce((sum, { count }) => sum + (count ?? 1), 0));

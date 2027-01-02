@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { suppliedItemIssueCodes } from '@fbs/engine';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalog } from '../../apps/web/src/catalog/gameCatalog';
@@ -89,6 +89,18 @@ describe('robots kind form', () => {
     expect(onChange.mock.lastCall![0] as RobotsRequest).not.toHaveProperty('poleId');
     expect(screen.getByLabelText(uk['form.inserterId']!)).toBeTruthy();
     expect(screen.getByText(uk['form.machines.legend']!)).toBeTruthy();
+  });
+
+  it('keeps the focus in the field of a supplied item after a choice', () => {
+    const onChange = vi.fn();
+    render(<I18nProvider initialLocale="en"><Harness advanced initial={{ ...initial, suppliedItems: ['iron-plate'] }} onChange={onChange} /></I18nProvider>);
+    const supplied = () => within(screen.getByRole('group', { name: en['form.supplied.legend']! })).getByRole('combobox');
+    const field = supplied();
+    field.focus();
+    fireEvent.change(field, { target: { value: 'copper plate' } });
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect((onChange.mock.lastCall![0] as RobotsRequest).suppliedItems).toEqual(['copper-plate']);
+    expect(document.activeElement).toBe(supplied());
   });
 
   it('takes the planet, its machines and items from the Space Age data, and drops them on the way back', async () => {

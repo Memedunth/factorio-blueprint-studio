@@ -1,4 +1,4 @@
-import { discoverNuclearFuel, isAccumulatorProfile, isFluidGenerator, isHeatConductor, isHeatExchanger, isNuclearReactor } from '@fbs/engine';
+import { chestArms, discoverNuclearFuel, isAccumulatorProfile, isFluidGenerator, isHeatConductor, isHeatExchanger, isNuclearReactor } from '@fbs/engine';
 import type { EntityPrototype, IGameDataCatalog, SurfacePrototype } from '@fbs/ir';
 import type { GameDataId } from '../../catalog/gameDataId';
 
@@ -59,14 +59,26 @@ const ids = (list: readonly EntityPrototype[]) => list.map(({ id }) => id);
  */
 export function powerChoices(catalog: IGameDataCatalog, plant: PowerPlantType, items: readonly string[]): Readonly<Partial<Record<PowerChoiceField, readonly string[]>>> {
   const all = entities(catalog);
-  const electric = (entity: EntityPrototype) => entity.energySourceType === 'electric';
-  const poles = ids(all.filter(({ category, powerSupplyRadius }) => category === 'power-pole' && (powerSupplyRadius ?? 0) > 0));
-  const reactors = all.filter(isNuclearReactor);
-  const nuclearFuels = reactors.flatMap((reactor) => {
+  const poles = all.filter(({ category, powerSupplyRadius }) => category === 'power-pole' && (powerSupplyRadius ?? 0) > 0);
+  /** Rows of machines leave one tile for a pole. */
+  const narrowPoles = ids(poles.filter(({ baseWidth, baseHeight }) => baseWidth === 1 && baseHeight === 1));
+  /** In the field of a lightning plant a pole takes a slot of 2×2, and its area and wires have to span three of them. */
+  const fieldPoles = ids(poles.filter(({ baseWidth, baseHeight, powerSupplyRadius, wireReach }) => baseWidth === 2 && baseHeight === 2
+    && Math.min(2 * (powerSupplyRadius ?? 0), wireReach ?? 0) >= 3 * 2));
+  // A heating tower is a reactor too, but it has no fuel cell of its own.
+  const reactors = all.filter(isNuclearReactor).flatMap((reactor) => {
     const fuel = discoverNuclearFuel(catalog, reactor);
-    return fuel ? [fuel] : [];
+    return fuel ? [{ reactor, fuel }] : [];
   });
-  const inserters = ids(all.filter((entity) => entity.category === 'inserter' && electric(entity)));
+  /** The fuel belt runs beside the machines: only arms of reach one take from it. */
+  const near = new Set(ids(chestArms(catalog)));
+  const arms = all.filter(({ id }) => near.has(id));
+  const inserters = ids(arms);
+  const heaters = all.filter(({ powerSource, energySourceType }) => powerSource?.kind === 'fluid-heater' && energySourceType === 'burner');
+  /** Generators that give their full power on what one of these heaters makes. */
+  const generatorsOn = (sources: readonly EntityPrototype[]) => ids(all.filter((entity) => isFluidGenerator(entity)
+    && sources.some(({ powerSource }) => powerSource?.kind === 'fluid-heater' && powerSource.outputFluidId === entity.powerSource.fluidId
+      && powerSource.targetTemperature >= entity.powerSource.maximumTemperature)));
   const pumps = ids(all.filter(({ offshorePump }) => !!offshorePump));
   /** Boiler and heating tower fuel without what spoils: on a belt it turns into spoilage, and eggs into enemies. */
   const chemical = items.filter((id) => (catalog.getFuelValueMJ?.(id) ?? 0) > 0
@@ -75,41 +87,47 @@ export function powerChoices(catalog: IGameDataCatalog, plant: PowerPlantType, i
     case 'steam': {
       return {
         fuelItemId: chemical,
-        heaterId: ids(all.filter(({ powerSource, energySourceType }) => powerSource?.kind === 'fluid-heater' && energySourceType === 'burner')),
-        generatorId: ids(all.filter(isFluidGenerator)),
-        pumpId: pumps, inserterId: inserters, poleId: poles
+        heaterId: ids(heaters),
+        generatorId: generatorsOn(heaters),
+        pumpId: pumps, inserterId: inserters, poleId: narrowPoles
       };
     }
     case 'solar':
       return {
         panelId: ids(all.filter(({ category }) => category === 'solar-panel')),
         accumulatorId: ids(all.filter(({ powerSource }) => isAccumulatorProfile(powerSource))),
-        poleId: poles
+        poleId: ids(poles)
       };
     case 'nuclear':
       return {
-        fuelItemId: [...new Set(nuclearFuels.map(({ fuelItemId }) => fuelItemId))],
-        spentFuelItemId: [...new Set(nuclearFuels.flatMap(({ spentFuelItemId }) => spentFuelItemId ? [spentFuelItemId] : []))],
-        reactorId: ids(reactors), heatPipeId: ids(all.filter(isHeatConductor)), exchangerId: ids(all.filter(isHeatExchanger)),
-        turbineId: ids(all.filter(isFluidGenerator)), pumpId: pumps, inserterId: inserters, poleId: poles
+        fuelItemId: [...new Set(reactors.map(({ fuel }) => fuel.fuelItemId))],
+        spentFuelItemId: [...new Set(reactors.flatMap(({ fuel: { spentFuelItemId } }) => spentFuelItemId ? [spentFuelItemId] : []))],
+        reactorId: reactors.map(({ reactor }) => reactor.id), heatPipeId: ids(all.filter(isHeatConductor)), exchangerId: ids(all.filter(isHeatExchanger)),
+        turbineId: generatorsOn(all.filter(isHeatExchanger)), pumpId: pumps, inserterId: inserters, poleId: narrowPoles
       };
     case 'fusion':
-      return { inserterId: inserters, poleId: poles };
+      return { inserterId: inserters, poleId: narrowPoles };
     case 'tower':
       return {
         fuelItemId: chemical,
-        exchangerId: ids(all.filter(isHeatExchanger)), turbineId: ids(all.filter(isFluidGenerator)), pumpId: pumps, inserterId: inserters, poleId: poles
+        exchangerId: ids(all.filter(isHeatExchanger)), turbineId: generatorsOn(all.filter(isHeatExchanger)), pumpId: pumps, inserterId: inserters, poleId: narrowPoles
       };
     case 'lightning':
       return {
         attractorId: ids(all.filter(({ category }) => category === 'lightning-attractor')),
         accumulatorId: ids(all.filter(({ powerSource }) => isAccumulatorProfile(powerSource))),
-        poleId: ids(all.filter(({ category, baseWidth }) => category === 'power-pole' && baseWidth === 2))
+        poleId: fieldPoles
       };
-    case 'acid':
+    case 'acid': {
+      const recipe = catalog.getRecipe('acid-neutralisation');
+      const machines = catalog.getMachinesForRecipe(recipe);
+      // One arm brings the solid ingredient of a whole machine: what is too slow for the slowest machine suits none.
+      const solid = recipe.ingredients.find(({ isFluid }) => !isFluid)?.amount ?? 0;
+      const least = solid * Math.min(...machines.map(({ craftingSpeed }) => craftingSpeed ?? 1)) / recipe.craftTimeSec;
       return {
-        machineId: catalog.getMachinesForRecipe(catalog.getRecipe('acid-neutralisation')).map(({ id }) => id),
-        generatorId: ids(all.filter(isFluidGenerator)), inserterId: inserters, poleId: poles
+        machineId: ids(machines), generatorId: ids(all.filter(isFluidGenerator)),
+        inserterId: ids(arms.filter(({ beltItemsPerSecond }) => (beltItemsPerSecond ?? 0) >= least)), poleId: narrowPoles
       };
+    }
   }
 }

@@ -34,6 +34,7 @@ const mining = {
   'issue.MINING_INVALID_REQUEST': 'The request has an invalid value.',
   'issue.MINING_PIPE_TOO_LONG': 'The acid pipe of such a wide field would be longer than the game allows. One field gives at most {most}/s: lower the rate or build several fields.',
   'issue.MINING_AREA_TOO_WIDE': 'The acid pipe across such a wide area would be longer than the game allows. Make the area at most {most} tiles wide, or build several fields.',
+  'issue.MINING_AREA_BELOW_MINIMUM': 'The area is too small for this drill: it needs at least {width} tiles in width and {height} in height.',
   'issue.MINING_AREA_TOO_SMALL': 'The area is too small for this rate: enlarge it or lower the rate.',
   'issue.MINING_UNKNOWN_RESOURCE': 'The game data has no such resource.',
   'issue.MINING_DRILL_UNSUITABLE': 'This drill cannot mine the resource.',

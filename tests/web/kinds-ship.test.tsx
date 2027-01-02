@@ -13,6 +13,7 @@ import { InProcessGenerator } from '../../apps/web/src/generation/inProcessGener
 import { I18nProvider } from '../../apps/web/src/i18n/I18nProvider';
 import { createTranslator, placeholders } from '../../apps/web/src/i18n/translate';
 import type { FactoryKindUi, KindResult } from '../../apps/web/src/kinds/contract';
+import { NumberField } from '../../apps/web/src/kinds/fields';
 import { runKind } from '../../apps/web/src/kinds/generation';
 import { InProcessKindGenerator } from '../../apps/web/src/kinds/inProcessKindGenerator';
 import { factText, issueText } from '../../apps/web/src/kinds/KindViews';
@@ -611,6 +612,29 @@ describe('ship form', () => {
     expect(request()).toEqual({ ...defaultShipRequest(), railgunDamageLevel: 3 });
     expect(screen.queryByText(/research levels below are raised/)).toBeNull();
     expect(screen.getByRole('checkbox', { name: 'Vulcanus' })).toBeTruthy();
+  });
+
+  it('takes a number the form itself corrected as valid, and an empty field as invalid', () => {
+    const request = show(true);
+    const bays = screen.getByRole('spinbutton', { name: /Cargo bays/ }) as HTMLInputElement;
+    for (const wrong of ['', '50']) {
+      fireEvent.change(bays, { target: { value: wrong } });
+      expect(bays.checkValidity(), wrong).toBe(false);
+      fireEvent.click(screen.getByRole('checkbox', { name: 'Promethium run' }));
+      expect([bays.value, request().cargoBays]).toEqual(['40', 40]);
+      expect(bays.checkValidity(), wrong).toBe(true);
+      fireEvent.click(screen.getByRole('checkbox', { name: 'Promethium run' }));
+    }
+  });
+
+  it('shows a zero that comes from outside in a cleared field', () => {
+    const field = (value: number) => <I18nProvider initialLocale="en"><NumberField label="Level" value={value} onChange={() => undefined} integer min={0} invalidText="no" /></I18nProvider>;
+    const { rerender } = render(field(5));
+    const input = screen.getByRole('spinbutton') as HTMLInputElement;
+    fireEvent.change(input, { target: { value: '' } });
+    expect(input.checkValidity()).toBe(false);
+    rerender(field(0));
+    expect([input.value, input.checkValidity()]).toEqual(['0', true]);
   });
 
   it('speaks Ukrainian', () => {

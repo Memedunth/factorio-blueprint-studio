@@ -8,15 +8,22 @@ entry says so when it changes.
 
 ## Unreleased
 
-Engine version 0.2.0. Every blueprint and book has a new name, a new description or both, see "Changed", so no string is the same as with 0.1.0.
-The buildings are other ones only in the blueprints that the two entries about Vulcanus and rocket fuel under "Fixed" name; in all others
+Engine version 0.3.0. Since 0.2.0, which the site had until then, malls are laid out anew, and these change too: nuclear and heating tower plants
+with steam engines, and *Space Age* factories at a limited research level. In detail since 0.1.0: every blueprint and book has a new name, a new description or both, see "Changed", so no string is the same as with 0.1.0.
+Besides those, the buildings are other ones only in the blueprints that the two entries about Vulcanus and rocket fuel under "Fixed" name; in all others
 they stand as before. A link made with 0.1.0 opens as before and says that the version differs. In the npm package a request with `machines`
 can give another blueprint too, see "Changed".
 
 ### Added
 
-- **Mall**, a new kind of factory: one machine per building item around a belt of raw materials, each with its own chest and a
-  limit in stacks. Measured in the game: all 73 items fill their chests, a whole mall within 15 % of the calculated time.
+- **Mall**, a new kind of factory: one machine for every item you want in stock, each with its own chest and a limit in stacks.
+  - Any item an assembler makes, of the base game or *Space Age*: by search, by group or from a list for your stage of the game. The
+    order is yours, and what stands first gets its materials first.
+  - You bring each material once, on one belt or in one pipe. Gears, cable, circuits and other materials are made in the mall if you
+    want, with as many machines as you say. Blue belts, concrete, refineries and the third assembler work too.
+  - On belts or on robots, with roboports in the mall or in your own network. The page says how many robots keep up.
+  - Measured in the game on belts: in ten malls all chests fill up, and again after they are emptied; the last one between 31 %
+    sooner and 9 % later than calculated. Four runs of malls on robots: between 17 % sooner and 12 % later.
 - **Balancers**, a new kind: choose belts in, belts out and the belt colour. Each design says what it guarantees: equal outputs,
   inputs emptied evenly, full throughput for any belts or the worst case in percent. All of them are our own
   designs. Measured in the game on yellow, red and blue belts: all 81 keep their promises, except that 2 to 5 loses up to 3 % with one
@@ -56,6 +63,26 @@ can give another blueprint too, see "Changed".
 
 ### Fixed
 
+- **Space Age at a limited research level**: factories no longer use machines you have not researched, such as the electromagnetic or the
+  cryogenic plant.
+- **Main bus** in the base game: factories for express splitters and rocket silos stopped after some hours, because the refinery filled up.
+  They now get the plan that compact factories already had.
+- Raw fish as a target on Nauvis no longer fails the whole request.
+- **Nuclear and heating tower plants with steam engines** have enough reactors and heat exchangers for their power.
+- **Materials** with *Space Age* data: belts and circuits cost ore again, not lava and scrap, and no list fails as a whole. Rails, signals,
+  trains and hazard concrete are counted.
+- **Analysis** and reports: mining drills with modules or beacons, and beacons of higher quality, show their real power.
+- **Map**: the position fields take negative numbers and can be cleared, an answer about an input keeps its rate, and the last change is
+  saved when you open another map at once.
+- **Links**: a damaged link to a mall, a mine or any other kind says so instead of opening an empty form, and its message stays with that kind.
+- The language you chose stays after a reload on every page.
+- Going back from *Space Age* to the base game leaves no turbo belts, fuels or recipes behind that the base game does not have.
+- A number that the form corrected itself no longer blocks "Generate".
+- **PNG export** with lane loads works for blueprints with *Space Age* buildings.
+- Refusals say what to do: a robot factory on Fulgora names what to bring, a mining area that is too small names the smallest one, warnings about
+  research name the building, and the power plant form offers only parts that can work.
+- **Command line**: `check` takes blueprints with radars, gates, walls and other buildings it knows only by size, checks the other pages of a
+  book when one cannot be checked, and refuses blueprints saved before 2.0 with the reason.
 - Names of blueprints with icons and colours of the game (`[item=iron-plate]`, `[color=red]`) are shown as words, on the site in its
   language and in the reports of the command line with internal names. JSON output keeps the name as it is.
 - **Map**: a balancer from the generator is called a balancer, not “Iron plate”, the item its belts were checked with.

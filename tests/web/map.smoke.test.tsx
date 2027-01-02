@@ -315,6 +315,13 @@ describe('map page', () => {
     const x = section('My base').getByLabelText('X of the left edge') as HTMLInputElement;
     const y = section('My base').getByLabelText('Y of the top edge') as HTMLInputElement;
     expect([x.value, y.value]).toEqual(['40', '50']);
+    // A number is typed freely: the base moves only to a whole one.
+    for (const [typed, place] of [['', '40, 50'], ['-120', '-120, 50'], ['', '-120, 50']] as const) {
+      fireEvent.change(x, { target: { value: typed } });
+      expect([x.value, section('My base').queryByText(place) !== null]).toEqual([typed, true]);
+    }
+    fireEvent.blur(x);
+    expect(x.value).toBe('-120');
     fireEvent.change(x, { target: { value: '41' } });
     await waitFor(async () => expect((await store.load({ seed: 77, planet: 'nauvis', game: '2.1' }))?.base?.x).toBe(41), { timeout: 3000 });
     first.unmount();
@@ -347,6 +354,31 @@ describe('map page', () => {
     expect(within(own.getByRole('status', { name: 'Selected building' })).getAllByText('Copper ore 0.25 items/s')).toHaveLength(2);
     await waitFor(async () => expect(Object.values((await store.load({ seed: 77, planet: 'nauvis', game: '2.1' }))?.base?.answers ?? {}))
       .toEqual([{ items: ['copper-ore'], ratePerSecond: 0.5 }]), { timeout: 3000 });
+
+    // A changed answer starts from the given rate, even when the furnace draws less.
+    const openForm = () => {
+      fireEvent.click(own.getByRole('button', { name: 'Change' }));
+      return own.getByLabelText('How many items per second arrive') as HTMLInputElement;
+    };
+    const rate = openForm();
+    expect(rate.value).toBe('0.5');
+    for (const unreadable of ['abc', '5/s', '0']) {
+      fireEvent.change(rate, { target: { value: unreadable } });
+      fireEvent.click(own.getByRole('button', { name: 'Save' }));
+      expect([rate.isConnected, rate.validationMessage]).toEqual([true, 'Enter a rate greater than zero.']);
+    }
+    fireEvent.change(rate, { target: { value: '5' } });
+    expect(rate.validationMessage).toBe('');
+    fireEvent.click(own.getByRole('button', { name: 'Save' }));
+    expect(await own.findByText(/^Copper ore 0\.63 /)).toBeTruthy();
+    expect(openForm().value).toBe('5');
+    fireEvent.click(own.getByRole('button', { name: 'Save' }));
+    const answers = async () => Object.values((await store.load({ seed: 77, planet: 'nauvis', game: '2.1' }))?.base?.answers ?? {});
+    await waitFor(async () => expect(await answers()).toEqual([{ items: ['copper-ore'], ratePerSecond: 5 }]), { timeout: 3000 });
+    // An empty one takes the limit away.
+    fireEvent.change(openForm(), { target: { value: '' } });
+    fireEvent.click(own.getByRole('button', { name: 'Save' }));
+    await waitFor(async () => expect(await answers()).toEqual([{ items: ['copper-ore'] }]), { timeout: 3000 });
   });
 
   it('lists what a new block lacks and links to a generator that makes it', { timeout: 20_000 }, async () => {
@@ -514,6 +546,19 @@ describe('map page', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Show the map' }));
     await waitFor(async () => expect((await store.load({ ...settings, seed: 777 }))?.pieces).toMatchObject([{ label: 'My smelter' }]), { timeout: 3000 });
     expect((await store.load(settings))?.pieces).toMatchObject([{ label: 'My wells' }]);
+  });
+
+  it('keeps the last move on a map when another one is opened at once', { timeout: 20_000 }, async () => {
+    const settings = { seed: 77, planet: 'nauvis', game: '2.1', preset: 'default', controls: {} } as const;
+    const { blueprint: furnaces } = decodeBlueprintJson(smelter) as { blueprint: SavedPiece['blueprint'] };
+    await store.save({ schema: 1, settings, pieces: [{ id: '1', label: 'My smelter', blueprint: furnaces, turns: 0, x: 0, y: 0 }] });
+    open('/?map=77');
+    fireEvent.click(await screen.findByRole('button', { name: /^My smelter/ }, { timeout: 5000 }));
+    fireEvent.change(screen.getByLabelText('X of the left edge'), { target: { value: '30' } });
+    fireEvent.change(screen.getByLabelText('Seed'), { target: { value: '78' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Show the map' }));
+    await waitFor(() => expect(screen.queryByRole('button', { name: /^My smelter/ })).toBeNull());
+    expect((await store.load(settings))?.pieces).toMatchObject([{ x: 30 }]);
   });
 
   describe('when the page is left at once', () => {

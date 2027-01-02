@@ -127,6 +127,7 @@ const ship = {
   'issue.SHIP_NEEDS_BAYS_PLAIN': 'The ship\'s own supplies do not fit even with the largest number of cargo bays. Higher levels of the weapon researches make these supplies smaller.',
   'issue.SHIP_NEEDS_RESEARCH_AND_BAYS': 'This speed needs research damage level {damage}, shooting speed level {shooting} and at least {bays} cargo bays for the ship\'s own supplies. Or fly slower.',
   'issue.SHIP_NEEDS_RESEARCH_AND_SLOWER': 'On this route the ship needs research damage level {damage}, shooting speed level {shooting} and at least {bays} cargo bays. Even then it reaches at most {max} km/s.',
+  'issue.SHIP_NEEDS_BAYS_AND_SLOWER': 'The ship\'s own supplies do not fit. Cargo bays needed on this route: {bays} or more. Even then it reaches at most {max} km/s.',
   'issue.SHIP_TOO_MANY_ASTEROIDS': 'This speed needs {turrets} turrets, and the ship has room for {max}. Choose a lower speed.',
   'issue.SHIP_STOPS_TOO_LONG': 'The ship would stay in orbit too long to restore its ammunition and fuel. Choose a lower speed or fewer cargo bays.',
   'issue.SHIP_STOPS_TOO_LONG_ROCKET': 'The ship would stay in orbit too long to restore its ammunition. Research stronger explosives level {rocket} first: then it needs fewer rockets.',

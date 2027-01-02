@@ -1,11 +1,15 @@
-import { beaconTransmission, computeBlueprintMetrics, spatialMachineEffects } from '@fbs/engine';
+import { readFileSync } from 'node:fs';
+import { buildingFootprints } from '@fbs/data';
+import { beaconTransmission, computeBlueprintMetrics, readSiteBlueprints, siteLayout, spatialMachineEffects } from '@fbs/engine';
 import type { BlueprintInsertPlan, PlacedEntity, ProductionIntent, SpatialBlueprintIR } from '@fbs/ir';
 import { describe, expect, it } from 'vitest';
 import { InProcessAnalyzer } from '../../apps/web/src/analysis/inProcessAnalyzer';
 import { catalog } from '../../apps/web/src/catalog/gameCatalog';
+import { loadGameCatalog } from '../../apps/web/src/catalog/gameDataId';
 import { runEngine } from '../../apps/web/src/generation/runEngine';
 import type { GenerationSuccess } from '../../apps/web/src/generation/types';
-import { buildCost, countBuildings, formatMaterialList, tileItem } from '../../apps/web/src/reports/billOfMaterials';
+import { blockMaterials } from '../../apps/web/src/map/siteOffers';
+import { buildCost, countBuildings, formatMaterialList, placingItems, tileItem } from '../../apps/web/src/reports/billOfMaterials';
 import { buildOrder } from '../../apps/web/src/reports/buildOrder';
 import { blockArea, issueLocation } from '../../apps/web/src/reports/issueLocation';
 import { buildLaneOverlay, laneCapacity, laneTileInfo } from '../../apps/web/src/reports/laneOverlay';
@@ -68,8 +72,27 @@ describe('bill of materials', () => {
     });
   });
 
-  it('counts floor tiles by the item that places them', () => {
+  it.each([
+    // A half-diagonal piece takes 2 rails, a curved one 3: 16 + 16 × 2 + 32 × 3.
+    ['rails', { rail: 144 }],
+    ['signals', { rail: 60, 'rail-signal': 40, 'rail-chain-signal': 40 }],
+    ['train', { rail: 25, 'rail-signal': 1, 'rail-chain-signal': 1, 'train-stop': 1, locomotive: 1, 'cargo-wagon': 1, 'fluid-wagon': 1 }]
+  ])('counts the track, signals and trains of %s.txt as the map does', async (name, known) => {
+    const source = await loadGameCatalog('space-age');
+    const { blueprint } = readSiteBlueprints(readFileSync(new URL(`../fixtures/${name}.txt`, import.meta.url), 'utf8').trim())[0]!;
+    const layout = siteLayout(blueprint, { catalog: source, footprints: buildingFootprints });
+    const { buildings, modules, unplaceable } = countBuildings([layout.spatial], source);
+    expect(Object.fromEntries(buildings.map(({ itemId, count }) => [itemId, count]))).toEqual(known);
+    expect([...buildings, ...modules]).toEqual(blockMaterials([{ blueprint, layout, x: 0, y: 0 }], new Set(), source));
+    expect(unplaceable).toEqual([]);
+  });
+
+  it('counts floor tiles by the item that places them', async () => {
     expect(['stone-path', 'refined-hazard-concrete-left', 'concrete'].map(tileItem)).toEqual(['stone-brick', 'refined-hazard-concrete', 'concrete']);
+    const hazard = ['hazard-concrete-left', 'hazard-concrete-right', 'refined-hazard-concrete-left', 'refined-hazard-concrete-right'];
+    const { buildings } = countBuildings([{ ...drawing([]), tiles: hazard.map((prototypeId, tx) => ({ prototypeId, tx, ty: 0 })) }], catalog);
+    expect(buildings).toEqual([{ itemId: 'hazard-concrete', count: 2 }, { itemId: 'refined-hazard-concrete', count: 2 }]);
+    expect((await buildCost(buildings, catalog)).unresolved).toEqual([]);
   });
 
   it('formats a copyable list', () => {
@@ -78,6 +101,46 @@ describe('bill of materials', () => {
       { title: 'Empty', rows: [] },
       { title: 'Raw', rows: [{ name: 'Iron ore', value: '15' }] }
     ])).toBe('Buildings\nTransport belt × 10\n\nRaw\nIron ore × 15');
+  });
+});
+
+describe('bill of materials with Space Age data', () => {
+  const rawOf = async (...itemIds: string[]) => {
+    const { raw, unresolved } = await buildCost(itemIds.map((itemId) => ({ itemId, count: 1 })), await loadGameCatalog('space-age'));
+    expect(unresolved).toEqual([]);
+    return Object.fromEntries(raw.map(({ itemId, amount: count }) => [itemId, Math.round(count * 100) / 100]));
+  };
+
+  it('takes the ores of Nauvis for the buildings of the base game', async () => {
+    expect(await rawOf('transport-belt')).toEqual({ 'iron-ore': 1.5 });
+    expect(await rawOf('pumpjack')).toEqual({ 'iron-ore': 60, 'copper-ore': 7.5 });
+  });
+
+  it('adds the materials of other planets only for the buildings that need them', async () => {
+    const source = await loadGameCatalog('space-age');
+    const both = await buildCost([{ itemId: 'transport-belt', count: 2 }, { itemId: 'foundry', count: 1 }], source);
+    expect(both.unresolved).toEqual([]);
+    // Foundry: 50 tungsten carbide of 2 ore each, 50 steel, 30 circuits, 20 refined concrete, 20 lubricant.
+    expect(amount(both.raw, 'tungsten-ore')).toBeCloseTo(100, 6);
+    expect(amount(both.raw, 'iron-ore')).toBeCloseTo((await rawOf('foundry'))['iron-ore']! + 3, 1);
+    expect(amount(both.intermediates, 'tungsten-carbide')).toBeCloseTo(50, 6);
+    // 50 and 2 in the concrete.
+    expect(amount(both.intermediates, 'steel-plate')).toBeCloseTo(52, 6);
+    expect(both.raw.map(({ itemId }) => itemId)).toEqual(expect.not.arrayContaining(['lava', 'scrap']));
+  });
+
+  it('gives an answer for every building and module, alone and all at once', { timeout: 60_000 }, async () => {
+    const source = await loadGameCatalog('space-age');
+    const ids = [...new Set([...placingItems(source).values(), ...source.dataset.items.filter((item) => item.module).map(({ id }) => id)])];
+    const base = new Set(placingItems(catalog).values());
+    for (const itemId of ids) {
+      const { raw, unresolved } = await buildCost([{ itemId, count: 1 }], source);
+      expect(unresolved, itemId).toEqual([]);
+      if (base.has(itemId)) expect(raw.map((entry) => entry.itemId).filter((id) => id === 'lava' || id === 'scrap'), itemId).toEqual([]);
+    }
+    const all = await buildCost(ids.map((itemId, index) => ({ itemId, count: 1 + index * 37 % 5000 })), source);
+    expect(all.unresolved).toEqual([]);
+    expect(all.raw.every((entry) => Number.isFinite(entry.amount) && entry.amount > 0)).toBe(true);
   });
 });
 

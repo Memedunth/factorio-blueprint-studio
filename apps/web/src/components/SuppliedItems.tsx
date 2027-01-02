@@ -27,7 +27,8 @@ export function SuppliedItems({ items, exclude, onChange }: {
     <fieldset className="supplied-items">
       <legend>{t(game.id === 'space-age' ? 'supplied.legend' : 'supplied.legendBase')}</legend>
       {items.map((itemId, index) => (
-        <div className="target-item" key={`${index}-${itemId}`}>
+        // Keyed by place: a key with the item would mount the row anew on every choice, and its field would lose the focus.
+        <div className="target-item" key={index}>
           <ItemPicker id={`supplied-${index}`} label={t('supplied.item')} value={itemId} raw
             onChange={(next) => onChange(items.map((id, at) => (at === index ? next : id)))} />
           <button type="button" className="icon-button" aria-label={t('supplied.remove', { item: item(itemId) })}

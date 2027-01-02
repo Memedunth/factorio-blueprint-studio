@@ -91,6 +91,7 @@ const power = {
   'issue.POWER_MACHINE_UNSUITABLE': 'This machine does not suit the plant.',
   'issue.POWER_RECIPE_UNSUITABLE': 'The game data has no recipe that makes steam for a plant.',
   'issue.POWER_INSERTER_UNSUITABLE': 'No inserter is fast enough for this fuel: choose a fuel with more energy.',
+  'issue.POWER_INSERTER_CHOSEN': 'The chosen inserter is too slow for this plant or has the wrong reach: choose another one or Automatic.',
   'issue.POWER_HEATER_UNSUITABLE': 'This heat exchanger or boiler does not suit the plant.',
   'issue.POWER_FUEL_MISSING': 'A machine gets no fuel or no ingredient.',
   'issue.POWER_GENERATOR_DRY': 'A generator gets no steam.',

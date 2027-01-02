@@ -157,7 +157,7 @@ function RobotsForm({ value, onChange, advanced }: KindFormProps<RobotsRequest>)
             <legend>{text('form.supplied.legend')}</legend>
             <p className="small muted">{text('form.supplied.hint')}</p>
             {supplied.map((itemId, index) => (
-              <div className="target-item" key={`${index}-${itemId}`}>
+              <div className="target-item" key={index}>
                 <label className="visually-hidden" htmlFor={`robots-supplied-${index}`}>{text('form.supplied.item')}</label>
                 <ItemPicker id={`robots-supplied-${index}`} value={itemId}
                   onChange={(next) => setSupplied(supplied.map((id, at) => (at === index ? next : id)))} />

@@ -56,6 +56,8 @@ export interface NuclearParts {
 
 export interface NuclearRates {
   exchangerMW: number;
+  /** Electricity from a megawatt of exchanger heat (`electricShare`). */
+  electricShare: number;
   exchangerSteamPerSecond: number;
   exchangerWaterPerSecond: number;
   turbineSteamPerSecond: number;
@@ -238,6 +240,15 @@ export function selectReactorGrid(heatKW: number, reactor: Profile<'reactor'>): 
   }
 }
 
+/**
+ * Electricity from a unit of heat in the exchanger. A generator takes its fluid by volume and uses no heat above its
+ * `maximumTemperature`: on 500 °C steam a steam engine gives the same 900 kW, and the rest of the heat is lost.
+ */
+export function electricShare({ powerSource: heater }: HeatExchanger, { powerSource: generator }: SteamGenerator): number {
+  if (generator.maximumTemperature >= heater.targetTemperature - powerEpsilon) return generator.effectivity;
+  return Math.min(generator.effectivity, heater.outputFluidPerSecond * generator.maxOutputKW / generator.fluidPerSecond / heater.consumptionKW);
+}
+
 export function nuclearRates(catalog: IGameDataCatalog, parts: NuclearParts, fuelItemId: string): NuclearRates {
   const fuelMJ = catalog.getFuelValueMJ?.(fuelItemId) ?? 0;
   if (!(fuelMJ > 0)) throw new PowerRequestError('POWER_FUEL_UNSUITABLE', `${fuelItemId} has no fuel value in the catalog`);
@@ -254,6 +265,7 @@ export function nuclearRates(catalog: IGameDataCatalog, parts: NuclearParts, fue
   const fuelPerReactor = parts.reactor.powerSource.heatOutputKW / 1000 / fuelMJ;
   return {
     exchangerMW,
+    electricShare: electricShare(parts.exchanger, parts.turbine),
     exchangerSteamPerSecond,
     exchangerWaterPerSecond,
     turbineSteamPerSecond,

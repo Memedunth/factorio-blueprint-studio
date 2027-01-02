@@ -264,17 +264,28 @@ Malls, mining, power plants, robot factories and space ships have their own fold
 
 ## Malls
 
-`packages/engine/src/mall` keeps a list of buildings in stock instead of reaching a rate.
+`packages/engine/src/mall` keeps a list of items in stock instead of reaching a rate. Two builders share the recipes of `mallPlan.ts`:
+`buildMall` for belts and `buildRobotMall` for robots.
 
-- `mallPlan.ts` refuses, item by item, what one machine cannot make from solid materials, and picks the four materials that
-  serve the most items for each trunk (two belts, one material on each lane).
+- `mallPlan.ts` refuses, item by item, what one machine cannot make, and picks the four materials that serve the most items for
+  each trunk (two belts, one material on each lane). One fluid, or one fifth material, comes along the backs of the upper machines.
+- All trunks hang on one bus (`mallBus.ts`): a belt for every material, with a splitter at every trunk. So the player brings each
+  material once. Where a tap runs east, the belts in its way are underground. The rows of the taps are fixed so that yellow
+  undergrounds always reach; a test routes 2000 sets of taps.
+- `mallMakers.ts` adds machines for the materials the mall makes for itself. They stand above the trunks that need them, and every
+  product has a belt of its own on the bus. Their number follows from the arms, the lane and the time the chests need anyway.
 - A part that is another building comes from the machine next door, by an arm between the two machines. It never comes out of a
   chest: a follower would empty the chest the player needs, and a chest in between would hold at least one more stack. A
   machine has two neighbours, so a part with more followers gets a second maker without a chest.
-- `mallFill.ts` calculates how long empty chests take to fill. The game decides which arm takes first from a machine, so the model
-  tries every order and keeps the worst. In the game whole malls were full within 15 % of it, single chests up to 1.6 times as late.
-- `MallRule` reads the finished blueprint and follows every lane, arm and chest: one material on a lane, one arm for an
-  ingredient, one item and a limit in a chest, and no arm that takes from a chest.
+- `mallFill.ts` calculates how long empty chests take to fill, for the whole mall at once: splitters share a belt evenly, and what
+  the mall makes waits on its belt. The game decides which arm takes first from a machine, so the model tries every order and
+  keeps the worst.
+- `MallRule` reads the finished blueprint and follows every lane, arm, pipe and chest: one material on a lane, one arm for an
+  ingredient, every made material taken by a machine, one item and a limit in a chest, and no arm that takes from a chest.
+- `robotMall.ts` gives every item a machine, a requester and a chest with a limit, in rows. The stock lies in passive providers, where
+  robots may take parts for other items, or in buffer chests, which they leave alone; parts then get machines of their own.
+  `RobotMallRule` checks requests, chests, pipes and the reach of the roboports. `robotTransport.ts` follows every delivery: what the
+  chargers of the roboports give is usually the limit, so it sets their number and the filling time.
 
 ## Balancers
 

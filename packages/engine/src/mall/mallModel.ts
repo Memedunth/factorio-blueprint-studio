@@ -19,8 +19,21 @@ export interface MallItem {
   stacks: number;
 }
 
+/** A material the mall makes for itself. */
+export interface MallMaker {
+  itemId: string;
+  /** Machines that make it; without the field, as many as the chests need to fill up in a sensible time. */
+  machines?: number;
+}
+
 export interface MallRequest {
   items: readonly MallItem[];
+  /** Materials made in the mall and put on its belts. What the machine cannot make from solid items is brought after all. */
+  make?: readonly MallMaker[];
+  /** Ingredients that come ready from outside although a neighbouring machine could make them. */
+  bring?: readonly string[];
+  /** Most machines on one side of a trunk; a longer chain of neighbours stays whole. Without the field, `usualRowLength`. */
+  rowLength?: number;
   /** Machine of every item: an electric one that turns solid ingredients into the item. */
   machineId: string;
   /** Belts of the trunks; yellow without the field. */
@@ -32,7 +45,7 @@ export interface MallRequest {
   /** Chest of the items; without the field, the smallest ordinary one that holds the largest limit. */
   chestId?: string;
   poleId?: string;
-  /** Most trunks to build, each with up to `trunkLanes` materials; what does not fit on them is refused. Without the field, no limit. */
+  /** Most trunks with chests, each with up to `trunkLanes` materials; what does not fit on them is refused. Without the field, no limit. */
   trunks?: number;
 }
 
@@ -40,6 +53,7 @@ export const mallEpsilon = 1e-9;
 
 /** Lanes of one trunk: two belts side by side, as far as a long arm reaches, with one material on each lane. */
 export const trunkLanes = 4;
+export const usualRowLength = 12;
 
 export type MallChest = EntityPrototype & { container: ContainerProfile };
 export type MallMachine = EntityPrototype & { craftingSpeed: number };
@@ -74,6 +88,16 @@ function pick<T extends EntityPrototype>(
 }
 
 const byId = (a: EntityPrototype, b: EntityPrototype) => (a.id < b.id ? -1 : 1);
+
+/** Whether a mall can be built of this machine. */
+export function isMallMachine(catalog: IGameDataCatalog, machineId: string): boolean {
+  try {
+    selectMallMachine(catalog, machineId);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 /** The machine of the mall: electric, and high and wide enough for two arms next to each other and a pole beside it. */
 export function selectMallMachine(catalog: IGameDataCatalog, machineId: string): MallMachine {

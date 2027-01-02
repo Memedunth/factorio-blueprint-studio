@@ -4,7 +4,7 @@ import { getEntityFootprint, TileGrid } from '../grid/tileGrid.js';
 import { flowLines, plainWords } from '../naming/playerNames.js';
 import { withBlockPorts } from '../stamps/blockPorts.js';
 import { findHeatingTower } from '../stamps/heatedRow.js';
-import { rotatedHeatConnections, selectNuclearParts } from './nuclearModel.js';
+import { electricShare, rotatedHeatConnections, selectNuclearParts } from './nuclearModel.js';
 import type { NuclearParts } from './nuclearModel.js';
 import { analyseNuclearPlant } from './nuclearValidation.js';
 import { placePowerPoles } from './powerPoles.js';
@@ -85,8 +85,9 @@ export function buildHeatingTowerPlant(request: HeatingTowerPlantRequest, catalo
   }
 
   const armMW = (inserter.electricPowerKW ?? 0) / 1000;
-  const towerMW = reactor.powerSource.heatOutputKW / 1000 * turbine.powerSource.effectivity;
-  const exchangerMW = exchanger.powerSource.consumptionKW / 1000 * turbine.powerSource.effectivity;
+  const share = electricShare(exchanger, turbine);
+  const towerMW = reactor.powerSource.heatOutputKW / 1000 * share;
+  const exchangerMW = exchanger.powerSource.consumptionKW / 1000 * share;
   const turbineMW = turbine.powerSource.maxOutputKW / 1000;
   const reactorCount = Math.ceil(powerMW / (towerMW - armMW) - powerEpsilon);
   const ownUseMW = reactorCount * armMW;

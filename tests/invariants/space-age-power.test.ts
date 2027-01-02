@@ -137,6 +137,13 @@ describe('heating towers', () => {
     roundTrip(plant.blueprint);
   });
 
+  it.each([5, 30])('heating towers feed steam engines by volume too: %i MW', (powerMW) => {
+    const plant = buildHeatingTowerPlant({ powerMW, fuelItemId: 'rocket-fuel', beltTier: 'yellow', surfaceId: 'gleba', turbineId: 'steam-engine' }, catalog);
+    const options = { plannedMW: powerMW, fuelItemId: 'rocket-fuel', noSpentFuel: true };
+    expect(createNuclearValidation(options).run(plant.blueprint, catalog).filter(({ severity }) => severity === 'error')).toEqual([]);
+    expect(plant.capacityMW).toBeGreaterThanOrEqual(powerMW);
+  });
+
   it('keeps water and steam apart', () => {
     const { blueprint } = buildHeatingTowerPlant({ powerMW: 39, fuelItemId: 'rocket-fuel', beltTier: 'yellow', surfaceId: 'gleba' }, catalog);
     expect(renderGridToAscii(blueprint, catalog)).toMatchInlineSnapshot(`

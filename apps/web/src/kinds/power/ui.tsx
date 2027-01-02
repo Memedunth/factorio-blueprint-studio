@@ -1,5 +1,6 @@
 import type { BeltTier, SurfacePrototype } from '@fbs/ir';
 import { useMemo } from 'react';
+import { baseGameData } from '../../catalog/gameData';
 import { defaultSurfaceId, surfaceIds } from '../../catalog/gameDataId';
 import type { GameDataId } from '../../catalog/gameDataId';
 import { GameDataSwitch } from '../../components/GameDataSwitch';
@@ -18,14 +19,23 @@ import english from '../../i18n/locales/en/power';
 const messages = kindMessages('power', english);
 
 /**
- * Another data set. A plant the new set lacks (fusion without Space Age) becomes the set's first plant, and machine IDs are
- * reset; otherwise the request stays the same.
+ * Another data set. A plant the base game lacks (fusion) becomes its first plant; a belt tier, fuel or machine it lacks goes
+ * back to the default. Everything else of the request stays the same.
  */
 function changeGame(request: PowerRequest, next: GameDataId): PowerRequest {
-  const { gameData: _game, surfaceId: _surface, ...rest } = request;
-  const switched: PowerRequest = next === 'space-age' ? { ...rest, gameData: next, surfaceId: request.surfaceId ?? defaultSurfaceId } : rest;
-  if (plantsFor(next).includes(request.plant)) return switched;
-  return { plant: plantsFor(next)[0]!, powerMW: request.powerMW, beltTier: request.beltTier, ...(switched.gameData && { gameData: switched.gameData }) };
+  if (next === 'space-age') return { ...request, gameData: next, surfaceId: request.surfaceId ?? defaultSurfaceId };
+  const { catalog, beltTiers } = baseGameData;
+  const plants = plantsFor(next);
+  const isKept = plants.includes(request.plant);
+  const plant = isKept ? request.plant : plants[0]!;
+  const choices = isKept ? powerChoices(catalog, plant, catalog.dataset.items.map(({ id }) => id)) : {};
+  return {
+    plant, powerMW: request.powerMW, beltTier: beltTiers.includes(request.beltTier) ? request.beltTier : beltTiers[0]!,
+    ...Object.fromEntries(plantFields[plant].flatMap((field) => {
+      const id = request[field];
+      return id !== undefined && choices[field]?.includes(id) ? [[field, id]] : [];
+    }))
+  };
 }
 
 /** Another surface: the plant stays if it can be placed there, otherwise the first possible one (solar by default). */

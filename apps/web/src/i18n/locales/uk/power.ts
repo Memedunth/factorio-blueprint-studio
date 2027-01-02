@@ -92,6 +92,7 @@ const power: LocaleSection<'power'> = {
   'issue.POWER_MACHINE_UNSUITABLE': 'Ця машина не підходить станції.',
   'issue.POWER_RECIPE_UNSUITABLE': 'У даних гри немає рецепта, що робить пару для станції.',
   'issue.POWER_INSERTER_UNSUITABLE': 'Жоден маніпулятор не встигає за цим паливом: виберіть паливо з більшою енергією.',
+  'issue.POWER_INSERTER_CHOSEN': 'Вибраний маніпулятор для цієї станції заповільний або дістає не на ту відстань: виберіть інший чи автоматичний вибір.',
   'issue.POWER_HEATER_UNSUITABLE': 'Цей теплообмінник чи котел не підходить станції.',
   'issue.POWER_FUEL_MISSING': 'Машина не отримує палива або інгредієнта.',
   'issue.POWER_GENERATOR_DRY': 'Генератор не отримує пари.',

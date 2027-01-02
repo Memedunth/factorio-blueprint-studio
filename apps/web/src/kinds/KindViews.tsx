@@ -133,12 +133,12 @@ const executorMessages: Readonly<Record<string, MessageKey>> = { [KIND_WORKER_ST
  * Diagnostic text: the kind's dictionary by `issue.<CODE>`, a Worker failure by the shared dictionary, otherwise raw engine
  * text. Substitutions that are catalog IDs, alone or as a list, are shown by name.
  */
-export function issueText(issue: KindIssue, ui: Ui | undefined, { t, locale, item, number }: Pick<Translator, 't' | 'locale' | 'item' | 'number'>): string {
+export function issueText(issue: KindIssue, ui: Ui | undefined, { t, locale, item, number }: Pick<Translator, 't' | 'locale' | 'item' | 'number'>, isKnown: (id: string) => boolean = isKnownId): string {
   const shared = executorMessages[issue.code];
   if (shared) return t(shared);
   const key = `issue.${issue.code}`;
   if (!ui || !hasKindText(ui.messages, locale, key)) return issue.message;
-  const names = (value: string) => value.split(', ').map((id) => (isKnownId(id) ? item(id) : id)).join(', ');
+  const names = (value: string) => value.split(', ').map((id) => (isKnown(id) ? item(id) : id)).join(', ');
   const params = Object.fromEntries(Object.entries(issue.params ?? {}).map(([name, value]) => [name, typeof value === 'number' ? number(value) : names(value)]));
   return kindText(ui.messages, locale, key, params);
 }
@@ -159,13 +159,13 @@ export function factText(
   return { label: kindText(ui.messages, locale, fact.key, params), value: sentence ? '' : show(fact.value) };
 }
 
-function IssueList({ issues, ui }: { issues: readonly KindIssue[]; ui: Ui | undefined }) {
+function IssueList({ issues, ui, isKnown }: { issues: readonly KindIssue[]; ui: Ui | undefined; isKnown: (id: string) => boolean }) {
   const i18n = useI18n();
   if (!issues.length) return null;
   return (
     <ul className="issues" aria-label={i18n.t('result.diagnostics')}>
       {issues.map((issue, index) => (
-        <li key={index} className={issue.severity === 'error' ? 'error-text' : 'warning-text'} title={issue.message}>{issueText(issue, ui, i18n)}</li>
+        <li key={index} className={issue.severity === 'error' ? 'error-text' : 'warning-text'} title={issue.message}>{issueText(issue, ui, i18n, isKnown)}</li>
       ))}
     </ul>
   );
@@ -187,7 +187,7 @@ const startFacts: ReadonlySet<string> = new Set([
  * What holds for every result of a kind and asks the player for nothing: plain text in "Details". A yellow mark at each
  * mall and balancer would hide the warnings that matter.
  */
-const noteCodes: ReadonlySet<string> = new Set(['MALL_CALCULATED', 'BALANCER_CALCULATED', 'MINING_ORE_COVERAGE', 'MINING_DEPLETION']);
+const noteCodes: ReadonlySet<string> = new Set(['MALL_CALCULATED', 'MALL_ROBOTS_CALCULATED', 'BALANCER_CALCULATED', 'MINING_ORE_COVERAGE', 'MINING_DEPLETION']);
 const isNote = ({ code, severity }: KindIssue) => severity === 'warning' && noteCodes.has(code);
 
 interface FactLine {
@@ -433,7 +433,7 @@ export function KindResultPanel({ state, view, elapsedMs, onCancel, ui, notices,
             <p key={key} role={error ? 'alert' : 'status'} className={error ? 'error-text' : 'warning-text'}>{t(key, params)}</p>
           ))}
           {failure && <p role="alert" className="error-text failure-title">{failure.message ? engineFailureText(t, failure.message) : t('kinds.failed')}</p>}
-          <IssueList issues={issues} ui={ui} />
+          <IssueList issues={issues} ui={ui} isKnown={game.isKnownId} />
         </div>
       )}
       {built && <StartSeedNotes layouts={layouts} />}
@@ -456,7 +456,7 @@ export function KindResultPanel({ state, view, elapsedMs, onCancel, ui, notices,
           </Sheet>
         )}
         {text !== undefined && (
-          <KindDetails built={built?.facts} ui={ui} facts={facts.details} notes={all.filter(isNote).map((issue) => issueText(issue, ui, i18n))} view={view} name={goal} partString={partString} text={partString !== undefined && failedPart === partString ? partString : text} copied={text} link={link}
+          <KindDetails built={built?.facts} ui={ui} facts={facts.details} notes={all.filter(isNote).map((issue) => issueText(issue, ui, i18n, game.isKnownId))} view={view} name={goal} partString={partString} text={partString !== undefined && failedPart === partString ? partString : text} copied={text} link={link}
             seconds={fixed(elapsedMs / 1000, 1)} open={detailsOpen} onToggle={setDetailsOpen} stringOpen={stringOpen} onString={setStringOpen} field={stringField} />
         )}
         {link && state.status === 'done' && <CopyLink link={link} />}

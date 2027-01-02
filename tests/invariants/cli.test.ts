@@ -259,6 +259,55 @@ describe('strings from elsewhere', () => {
     }
   });
 
+  describe('check of what the game data does not hold', () => {
+    const version = 562954250027018;
+    const placed = (...things: Array<[string, number, number, object?]>) => things.map(([name, x, y, more], index) => ({ entity_number: index + 1, name, position: { x, y }, ...more }));
+    const textOf = (entities: object[], fields = {}) => encodeBlueprintJson({ blueprint: { version, entities, ...fields } });
+
+    it.each([false, true])('keeps a radar and a gate by their size and leaves out a car, spaceAge %s', async (spaceAge) => {
+      const text = textOf(placed(['radar', 1.5, 1.5], ['gate', 5.5, 0.5], ['car', 8.2, 1.3], ['transport-belt', 2.5, 2.5]));
+      const [checked] = await checkBlueprint(text, { spaceAge });
+      expect(checked).toMatchObject({ width: 6, height: 3, entities: 3 });
+      expect(checked!.issues.map(({ code, severity }) => [code, severity])).toEqual([['CHECKED_BY_SIZE', 'warning'], ['NOT_CHECKED', 'warning'], ['NO_OVERLAP', 'error']]);
+      expect(checked!.issues[0]!.message).toContain('1 radar, 1 gate');
+      expect(checked!.issues[1]!.message).toContain('1 car');
+    });
+
+    it('drops wires of a building that is left out, and lets a power switch join poles', async () => {
+      const poles = placed(['small-electric-pole', 0.5, 0.5], ['power-switch', 3, 1], ['small-electric-pole', 5.5, 0.5], ['small-electric-pole', 5.5, 4.5], ['some-mod-pole', 9.5, 0.5]);
+      const wires = [[1, 5, 2, 5], [2, 6, 3, 5], [3, 5, 4, 5], [3, 1, 5, 1]];
+      const [checked] = await checkBlueprint(textOf(poles, { wires }));
+      expect(checked!.issues.map(({ code }) => code)).toEqual(['CHECKED_BY_SIZE', 'NOT_CHECKED']);
+      const apart = placed(['small-electric-pole', 0.5, 0.5], ['small-electric-pole', 5.5, 0.5], ['small-electric-pole', 5.5, 4.5], ['radar', 10.5, 1.5]);
+      expect((await checkBlueprint(textOf(apart, { wires: [[2, 5, 3, 5]] })))[0]!.issues.map(({ code }) => code)).toContain('POWER_NETWORK_DISCONNECTED');
+    });
+
+    it('takes walls and turrets of the base game without the spaceAge option', async () => {
+      const text = textOf(placed(['stone-wall', 0.5, 0.5], ['gun-turret', 3, 1], ['laser-turret', 6, 1], ['flamethrower-turret', 9, 1.5], ['gate', 1.5, 0.5]));
+      const [checked] = await checkBlueprint(text);
+      expect(checked!.entities).toBe(5);
+      expect(checked!.issues).toMatchObject([{ code: 'CHECKED_BY_SIZE', severity: 'warning' }]);
+      expect(checked!.issues[0]!.message).toContain('1 stone-wall, 1 gun-turret, 1 laser-turret, 1 flamethrower-turret, 1 gate');
+    });
+
+    it('still asks for the spaceAge option', async () => {
+      await expect(checkBlueprint(textOf(placed(['foundry', 2.5, 2.5])))).rejects.toThrow(/needs the spaceAge option/);
+    });
+
+    it('refuses a blueprint from before 2.0, and in a book checks the other pages', async () => {
+      const old = { blueprint: { label: 'Old', version: 281479278886912, entities: placed(['underground-belt', 0.5, 0.5, { direction: 4, type: 'input' }], ['underground-belt', 0.5, 3.5, { direction: 4, type: 'output' }]) } };
+      const message = 'The blueprint was saved before version 2.0. Open it in the game and export it again.';
+      await expect(checkBlueprint(encodeBlueprintJson(old))).rejects.toThrow(new BlueprintError(message));
+      const pages = [old, { blueprint: { label: 'Radar', version, entities: placed(['radar', 1.5, 1.5]) } }, { blueprint: { label: 'Foundry', version, entities: placed(['foundry', 2.5, 2.5]) } },
+        { blueprint: { label: 'Belt', version, entities: placed(['transport-belt', 0.5, 0.5]) } }];
+      const book = encodeBlueprintJson({ blueprint_book: { version, blueprints: pages.map((page, index) => ({ index, ...page })) } });
+      const checks = await checkBlueprint(book);
+      expect(checks.map(({ label, issues }) => [label, issues.map(({ code }) => code)])).toEqual([['Old', ['PAGE_NOT_CHECKED']], ['Radar', ['CHECKED_BY_SIZE']], ['Foundry', ['PAGE_NOT_CHECKED']], ['Belt', []]]);
+      expect(checks[0]!.issues[0]!.message).toBe(message);
+      expect(await command(['check', book])).toMatchObject({ code: 1, out: expect.stringContaining('Belt: 1 x 1 tiles') });
+    });
+  });
+
   it('reads a blueprint that has only floor tiles', async () => {
     const text = encodeBlueprintJson({ blueprint: { tiles: [{ name: 'concrete', position: { x: 3, y: -2 } }] } });
     expect(summarizeBlueprint(text)).toMatchObject([{ entities: {}, tiles: { concrete: 1 } }]);

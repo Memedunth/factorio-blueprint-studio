@@ -1,4 +1,5 @@
 import type { EntityPrototype, IGameDataCatalog, PlacedEntity, SpatialBlueprintIR } from '@fbs/ir';
+import { entityPrototype } from './entityQuality.js';
 import { getEntityFootprint } from './grid/tileGrid.js';
 import { directionStep } from './grid/fluidGeometry.js';
 import { EntityRole } from './grid/entityRoles.js';
@@ -50,9 +51,11 @@ export function computeBlueprintMetrics(blueprint: SpatialBlueprintIR, catalog: 
   for (const entity of blueprint.entities) {
     const prototype = catalog.getEntity(entity.prototypeId);
     const { width, height } = getEntityFootprint(prototype, entity.dir);
-    if (prototype.electricPowerKW) {
-      const consumption = prototype.craftingSpeed ? effects(entity).consumption : 1;
-      peakPowerKW += prototype.electricPowerKW * consumption + (prototype.electricDrainKW ?? 0);
+    const { electricPowerKW, electricDrainKW = 0, moduleSlots, beaconProfile } = entityPrototype(catalog, entity);
+    if (electricPowerKW) {
+      // Modules change the machine or drill they serve; those in a beacon act on its neighbours, not on the beacon.
+      const consumption = moduleSlots && !beaconProfile ? effects(entity).consumption : 1;
+      peakPowerKW += electricPowerKW * consumption + electricDrainKW;
     }
     if (isProductionMachine(entity, prototype, catalog)) {
       machineCount++;

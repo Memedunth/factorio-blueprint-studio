@@ -34,7 +34,9 @@ const robots = {
   'issue.ROBOTS_CHEST_UNSUITABLE': 'The chosen chest is not a one-tile logistic chest of the right kind.',
   'issue.ROBOTS_COVERAGE': 'A chest lies outside every roboport\'s logistic area.',
   'issue.ROBOTS_EMPTY_PLAN': 'The plan has no machines or no product.',
-  'issue.ROBOTS_FINAL_CONSUMED': 'A product is also an ingredient of the factory: the outtake would starve the machines.',
+  'issue.ROBOTS_FINAL_CONSUMED': 'The factory also uses this target as an ingredient: {item}. The outtake would starve the machines. If you have other targets, ask for it in a request of its own.',
+  'issue.ROBOTS_SURPLUS_CONSUMED': 'More {item} comes out than the factory uses, and robots cannot take the rest away without starving the machines that need it. In the advanced mode add to “Items brought from outside”: {bring}.',
+  'issue.ROBOTS_SURPLUS_SPLIT': 'More {item} comes out than the factory uses, and robots cannot take the rest away without starving the machines that need it. Ask for each target in a request of its own.',
   'issue.ROBOTS_FLEET': 'Put the robots into the roboports yourself: the blueprint does not carry them.',
   'issue.ROBOTS_FLEET_SHORTFALL': 'Too few robots for the deliveries.',
   'issue.ROBOTS_FLUID_TARGET': 'The target is a fluid, and robots carry only items: choose the Production kind for it.',
@@ -74,7 +76,10 @@ const robots = {
   'issue.SUPPLIED_MATERIAL_UNSUPPORTED': 'An item brought from outside must have normal quality.',
   'issue.SUPPLIED_ITEM_DUPLICATE': 'An item brought from outside is listed twice.',
   'issue.SUPPLIED_ITEM_UNUSED': 'The plan does not use an item brought from outside.',
-  'issue.ENTITY_REQUIRES_RESEARCH': 'The blueprint uses a building your research level has not unlocked yet.'
+  'issue.ROBOTS_TARGET_NO_RECIPE': 'No machine makes {item}: choose another product.',
+  'issue.CONSTRAINT_TARGET_UNREACHABLE': 'Your research level does not unlock {item} yet. Science packs still missing: {packs}.',
+  'issue.CONSTRAINT_MACHINE_FALLBACK': 'Your research level does not unlock this machine yet: {machine}. The factory uses another one: {used}. Science packs still missing: {packs}.',
+  'issue.ENTITY_REQUIRES_RESEARCH': 'The blueprint uses buildings your research level has not unlocked yet: {buildings}. Science packs still missing: {packs}.'
 } as const;
 
 export default robots;

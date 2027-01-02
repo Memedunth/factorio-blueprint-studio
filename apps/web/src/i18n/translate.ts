@@ -85,13 +85,14 @@ export function firstLocale(browserLanguage: string | undefined): Locale {
   return codes.find((code) => code.toLowerCase() === wanted) ?? codes.find((code) => base(code) === base(wanted)) ?? defaultLocale;
 }
 
-/** A saved choice always wins; without it, the browser language (`firstLocale`). */
-export function savedLocale(storage: Pick<Storage, 'getItem'> | undefined, browserLanguage?: string): Locale {
+/** A saved choice always wins; without it, the language of the entry page, and then of the browser (`firstLocale`). */
+export function savedLocale(storage: Pick<Storage, 'getItem'> | undefined, browserLanguage?: string, pageLocale?: Locale): Locale {
+  const unchosen = pageLocale ?? firstLocale(browserLanguage);
   try {
     const stored = storage?.getItem(localeStorageKey);
-    return isLocale(stored) ? stored : firstLocale(browserLanguage);
+    return isLocale(stored) ? stored : unchosen;
   } catch {
-    return firstLocale(browserLanguage);
+    return unchosen;
   }
 }
 

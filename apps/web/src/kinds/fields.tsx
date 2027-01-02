@@ -1,7 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { MoreSettings } from '../components/MoreSettings';
 import { useI18n } from '../i18n/I18nProvider';
+
+/** An empty field is not a zero. */
+const numberOf = (text: string) => text.trim() === '' ? Number.NaN : Number(text);
 
 /**
  * Fields of kind forms. A number keeps its own text while the person types: the request changes only to a valid value, and
@@ -23,18 +26,21 @@ export function NumberField({ label, hideLabel = false, value, onChange, min, ma
   const [text, setText] = useState(String(value));
   useEffect(() => {
     // A new value from outside (link, resource change) replaces the text if it means a different number.
-    setText((current) => (Number(current) === value ? current : String(value)));
+    setText((current) => (numberOf(current) === value ? current : String(value)));
   }, [value]);
   const valid = (parsed: number) => Number.isFinite(parsed) && (integer ? Number.isInteger(parsed) : true)
     && (min === undefined ? parsed > 0 : parsed >= min) && (max === undefined || parsed <= max);
+  // The mark follows the shown text and the limits: both also change without typing.
+  const input = useRef<HTMLInputElement>(null);
+  const problem = valid(numberOf(text)) ? '' : invalidText;
+  useEffect(() => input.current?.setCustomValidity(problem), [problem]);
   return (
     <label className={hideLabel ? undefined : 'field-row number'}><span className={hideLabel ? 'visually-hidden' : undefined}>{label}</span>
-      <input type="number" inputMode="decimal" value={text} min={min} max={max} step={integer ? 1 : step}
+      <input ref={input} type="number" inputMode="decimal" value={text} min={min} max={max} step={integer ? 1 : step}
         onChange={(event) => {
           const next = event.currentTarget.value;
           setText(next);
-          const parsed = next.trim() === '' ? Number.NaN : Number(next);
-          event.currentTarget.setCustomValidity(valid(parsed) ? '' : invalidText);
+          const parsed = numberOf(next);
           if (valid(parsed)) onChange(parsed);
         }} />
     </label>
